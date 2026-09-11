@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>像素鸟复刻版 - 昼夜系统 & 皮肤商店</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a2980, #26d0ce);
+            padding: 20px;
+        }
+        
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 900px;
+        }
+        
+        .game-header {
+            text-align: center;
+            color: white;
+            padding: 10px;
+        }
+        
+        .game-header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 5px;
+            text-shadow: 3px 3px 0 #000;
+        }
+        
+        .game-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-area {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .game-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .game-canvas-container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #gameCanvas {
+            display: block;
+            background-color: #4ec0ca;
+            border-radius: 5px;
+        }
+        
+        .ui-panel {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 20px;
+            min-width: 300px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-display {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #ff6b6b, #ff8e53);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(to right, #4776E6, #8E54E9);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(71, 118, 230, 0.4);
+        }
+        
+        .day-night-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-label {
+            font-size: 1.1rem;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #1a237e;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "☀";
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #0d47a1;
+        }
+        
+        input:checked + .slider:before {
+            content: "🌙";
+            transform: translateX(30px);
+        }
+        
+        .shop-section {
+            margin-top: 20px;
+        }
+        
+        .shop-title {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FFD700;
+        }
+        
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .skin-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .skin-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+        
+        .skin-item.selected {
+            background: rgba(255, 215, 0, 0.3);
+            border: 2px solid #FFD700;
+        }
+        
+        .skin-preview {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 8px;
+            border-radius: 50%;
+        }
+        
+        .skin-name {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .skin-price {
+            font-size: 0.8rem;
+            color: #FFD700;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .game-status {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+            z-index: 10;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+        }
+        
+        .game-status h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .game-status p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .coins-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #FFD700;
+        }
+        
+        @media (max-width: 768px) {
+            .main-area {
+                flex-direction: column;
+            }
+            
+            .ui-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1>像素鸟复刻版</h1>
+            <p>带有昼夜切换和皮肤商店的经典游戏</p>
+        </div>
+        
+        <div class="main-area">
+            <div class="game-section">
+                <div class="game-canvas-container">
+                    <canvas id="gameCanvas" width="480" height="640"></canvas>
+                    <div id="gameStatus" class="game-status">
+                        <h2 id="statusTitle">游戏结束</h2>
+                        <p id="statusMessage">你的得分: <span id="finalScore">0</span></p>
+                        <div class="coins-display">
+                            <span>🪙</span>
+                            <span id="coinsCount">0</span>
+                        </div>
+                        <button id="restartBtn" class="btn btn-primary">重新开始</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ui-panel">
+                <div class="score-display">
+                    得分: <span id="score">0</span>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="startBtn" class="btn btn-primary">开始游戏</button>
+                    <button id="pauseBtn" class="btn btn-secondary">暂停游戏</button>
+                </div>
+                
+                <div class="day-night-toggle">
+                    <span class="toggle-label">昼夜模式</span>
+                    <label class="switch">
+                        <input type="checkbox" id="dayNightToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="shop-section">
+                    <h3 class="shop-title">障碍物皮肤商店</h3>
+                    <div class="skin-grid" id="skinGrid">
+                        <!-- 皮肤将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h3>游戏说明</h3>
+                    <ul>
+                        <li>点击屏幕或按空格键让小鸟飞行</li>
+                        <li>避开障碍物，通过每个障碍物得1分</li>
+                        <li>每得5分获得1个金币</li>
+                        <li>使用金币在商店购买新皮肤</li>
+                        <li>昼夜模式会改变游戏背景和难度</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let gameRunning = false;
+        let gamePaused = false;
+        let score = 0;
+        let coins = 50; // 初始金币数量
+        let isDayMode = true;
+        let frames = 0;
+        
+        // 游戏元素
+        let bird = {
+            x: 80,
+            y: canvas.height / 2,
+            width: 40,
+            height: 30,
+            gravity: 0.6,
+            lift: -12,
+            velocity: 0,
+            
+            draw: function() {
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.ellipse(this.x, this.y, this.width/2, this.height/2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 鸟嘴
+                ctx.fillStyle = '#FF8C00';
+                ctx.beginPath();
+                ctx.moveTo(this.x + this.width/2, this.y);
+                ctx.lineTo(this.x + this.width/2 + 15, this.y);
+                ctx.lineTo(this.x + this.width/2, this.y + 8);
+                ctx.fill();
+                
+                // 眼睛
+                ctx.fillStyle = 'black';
+                ctx.beginPath();
+                ctx.arc(this.x + 5, this.y - 5, 3, 0, Math.PI * 2);
+                ctx.fill();
+            },
+            
+            flap: function() {
+                this.velocity += this.lift;
+            },
+            
+            update: function() {
+                this.velocity += this.gravity;
+                this.y += this.velocity;
+                
+                // 防止小鸟飞出画布顶部
+                if (this.y <= 0) {
+                    this.y = 0;
+                    this.velocity = 0;
+                }
+                
+                // 防止小鸟掉出画布底部
+                if (this.y + this.height/2 >= canvas.height) {
+                    this.y = canvas.height - this.height/2;
+                    this.velocity = 0;
+                    if (gameRunning) gameOver();
+                }
+            },
+            
+            reset: function() {
+                this.y = canvas.height / 2;
+                this.velocity = 0;
+            }
+        };
+        
+        // 障碍物数组
+        let obstacles = [];
+        
+        // 障碍物构造函数
+        function Obstacle(skin) {
+            this.width = 60;
+            this.gap = 180; // 上下障碍物之间的间隙
+            this.x = canvas.width;
+            this.speed = 3;
+            this.skin = skin || 'default';
+            
+            // 随机生成障碍物的位置
+            this.topHeight = Math.floor(Math.random() * (canvas.height - this.gap - 100)) + 50;
+            this.bottomY = this.topHeight + this.gap;
+            
+            // 障碍物颜色（根据皮肤变化）
+            this.getColor = function() {
+                const skinColors = {
+                    'default': isDayMode ? '#2E7D32' : '#1B5E20',
+                    'ice': '#4FC3F7',
+                    'fire': '#FF5722',
+                    'crystal': '#BA68C8',
+                    'forest': '#388E3C',
+                    'desert': '#FF9800'
+                };
+                return skinColors[this.skin] || skinColors['default'];
+            };
+            
+            // 绘制障碍物
+            this.draw = function() {
+                const color = this.getColor();
+                
+                // 绘制上方的障碍物
+                ctx.fillStyle = color;
+                ctx.fillRect(this.x, 0, this.width, this.topHeight);
+                
+                // 绘制下方的障碍物
+                ctx.fillStyle = color;
+                ctx.fillRect(this.x, this.bottomY, this.width, canvas.height - this.bottomY);
+                
+                // 添加装饰（根据皮肤）
+                this.drawDecoration();
+            };
+            
+            // 绘制装饰
+            this.drawDecoration = function() {
+                ctx.fillStyle = isDayMode ? '#81C784' : '#4CAF50';
+                
+                // 上方障碍物的顶部
+                ctx.fillRect(this.x - 5, this.topHeight - 20, this.width + 10, 20);
+                
+                // 下方障碍物的顶部
+                ctx.fillRect(this.x - 5, this.bottomY, this.width + 10, 20);
+                
+                // 皮肤特定装饰
+                if (this.skin === 'ice') {
+                    ctx.fillStyle = '#E1F5FE';
+                    // 冰霜效果
+                    for (let i = 0; i < 5; i++) {
+                        const xPos = this.x + (i * 12);
+                        ctx.fillRect(xPos, this.topHeight - 15, 8, 8);
+                        ctx.fillRect(xPos, this.bottomY + 7, 8, 8);
+                    }
+                } else if (this.skin === 'fire') {
+                    // 火焰效果
+                    const flameGradient = ctx.createLinearGradient(this.x, this.topHeight - 20, this.x, this.topHeight);
+                    flameGradient.addColorStop(0, '#FF9800');
+                    flameGradient.addColorStop(1, '#FF5722');
+                    ctx.fillStyle = flameGradient;
+                    ctx.fillRect(this.x, this.topHeight - 20, this.width, 20);
+                    
+                    const flameGradient2 = ctx.createLinearGradient(this.x, this.bottomY, this.x, this.bottomY + 20);
+                    flameGradient2.addColorStop(0, '#FF9800');
+                    flameGradient2.addColorStop(1, '#FF5722');
+                    ctx.fillStyle = flameGradient2;
+                    ctx.fillRect(this.x, this.bottomY, this.width, 20);
+                }
+            };
+            
+            // 更新障碍物位置
+            this.update = function() {
+                this.x -= this.speed;
+                
+                // 当障碍物移出屏幕时，增加分数
+                if (this.x + this.width < 0 && !this.passed) {
+                    score++;
+                    this.passed = true;
+                    
+                    // 每得5分获得一个金币
+                    if (score % 5 === 0) {
+                        coins++;
+                        updateCoinsDisplay();
+                    }
+                    
+                    // 每得10分增加速度
+                    if (score % 10 === 0) {
+                        this.speed += 0.2;
+                        // 同时增加所有障碍物的速度
+                        obstacles.forEach(obstacle => {
+                            obstacle.speed += 0.2;
+                        });
+                    }
+                }
+                
+                // 检测碰撞
+                this.checkCollision();
+            };
+            
+            // 精确碰撞检测
+            this.checkCollision = function() {
+                // 检测与上方障碍物的碰撞
+                if (bird.x + bird.width/2 > this.x && 
+                    bird.x - bird.width/2 < this.x + this.width && 
+                    bird.y - bird.height/2 < this.topHeight) {
+                    gameOver();
+                }
+                
+                // 检测与下方障碍物的碰撞
+                if (bird.x + bird.width/2 > this.x && 
+                    bird.x - bird.width/2 < this.x + this.width && 
+                    bird.y + bird.height/2 > this.bottomY) {
+                    gameOver();
+                }
+            };
+        }
+        
+        // 皮肤数据
+        const skins = [
+            { id: 'default', name: '默认', price: 0, owned: true },
+            { id: 'ice', name: '寒冰', price: 20, owned: false },
+            { id: 'fire', name: '火焰', price: 30, owned: false },
+            { id: 'crystal', name: '水晶', price: 40, owned: false },
+            { id: 'forest', name: '森林', price: 25, owned: false },
+            { id: 'desert', name: '沙漠', price: 35, owned: false }
+        ];
+        
+        let currentSkin = 'default';
+        
+        // 生成障碍物
+        function generateObstacle() {
+            // 随机决定是否使用当前皮肤
+            const useSkin = Math.random() > 0.7 ? currentSkin : 'default';
+            obstacles.push(new Obstacle(useSkin));
+        }
+        
+        // 绘制背景
+        function drawBackground() {
+            if (isDayMode) {
+                // 白天背景
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, '#87CEEB');
+                gradient.addColorStop(1, '#E0F7FA');
+                ctx.fillStyle = gradient;
+            } else {
+                // 夜晚背景
+                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                gradient.addColorStop(0, '#0D1B2A');
+                gradient.addColorStop(1, '#1B263B');
+                ctx.fillStyle = gradient;
+            }
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制云朵或星星
+            if (isDayMode) {
+                // 绘制云朵
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                for (let i = 0; i < 3; i++) {
+                    const x = (frames * 0.5 + i * 200) % (canvas.width + 300) - 150;
+                    const y = 80 + i * 60;
+                    drawCloud(x, y, 40);
+                }
+            } else {
+                // 绘制星星
+                ctx.fillStyle = 'white';
+                for (let i = 0; i < 50; i++) {
+                    const x = (i * 37) % canvas.width;
+                    const y = (i * 19) % canvas.height;
+                    const size = Math.sin(frames * 0.05 + i) * 1.5 + 1.5;
+                    ctx.beginPath();
+                    ctx.arc(x, y, size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                
+                // 绘制月亮
+                ctx.fillStyle = '#F5F5F5';
+                ctx.beginPath();
+                ctx.arc(canvas.width - 80, 80, 30, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            
+            // 绘制地面
+            ctx.fillStyle = isDayMode ? '#8BC34A' : '#37474F';
+            ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+            
+            // 绘制草地纹理
+            ctx.fillStyle = isDayMode ? '#7CB342' : '#263238';
+            for (let i = 0; i < canvas.width; i += 20) {
+                ctx.fillRect(i, canvas.height - 40, 10, 5);
+            }
+        }
+        
+        // 绘制云朵
+        function drawCloud(x, y, size) {
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.arc(x + size * 0.8, y - size * 0.3, size * 0.8, 0, Math.PI * 2);
+            ctx.arc(x + size * 1.5, y, size * 0.9, 0, Math.PI * 2);
+            ctx.arc(x + size * 1.2, y + size * 0.3, size * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // 绘制游戏元素
+        function draw() {
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制背景
+            drawBackground();
+            
+            // 绘制障碍物
+            obstacles.forEach(obstacle => obstacle.draw());
+            
+            // 绘制小鸟
+            bird.draw();
+            
+            // 绘制分数
+            ctx.fillStyle = isDayMode ? '#000' : '#FFF';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillText(`分数: ${score}`, 20, 50);
+            
+            // 绘制金币
+            ctx.fillStyle = '#FFD700';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`🪙 ${coins}`, 20, 90);
+            
+            // 绘制当前皮肤
+            ctx.fillStyle = isDayMode ? '#000' : '#FFF';
+            ctx.font = 'bold 18px Arial';
+            const skinName = skins.find(s => s.id === currentSkin).name;
+            ctx.fillText(`皮肤: ${skinName}`, 20, 120);
+            
+            // 如果游戏暂停，显示暂停文字
+            if (gamePaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#FFF';
+                ctx.font = 'bold 48px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('游戏暂停', canvas.width / 2, canvas.height / 2 - 30);
+                
+                ctx.font = '24px Arial';
+                ctx.fillText('点击"继续游戏"按钮继续', canvas.width / 2, canvas.height / 2 + 30);
+            }
+        }
+        
+        // 更新游戏状态
+        function update() {
+            if (!gameRunning || gamePaused) return;
+            
+            frames++;
+            
+            // 更新小鸟
+            bird.update();
+            
+            // 每100帧生成一个新障碍物
+            if (frames % 100 === 0) {
+                generateObstacle();
+            }
+            
+            // 更新障碍物
+            obstacles.forEach((obstacle, index) => {
+                obstacle.update();
+                
+                // 移除已经移出屏幕的障碍物
+                if (obstacle.x + obstacle.width < 0) {
+                    obstacles.splice(index, 1);
+                }
+            });
+            
+            // 更新分数显示
+            document.getElementById('score').textContent = score;
+        }
+        
+        // 游戏循环
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 开始游戏
+        function startGame() {
+            if (gameRunning) return;
+            
+            gameRunning = true;
+            gamePaused = false;
+            score = 0;
+            obstacles = [];
+            bird.reset();
+            frames = 0;
+            
+            document.getElementById('startBtn').textContent = '重新开始';
+            document.getElementById('gameStatus').style.display = 'none';
+        }
+        
+        // 暂停/继续游戏
+        function togglePause() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            document.getElementById('pauseBtn').textContent = gamePaused ? '继续游戏' : '暂停游戏';
+        }
+        
+        // 游戏结束
+        function gameOver() {
+            gameRunning = false;
+            
+            // 显示游戏结束界面
+            document.getElementById('statusTitle').textContent = '游戏结束';
+            document.getElementById('statusMessage').innerHTML = `你的得分: <span id="finalScore">${score}</span>`;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('coinsCount').textContent = coins;
+            document.getElementById('gameStatus').style.display = 'block';
+        }
+        
+        // 切换昼夜模式
+        function toggleDayNight() {
+            isDayMode = !isDayMode;
+            
+            // 夜间模式增加难度（障碍物移动更快）
+            obstacles.forEach(obstacle => {
+                if (isDayMode) {
+                    obstacle.speed = Math.max(3, obstacle.speed - 0.5);
+                } else {
+                    obstacle.speed += 0.5;
+                }
+            });
+        }
+        
+        // 购买/选择皮肤
+        function selectSkin(skinId) {
+            const skin = skins.find(s => s.id === skinId);
+            
+            if (!skin.owned) {
+                if (coins >= skin.price) {
+                    coins -= skin.price;
+                    skin.owned = true;
+                    updateCoinsDisplay();
+                } else {
+                    alert('金币不足！');
+                    return;
+                }
+            }
+            
+            currentSkin = skinId;
+            updateSkinDisplay();
+        }
+        
+        // 更新皮肤显示
+        function updateSkinDisplay() {
+            const skinGrid = document.getElementById('skinGrid');
+            skinGrid.innerHTML = '';
+            
+            skins.forEach(skin => {
+                const skinItem = document.createElement('div');
+                skinItem.className = `skin-item ${skin.owned ? 'owned' : ''} ${skin.id === currentSkin ? 'selected' : ''}`;
+                skinItem.onclick = () => selectSkin(skin.id);
+                
+                // 创建皮肤预览
+                const preview = document.createElement('div');
+                preview.className = 'skin-preview';
+                
+                // 根据皮肤ID设置颜色
+                const skinColors = {
+                    'default': isDayMode ? '#2E7D32' : '#1B5E20',
+                    'ice': '#4FC3F7',
+                    'fire': '#FF5722',
+                    'crystal': '#BA68C8',
+                    'forest': '#388E3C',
+                    'desert': '#FF9800'
+                };
+                
+                preview.style.backgroundColor = skinColors[skin.id] || skinColors['default'];
+                
+                // 皮肤名称
+                const skinName = document.createElement('div');
+                skinName.className = 'skin-name';
+                skinName.textContent = skin.name;
+                
+                // 皮肤价格/已拥有
+                const skinPrice = document.createElement('div');
+                skinPrice.className = 'skin-price';
+                skinPrice.textContent = skin.owned ? (skin.id === currentSkin ? '使用中' : '已拥有') : `🪙 ${skin.price}`;
+                
+                skinItem.appendChild(preview);
+                skinItem.appendChild(skinName);
+                skinItem.appendChild(skinPrice);
+                
+                skinGrid.appendChild(skinItem);
+            });
+        }
+        
+        // 更新金币显示
+        function updateCoinsDisplay() {
+            document.getElementById('coinsCount').textContent = coins;
+        }
+        
+        // 初始化商店
+        function initShop() {
+            updateSkinDisplay();
+            updateCoinsDisplay();
+        }
+        
+        // 事件监听
+        function initEventListeners() {
+            // 开始游戏按钮
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            
+            // 暂停游戏按钮
+            document.getElementById('pauseBtn').addEventListener('click', togglePause);
+            
+            // 重新开始按钮
+            document.getElementById('restartBtn').addEventListener('click', startGame);
+            
+            // 昼夜切换
+            document.getElementById('dayNightToggle').addEventListener('change', toggleDayNight);
+            
+            // 键盘控制
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.key === ' ') {
+                    if (gameRunning && !gamePaused) {
+                        bird.flap();
+                    }
+                    e.preventDefault();
+                }
+                
+                // 按P键暂停/继续
+                if (e.code === 'KeyP') {
+                    togglePause();
+                }
+                
+                // 按Enter键开始/重新开始
+                if (e.code === 'Enter' && !gameRunning) {
+                    startGame();
+                }
+            });
+            
+            // 鼠标/触摸控制
+            canvas.addEventListener('click', () => {
+                if (gameRunning && !gamePaused) {
+                    bird.flap();
+                }
+            });
+            
+            canvas.addEventListener('touchstart', (e) => {
+                if (gameRunning && !gamePaused) {
+                    bird.flap();
+                }
+                e.preventDefault();
+            });
+        }
+        
+        // 初始化游戏
+        function init() {
+            initEventListeners();
+            initShop();
+            gameLoop();
+            
+            // 显示开始提示
+            document.getElementById('statusTitle').textContent = '像素鸟复刻版';
+            document.getElementById('statusMessage').innerHTML = '点击"开始游戏"按钮开始<br>按空格键或点击屏幕让小鸟飞行';
+            document.getElementById('coinsCount').textContent = coins;
+            document.getElementById('gameStatus').style.display = 'block';
+        }
+        
+        // 启动游戏
+        window.onload = init;
+    </script>
+</body>
+</html>

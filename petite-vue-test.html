@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
-<!-- <script type="text/javascript" src="js/petite-vue.iife.js"></script> -->
-<!-- <script type="text/javascript" src="js/petite-vue.iife.js" defer init></script> -->
+<script src="js/petite-vue.js"></script>
+<!-- <script type="text/javascript" src="js/petite-vue.js" defer init></script> -->
 <body>
 <div v-scope="{ count: 0 }">
   {{ count }}
@@ -53,8 +53,8 @@ PetiteVue.createApp().mount()
   My count is {{ count }}
   <button @click="inc">++</button>
 </template>
-<script type="module">
-import {createApp,reactive } from './js/petite-vue.es.js?module'
+<script>
+const { createApp, reactive } = PetiteVue
 function Counter(props) {
     return {
       $template: '#counter-template',

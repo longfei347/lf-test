@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    body {
+      :is(.div, section) {
+        border: 1px solid #000;
+      }
+    }
+
+    .div > div {
+      width: 100px;
+      transition: all 0.5s;
+    }
+    .div > div:hover {
+      margin-left: 100px;
+    }
+    table {
+      border-collapse: collapse;
+      border: 1px solid #000;
+      transform: translate(10px, 50px);
+      transition: all 0.5s;
+    }
+    table:hover {
+      transform: translate(100px, 250px) rotate(180deg);
+    }
+    .triangle-right {
+      width: 0;
+      height: 0;
+      border-left: 100px solid #f00;
+      border-top: 50px solid transparent;
+      border-bottom: 50px solid transparent;
+      transition: all 0.5s;
+    }
+    .triangle-up {
+      width: 0;
+      height: 0;
+      border-left: 50px solid transparent;
+      border-right: 50px solid transparent;
+      border-bottom: 100px solid #000;
+      transition: all 0.5s;
+    }
+    .triangle-up:hover {
+      transform: rotate(180deg);
+      border-bottom: 0;
+    }
+    .triangle2 {
+      width: 0;
+      height: 0;
+      border: 10px solid red;
+      border-top-color: transparent;
+      border-left-color: transparent;
+      border-right-color: transparent;
+    }
+    /* 清浮,1,clear 2,父级设置高度, 3,父级设置inline-block, margin:0 auto无效;4,父级overflow:hidden; 5,万能::after */
+    .clear {
+      clear: both;
+      height: 0;
+      overflow: hidden;
+    }
+  </style>
+  <body>
+    <form action="">
+      <input type="file" name="import-button" id="import-button" />
+      <div class="triangle2"></div>
+      <button type="button" for="import-button">trigger</button>
+      <div class="triangle-up"></div>
+      <div class="triangle-right"></div>
+      <div class="div">
+        long
+        <div>
+          <p><span>longfei</span></p>
+        </div>
+      </div>
+      <section>fei</section>
+      <table>
+        <tr>
+          <td><div>111</div></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td><div style="height: 80px">222</div></td>
+          <td><div>333</div></td>
+        </tr>
+      </table>
+    </form>
+  </body>
+  <script src="js/lodash.js"></script>
+  <script src="js/jquery-3.7.1.js"></script>
+  <script>
+    let aa = { a: 2, b: 33, c: '123' }
+    // 生成随机rgb颜色
+    function randomRgbColor() {
+      return `rgb(${Math.floor(Math.random() * 256)},${Math.floor(Math.random() * 256)},${Math.floor(Math.random() * 256)})`
+    }
+    // 生成随机uuid
+    function uuid() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (Math.random() * 16) | 0,
+          v = c == 'x' ? r : (r & 0x3) | 0x8
+        return v.toString(16)
+      })
+    }
+    async function getRandom() {
+      return await 3
+    }
+
+    document.getElementById('import-button').addEventListener('change', evt => {
+      // const fileInput = document.getElementById('excel-file-input')
+      // const file = fileInput.files[0]
+      const file = evt.target.files[0]
+
+      if (file) {
+        const reader = new FileReader()
+        let processData = rows => {
+          rows.shift()
+          // 通常第一行是标题行
+          const headers = [
+            'id',
+            'roomNum',
+            'roomName',
+            'cameraName',
+            'nvrIp',
+            'cameraIp',
+            'cameraMac',
+            'snNum',
+            'manufacturer',
+            'activatePwd',
+            'cameraType',
+            'devVersion',
+            'channelType',
+            'harmonyAuth',
+            'nvrUrl',
+            'isHarmony',
+            'gbCode',
+            'gbPwd',
+            'stationCode',
+            'stationIp',
+            'stationPort',
+            'stationAuthType',
+            'stationHeartbeat',
+            'stationProtocolVersion',
+            'stationSipTransType',
+            'stationRegisterRsTime',
+            'stationEnable',
+            'harmonyPlatformIp',
+            'harmonyPlatformPort',
+            'harmonyPlatformUsername',
+            'harmonyPlatformPwd',
+            'state',
+            'createTime',
+            'createBy',
+            'updateBy',
+            'updateTime',
+            'cameraUsername',
+            'cameraPwd',
+            'gatewayDevIp',
+            'gatewayDevPort'
+          ]
+
+          // 遍历剩余行，使用headers作为键
+          rows = rows.map(row => {
+            const dataObject = headers.reduce((obj, header, index) => {
+              obj[header] = row[index]
+              return obj
+            }, {})
+            console.log(dataObject)
+            // row = dataObject
+            return dataObject
+          })
+          // rows.map((itm, i) => ({ [headers[i]]: itm }))
+          console.log('🚀 ~ processData ~ rows:', rows)
+        }
+
+        reader.onload = e => {
+          /* const data = e.target.result
+          // 解析Excel文件
+          const workbook = XLSX.read(data, { type: 'binary' })
+          const firstSheetName = workbook.SheetNames[0]
+          const worksheet = workbook.Sheets[firstSheetName]
+
+          // 转换为JSON
+          const json = XLSX.utils.sheet_to_json(worksheet)
+
+          // 处理json数据，然后发送到服务器
+          sendDataToServer(json) */
+          // 读取文件内容并分割成行
+          let csvData = e.target.result
+          if (csvData.endsWith('\n')) {
+            csvData = csvData.slice(0, -1)
+          }
+          let rows = csvData.split('\n').map(row => row.split(','))
+
+          // 处理CSV数据
+          processData(rows)
+        }
+
+        reader.readAsText(file)
+        // reader.readAsBinaryString(file)
+      }
+    })
+  </script>
+</html>

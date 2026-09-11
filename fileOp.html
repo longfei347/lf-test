@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <script src="js/vue.global.js"></script>
+  </head>
+  <style>
+    @keyframes throttle {
+      from {
+        color: red;
+        pointer-events: none;
+      }
+      to {
+        color: green;
+        pointer-events: all;
+      }
+    }
+  </style>
+  <body>
+    <div id="app">
+      <div>
+        <p><button type="primary" @click="editFile">编辑文件</button> <button type="primary" @click="saveFile">保存文件</button></p>
+        <textarea type="textarea" :rows="20" cols="150" placeholder="请输入内容" v-model="textarea"></textarea>
+      </div>
+    </div>
+    <!-- <template id="longf"> -->
+    <!-- </template> -->
+  </body>
+  <script>
+    let a3 = Vue.createApp({
+      // template: '#longf',
+      data() {
+        return {
+          textarea: ''
+        }
+      },
+      methods: {
+        editFile: async function () {
+          // 选择文件
+          let [fileHandle] = await window.showOpenFilePicker() // 复显文件内容
+          fileHandle.getFile().then(blob => {
+            blob.text().then(val => {
+              this.textarea = val
+            })
+          })
+        },
+        saveFile: async function () {
+          // 新建一个文件
+          const fileHandle = await window.showSaveFilePicker({
+            types: [
+              {
+                description: 'hello',
+                accept: {
+                  'text/plain': ['.txt'] // 对于一些非常用的后缀，均使用这种方式进行定义 // 参考：https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Common_types // 'application/octet-stream': ['.a','.b']
+                }
+              }
+            ]
+          }) // 在文件内写入内容，写入内容用的是Stream Api，流式写入
+          const writable = await fileHandle.createWritable()
+          await writable.write(this.textarea)
+          await writable.close()
+        }
+      }
+    }).mount('#app')
+  </script>
+</html>

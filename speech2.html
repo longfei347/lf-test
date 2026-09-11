@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Speech Grammar Example</title>
+  </head>
+  <style>
+    ::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+    }
+    .swiper {
+      display: flex;
+      overflow: auto;
+      scroll-snap-type: x mandatory;
+      position: relative;
+    }
+    .swiper-item {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    .card {
+      width: 300px;
+      height: 150px;
+      border-radius: 12px;
+      background-color: #9747ff;
+    }
+    .pagination {
+      position: absolute;
+      display: inline-flex;
+      justify-content: center;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      gap: 4px;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.36);
+      transition: 0.3s;
+    }
+    .pagination::before {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 3px;
+      background-color: #f24822;
+      left: 0;
+    }
+    .pagination::after {
+      /**/
+      animation: move 3s linear forwards;
+    }
+    @keyframes move {
+      to {
+        left: 100%;
+        transform: translateX(-100%);
+      }
+    }
+  </style>
+  <body>
+    <button id="startButton">Start Speech Recognition</button>
+    <div id="output"></div>
+    <div class="swiper">
+      <div class="swiper-item">
+        <div class="card">1</div>
+      </div>
+      <div class="swiper-item">
+        <div class="card">2</div>
+      </div>
+      <div class="swiper-item">
+        <div class="card">3</div>
+      </div>
+      <div class="pagination">
+        <i class="dot"></i>
+        <i class="dot"></i>
+        <i class="dot"></i>
+      </div>
+    </div>
+    <script>
+      // 确保浏览器支持 SpeechRecognition
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+
+      if (!SpeechRecognition) {
+        console.error('SpeechRecognition not supported')
+      } else {
+        // 创建 SpeechRecognition 实例
+        const recognition = new SpeechRecognition()
+
+        // 定义语法规则
+        const grammar = '#JSGF V1.0; grammar colors; public <color> = red | green | blue | yellow ;'
+
+        // 创建 webkitSpeechGrammarList 实例
+        const speechGrammarList = new webkitSpeechGrammarList()
+        speechGrammarList.addFromString(grammar, 1) // 1 是语法的优先级
+
+        // 将语法列表应用到 SpeechRecognition 实例
+        recognition.grammars = speechGrammarList
+
+        // 配置识别选项
+        recognition.lang = 'en-US' // 设置语言
+        recognition.interimResults = false // 只返回最终结果
+        recognition.maxAlternatives = 1 // 只返回一个替代结果
+
+        // 开始识别
+        // recognition.start()
+
+        recognition.onresult = event => {
+          const result = event.results[0][0].transcript
+          console.log('识别结果:', result)
+        }
+
+        recognition.onerror = event => {
+          console.error('识别错误:', event.error)
+        }
+      }
+    </script>
+  </body>
+</html>

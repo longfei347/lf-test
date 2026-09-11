@@ -51,7 +51,7 @@
     </div>
   </body>
   <script src="js/FileSaver.min.js"></script>
-  <script src="song.js"></script>
+  <script src="js/song.js"></script>
   <script>
     let vm = Vue.createApp({
       data() {
@@ -60,39 +60,39 @@
           title: '',
           content: '',
           list: list
-        };
+        }
       },
       methods: {
         add() {
-          this.edit = false;
-          this.showAdd = !this.showAdd;
-          this.title = '';
-          this.content = '';
+          this.edit = false
+          this.showAdd = !this.showAdd
+          this.title = ''
+          this.content = ''
         },
         modify(index) {
-          this.edit = index;
-          this.title = this.list[index].name;
-          this.content = this.list[index].content;
-          this.showAdd = true;
+          this.edit = index
+          this.title = this.list[index].name
+          this.content = this.list[index].content
+          this.showAdd = true
         },
         save() {
           if (this.edit === false) {
             this.list.push({
               name: this.title,
               content: this.content
-            });
+            })
           } else {
             this.list[this.edit] = {
               name: this.title,
               content: this.content
-            };
+            }
           }
         },
         exports() {
-          let blob = new Blob(['let list=' + JSON.stringify(this.list)], { type: 'text/plain;charset=utf-8' });
-          saveAs(blob, 'song.js');
+          let blob = new Blob(['let list=' + JSON.stringify(this.list)], { type: 'text/plain;charset=utf-8' })
+          saveAs(blob, 'song.js')
         }
       }
-    }).mount('.main');
+    }).mount('.main')
   </script>
 </html>

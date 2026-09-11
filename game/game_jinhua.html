@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>炸金花游戏</title>
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f0f0f0;
+        font-size: 18px;
+      }
+
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px;
+        text-align: center;
+        background-color: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      }
+
+      button {
+        background-color: #4caf50;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 10px 2px;
+        cursor: pointer;
+      }
+
+      #cards {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        flex-direction: column;
+      }
+      .item {
+        display: flex;
+        justify-content: center;
+      }
+      .card {
+        width: 100px;
+        height: 150px;
+        background-color: #f0f0f0;
+        border: 1px solid #ccc;
+        margin: 5px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>炸金花游戏</h1>
+      <button id="start">开始游戏</button>
+      <div id="cards"></div>
+    </div>
+    <!-- <script src="scripts.js"></script> -->
+  </body>
+  <script>
+    const cards = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
+    const suits = ['♠', '♥', '♦', '♣']
+    const rankValues = {
+      2: 2,
+      3: 3,
+      4: 4,
+      5: 5,
+      6: 6,
+      7: 7,
+      8: 8,
+      9: 9,
+      10: 10,
+      J: 11,
+      Q: 12,
+      K: 13,
+      A: 14
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[array[i], array[j]] = [array[j], array[i]]
+      }
+    }
+
+    function generateCards() {
+      let result = []
+      //能使用多副扑克默认1副
+      // for (let i = 0; i < 3; i++) {
+      for (const suit of suits) {
+        for (const card of cards) {
+          result.push({ suit, card })
+        }
+      }
+      // }
+      return result
+    }
+
+    function drawCard(playerCards, index) {
+      // const cardIndex = Math.floor(Math.random() * playerCards.length)
+      return playerCards.slice(index, index + 3).sort((a, b) => rankValues[a.card] - rankValues[b.card])
+    }
+
+    const cardsContainer = document.getElementById('cards')
+    function displayCards(playerCards, trun) {
+      // cardsContainer.innerHTML = ''
+      // playerCards.forEach((card, index) => {
+      const cardElement = document.createElement('div')
+      cardElement.className = 'item'
+      cardElement.insertAdjacentHTML('beforeend', `<div>${trun}</div>`)
+      playerCards.forEach(itm => {
+        const card = document.createElement('div')
+        card.className = 'card'
+        card.textContent = `${itm.suit}${itm.card}`
+        cardElement.appendChild(card)
+      })
+      cardsContainer.appendChild(cardElement)
+      // })
+    }
+
+    document.getElementById('start').addEventListener('click', () => {
+      const playerCards = generateCards()
+      shuffle(playerCards)
+      console.log('🚀 ~ document.getElementById ~ playerCards:', playerCards)
+      // const cardIndex = Math.floor(Math.random() * (playerCards.length-9))
+      const myCards = drawCard(playerCards, 0),
+        op1Cards = drawCard(playerCards, 3),
+        op2Cards = drawCard(playerCards, 6)
+      console.log(myCards, op1Cards, op2Cards) // 输出各自的牌，实际游戏中应隐藏对手的牌
+      cardsContainer.innerHTML = ''
+      displayCards(myCards, '你的牌') // 只显示自己的牌，实际游戏中应显示所有玩家的牌
+      displayCards(op1Cards, '选手1')
+      displayCards(op2Cards, '选手2')
+    })
+    function getHandRank(cards) {
+      const ranks = cards.map(card => card.getRankValue())
+      const suits = cards.map(card => card.suit)
+
+      // 检查三条
+      if (isThreeOfAKind(ranks)) {
+        return { rank: 'Three of a Kind', value: ranks[0] }
+      }
+      // 检查同花顺
+      if (isStraight(ranks)) {
+        return { rank: 'Straight Flush', value: ranks, suit: suits[0] === suits[1] && suits[1] === suits[2] }
+      }
+
+      // 检查同花
+      if (isFlush(suits)) {
+        return { rank: 'Flush', value: ranks }
+      }
+
+      // 检查葫芦
+      if (isFullHouse(ranks)) {
+        return { rank: 'Full House', value: [ranks[0], ranks[2]], secondValue: ranks[1] }
+      }
+
+      // 检查一对
+      if (isOnePair(ranks)) {
+        return { rank: 'One Pair', value: ranks[0] }
+      }
+
+      // 默认为高牌
+      return { rank: 'High Card', value: Math.max(...ranks) }
+    }
+
+    // 以下是一些辅助函数，用于检查牌型的函数
+    // ...
+
+    function compareHands(hand1, hand2) {
+      const rank1 = getHandRank(hand1)
+      const rank2 = getHandRank(hand2)
+
+      // 比较牌型名称
+      if (rank1.rank > rank2.rank) {
+        return '手牌1 赢'
+      } else if (rank1.rank < rank2.rank) {
+        return '手牌2 赢'
+      } else {
+        // 牌型相同，比较最大值
+        if (rank1.value[0] > rank2.value[0]) {
+          return '手牌1 赢'
+        } else if (rank1.value[0] < rank2.value[0]) {
+          return '手牌2 赢'
+        } else {
+          // 还需要比较第二大的值
+          if (rank1.rank === 'Two Pairs' || rank1.rank === 'Full House') {
+            return rank1.secondValue > rank2.secondValue ? '手牌1 赢' : '手牌2 赢'
+          }
+          // 对于顺子和同花顺，比较最小的牌
+          return rank1.value[2] > rank2.value[2] ? '手牌1 赢' : '手牌2 赢'
+        }
+      }
+    }
+  </script>
+</html>

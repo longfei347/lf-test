@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地笔记</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --panel:#ffffff;
+    --text:#1c1d21;
+    --muted:#8b8f98;
+    --line:#e6e8ec;
+    --brand:#3b6ef5;
+    --brand-soft:#eef3ff;
+    --danger:#e5484d;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(20,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#15161a; --panel:#1e2025; --text:#e8eaed; --muted:#8b8f98;
+      --line:#2c2f36; --brand:#5b8cff; --brand-soft:#1c2438; --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:20px;margin:0;letter-spacing:.5px}
+  .count{color:var(--muted);font-size:12px}
+  .spacer{flex:1}
+
+  .btn{
+    appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--text);
+    padding:7px 13px;border-radius:9px;font-size:13px;cursor:pointer;white-space:nowrap;
+    transition:background .15s,border-color .15s,transform .05s;
+  }
+  .btn:hover{border-color:#c9ccd3;background:var(--brand-soft)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{filter:brightness(1.07);background:var(--brand)}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn.danger{color:var(--danger);border-color:transparent;background:transparent}
+  .btn.danger:hover{background:rgba(229,72,77,.09);border-color:transparent}
+
+  .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .search{
+    flex:1;min-width:200px;display:flex;align-items:center;gap:8px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px
+  }
+  .search:focus-within{border-color:var(--brand)}
+  .search input{
+    flex:1;border:0;outline:0;background:transparent;color:var(--text);
+    padding:9px 0;font-size:13px
+  }
+  .search svg{width:15px;height:15px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+
+  .layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr} }
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .panel-head h2{font-size:13px;margin:0;font-weight:600;color:var(--muted);letter-spacing:.5px}
+
+  /* 列表 */
+  #list{max-height:66vh;overflow:auto}
+  .item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .item:last-child{border-bottom:0}
+  .item:hover{background:var(--brand-soft)}
+  .item.active{background:var(--brand-soft);box-shadow:inset 3px 0 0 var(--brand)}
+  .item .t{font-weight:600;margin-bottom:3px;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .item .p{color:var(--muted);font-size:12.5px;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .item .d{color:var(--muted);font-size:11.5px;margin-top:5px}
+  mark{background:#ffe9a8;color:inherit;border-radius:3px;padding:0 1px}
+
+  .empty{padding:44px 20px;text-align:center;color:var(--muted)}
+  .empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+
+  /* 编辑器 */
+  .editor{display:flex;flex-direction:column}
+  #title{
+    border:0;outline:0;background:transparent;color:var(--text);
+    font-size:16px;font-weight:600;padding:13px 14px;border-bottom:1px solid var(--line);width:100%
+  }
+  #body{
+    border:0;outline:0;background:transparent;color:var(--text);resize:vertical;
+    min-height:320px;padding:14px;font-size:14px;line-height:1.75;width:100%;font-family:inherit;
+    white-space:pre-wrap;
+  }
+  .editor-foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .saved{color:var(--muted);font-size:12px}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;
+    background:#20222a;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;
+    pointer-events:none;transition:all .22s;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.25)
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hint{color:var(--muted);font-size:12px;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>本地笔记</h1>
+    <span class="count" id="count"></span>
+    <div class="spacer"></div>
+    <button class="btn primary" id="new">＋ 新建</button>
+    <button class="btn" id="export">导出 JSON</button>
+    <button class="btn" id="importBtn">导入</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </header>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="搜索标题或内容…" autocomplete="off">
+    </label>
+    <button class="btn ghost" id="sortBtn" title="切换排序">最新在前 ↓</button>
+  </div>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>笔记列表</h2></div>
+      <div id="list"></div>
+    </section>
+
+    <section class="panel editor">
+      <div class="panel-head">
+        <h2>编辑</h2>
+        <div class="spacer"></div>
+        <span class="saved" id="savedTip"></span>
+        <button class="btn danger" id="del">删除</button>
+      </div>
+      <input id="title" placeholder="标题" maxlength="200">
+      <textarea id="body" placeholder="在这里写点什么…支持 Ctrl+S 保存、Ctrl+Enter 新建"></textarea>
+      <div class="editor-foot">
+        <button class="btn primary" id="save">保存</button>
+        <button class="btn" id="copy">复制内容</button>
+        <div class="spacer"></div>
+        <span class="saved" id="meta"></span>
+      </div>
+    </section>
+  </div>
+
+  <p class="hint">所有笔记保存在此浏览器的 localStorage，不会上传服务器。换电脑或清缓存前请先「导出 JSON」备份。</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "localnotes.v1";
+  var SKEY = "localnotes.prefs";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var list=$("list"), q=$("q"), title=$("title"), body=$("body"),
+      count=$("count"), meta=$("meta"), savedTip=$("savedTip"),
+      sortBtn=$("sortBtn"), toast=$("toast");
+
+  var notes = load();
+  var currentId = null;
+  var prefs = loadPrefs();
+  var dirty = false;
+
+  /* ---------- 存储 ---------- */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function(n){ return n && n.id; }) : [];
+    }catch(e){
+      alert("本地数据读取失败，可能已被损坏或清空。\n" + e.message);
+      return [];
+    }
+  }
+  function persist(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify(notes));
+    }catch(e){
+      alert("保存失败：浏览器存储空间不足或被隐私模式限制。\n" + e.message);
+    }
+  }
+  function loadPrefs(){
+    try{ return JSON.parse(localStorage.getItem(SKEY) || "{}") || {}; }catch(e){ return {}; }
+  }
+  function persistPrefs(){
+    try{ localStorage.setItem(SKEY, JSON.stringify(prefs)); }catch(e){}
+  }
+
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  /* ---------- 工具 ---------- */
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;");
+  }
+  function fmt(ts){
+    var d = new Date(ts);
+    var p = function(n){ return n<10 ? "0"+n : ""+n; };
+    var today = new Date();
+    var same = d.getFullYear()===today.getFullYear() && d.getMonth()===today.getMonth() && d.getDate()===today.getDate();
+    var hm = p(d.getHours())+":"+p(d.getMinutes());
+    return same ? ("今天 " + hm) : (d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+hm);
+  }
+  function highlight(text, kw){
+    var safe = esc(text);
+    if(!kw) return safe;
+    var k = esc(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    try{ return safe.replace(new RegExp("("+k+")","gi"), "<mark>$1</mark>"); }
+    catch(e){ return safe; }
+  }
+  function tip(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(tip._t);
+    tip._t = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+  function visible(){
+    var kw = q.value.trim().toLowerCase();
+    var arr = notes.slice();
+    if(kw){
+      arr = arr.filter(function(n){
+        return (n.title||"").toLowerCase().indexOf(kw) > -1 ||
+               (n.body||"").toLowerCase().indexOf(kw) > -1;
+      });
+    }
+    arr.sort(function(a,b){
+      return prefs.newestFirst ? (b.updated - a.updated) : (a.updated - b.updated);
+    });
+    return arr;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderList(){
+    var kw = q.value.trim();
+    var arr = visible();
+
+    if(!arr.length){
+      list.innerHTML = '<div class="empty"><strong>' +
+        (notes.length ? "没有匹配的笔记" : "还没有笔记") +
+        '</strong>' + (notes.length ? "换个关键词试试" : "点右上角「＋ 新建」开始记录") + '</div>';
+    }else{
+      list.innerHTML = arr.map(function(n){
+        var preview = (n.body||"").replace(/\s+/g," ").trim();
+        return '<div class="item'+(n.id===currentId?" active":"")+'" data-id="'+esc(n.id)+'">'
+          + '<div class="t">'+ (highlight(n.title || "无标题", kw) || "无标题") +'</div>'
+          + (preview ? '<div class="p">'+ highlight(preview, kw) +'</div>' : '')
+          + '<div class="d">'+ fmt(n.updated) + (n.created!==n.updated ? " · 编辑过" : "") +'</div>'
+          + '</div>';
+      }).join("");
+    }
+
+    count.textContent = notes.length ? (notes.length + " 条") : "";
+    sortBtn.textContent = prefs.newestFirst ? "最新在前 ↓" : "最早在前 ↑";
+
+    var n = byId(currentId);
+    if(!n){
+      title.value = ""; body.value = ""; meta.textContent = ""; savedTip.textContent = "";
+      $("del").disabled = true; $("copy").disabled = true;
+      $("del").style.opacity = .4; $("copy").style.opacity = .4;
+    }else{
+      $("del").disabled = false; $("copy").disabled = false;
+      $("del").style.opacity = 1; $("copy").style.opacity = 1;
+      meta.textContent = "创建于 " + fmt(n.created) + " · " + (n.body||"").length + " 字";
+    }
+  }
+
+  function byId(id){
+    for(var i=0;i<notes.length;i++){ if(notes[i].id===id) return notes[i]; }
+    return null;
+  }
+
+  function selectNote(id){
+    if(dirty && currentId && id !== currentId) commit();
+    currentId = id;
+    var n = byId(id);
+    title.value = n ? (n.title||"") : "";
+    body.value  = n ? (n.body||"")  : "";
+    dirty = false;
+    savedTip.textContent = "";
+    renderList();
+    if(n) body.focus();
+    if(window.innerWidth <= 820 && n) $("body").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  /* ---------- 增删改 ---------- */
+  function createNote(){
+    if(dirty && currentId) commit();
+    var now = Date.now();
+    var n = { id: uid(), title: "", body: "", created: now, updated: now };
+    notes.unshift(n);
+    persist();
+    currentId = n.id;
+    dirty = false;
+    title.value = ""; body.value = "";
+    savedTip.textContent = "";
+    q.value = "";
+    renderList();
+    title.focus();
+    tip("已新建");
+  }
+
+  function commit(){
+    var n = byId(currentId);
+    if(!n) return;
+    var t = title.value.trim(), b = body.value;
+    if(n.title === t && n.body === b){ dirty = false; return; }
+    n.title = t; n.body = b; n.updated = Date.now();
+    persist();
+    dirty = false;
+    savedTip.textContent = "已保存 · " + fmt(n.updated);
+    renderList();
+  }
+
+  function deleteNote(){
+    var n = byId(currentId);
+    if(!n) return;
+    if(!confirm("确定删除「" + (n.title || "无标题") + "」吗？此操作不可撤销。")) return;
+    notes = notes.filter(function(x){ return x.id !== n.id; });
+    persist();
+    var next = visible()[0];
+    if(!next && q.value){
+      q.value = "";
+      renderList();
+      next = visible()[0];
+    }
+    currentId = next ? next.id : null;
+    dirty = false;
+    var nx = byId(currentId);
+    title.value = nx ? (nx.title||"") : "";
+    body.value  = nx ? (nx.body||"")  : "";
+    savedTip.textContent = "";
+    renderList();
+    tip("已删除");
+  }
+
+  /* ---------- 导出 / 导入 ---------- */
+  function doExport(){
+    if(dirty) commit();
+    if(!notes.length){ tip("没有可导出的笔记"); return; }
+    var payload = {
+      app: "localnotes",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      count: notes.length,
+      notes: notes
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    var d = new Date(), p = function(n){ return n<10?"0"+n:""+n; };
+    var fname = "笔记备份-" + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate())
+              + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = fname;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    tip("已导出 " + notes.length + " 条 · " + fname);
+  }
+
+  function doImport(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var data;
+      try{ data = JSON.parse(reader.result); }
+      catch(e){ alert("导入失败：不是合法的 JSON 文件。\n" + e.message); return; }
+
+      var incoming;
+      if(Array.isArray(data)) incoming = data;
+      else if(data && Array.isArray(data.notes)) incoming = data.notes;
+      else { alert("导入失败：文件里找不到 notes 数组。"); return; }
+
+      incoming = incoming.filter(function(n){ return n && typeof n === "object"; })
+        .map(function(n){
+          return {
+            id: String(n.id || uid()),
+            title: typeof n.title === "string" ? n.title : "",
+            body: typeof n.body === "string" ? n.body : (typeof n.content === "string" ? n.content : ""),
+            created: Number(n.created) || Date.now(),
+            updated: Number(n.updated) || Number(n.created) || Date.now()
+          };
+        });
+
+      if(!incoming.length){ alert("没有解析到可导入的笔记。"); return; }
+
+      var existing = {};
+      notes.forEach(function(n){ existing[n.id] = true; });
+      var merged = 0, added = 0;
+      incoming.forEach(function(n){
+        if(existing[n.id]){
+          var cur = byId(n.id);
+          if(cur && n.updated > cur.updated){
+            cur.title = n.title; cur.body = n.body; cur.updated = n.updated; cur.created = n.created;
+            merged++;
+          }
+        }else{
+          notes.push(n); added++;
+        }
+      });
+      persist();
+      q.value = "";
+      renderList();
+      tip("导入完成：新增 " + added + " 条" + (merged ? "，更新 " + merged + " 条" : ""));
+    };
+    reader.onerror = function(){ alert("读取文件失败。"); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  /* ---------- 事件 ---------- */
+  list.addEventListener("click", function(e){
+    var el = e.target.closest(".item");
+    if(el) selectNote(el.getAttribute("data-id"));
+  });
+
+  function onEdit(){ dirty = true; savedTip.textContent = "未保存…"; }
+  title.addEventListener("input", onEdit);
+  body.addEventListener("input", onEdit);
+
+  $("new").addEventListener("click", createNote);
+  $("save").addEventListener("click", function(){ commit(); tip("已保存"); });
+  $("del").addEventListener("click", deleteNote);
+  $("export").addEventListener("click", doExport);
+  $("importBtn").addEventListener("click", function(){ $("file").click(); });
+  $("file").addEventListener("change", function(e){
+    var f = e.target.files && e.target.files[0];
+    if(f) doImport(f);
+    e.target.value = "";
+  });
+  $("copy").addEventListener("click", function(){
+    var n = byId(currentId);
+    if(!n) return;
+    var text = (n.title ? n.title + "\n\n" : "") + (n.body || "");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ tip("已复制到剪贴板"); },
+        function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); tip("已复制到剪贴板"); }
+    catch(e){ tip("复制失败，请手动选择"); }
+    document.body.removeChild(ta);
+  }
+
+  $("q").addEventListener("input", renderList);
+  sortBtn.addEventListener("click", function(){
+    prefs.newestFirst = !prefs.newestFirst;
+    persistPrefs(); renderList();
+  });
+
+  document.addEventListener("keydown", function(e){
+    var meta = e.ctrlKey || e.metaKey;
+    if(meta && e.key.toLowerCase() === "s"){ e.preventDefault(); if(currentId){ commit(); tip("已保存"); } }
+    else if(meta && e.key === "Enter"){ e.preventDefault(); createNote(); }
+    else if(meta && e.key.toLowerCase() === "k"){ e.preventDefault(); q.focus(); q.select(); }
+  });
+
+  window.addEventListener("beforeunload", function(e){
+    if(dirty){ commit(); }
+  });
+
+  // 多标签页同步：另一个窗口改了数据时刷新
+  window.addEventListener("storage", function(e){
+    if(e.key === KEY){ notes = load(); renderList(); tip("已同步其他标签页的改动"); }
+  });
+
+  /* ---------- 启动 ---------- */
+  if(typeof prefs.newestFirst !== "boolean") prefs.newestFirst = true;
+  var first = visible()[0];
+  currentId = first ? first.id : null;
+  if(first){ title.value = first.title||""; body.value = first.body||""; }
+  renderList();
+})();
+</script>
+</body>
+</html>

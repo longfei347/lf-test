@@ -318,9 +318,14 @@
     var file = document.getElementById("file").files[0],
       reader = new FileReader();
     reader.readAsText(file);
+    // reader.readAsArrayBuffer(file);
     reader.onload = function (e) {
       var result = document.getElementById("result");
-      result.innerHTML = this.result;
+      // 确保指定正确的编码格式，例如 'utf-8' 或 'gbk'
+      const text = new TextDecoder('utf-8').decode(new Uint8Array(this.result));
+      console.log("🚀 ~ readAsText ~ result:", text)
+      result.textContent =  this.result;
+      // result.textContent  = text;
     }
   }
   var oUl = document.getElementById('ul1');

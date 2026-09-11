@@ -1,83 +1,115 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title></title>
-    <style>
-      #div2 {
-        width: 150px;
-        height: 150px;
-        position: absolute;
-        background: #cccccc;
-      }
-      .box {
-        border: 1px dashed black;
-        position: absolute;
-      }
-    </style>
-    <script>
-      window.onload = function () {
-        var div2 = document.getElementById('div2');
-        var x = 0;
-        var y = 0;
-
-        document.onmousedown = function (ev) {
-          //获取具有兼容性的事件
-          var oEvent = ev || event;
-
-          //x、y分别代表，鼠标与div之间的横坐标和纵坐标
-          x = oEvent.clientX - div2.offsetLeft;
-          y = oEvent.clientY - div2.offsetTop;
-
-          //创建一个div元素
-          var box = document.createElement('div');
-          //将创建好的样式赋给box
-          box.className = 'box';
-          //将div的长宽赋给box
-          box.style.width = div2.offsetWidth - 2 + 'px';
-          box.style.height = div2.offsetHeight - 2 + 'px';
-          //按下鼠标，将div当前的位置赋给box,防止每次点击时，虚线框都会在左上角闪一下
-          box.style.left = div2.offsetLeft + 'px';
-          box.style.top = div2.offsetTop + 'px';
-          //将box插入到页面
-          document.body.appendChild(box);
-
-          //mouseMove函数
-          document.onmousemove = function (ev) {
-            var oEvent = ev || event;
-
-            //m、n分别代表div的横、纵坐标
-            var m = oEvent.clientX - x;
-            var n = oEvent.clientY - y;
-
-            //设置div的坐标
-            box.style.left = m + 'px';
-            box.style.top = n + 'px';
-          };
-
-          //mouseUp函数
-          document.onmouseup = function (ev) {
-            var oEvent = ev || event;
-
-            //释放move事件，如果不释放，放开鼠标后，div仍然会跟随鼠标移动
-            document.onmousemove = null;
-            document.onmouseup = null;
-
-            //放开鼠标后，将虚线框的位置赋给div2
-            div2.style.left = box.offsetLeft + 'px';
-            div2.style.top = box.offsetTop + 'px';
-
-            //并且移出虚线框
-            document.body.removeChild(box);
-          };
-
-          return false;
-        };
-      };
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生成PPT</title>
   </head>
-
-  <body>
-    <div id="div2"></div>
-  </body>
+  <body></body>
 </html>
+<script src="https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<script>
+  // 创建PPT实例
+  /* const pptx = new PptxGenJS()
+
+  // 添加幻灯片
+  let slide = pptx.addSlide()
+  slide.addText('Hello World!', {
+    x: 1,
+    y: 1,
+    w: 8,
+    h: 1,
+    fontSize: 32,
+    color: '363636'
+  })
+
+  // 添加图表
+  slide.addChart(pptx.charts.BAR, [{ name: 'Q1', labels: ['A', 'B', 'C'], values: [10, 15, 8] }], { x: 1, y: 2, w: 6, h: 4 })
+
+  // 下载文件
+  pptx.writeFile({ fileName: 'MyPresentation.pptx' }) */
+  //eg.2
+  /* class PPTGenerator {
+    constructor() {
+      this.pptx = new PptxGenJS()
+      this.pptx.defineLayout({ name: '自定义', width: 13.3, height: 7.5 })
+    }
+
+    addTitleSlide(title, subtitle) {
+      const slide = this.pptx.addSlide()
+      slide.addText(title, { x: 1, y: 1, fontSize: 48, bold: true })
+      slide.addText(subtitle, { x: 1, y: 2, fontSize: 24 })
+      return this
+    }
+
+    addDataSlide(data) {
+      const slide = this.pptx.addSlide()
+      slide.addChart(this.pptx.charts.BAR, data, {
+        x: 0.5,
+        y: 0.5,
+        w: 8,
+        h: 4
+      })
+      return this
+    }
+
+    async save(filename) {
+      return await this.pptx.writeFile({ fileName: filename })
+    }
+  }
+
+  // 使用示例
+  const generator = new PPTGenerator()
+  generator
+    .addTitleSlide('季度报告', '2024年Q1业绩')
+    .addDataSlide([{ name: '销售额', labels: ['1月', '2月', '3月'], values: [120, 150, 180] }])
+    .save('quarterly-report.pptx') */
+  // eg.3
+  // const PptxGenJS = require('pptxgenjs');
+
+  async function generatePPTFromTemplate(data) {
+    const pptx = new PptxGenJS()
+
+    // 加载模板布局
+    pptx.defineSlideMaster({
+      title: 'MASTER_SLIDE',
+      background: { color: 'F1F1F1' },
+      objects: [
+        { rect: { x: 0, y: 0, w: '100%', h: 0.75, fill: { color: '0072C6' } } },
+        { text: { text: '公司名称', options: { x: 0.5, y: 0.3, w: 5, color: 'FFFFFF' } } },
+        { text: { text: '页码', options: { x: '90%', y: '90%', fontSize: 12 } } }
+      ]
+    })
+
+    // 封面页
+    const titleSlide = pptx.addSlide({ masterName: 'MASTER_SLIDE' })
+    titleSlide.addText(data.title, {
+      x: 1,
+      y: 2,
+      w: '90%',
+      h: 1.5,
+      fontSize: 36,
+      bold: true,
+      align: 'center'
+    })
+
+    // 内容页模板
+    data.sections.forEach(section => {
+      const slide = pptx.addSlide({ masterName: 'MASTER_SLIDE' })
+      slide.addText(section.title, { x: 0.5, y: 0.5, fontSize: 24, bold: true })
+      slide.addText(section.content, { x: 0.5, y: 1.5, fontSize: 18 })
+    })
+
+    // await pptx.writeFile({ fileName: `${data.filename}.pptx` })
+  }
+
+  // 使用示例
+  generatePPTFromTemplate({
+    title: '2024年度报告',
+    filename: 'annual-report',
+    sections: [
+      { title: '市场分析', content: '今年市场增长率为12.5%...' },
+      { title: '财务数据', content: '总收入: $1.2M\n净利润: $350K' }
+    ]
+  })
+</script>

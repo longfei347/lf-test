@@ -61,14 +61,14 @@ body {
   -webkit-border-radius: 4px;
   } */
 .button {
-  border: 2px solid #4C7EE9;
+  border: 2px solid #4c7ee9;
   border-radius: 23px;
   width: 255px;
   height: 46px;
   line-height: 46px;
   text-align: center;
   font-size: 18px;
-  color: #4C7EE9;
+  color: #4c7ee9;
   cursor: pointer;
   z-index: 3;
   outline: none;
@@ -128,7 +128,7 @@ long {
   overflow: hidden;
 }
 .loading:after {
-  content: 'loading...';
+  content: "loading...";
   display: block;
   text-align: center;
   font-size: 30px;
@@ -162,7 +162,8 @@ long {
   background: blue;
 }
 @keyframes moveLoading {
-  0%, 100% {
+  0%,
+  100% {
     transform: translate(0, 0);
   }
   25% {
@@ -175,7 +176,7 @@ long {
     transform: translate(0, 100%);
   }
 }
-.earth-rotate{
+.earth-rotate {
   width: 150px;
   height: 100px;
   border: 1px solid aqua;
@@ -183,25 +184,27 @@ long {
   position: relative;
   margin: 20px;
 }
-.earth-rotate div{
+.earth-rotate div {
   position: absolute;
   left: 50%;
   top: 50%;
   animation: moveCicle 3s linear infinite;
 }
-@keyframes moveCicle{
-  0%,100%{
+@keyframes moveCicle {
+  0%,
+  100% {
     transform: translate(25px, 0);
   }
 
-  25%, 75%{
+  25%,
+  75% {
     transform: translate(0, 0);
   }
-  50%{
+  50% {
     transform: translate(-25px, 0);
   }
 }
-.earth-rotate div p{
+.earth-rotate div p {
   margin: 0;
   width: 20px;
   height: 20px;
@@ -210,12 +213,12 @@ long {
   background: aqua;
   animation: moveRotate 3s linear infinite;
 }
-@keyframes moveRotate{
-  0%{
-    transform:rotate(0deg) translate(50px, 0) ;
+@keyframes moveRotate {
+  0% {
+    transform: rotate(0deg) translate(50px, 0);
   }
-  100%{
-    transform:rotate(360deg) translate(50px, 0) ;
+  100% {
+    transform: rotate(360deg) translate(50px, 0);
   }
 }
 /*alternate 动画*/
@@ -223,12 +226,11 @@ long {
   width: 32px;
   height: 32px;
   background: url(images/lele.png) 0 0/ 100% 100% no-repeat;
-  animation: le-move 3s linear infinite alternate ;
+  animation: le-move 3s linear infinite alternate;
 }
 @keyframes le-move {
   to {
-    transform: translate(300% ,100%) rotate(1turn) scale(2);
-
+    transform: translate(300%, 100%) rotate(1turn) scale(2);
   }
 }
 /*人脸扫描*/
@@ -237,32 +239,44 @@ long {
   height: 200px;
   position: relative;
   background:
-    linear-gradient(#03a9f4,#03a9f4),
+    linear-gradient(#03a9f4, #03a9f4),
     linear-gradient(90deg, #ffffff33 1px, transparent 0, transparent 19px),
     linear-gradient(#ffffff33 1px, transparent 0, transparent 19px),
     linear-gradient(transparent, #2196f3);
-  background-size: 100% 1.5%,10% 100%,100% 10%,100% 100%;
+  background-size:
+    100% 1.5%,
+    10% 100%,
+    100% 10%,
+    100% 100%;
   background-repeat: no-repeat, repeat, repeat, repeat;
-  background-position: 0 0, 0 0, 0 0, 0 0;
+  background-position:
+    0 0,
+    0 0,
+    0 0,
+    0 0;
   clip-path: polygon(0 0, 100% 0%, 100% 1.5%, 0% 1.5%);
   animation: faceScan 2s linear infinite;
   /* opacity: 0.5; */
 }
 .face-scan:before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
   height: 100%;
   width: 100%;
-  background: url(../images/face-scan.jpg) 0 0/cover;
+  background: url(../images/face-scan.jpg) 0 0 / cover;
   z-index: -1;
   opacity: 0.4;
 }
 @keyframes faceScan {
   to {
-    background-position: 0 100%, 0 0,0 0,0 0;
-    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)
+    background-position:
+      0 100%,
+      0 0,
+      0 0,
+      0 0;
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
   }
 }
 /*彩虹*/
@@ -314,7 +328,7 @@ long {
   position: relative;
 }
 .linear-gradient:after {
-  content: '';
+  content: "";
   background-image: linear-gradient(#f90, #f90);
   background-repeat: no-repeat;
   background-size: 0;
@@ -352,7 +366,7 @@ long {
   border-radius: 50%;
   overflow: hidden;
 }
-.water-wave>div {
+.water-wave > div {
   width: 200%;
   height: 200%;
   border-radius: 33%;
@@ -386,7 +400,9 @@ long {
   height: 10vw;
   background: red;
   border-radius: 50%;
-  animation: x 2s linear infinite alternate, y 2.2s linear infinite alternate;
+  animation:
+    x 2s linear infinite alternate,
+    y 2.2s linear infinite alternate;
 }
 @keyframes x {
   0% {
@@ -406,17 +422,18 @@ long {
   }
 }
 .loading:after {
-    overflow: hidden;
-    display: inline-block;
-    vertical-align: bottom;
-    animation: ellipsis 2s infinite;
+  height: 24px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: bottom;
+  animation: ellipsis 2s infinite;
     content: "\2026"; /* ascii code for the ellipsis character */
 }
 @keyframes ellipsis {
-    from {
-        width: 2px;
-    }
-    to {
-        width: 15px;
-    }
+  from {
+    width: 1px;
+  }
+  to {
+    width: 150px;
+  }
 }

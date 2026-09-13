@@ -4,15 +4,6 @@
 <head>
   <meta charset="UTF-8">
   <title>Test2</title>
-  <script src="js/j.js"></script>
-  <!-- <script type="module" src="js/test.js"></script> -->
-  <!-- <script src="NetworkBundleActivity.js"></script> -->
-  <!-- <script src="js/base.js"></script>
-  <script src="js/lodash.js"></script>
-  <script src="js/angular.js"></script> -->
-  <script src="js/_30s.js"></script>
-  <script src="js/base.js"></script>
-  <script src="js/axios.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <style>
@@ -21,7 +12,7 @@
   background-color: #cd0000;
   position: fixed; 
   left: 0; right: 0; top: 120px;
-  /* Safari下z-index无效 */
+  display: none;
   z-index: 99;
 }
 .box {
@@ -35,9 +26,6 @@
 
 <body>
 <div class="bar"></div>
-<div class="box">
-    <img class="rotate" src="mm1.jpg">
-</div>
   <div class="button">下一步</div>
   <div class="turn">
     旋转10圈
@@ -86,10 +74,19 @@
     <button type="button" onclick="copyToClipboard(this.innerHTML)">复制自身</button>
   </form>
 </body>
+<script src="js/j.js"></script>
+  <!-- <script type="module" src="js/test.js"></script> -->
+  <!-- <script src="NetworkBundleActivity.js"></script> -->
+  <!-- <script src="js/base.js"></script>
+  <script src="js/lodash.js"></script>
+  <script src="js/angular.js"></script> -->
+  <script src="js/_30s.js"></script>
+  <script src="js/base.js"></script>
+  <script src="js/axios.js"></script>
 <script>
 $('.button').on('click', ()=>{
   console.log(11)
-})
+});
 // 遍历所有的输入框
 ([]).slice.call(document.querySelectorAll('input, textarea')).forEach(function(ele) {
   ele.addEventListener('paste', function(event) {

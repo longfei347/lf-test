@@ -74,53 +74,23 @@
         height: 500px;
         background-color: #eee;
     }
-    .custom-checkbox {
-        /*-webkit-appearance: none;*/
-        width: 100px;
-        height: 100px;
-        background-image: paint(checkbox);
-        outline: 0;
-        --status: unchecked;
-        --border-color: #dcdfe6;
-        --bg-color: #fff;
-        --line-color: #fff;
-    }
-    .custom-checkbox:checked {
-        --status: checked;
-        --bg-color: #409eff;
-        --line-color: #fff;
-        --border-color: #fff;
-    }
-    .custom-checkbox:indeterminate {
-        --status: indeterminate;
-        --bg-color: #409eff;
-        --line-color: #fff;
-    }
-    .custom-checkbox:disabled {
-        --disabled: disabled;
-        --bg-color: #edf2fc;
-        --line-color: #c0c4cc;
-        --border-color: #dcdfe6;
-    }
 </style>
 
 <body class="ss">
-  <input type="checkbox" class="custom-checkbox">
-  <input type="checkbox" disabled class="custom-checkbox">
-  <!-- <h2>&#60;&lt;</h2> -->
+  <h2>&#60;&lt;</h2>
   <form id="form" name="form" method="get">
-    <!-- <input autofocus="" type="tel" onkeyup="dealKeyup(event,this);" value="longfei">
+    <input autofocus="" type="tel" onkeyup="dealKeyup(event,this);" value="longfei">
     <input type="text" name="" onkeydown="">
     <div class="popTips">longfei</div>
     <del>二十</del>
     <ins>十二</ins>
-    <u>thought</u> -->
+    <u>thought</u>
     <select id="content" name="sel" autofocus>
       <option value="0">0</option>
       <option value="1">1</option>
       <option value="2">2</option>
     </select>
-    <!-- <fieldset>
+    <fieldset>
       <legend>health information</legend>
       <div>
         <label for="two">2</label>
@@ -130,12 +100,7 @@
         <label for="four">4</label>
         <input type="checkbox" value="4" id="four" name="number[]">
       </div>
-    </fieldset> -->
-    <!-- <p class="overd">1,将height设置为line-height的整数倍，防止超出的文字露出。
-      <br> 2, 给p::after添加渐变背景可避免文字只显示一半。
-      <br> 3,由于ie6-7不显示content内容，所以要添加标签兼容ie6-7（如：
-      <span>…<span/>）；兼容ie8需要将::after替换成:after。
-    </p> -->
+    </fieldset>
     <input type="file" name="" id="ff" title="读取图片宽高">
     <!-- <table style="width:300px; border-collapse:collapse;" border="1" id="ipMac">
       <tr>
@@ -184,7 +149,7 @@ var newArray = arr[0].map(function(col, i) {
 });
 console.log(newArray)*/
 
-/*// 将输入按每4位加一个空格
+// 将输入按每4位加一个空格
 function dealKeyup(e, that) {
   var input_val = that.value;
   if (e.keyCode == 37 || e.keyCode == 38 || e.keyCode == 8 || e.keyCode == 39 || e.keyCode == 40) {
@@ -192,41 +157,13 @@ function dealKeyup(e, that) {
   }
   that.value = input_val.replace(/\s/g, '').replace(/(\w{4})(?!\s)/g, '$1 ')
   // that.setSelectionRange(that.value.length, that.value.length)
-}*/
+}
 
-// 设置光标位置
-function setCaretPosition(ctrl, pos) {
-  if (ctrl.setSelectionRange) {
-    // ctrl.focus();
-    ctrl.setSelectionRange(pos, pos);
-  } else if (ctrl.createTextRange) {
-    var range = ctrl.createTextRange();
-    range.collapse(true);
-    range.moveEnd('character', pos);
-    range.moveStart('character', pos);
-    range.select();
-  }
-}
-// $("#number-password-input")[0].setSelectionRange(1,1)
-// 获取光标位置
-function getCursortPosition(ctrl) {
-  var CaretPos = 0;
-  if (document.selection) { // IE Support
-    ctrl.focus();
-    var Sel = document.selection.createRange();
-    Sel.moveStart('character', -ctrl.value.length);
-    CaretPos = Sel.text.length;
-  } else if (ctrl.selectionStart || ctrl.selectionStart == '0') {
-    // Firefox support
-    CaretPos = ctrl.selectionStart;
-  }
-  return CaretPos;
-}
 
 // CSS.paintWorklet.addModule('checkbox.js')
 // const average = arr => arr.reduce((acc, val) => acc + val, 0)
 
-/*let total = 60,arr=[],fee=0;
+/* let total = 60,arr=[],fee=0;
 function aa(s) {
   while(total--) {
     let real=Math.floor(s/100)*100, temp;
@@ -237,8 +174,8 @@ function aa(s) {
     return aa(s+fee+1000);
   }
 }
-aa(3000);*/
-/*@testable
+aa(3000); */
+/* @testable
 class MyTestableClass {
   // ...
 }
@@ -247,20 +184,20 @@ function testable(target) {
   target.isTestable = true;
 }
 
-MyTestableClass.isTestable // true*/
-/*if ( true) {
-    function baz() { console.log('I passed') }
+MyTestableClass.isTestable // true */
+/* if ( true) {
+    function baz() { console.log('I passed') } // 能在全局定义
 } else {
     function baz() { console.log('I didn\'t pass') }
 }
-baz();*/
-/*let obj = {};
+baz(); */
+/* let obj = {};
 for (let i=0;i<100;i++) {
   obj[Math.random().toString(36).slice(-6)]=i;
 }
 Object.keys(obj).sort().forEach(function(item) {
   console.log(item, obj[item])
-})*/
+}) */
 window.onerror = function(sMessage, sUrl, sLine) {
   var str = "";
   str += " 错误信息:" + sMessage + "\n";
@@ -398,9 +335,9 @@ $(function() {
   //console.log($("p").wrapAll($(".doublediv")));
   //console.log($("p").wrapInner("<b></b>"));
 
-  /*var str = 'long';
+  /* var str = 'long';
   var n = 5;
-  console.log("str=%s,n=%d,n=%s,n=%c,str=%x,str=%a,str=%p", str, n, n, "n", str, n, str); //只识别%d,%s
+  // console.log("str=%s,n=%d,n=%s,n=%c,str=%x,str=%a,str=%p", str, n, n, "n", str, n, str); //只识别%d,%s
   var tt = document.getElementsByClassName("ss")[0]; //document.querySelector("body");
   var i = 5;
   var str = "wo men shi zhong guo ren",
@@ -417,7 +354,7 @@ $(function() {
   console.log(s);
   //第三种方法
   s = str.replace(/(?=\s)/g, function() { return i++ })
-  console.log(s + i);*/
+  console.log(s + i); */
 
   /*console.log(document.documentElement.clientWidth,window.innerWidth);//后者比前者多一个垂直滚动条宽度
   console.log(String.prototype.toString==Object.prototype.toString);//不等

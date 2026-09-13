@@ -1,15 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<title>photo</title>
-</head>
-<style>
-input[type=radio] {
-	background-color: #f90;
-	border: 1px solid #f90;
-	color: #f90;
-	/* border: 1px solid #f90;
+  <head>
+    <meta charset="UTF-8" />
+    <title>photo</title>
+  </head>
+  <style>
+    input[type="radio"] {
+      background-color: #f90;
+      border: 1px solid #f90;
+      color: #f90;
+      /* border: 1px solid #f90;
 	-webkit-appearance: none;
 		width: 16px;
 		height: 16px;
@@ -17,71 +17,99 @@ input[type=radio] {
 		margin: 0px 0.5rem 0 0;
 		position: relative;
 		top: 3px; */
-}
-</style>
-<body>
-	<form action="">
-		<h3>需在http服务器下访问</h3>
-		<!-- <input type="radio" name="haha" value="1" id="">1
+    }
+  </style>
+  <body>
+    <form action="">
+      <h3>需在http服务器下访问</h3>
+      <!-- <input type="radio" name="haha" value="1" id="">1
 		<input type="radio" name="haha" value="2" id="">2
 		<br> -->
-		<!-- <input type="file" accept="image/*" capture="camera">
+      <!-- <input type="file" accept="image/*" capture="camera">
 		<input type="file" accept="video/*" capture="camcorder">
 		<input type="file" accept="audio/*" capture="microphone"> -->
-		<video id="video" width="640" height="480" controls autoplay></video>
-		<button type="button" id="snap">Snap Photo</button>
-		<button type="button" id="stop">stop</button>
-		<button type="button" id="start">start</button>
-		<canvas id="canvas" width="640" height="480"></canvas>
-	</form>
-</body>
-<script src="js/jsbridge.js"></script>
-<script>
-// Grab elements, create settings, etc.
-var video = document.getElementById('video');
-var mediaStream = null,
-	track=null;
-// Get access to the camera!
-// 方法一: old 反对
-/*navigator.getUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia;
-function playVideo() {
-	navigator.getUserMedia({ video: true }, function(stream) {
-		video.src = window.URL.createObjectURL(stream);
-		mediaStream = stream;
-		track = stream.getTracks()[0];
-		video.play();
-	}, function(err) {
-		console.log("The following error occured:" + err);
-	});
-}*/
-// 方法二:
-function playVideo(argument) {
-	navigator.mediaDevices.getUserMedia({video: true}).then(function(stream) {
-		video.src = window.URL.createObjectURL(stream);
-		mediaStream = stream;
-		track = stream.getTracks()[0];
-		video.play();
-	})
-}
-playVideo();
+      <video id="video" width="640" height="480" controls autoplay></video>
+      <button type="button" id="snap">Snap Photo</button>
+      <button type="button" id="stop">stop</button>
+      <button type="button" id="start">start</button>
+      <canvas id="canvas" width="640" height="480"></canvas>
+    </form>
+  </body>
+  <script src="js/jsbridge.js"></script>
+  <script>
+    // Grab elements, create settings, etc.
+    var video = document.getElementById("video");
+    var mediaStream = null;
+    var track = null;
 
-// Elements for taking the snapshot, Trigger photo take
-document.getElementById("snap").addEventListener("click", function(e) {
-	e.preventDefault();
-	var context = document.getElementById('canvas').getContext('2d');
-	context.drawImage(video, 0, 0, 640, 480);
-});
-document.getElementById("stop").addEventListener("click", function(e) {
-	e.preventDefault();
-	if (mediaStream && mediaStream.stop) {
-		mediaStream.stop();
-	} else if (track) {
-		track.stop();
-	}
-});
-document.getElementById("start").addEventListener("click", function(e) {
-	e.preventDefault();
-	playVideo()
-});
-</script>
+    function playVideo() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert("当前浏览器不支持调用摄像头，请使用 Chrome / Edge / Firefox。");
+        return;
+      }
+
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (item) {
+          item.stop();
+        });
+        mediaStream = null;
+        track = null;
+      }
+
+      navigator.mediaDevices
+        .getUserMedia({ video: true, audio: false })
+        .then(function (stream) {
+          mediaStream = stream;
+          track = stream.getTracks()[0];
+
+          if ("srcObject" in video) {
+            video.srcObject = stream;
+          } else if (window.URL && window.URL.createObjectURL) {
+            video.src = window.URL.createObjectURL(stream);
+          } else {
+            video.src = stream;
+          }
+
+          video.muted = true;
+          video.playsInline = true;
+          return video.play();
+        })
+        .catch(function (err) {
+          console.error("getUserMedia error:", err);
+          alert("无法访问摄像头，请确认已授权，并在 http/https 环境下访问。");
+        });
+    }
+
+    playVideo();
+
+    // Elements for taking the snapshot, Trigger photo take
+    document.getElementById("snap").addEventListener("click", function (e) {
+      e.preventDefault();
+      var context = document.getElementById("canvas").getContext("2d");
+      context.drawImage(video, 0, 0, 640, 480);
+    });
+
+    document.getElementById("stop").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (item) {
+          item.stop();
+        });
+        mediaStream = null;
+        track = null;
+      }
+      video.pause();
+      if ("srcObject" in video) {
+        video.srcObject = null;
+      } else {
+        video.removeAttribute("src");
+        video.load();
+      }
+    });
+
+    document.getElementById("start").addEventListener("click", function (e) {
+      e.preventDefault();
+      playVideo();
+    });
+  </script>
 </html>

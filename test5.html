@@ -9,21 +9,16 @@
 <style>
   main {
     width: 100%;
-    /* height: 229px; */
-    /* display: flex; */
     justify-content: center;
     align-items: center;
   }
-
   .p {
     text-align: center;
   }
-
   .p span {
     display: inline-block;
-    width: 7em;
+    width: 8em;
     font: bold 200% Consolas, Monaco, monospace;
-    /*等宽字体*/
     overflow: hidden;
     white-space: nowrap;
     font-weight: 500;
@@ -61,40 +56,32 @@
       0 0 102px #0fa,
       0 0 151px #0fa;
   }
+  .masonry {
+    display: grid;
+    gap: 20px;
+    grid: masonry / repeat(auto-fill, minmax(250px, 1fr));
+  }
 </style>
 
 <body>
-  <!-- <el-collapse v-model="mobilePunchingArrowDirection">
-    <el-collapse-item class="main_page_punching_title" title="导航菜单" name="1">
-      <span v-for="(itm,idx) in routers" :key="idx" style="padding: 2px 4px;">
-        <router-link :to="itm.path">{{$t(itm.meta ? itm.meta.title : 'url')}}</router-link>
-      </span>
-    </el-collapse-item>
-  </el-collapse> -->
-  <form action="/aa">
-    <p>中国人</p>
-    <input type="button" value="Click Me" />
-    &#9734;
-  </form>
   <main class="main">
     <p class="p">
-      <span>hello GitHub</span>
+      <span>&#9734;hello GitHub</span>
     </p>
-    <table style="width: 400px;" border="1">
-      <tr>
-        <td colspan="2">A</td>
-      </tr>
-      <tr>
-        <td rowspan="2">B</td>
-        <td>1</td>
-      </tr>
-      <tr>
-        <td colspan="2">D</td>
-      </tr>
-      <tr>
-        <td colspan="2">E</td>
-      </tr>
-    </table>
+    <h3>a标签发邮件</h3>
+    <p>
+      <a href="mailto:wangliang178@huawei.com&subject=subject&cc=longfei15@huawei.com&body=1213">wangliang178@huawei.com</a>
+    </p>
+    <svg width="400" height="160" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 10 80 C 80 10, 130 10, 190 80 S 300 150, 360 80" stroke="black" fill="transparent" />
+    </svg>
+    <input type="file" accept=".xls,.xlsx" name="" id="">
+    <div class="content">
+      <div id="image">
+        <img src="images/lele.png" width="40" />
+      </div>
+    </div>
+    <div class="masonry"></div>
     <div id="test"></div>
     <div id="files">open file</div>
     <div class="neonText">
@@ -102,6 +89,7 @@
       <p>not found</p>
     </div>
   </main>
+  <div id="app"></div>
   <!-- <div onclick="console.log('first div')">
   <div onclick="console.log('second div')">
     <button onclick="console.log('button')">
@@ -118,90 +106,6 @@
     console.log(a>b)
     console.log(a>=b)
     console.log(a<=b)*/
-    let aa = {
-      0: { a: 1 },
-      1: { b: 1 }
-    }
-    var a = 1;
-    if (1) {
-      function a() { }
-      a = 2
-      console.log(a)
-    }
-    console.log(a);
-    var param = {
-      isEn: false, // true
-      evaluationEnv: '', // 评价环境
-      toolRegion: '', //国家云
-      toolPlatForm: '3333', //平台名称true 平台英文名
-      toolId: '156', //工具ID（评价埋码ID）true
-      toolName: '', //工具名称
-      evaluator: '777776666', //评价人工号true
-      evaluatorName: '', //评价人姓名
-      mobileTag: '', //是否手机端，Y是，N否，默认web端
-      expandField: {}, //扩展字段
-      showToolName: true,
-      module: {
-        id: "SIMSSpace Portal",
-        name: "首页",
-        url: "w3.huawei.com"
-      },
-      keywordFlag: true,
-      mode: 'beta'
-    };
-
-
-    let message = {}
-    message.body = {
-      start: '0',
-      limit: '10',
-      rfc_type: 'MyRFCTotal',
-      status: 'TD&PM Approve',
-      module_type: 'RFCRefactor',
-      sort: 'last_update_time',
-      dir: 'DESC',
-      roarand: '9STWk3CN4aXmJ1O1gjsjMBUmOUiAifTQAvDbeyEfuFyCSdpCeatx0cO8iVDJplBs',
-      serviceId: 'app.service.cs_nc_uniportal.getWorkSpaceRFCList',
-    }
-    message.header = {}
-    message.header.commonValues = {}
-    RunScriptUtil = {}
-    RunScriptUtil.tqlEscape = () => { }
-    let Message = function (argument) {
-      // body...
-    }
-    let CloudServiceAccessor = {}
-    CloudServiceAccessor.process = () => {
-      let result = { body: { result: {} } }
-      return result
-    }
-
-    function SuperClass() {
-      this.tempList = ['red', 'blue']
-    }
-
-    function SubClass() {
-      SuperClass.call(this)
-    }
-    const intance1 = new SubClass();
-    intance1.tempList.push('white')
-    const intance2 = new SubClass();
-    intance2.tempList.push('black')
-    console.log(intance2.tempList)
-
-
-    var num = 4
-    let obj = {
-      num: 1,
-      fn: function () {
-        var num = 2;
-        setTimeout(() => {
-          var num = 3;
-          console.log(this.num);
-        }, 1000)
-      }
-    }
-    obj.fn.call(obj)
 
     function isMatch(s, p) {
       let len1 = p.length,
@@ -228,40 +132,28 @@
       }
       return dp[len1][len2];
     }
-
-
     // console.log(str2.replace(/[^\x00-\xff\u4e00-\u9fa5。；，：“”（）、？《》！]+/g, ''))
-    function f() { console.log('I am outside!'); }
-
+    /* function f() { console.log('I am outside!'); }
     (function () {
       if (false) {
         // 重复声明一次函数f
         function f() { console.log('I am inside!'); }
       }
-      console.log('f:', f) // f会声明提前成 undefined
+      console.log('f:', f) // f声明提前成 undefined
       // f(); // error
-    }());
+    }()); */
     // console.log(str.match(/[^\x00-\xff\u4e00-\u9fa5。；，：“”（）、？《》！]+/g))
-    // document.querySelector("#test").innerHTML=str
-    /*'use strict';
-    
-    let greet = {
-    text: "hello",
+    /* let greet = {
+      text: "hello",
       sayhi: function() { console.log(this.text); },
       sayBye: function() { console.log("Bye"); },
       set: na =>{
-    this.text = na;
+        this.text = na; // 指window
       }
     };
-    
     greet.set("world");
-    
-    (greet.text == "hello" ? greet.sayhi : greet.sayBye)();
-    class Test {}
-    Test = class Test1 {
-    
-    }
-    let a = 1;
+    (greet.text == "hello" ? greet.sayhi : greet.sayBye)(); */
+    /*let a = 1;
     let obj = {
         a: 2,
         fn: () => {
@@ -272,7 +164,6 @@
         }
     }
     obj.fn.call(obj)*/
-    // files
     async function getFile() {
       const dirHandle = await window.showOpenFilePicker();
       dirHandle[0].getFile().then(s => console.log(s))
@@ -281,10 +172,10 @@
     }
     document.querySelector('#files').addEventListener('click', () => getFile())
 
-// JSON.parse('{"1": 1, "2": 2, "3": {"4": 4, "5": {"6": 6}}}', function (k, v) {
-//     console.log(k);
-//     return v;
-// });
+    // JSON.parse('{"1": 1, "2": 2, "3": {"4": 4, "5": {"6": 6}}}', function (k, v) {
+    //     console.log(k);
+    //     return v;
+    // });
     /*var name = "cat";
     switch (name) {
         case "cat":
@@ -330,6 +221,87 @@
     employee.id = '9529';
     console.log(employee.id);
     */
+   
+  // throw 111
+  /*async function sleep(t) {
+    return new Promise((resolve, reject) => {
+      setTimeout(resolve, t || 1000,)
+    })
+  }
+  (async function(){
+    console.log(Date.now())
+    console.time('start')
+    await sleep(2000);
+    console.timeEnd('start');
+    console.log(Date.now())
+  })()*/
+
+
+  // 不能以！开头，然后必须包含 数字，大写字母，小写字母和特殊字符，长度 8-64
+  // if (!/\d/.test(str) || !/[a-z]/.test(str) || !/[A-Z]/.test(str) || !/[\\\.,/?\-~!@#$%^&*()+{}[\]]/.test(str) || str.charAt(0) === '!' || str.length < 8 || str.length > 64)
+  addDom()
+  function addDom(){
+    let d = document.createDocumentFragment();
+  
+    for(var i = 0;i<30;i++){
+        let li = document.createElement('li')
+        li.addEventListener('click', function(e) {
+            let _this = e.target;
+            _this.style.color = 'red';
+        })
+      li.innerHTML = `</div>
+        <h4> 测试图片 </h4>
+        <img style="height:50px;width:50px" src="https://w3.huawei.com/w3lab/rest/yellowpage/face/30003589/120"/>
+        </div>`
+      d.appendChild(li)
+    }
+    document.getElementById('app').appendChild(d)
+  }
+  function fn(params = {}) {
+    let { uem_id, uem_label, user_role, sub_page } = params
+    console.log('a', uem_id, uem_label, user_role, sub_page)
+  }
+  var employee = {};
+  Object.defineProperty(employee, 'id', {
+    writable: true, // false
+    configurable: true, // false
+    value: '9527',
+  });
+  
+  console.log(employee.id);
+  employee.id = '9528';
+  
+  Object.defineProperty(employee, 'id', {
+    writable: false,
+    configurable: false,
+  });
+  employee.id = '9529';
+  console.log(employee.id);
+  // (()=>console.log(arguments))() // arguments is not defined
+  /*var employee = {};
+  Object.defineProperty(employee, 'id', {
+    configurable: true,
+    value: '9527',
+  });
+  
+  employee.id = '9528';
+  console.log(employee.id);
+  
+  Object.defineProperty(employee, 'id', {
+    configurable: false,
+  });
+  employee.id = '9529';
+  console.log(employee.id);*/
+  // https://netcare-de.gts.huawei.com/mobile/operation/#/OperationSubpage?lang=zh_CN&org_type=3&dateStr=2021&product_line=ALL&region_code=024931&office_code=500000&network_number=ALL&noTitle=1&index=4
+
+  // let t=setInterval(() => console.log(11), 1000)
+  // console.log(t)
+  // clearInterval(t)
+  // clearTimeout(t)
+  // $.post('/ee', {
+  //   headers: { "content-type": 'application/json' },
+  //   data: { name: 12 }
+  // })
   </script>
 
 </html>

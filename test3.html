@@ -108,8 +108,8 @@
   </div> -->
 
   <div class="rotate">
-    <img class="ro-bg" src="images/face-scan.jpg" alt="">
-    <img class="ro-img" src="images/line.jpg" alt="">
+    <img class="ro-bg" src="images/face-scan.jpg" alt="" draggable="true">
+    <img class="ro-img" src="images/line.jpg" alt="" draggable="true">
     <!-- <img class="ro-img" src="images/line.jpg" alt=""> -->
   </div>
   <div id="observer">MutationObserver observe dom</div>
@@ -125,17 +125,19 @@
     <img id="cropImg" src="" alt="">
   </div>
   <div class="corpHtml"></div>
+  <h3>从文件管理器拖入图片文件</h3>
   <div id="div1">
     <p>请拖拽到此区域</p>
   </div>
-  <ul id="ul1"></ul>
+  <ul id="ul1" draggable="true">
+    <li><img src="images/001.gif" alt=""></li>
+  </ul>
   <input type="text" id="debounce">
   <input type="file" id="file">
-  <a href="blob:https://developer.mozilla.org/58702010-433d-4097-990f-e483d84cd02a" download="file.json">下载文件链接</a>
+  <!-- <a href="blob:https://developer.mozilla.org/58702010-433d-4097-990f-e483d84cd02a" download="file.json">下载文件链接</a> -->
   <canvas id="cas"></canvas>
   <canvas id="myCanvas"></canvas>
 </body>
-<script src="js/lite2.js"></script>
 <script src="js/base.js"></script>
 <script>
   var dpr = window.devicePixelRatio;
@@ -157,7 +159,6 @@
   })
   // showDirectoryPicker 打开文件夹选择
   // showOpenFilePicker 打开文件选择
-  //
   // FileSystemHandle
   // FileSystemFileHandle
   // FileSystemDirectoryHandle
@@ -342,9 +343,13 @@
   oDiv.ondrop = function (ev) {
     ev.preventDefault();
     var fs = ev.dataTransfer.files;
+    if (!fs || fs.length === 0) {
+      alert('没有读取到文件，请从系统文件管理器拖入图片文件');
+      return;
+    }
     for (var i = 0; i < fs.length; i++) {
       var fr = new FileReader();
-      if (fs[i].type.indexOf('image') != -1) {
+      if (fs[i].type.indexOf('image/') === 0) {
         fr.readAsDataURL(fs[i]);
         fr.onload = function () {
           var oLi = document.createElement('li');

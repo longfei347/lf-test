@@ -1,13 +1,43 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>html5标签</title>
+    <title>Document</title>
   </head>
   <style>
-    /* CSS */
-    .switch {
+    input {
+      caret-color: red;
+    }
+    #ems {
+      font-size: 18px;
+    }
+    .battery-container {
+      width: 100px;
+      height: 50px;
+      border: 2px solid #000;
+      position: relative;
+    }
+
+    .battery-capacity {
+      height: 100%;
+      background-color: #555;
+      border-radius: 5px;
+      position: absolute;
+      animation: charging 5s linear infinite;
+    }
+
+    @keyframes charging {
+      0% {
+        width: 50%;
+        background-color: #555;
+      }
+      100% {
+        width: 100%; /* 根据需要调整充电完成时的电池容量 */
+        background-color: green; /* 根据需要调整充电完成时的颜色 */
+      }
+    }
+  .switch {
       position: relative;
       display: inline-block;
       width: 60px;
@@ -62,97 +92,385 @@
     }
     .wrap {
       display: flex;
+      line-height: 60px;
     }
     .rectangle1 {
-      width: 270px;
+      width: 30%;
       height: 60px;
       background: linear-gradient(225deg, transparent 43px, #4facfe 43px, #00f2fe 100%);
       border-radius: 30px 0 0 30px;
     }
     .rectangle2 {
-      width: 960px;
+      width: 70%;
       height: 60px;
+      text-align: right;
       background: linear-gradient(45deg, transparent 43px, #f5576c 43px, #f093fb 100%);
       border-radius: 0 30px 30px 0;
-      /* 和蓝色保持距离 */
       margin-left: -50px;
     }
   </style>
   <body>
+    <h3>pk百分比</h3>
     <div class="wrap">
-      <div class="rectangle1"></div>
-      <div class="rectangle2"></div>
+      <div class="rectangle1">30%</div>
+      <div class="rectangle2">70%</div>
     </div>
-    <div>
-      <select class="country-select">
-        <button><selectedoption></selectedoption></button>
-
-        <option value="" hidden>
-          <figure></figure>
-          <span>选择一个国家</span>
-        </option>
-
-        <option value="andorra">
-          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Flag_of_Andorra.svg/120px-Flag_of_Andorra.svg.png" alt="" /> <span>安道尔</span>
-        </option>
-        <!-- 更多选项 -->
-      </select>
-      <select>
-        <option>苹果</option>
-        <option>橙子</option>
-        <option>香蕉</option>
-        <hr />
-        <option>辣椒</option>
-        <option>西葫芦</option>
-        <option>西兰花</option>
-      </select>
-      <hr />
-      <button popovertarget="the-popover">打开Popover</button>
-
-      <div popover id="the-popover">你好code秘密花园 <button popovertarget="the-popover">关闭 Popover</button></div>
-      <input type="checkbox" switch />
-      <label class="switch">
-        <input type="checkbox" />
-        <span class="slider round"></span>
-      </label>
-
-      <!-- 首页 过滤效果-->
-      <div class="card">
-        <h3 style="view-transition-name: post-title-087afd">博客文章标题</h3>
-
-        <p>...</p>
-        <a href="/blog-post">阅读完整文章《博客文章标题》</a>
+    <h3>自定义开关</h3>
+    <label class="switch">
+      <input type="checkbox" />
+      <span class="slider round"></span>
+    </label>
+    <h3>手风琴,展开折叠</h3>
+    <details name="group">
+      <summary>第一项</summary>
+      ...
+    </details>
+    <details name="group">
+      <summary>第二项</summary>
+      ...
+    </details>
+    <h3>datalist下拉选择(可选输入)</h3>
+    <input type="text" list="fei" />
+    <datalist id="fei">
+      <option value="one"></option>
+      <option value="two"></option>
+      <option value="three">3</option>
+    </datalist>
+    <button commandfor="my-dialog" command="show-modal">打开对话框</button>
+    <dialog id="my-dialog">
+      <h2>欢迎光临！</h2>
+      <p>这个对话框没有用一行JS代码就弹出来了，惊不惊喜？</p>
+      <button commandfor="my-dialog" command="close">把它关掉</button>
+    </dialog>
+    <h3>html5自定义弹框popover,dialog</h3>
+    <dialog id="dialog">
+      hello world!
+      <button onclick="document.getElementById('dialog').open=false">&#10006</button>
+    </dialog>
+    <button id="someBotton" style="height: 32px;"> show dialog</button>
+    <button popovertarget="the-popover">打开Popover</button>
+      <div popover id="the-popover">
+        你好code秘密花园 
+        <p><button popovertarget="the-popover">关闭 Popover</button></p>
       </div>
-
-      <!-- 博客文章页 -->
-      <article>
-        <h1 style="view-transition-name: post-title-087afd">博客文章标题</h1>
-
-        <p>...</p>
-      </article>
-      <!-- 响应式视频 -->
-      <video autoplay controls playsinline muted loop>
-        <source media="(orientation:landscape)" src="sunset-landscape-1080.mp4" />
-
-        <source src="sunset-portrait-1080.mp4" />
-      </video>
-      <!-- 手风琴 -->
-      <details name="group">
-        <summary>第一项</summary>
-        ...
-      </details>
-      <details name="group">
-        <summary>第二项</summary>
-        ...
-      </details>
-      <details name="group">
-        <summary>第三项</summary>
-        ...
-      </details>
-      <details name="group">
-        <summary>第四项</summary>
-        ...
-      </details>
+    <button commandfor="settings-menu" command="toggle-popover">⚙️ 设置</button>
+    <div id="settings-menu" popover>
+      <h3>设置菜单</h3>
+      <label> <input type="checkbox" /> 深色模式 </label>
+      <label> <input type="checkbox" /> 消息通知 </label>
+      <label> <input type="checkbox" /> 自动保存 </label>
+      <p style="text-align: center;"><button commandfor="settings-menu" command="hide-popover">完成</button></p>
     </div>
+    <h3>充电动画</h3>
+    <div class="battery-container">
+      <div class="battery-capacity"></div>
+    </div>
+    <p id="ems"><span>&#128512;</span></p>
+    <div id="app">
+      <table id="table" border="1" style="">
+        <tr>
+          <th>姓名</th>
+          <th>电话</th>
+          <th style="width: 200px">邮箱</th>
+        </tr>
+        <tr v-for="(item,index) in jsonData">
+          <td>{{item.name}}</td>
+          <td>{{item.phone}}</td>
+          <td>{{item.email}}</td>
+        </tr>
+      </table>
+    </div>
+    <h3> 使用table标签方式将json导出xls文件 </h3>
+    <button onclick="tableToExcel()">导出xls文件</button
+    ><button onclick="download()">下载csv文件</button>
+    <h3>pptxgen生成ppt下载</h3>
+    <button onClick="downloadPpt()">下载ppt</button>
+    <h3>echart使用</h3>
+    <div id="energy-chart" style="width: 600px; height: 400px"></div>
   </body>
+  <script src="js/echarts.js"></script>
+  <script src="js/pptxgen.bundle.js"></script>
+  <script src="js/vue.global.js"></script>
+  <script>
+    // 创建PPT实例
+    /* const pptx = new PptxGenJS()
+
+  // 添加幻灯片
+  let slide = pptx.addSlide()
+  slide.addText('Hello World!', {
+    x: 1,
+    y: 1,
+    w: 8,
+    h: 1,
+    fontSize: 32,
+    color: '363636'
+  })
+
+  // 添加图表
+  slide.addChart(pptx.charts.BAR, [{ name: 'Q1', labels: ['A', 'B', 'C'], values: [10, 15, 8] }], { x: 1, y: 2, w: 6, h: 4 })
+
+  // 下载文件
+  pptx.writeFile({ fileName: 'MyPresentation.pptx' }) */
+    //eg.2
+    /* class PPTGenerator {
+    constructor() {
+      this.pptx = new PptxGenJS()
+      this.pptx.defineLayout({ name: '自定义', width: 13.3, height: 7.5 })
+    }
+
+    addTitleSlide(title, subtitle) {
+      const slide = this.pptx.addSlide()
+      slide.addText(title, { x: 1, y: 1, fontSize: 48, bold: true })
+      slide.addText(subtitle, { x: 1, y: 2, fontSize: 24 })
+      return this
+    }
+
+    addDataSlide(data) {
+      const slide = this.pptx.addSlide()
+      slide.addChart(this.pptx.charts.BAR, data, {
+        x: 0.5,
+        y: 0.5,
+        w: 8,
+        h: 4
+      })
+      return this
+    }
+
+    async save(filename) {
+      return await this.pptx.writeFile({ fileName: filename })
+    }
+  }
+
+  // 使用示例
+  const generator = new PPTGenerator()
+  generator
+    .addTitleSlide('季度报告', '2024年Q1业绩')
+    .addDataSlide([{ name: '销售额', labels: ['1月', '2月', '3月'], values: [120, 150, 180] }])
+    .save('quarterly-report.pptx') */
+    // eg.3
+    // const PptxGenJS = require('pptxgenjs');
+
+    async function generatePPTFromTemplate(data) {
+      const pptx = new PptxGenJS();
+      // 加载模板布局
+      pptx.defineSlideMaster({
+        title: "MASTER_SLIDE",
+        background: { color: "F1F1F1" },
+        objects: [
+          {
+            rect: { x: 0, y: 0, w: "100%", h: 0.75, fill: { color: "0072C6" } },
+          },
+          {
+            text: {
+              text: "公司名称",
+              options: { x: 0.5, y: 0.3, w: 5, color: "FFFFFF" },
+            },
+          },
+          {
+            text: {
+              text: "页码",
+              options: { x: "90%", y: "90%", fontSize: 12 },
+            },
+          },
+        ],
+      });
+
+      // 封面页
+      const titleSlide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+      titleSlide.addText(data.title, {
+        x: 1,
+        y: 2,
+        w: "90%",
+        h: 1.5,
+        fontSize: 36,
+        bold: true,
+        align: "center",
+      });
+
+      // 内容页模板
+      data.sections.forEach((section) => {
+        const slide = pptx.addSlide({ masterName: "MASTER_SLIDE" });
+        slide.addText(section.title, {
+          x: 0.5,
+          y: 0.5,
+          fontSize: 24,
+          bold: true,
+        });
+        slide.addText(section.content, { x: 0.5, y: 1.5, fontSize: 18 });
+      });
+
+      await pptx.writeFile({ fileName: `${data.filename}.pptx` });
+    }
+
+    // 使用示例
+    function downloadPpt() {
+      generatePPTFromTemplate({
+        title: "2024年度报告",
+        filename: "annual-report",
+        sections: [
+          { title: "市场分析", content: "今年市场增长率为12.5%..." },
+          { title: "财务数据", content: "总收入: $1.2M\n净利润: $350K" },
+        ],
+      });
+    }
+
+    const head = ["姓名", "电话", "邮箱"]; // 列标题
+    const jsonData = [
+      {
+        name: "路人甲",
+        phone: "123456",
+        email: "123@123456.com",
+      },
+      {
+        name: "炮灰乙",
+        phone: "123456",
+        email: "123@123456.com",
+      },
+      {
+        name: "土匪丙",
+        phone: "123456",
+        email: "123@123456.com",
+      },
+      {
+        name: "流氓丁",
+        phone: "123456",
+        email: "123@123456.com",
+      },
+    ];
+    const tableToExcel = () => {
+      // 要导出的json数据
+      let str = "<tr><td>姓名</td><td>电话</td><td>邮箱</td></tr>"; // 循环遍历，每行加入tr标签，每个单元格加td标签
+      for (let i = 0; i < jsonData.length; i++) {
+        str += "<tr>";
+        for (const key in jsonData[i]) {
+          // 增加	为了不让表格显示科学计数法或者其他格式
+          str += `<td>${jsonData[i][key] + "	"}</td>`;
+        }
+        str += "</tr>";
+      } // Worksheet名
+      const worksheet = "Sheet1";
+      const uri = "data:application/vnd.ms-excel;base64,"; // 下载的表格模板数据
+      // 第一种有乱码
+      // const template = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      // xmlns:x="urn:schemas-microsoft-com:office:excel"
+      // xmlns="http://www.w3.org/TR/REC-html40">
+      // <head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+      // <x:Name>${worksheet}</x:Name>
+      // <x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet>
+      // </x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+      // </head><body><table>${str}</table></body></html>`;
+      // 第二种,可行
+      const template = `<html><head><meta charset="UTF-8"></head><body><table>${str}</table></body></html>`;
+      const base64 = (s) => window.btoa(unescape(encodeURIComponent(s)));
+      window.location.href = uri + base64(template);
+    }; // 输出base64编码
+    // 下载csv文件
+    const exportCsv = (head, data) => {
+      const csvArray = [];
+      // 表头 ['id','用户名', '网络','报价', '时间']
+      csvArray.push(`${head.join()}\n`);
+      data.map((itm) => {
+        csvArray.push(`${Object.values(itm).join()}\n`);
+      });
+      // 第一种,可以
+      const url =
+        "data:text/csv;charset=utf-8,\ufeff" +
+        encodeURIComponent(csvArray.join(""));
+      const link = document.createElement("a");
+      link.href = url;
+      // 对下载的文件命名
+      link.download = "json数据表.csv";
+      link.click();
+      link.remove();
+      // 第二种,可以
+      /* const blob = new Blob([String.fromCharCode(0xfeff), ...csvArray], {
+        type: 'text/plain;charset=utf-8'
+      });
+      const objectURL = URL.createObjectURL(blob);
+      // 创建一个 a 标签Tag
+      const aTag = document.createElement('a');
+      // 设置文件的下载地址
+      aTag.href = objectURL;
+      // 设置保存后的文件名称
+      aTag.download = `json数据表.csv`;
+      // 给 a 标签添加点击事件
+      aTag.click();
+      // 释放一个之前已经存在的、通过调用 URL.createObjectURL() 创建的 URL 对象。
+      // 当你结束使用某个 URL 对象之后，应该通过调用这个方法来让浏览器知道不用在内存中继续保留对这个文件的引用了。
+      URL.revokeObjectURL(objectURL); */
+    };
+    const download = () => {
+      exportCsv(head, jsonData);
+    };
+    Vue.createApp({
+      // el: '#app',
+      mounted() {
+        console.log("object mounted");
+      },
+      data() {
+        console.log("object");
+        return {
+          jsonData,
+        };
+      },
+    }).mount("#app");
+    /* for (i = 0; i < 8; i++) {
+      ems.insertAdjacentHTML('beforeend', `<span>&#${128512 + i};</span>`);
+    } */
+    // 初始化 ECharts 实例
+    var myChart = echarts.init(document.getElementById("energy-chart"));
+
+    // 配置图表选项
+    var option = {
+      title: {
+        text: "充放电能量流图",
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: {
+          type: "shadow", // 默认为直线，可选为：'line' | 'shadow'
+        },
+      },
+      legend: {
+        data: ["充电", "放电"],
+      },
+      grid: {
+        left: "3%",
+        right: "4%",
+        bottom: "3%",
+        containLabel: true,
+      },
+      toolbox: {
+        feature: {
+          saveAsImage: {},
+        },
+      },
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: ["时间1", "时间2", "时间3", "时间4", "时间5"], // 根据实际情况设置 x 轴数据
+      },
+      yAxis: {
+        type: "value",
+        boundaryGap: [0, "100%"], // y 轴范围设置，此处设置为 0 到 100% 的比例值，可根据实际需求调整范围值。
+      },
+      series: [
+        {
+          name: "充电",
+          type: "line",
+          stack: "总量", // 使用堆叠图展示充放电能量流图时，需要设置 stack 属性为相同的值。这里设置为 '总量' 表示所有系列在同一堆叠上。
+          data: [120, 200, 150, 80, 70], // 根据实际情况设置充电能量数据。单位可以根据实际需求调整。
+        },
+        {
+          name: "放电",
+          type: "line",
+          stack: "总量", // 与充电系列设置相同的堆叠值。这里设置为 '总量' 表示所有系列在同一堆叠上。
+          data: [80, 130, 90, 60, 50], // 根据实际情况设置放电能量数据。单位可以根据实际需求调整。
+        },
+      ],
+    };
+
+    // 将配置项设置到图表实例中并渲染图表。
+    myChart.setOption(option);
+  </script>
 </html>

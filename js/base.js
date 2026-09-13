@@ -2219,10 +2219,10 @@ function myInstanceof(left, right) {
     left = left.__proto__
   }
 }
-window.onerror = function (message, source, lineno, colno, error) {
+/* window.onerror = function (message, source, lineno, colno, error) {
   console.log('捕获到异常：', { message, source, lineno, colno, error })
   return true
-}
+} */
 
 const curry = (fn, ...args) => (args.length < fn.length ? (...arguments) => curry(fn, ...args, ...arguments) : fn(...args))
 // 判断字符串是否有重复的字符
@@ -3243,64 +3243,50 @@ const uuid = () => {
 const approximatelyEqual = (v1, v2, epsilon = 0.001) => Math.abs(v1 - v2) < epsilon
 
 // approximatelyEqual(Math.PI / 2.0, 1.5708); // true
-
-const socket = new WebSocket('ws://example.com:8080', 'chat')
-
-socket.onopen = () => {
-  console.log('WebSocket连接已建立')
-  socket.send('Hello, WebSocket!')
-}
-
-socket.onmessage = event => {
-  console.log(`接收到服务器发送的数据：${event.data}`)
-}
-
-socket.onerror = error => {
-  console.error(`WebSocket连接发生错误：${error}`)
-}
-
-socket.onclose = () => {
-  console.log('WebSocket连接已关闭')
-}
-let source = new EventSource('http://localhost:8088/sse/')
-
-//对于建立链接的监听
-source.onopen = function (event) {
-  console.log(source.readyState)
-  console.log('长连接打开')
-}
-
-//对服务端消息的监听
-source.onmessage = function (event) {
-  console.log(JSON.parse(event.data))
-  console.log('收到长连接信息')
-  let li = createLi(JSON.parse(event.data))
-  document.getElementById('ul').appendChild(li)
-}
-
-//对断开链接的监听
-source.onerror = function (event) {
-  console.log(source.readyState)
-  console.log('长连接中断')
+function sseConnect() {
+  const socket = new WebSocket('ws://example.com:8080', 'chat')
+  
+  socket.onopen = () => {
+    console.log('WebSocket连接已建立')
+    socket.send('Hello, WebSocket!')
+  }
+  
+  socket.onmessage = event => {
+    console.log(`接收到服务器发送的数据：${event.data}`)
+  }
+  
+  socket.onerror = error => {
+    console.error(`WebSocket连接发生错误：${error}`)
+  }
+  
+  socket.onclose = () => {
+    console.log('WebSocket连接已关闭')
+  }
+  let source = new EventSource('http://localhost:8088/sse/')
+  
+  //对于建立链接的监听
+  source.onopen = function (event) {
+    console.log(source.readyState)
+    console.log('长连接打开')
+  }
+  
+  //对服务端消息的监听
+  source.onmessage = function (event) {
+    console.log(JSON.parse(event.data))
+    console.log('收到长连接信息')
+    let li = createLi(JSON.parse(event.data))
+    document.getElementById('ul').appendChild(li)
+  }
+  
+  //对断开链接的监听
+  source.onerror = function (event) {
+    console.log(source.readyState)
+    console.log('长连接中断')
+  }
 }
 
 // react 函数组件中的生命周期模拟（使用 useEffect Hook）
 
-function MyComponent(props) {
-  React.useEffect(() => {
-    console.log('Component mounted')
-
-    return () => {
-      console.log('Component will unmount')
-    }
-  }, [])
-
-  React.useEffect(() => {
-    console.log('Component updated')
-  })
-
-  return <div>Hello, {props.name}</div>
-}
 // 返回字符串的字节长度
 const byteSize = str => new Blob([str]).size
 // 获取指定范围随机数

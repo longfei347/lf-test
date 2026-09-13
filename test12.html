@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -7,159 +7,419 @@
     <title>Document</title>
   </head>
   <style>
-    .div {
-      width: 100px;
+    .con {
+      display: flex;
+    }
+    .fa {
+      border: 1px solid #fff;
+      color: yellowgreen;
+      padding: 10px;
+      margin: 10px;
+    }
+
+    .fa > div {
+      width: 110px;
+      height: 110px;
+      background-color: yellowgreen;
+      margin: 20px auto;
+    }
+
+    .polygon1 {
+      clip-path: polygon(50% 0px, 100% 100%, 0px 100%);
+    }
+
+    .polygon2 {
+      clip-path: polygon(0px 50%, 50% 0, 100% 50%, 50% 100%);
+    }
+
+    .polygon3 {
+      clip-path: polygon(0% 60%, 20% 0%, 60% 0%, 40% 60%);
+    }
+    .polygon4 {
+      clip-path: polygon(0px 50%, 100% 50%, 100% 100%, 0px 100%);
+    }
+    .circle1 {
+      clip-path: circle(50% at 50% 50%);
+    }
+
+    .circle2 {
+      clip-path: circle(70% at 50% 50%);
+    }
+
+    .circle3 {
+      clip-path: circle(30% at 10% 10%);
+    }
+    .ellipse1 {
+      clip-path: ellipse(30% 20% at 50% 50%);
+    }
+
+    .ellipse2 {
+      clip-path: ellipse(20% 30% at 50% 50%);
+    }
+
+    .ellipse3 {
+      clip-path: ellipse(60% 10% at 10% 10%);
+    }
+    .inset1 {
+      clip-path: inset(25% 0% 25% 0% round 0% 25% 0% 25%);
+    }
+
+    .inset2 {
+      clip-path: inset(0% 25% 25% 0% round 25% 25% 25% 0%);
+    }
+
+    .inset3 {
+      clip-path: inset(25% 25% 0% 0% round 0% 25% 0% 25%);
+    }
+    .body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
       height: 100px;
-      background-color: #f90;
+      perspective: 900px;
     }
-    .div p {
-      width: 50px;
-      height: 50px;
-      background: #069;
-      margin: 0;
-      background-position: 100% 100%;
-      background-repeat: no-repeat;
-      background-size: 0 10px;
+    .body section {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      animation: rotate 20s linear infinite;
     }
-    div {
-      margin: 0em;
-      /* padding: 2em; */
+    .body section:hover {
+      animation-play-state: paused;
     }
-    #source {
-      color: blue;
-      border: 1px solid black;
-    }
-    #target {
-      border: 1px solid black;
-    }
-    .g-bg {
+    .body section div {
       position: absolute;
-      display: none;
-      width: 540px;
-      height: 370px;
-      background: radial-gradient(circle at 50% 50%, #f90, #90f);
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      text-align: center;
     }
-    .g-bg::before {
-      content: '';
-      position: absolute;
-      bottom: 20%;
-      left: 10%;
-      right: 10%;
-      top: 10%;
-      background: radial-gradient(circle at 50% 100%, #f33, #9ee 55%, transparent 55.1%, transparent);
+    .body section div:nth-child(1) {
+      transform: translateZ(300px);
+    }
+    .body section div:nth-child(2) {
+      transform: rotateY(60deg) translateZ(300px);
+    }
+    .body section div:nth-child(3) {
+      transform: rotateY(120deg) translateZ(300px);
+    }
+    .body section div:nth-child(4) {
+      transform: rotateY(180deg) translateZ(300px);
+    }
+    .body section div:nth-child(5) {
+      transform: rotateY(240deg) translateZ(300px);
+    }
+    .body section div:nth-child(6) {
+      transform: rotateY(300deg) translateZ(300px);
+    }
+    @keyframes rotate {
+      0% {
+        transform: rotateY(0);
+      }
+      100% {
+        transform: rotateY(360deg);
+      }
+    }
+    :root {
+      counter-reset: chapter;
+    }
+    .demo section {
+      counter-increment: chapter;
+    }
+    .demo h1 {
+      font-size: 20px;
+      counter-reset: headings2;
+    }
+    .demo h1::before {
+      content: '第' counter(chapter) '章 ';
+    }
+    .demo h2 {
+      font-size: 18px;
+      counter-reset: headings3;
+    }
+    .demo h2::before {
+      counter-increment: headings2;
+      content: counter(chapter) '.' counter(headings2) ' ';
+    }
+    .demo h3::before {
+      counter-increment: headings3;
+      content: counter(chapter) '.' counter(headings2) '.' counter(headings3);
+    }
+    main {
+      background: hsl(0deg, 0%, 10%);
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+    }
+
+    .container {
+      text-align: center;
+    }
+    input:invalid {
+      border: red solid 3px;
+    }
+    #grid {
+      display: grid;
+      height: 100px;
+      grid-template: repeat(4, 1fr) / 50px 100px;
+    }
+    #item1 {
+      background-color: lime;
+      /* grid-area: 2 / 2 / auto / span 3; */
+    }
+    #item2 {
+      background-color: yellow;
+    }
+    #item3 {
+      background-color: blue;
+    }
+    .triangle-right {
+      width: 0;
+      height: 0;
+      border-left: 30px solid #f00;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      transition: all 0.5s;
+    }
+    .triangle-up {
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 30px solid #000;
+      transition: all 0.5s;
+    }
+    .triangle-up:hover {
+      transform: rotate(180deg);
+      border-bottom: 0;
+    }
+    .triangle2 {
+      width: 0;
+      height: 0;
+      border: 10px solid red;
+      border-top-color: transparent;
+      border-left-color: transparent;
+      border-right-color: transparent;
+    }
+    /* 清浮,1,clear 2,父级设置高度, 3,父级设置inline-block, margin:0 auto无效;4,父级overflow:hidden; 5,万能::after */
+    .clear {
+      clear: both;
+      height: 0;
+      overflow: hidden;
     }
   </style>
   <body>
-    <input type="text" name="" id="long" value="huawei" />
-    <button onclick="navigator.clipboard.writeText(document.querySelector('#long').value)">复制输入框内容</button>
-    <button onclick="letterReverse()" type="button">复制反转</button>
-    <p>&#8203; ZeroWidthSpace</p>
-    <p>&#8204; zero-width non-joiner</p>
-    <p>&#8205; zero-width joiner</p>
-    <div class="g-bg"></div>
-    <div class="copy">copy me</div>
-    <div class="div" draggable="true">
-      drag
-      <p>b</p>
+    <h3>css三角形</h3>
+    <form action="">
+      <input type="file" name="import-button" id="import-button" />
+      <div class="triangle2"></div>
+      <div class="triangle-up"></div>
+      <div class="triangle-right"></div>
+    </form>
+    <h3>css层级显示前缀</h3>
+    <div class="demo">
+      <section>
+        <h1>基础语法</h1>
+        <h2>变量</h2>
+        <h3>定义变量</h3>
+        <h2>常量</h2>
+      </section>
+      <section>
+        <h1>数据类型</h1>
+      </section>
+      <section>
+        <h1>运算符</h1>
+      </section>
     </div>
-    <h1>Examples <code>DataTransfer</code>.{<code>dropEffect</code>, <code>effectAllowed</code>} properties</h1>
-    <div>
-      <p id="source" ondragstart="dragstart_handler(event);" draggable="true">Select this element, drag it to the Drop Zone and then release the selection to move the element.</p>
+    <h3>js调用css动画</h3>
+    <div class="container">
+      <h1 class="title">Welcome</h1>
+      <h2 class="subtitle">JavaScript Web Animations API</h2>
+      <input type="number" pattern="^[1-9]{3}$" />
     </div>
-    <div id="target" ondrop="drop_handler(event);" ondragover="dragover_handler(event);">Drop Zone</div>
+    <div id="grid">
+      <div id="item1"></div>
+      <div id="item2"></div>
+      <div id="item3"></div>
+    </div>
+    <button type="button" class="button">btn</button>
+
+    <h3>3d旋转动画</h3>
+    <div class="body">
+      <section>
+        <div><img src="images/star_0.png" alt="" /></div>
+        <div><img src="images/star_1.png" alt="" /></div>
+        <div><img src="images/star_2.png" alt="" /></div>
+        <div><img src="images/star_3.png" alt="" /></div>
+        <div><img src="images/star_4.png" alt="" /></div>
+      </section>
+    </div>
+    <h3>css使用:polygon,circle,ellipse,inset</h3>
+    <div class="con">
+      <div class="fa">
+        <p>
+          polygon:值为多个坐标点组成，坐标第一个值是x方向，第二个值是y方向。左上角为原点，右下角是(100%,100%)的点。
+        </p>
+        <div class="polygon1"></div>
+        <div class="polygon2"></div>
+        <div class="polygon3"></div>
+        <div class="polygon4"></div>
+      </div>
+
+      <div class="fa">
+        <p>
+          circle:值为一个坐标点和半径组成。左上角为原点，右下角是(100%,100%)的点。定义半径的时候可以用at关键字来定义坐标。
+        </p>
+        <div class="circle1"></div>
+        <div class="circle2"></div>
+        <div class="circle3"></div>
+      </div>
+
+      <div class="fa">
+        <p>
+          ellipse:值为椭圆的x轴半径，y轴半径，定位椭圆的坐标三部分组成。左上角为原点，右下角是(100%,100%)的点。at关键字将半径和坐标分开
+        </p>
+        <div class="ellipse1"></div>
+        <div class="ellipse2"></div>
+        <div class="ellipse3"></div>
+      </div>
+
+      <div class="fa">
+        <p>
+          inset:值为(上 右 下 左 round 左上角radius 右上角radius 右下角radius
+          左下角radius),round前面的数值，表示的是距离，如果第一个值为25%，则表示图像在上面从25%开始绘制
+        </p>
+        <div class="inset1"></div>
+        <div class="inset2"></div>
+        <div class="inset3"></div>
+      </div>
+    </div>
   </body>
-  <script src="js/base.js"></script>
   <script>
-    function letterReverse() {
-      let str = document.querySelector('#long').value;
-      let s = document.createElement('span');
-      s.innerHTML = '&#x202E;' + str;
-      console.log('s.innerHTML: ', s.innerHTML);
+    let title = document.querySelector('.title');
+    let subTitle = document.querySelector('.subtitle');
 
-      return navigator.clipboard.writeText(s.innerHTML);
-    }
-    document.querySelector('.copy').addEventListener('click', e => navigator.clipboard.writeText(e.target.innerText));
-    let dragged = null;
-
-    document.addEventListener('dragstart', event => {
-      // store a ref. on the dragged elem
-      dragged = event.target;
-      // event.dataTransfer.effectAllowed = 'copyMove';
-    });
-    document.querySelector('.div').addEventListener('dragstart', function (e) {
-      console.log('e: ', e);
-      // e.dataTransfer.effectAllowed = 'copyMove';
-    });
-    function dragstart_handler(ev) {
-      console.log('dragStart: dropEffect = ' + ev.dataTransfer.dropEffect + ' ; effectAllowed = ' + ev.dataTransfer.effectAllowed);
-      // 将这个元素的 id 添加到 drag 载荷中，
-      // 以便 drop 事件知道将哪个元素添加到其树中。
-      ev.dataTransfer.setData('text', ev.target.id);
-      // ev.dataTransfer.effectAllowed = 'copy';
-    }
-
-    function drop_handler(ev) {
-      console.log('drop: dropEffect = ' + ev.dataTransfer.dropEffect + ' ; effectAllowed = ' + ev.dataTransfer.effectAllowed);
-      ev.preventDefault();
-      // 得到目标的 id 并且将移动的元素添加到目标 DOM 中
-      var data = ev.dataTransfer.getData('text');
-      ev.target.appendChild(document.getElementById(data));
-    }
-
-    function dragover_handler(ev) {
-      console.log('dragOver: dropEffect = ' + ev.dataTransfer.dropEffect + ' ; effectAllowed = ' + ev.dataTransfer.effectAllowed);
-      ev.preventDefault();
-      // 设置 dropEffect 为 copy
-      // ev.dataTransfer.dropEffect = 'copy';
-    }
-    function getIPs(callback) {
-      var ip_dups = {};
-      var RTCPeerConnection = window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection;
-      var useWebKit = !!window.webkitRTCPeerConnection;
-      var mediaConstraints = {
-        optional: [{ RtpDataChannels: true }]
-      };
-      // 这里就是需要的ICEServer了
-      var servers = {
-        iceServers: [{ urls: 'stun:stun.services.mozilla.com' }, { urls: 'stun:stun.l.google.com:19302' }]
-      };
-      var pc = new RTCPeerConnection(servers, mediaConstraints);
-      function handleCandidate(candidate) {
-        var ip_regex = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{1,4}){7})/;
-        var hasIp = ip_regex.exec(candidate);
-        if (hasIp) {
-          var ip_addr = ip_regex.exec(candidate)[1];
-          if (ip_dups[ip_addr] === undefined) callback(ip_addr);
-          ip_dups[ip_addr] = true;
-        }
+    let fadeAndMove = [
+      {
+        opacity: 0,
+        transform: `translateY(-20px)`
+      },
+      {
+        opacity: 1,
+        transform: `translateY(0px)`
       }
-      // 网络协商的过程
-      pc.onicecandidate = function (ice) {
-        if (ice.candidate) {
-          handleCandidate(ice.candidate.candidate);
-        }
-      };
-      pc.createDataChannel('');
-      //创建一个SDP(session description protocol)会话描述协议 是一个纯文本信息 包含了媒体和网络协商的信息
-      pc.createOffer(
-        function (result) {
-          pc.setLocalDescription(
-            result,
-            function () {},
-            function () {}
-          );
-        },
-        function () {}
-      );
-      setTimeout(function () {
-        var lines = pc.localDescription.sdp.split('\n');
-        lines.forEach(function (line) {
-          if (line.indexOf('a=candidate:') === 0) handleCandidate(line);
-        });
-      }, 1000);
-    }
-    getIPs(function (ip) {
-      console.log(ip);
+    ];
+
+    let expand = [
+      {
+        letterSpacing: '-0.5em',
+        opacity: 0
+      },
+      {
+        letterSpacing: 'initial',
+        opacity: 1
+      }
+    ];
+
+    const titleChange = title.animate(fadeAndMove, {
+      duration: 2000,
+      easing: 'ease-in-out'
     });
+
+    const subTitleChange = subTitle.animate(expand, {
+      duration: titleChange.effect.getComputedTiming().duration / 2,
+      easing: 'ease-in-out'
+    });
+    subTitleChange.pause();
+
+    document.addEventListener('click', () => {
+      if (subTitleChange.playState === 'finished') {
+      } else {
+        subTitleChange.play();
+      }
+    });
+    let dom = {
+      site: 'hahah',
+      handleEvent(event) {
+        console.log('event: ', event);
+      },
+      bind() {
+        const button = document.querySelector('.button');
+        button.addEventListener('click', this);
+      }
+    };
+    dom.bind();
+
+    // 生成随机rgb颜色
+    function randomRgbColor() {
+      return `rgb(${Math.floor(Math.random() * 256)},${Math.floor(Math.random() * 256)},${Math.floor(Math.random() * 256)})`
+    }
+    // 生成随机uuid
+    function uuid() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+        var r = (Math.random() * 16) | 0,
+          v = c == 'x' ? r : (r & 0x3) | 0x8
+        return v.toString(16)
+      })
+    }
+    document.getElementById('import-button').addEventListener('change', evt => {
+      const file = evt.target.files[0]
+
+      if (file) {
+        const reader = new FileReader()
+        let processData = rows => {
+          rows.shift()
+          // 通常第一行是标题行
+          const headers = [
+            'id',
+            'roomNum',
+            'roomName',
+            'cameraName'          ]
+
+          // 遍历剩余行，使用headers作为键
+          rows = rows.map(row => {
+            const dataObject = headers.reduce((obj, header, index) => {
+              obj[header] = row[index]
+              return obj
+            }, {})
+            console.log(dataObject)
+            // row = dataObject
+            return dataObject
+          })
+          // rows.map((itm, i) => ({ [headers[i]]: itm }))
+          console.log('🚀 ~ processData ~ rows:', rows)
+        }
+
+        reader.onload = e => {
+          /* const data = e.target.result
+          // 解析Excel文件
+          const workbook = XLSX.read(data, { type: 'binary' })
+          const firstSheetName = workbook.SheetNames[0]
+          const worksheet = workbook.Sheets[firstSheetName]
+
+          // 转换为JSON
+          const json = XLSX.utils.sheet_to_json(worksheet)
+
+          // 处理json数据，然后发送到服务器
+          sendDataToServer(json) */
+          // 读取文件内容并分割成行
+          let csvData = e.target.result
+          if (csvData.endsWith('\n')) {
+            csvData = csvData.slice(0, -1)
+          }
+          let rows = csvData.split('\n').map(row => row.split(','))
+
+          // 处理CSV数据
+          processData(rows)
+        }
+
+        reader.readAsText(file)
+        // reader.readAsBinaryString(file)
+      }
+    })
   </script>
 </html>

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>简单的小日历</title>
+<style type="text/css">
+/* css code */
+body { padding:30px;}
+table {border-collapse: collapse; }
+.u-kaipan { width:230px; -webkit-user-select:none;}
+.u-kaipan-header { height:30px; line-height:30px;}
+.u-kaipan-header div { float:left; display:inline;}
+.u-kaipan-prev,.u-kaipan-next { width:20px; text-align:center; cursor:pointer;letter-spacing: -3px;}
+div.u-kaipan-next { float:right;}
+.u-kaipan-date { width:125px; text-align:center; font-size: 14px;}
+.u-kaipan-body tr, .u-kaipan-body td, .u-kaipan-body th { border:1px solid #ccc;}
+.u-kaipan-body td, .u-kaipan-body th { width:30px; height:30px; text-align:center; vertical-align:middle;}
+.u-kaipan-body td.z-c,.u-kaipan-body td.z-c:hover { background-color:#ed7612; color:#fff;}
+.u-kaipan-body td { color:#999;}
+.u-kaipan-body .td-day { color:#333; cursor:pointer; -webkit-transition:all .2s ease-in-out;}
+.u-kaipan-body .td-day:hover { background-color:#999; color:#fff;}
+.ui-animated {
+    -webkit-animation-fill-mode:both;
+    animation-fill-mode:both;
+    -webkit-animation-duration:1s;
+    animation-duration:1s;
+}
+.ui-animated.ui-animated-left {
+    -webkit-animation-name:accordionLeft;
+    animation-name:accordionLeft;
+}
+.ui-animated.ui-animated-right {
+    -webkit-animation-name:accordionRight;
+    animation-name:accordionRight;
+}
+@keyframes accordionLeft {
+    0% { opacity:0; transform:translateX(-60px);}
+    100% { opacity:1; transform:translateX(0px);}
+}
+@keyframes accordionRight {
+    0% { opacity:0; transform:translateX(60px);}
+    100% { opacity:1; transform:translateX(0px);}
+}
+</style>
+<script src="http://code.jquery.com/jquery-1.11.1.min.js" type="text/javascript"></script>
+</head>
+
+<body>
+<div class="u-kaipan">
+    <form name="form_calendar">
+        <table border="1">
+            <tr>
+                <td>
+                    <select name="selected_month" onchange='update_calendar(form_calendar.selected_year.value, form_calendar.selected_month.value)' style="width:100px">
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    &nbsp;
+                    <select name="selected_year" onchange='update_calendar(form_calendar.selected_year.value, form_calendar.selected_month.value)' style="width:80px">
+                        <option value="2007">2007</option>
+                        <option value="2008">2008</option>
+                        <option value="2009">2009</option>
+                        <option value="2010">2010</option>
+                        <option value="2011">2011</option>
+                        <option value="2012">2012</option>
+                        <option value="2013">2013</option>
+                        <option value="2014">2014</option>
+                        <option value="2015">2015</option>
+                        <option value="2016">2016</option>
+                        <option value="2017">2017</option>
+                        <option value="2018">2018</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <td id="days"></td>
+            </tr>
+        </table>
+        <input type="date">
+    </form>
+    <div class="u-kaipan-header">
+        <div class="u-kaipan-prev" onclick="Kaipan.prevYear();"><<</div>
+        <div class="u-kaipan-prev" onclick="Kaipan.prevMonth();"><</div>
+        <div class="u-kaipan-date">
+            <strong>开盘日历</strong>
+            <span><em class="u-kaipan-year">2014</em>-<em class="u-kaipan-month">1</em></span>
+        </div>
+        <div class="u-kaipan-next" onclick="Kaipan.nextYear();">>></div>
+        <div class="u-kaipan-next" onclick="Kaipan.nextMonth();">></div>
+    </div>
+    <table class="u-kaipan-body"></table>
+    <div class="u-kaipan-footer"></div>
+</div>
+<script type="text/javascript">
+var current_date = new Date();
+//在下拉列表中选择当前月份
+form_calendar.selected_month.options[current_date.getMonth()].selected = true;
+form_calendar.selected_year.value = current_date.getFullYear();
+//===获取指定月份日历信息,并将该信息保存为二维数组并返回
+function make_calendar(the_year, the_month) {
+    var my_month = Array(7),
+        days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    /*my_month.forEach((item,index)=> {
+        item.length=7,item[0]=days[index],console.log(item)
+    })*/
+    my_month[0] = new Array(7);
+    my_month[1] = new Array(7);
+    my_month[2] = new Array(7);
+    my_month[3] = new Array(7);
+    my_month[4] = new Array(7);
+    my_month[5] = new Array(7);
+    my_month[6] = new Array(7);
+
+    var calendar_date = new Date(the_year, the_month - 1, 1);
+    var first_day = calendar_date.getDay(); //确定1号为星期几
+    var days_in_month = new Date(the_year, the_month, 0).getDate(the_year, the_month);
+    var the_date = 1;
+    var i, c, r; //r为表格中行号,c为表格中列号
+    my_month[0] = days;
+    //===第1行日期
+    for (c = first_day; c < 7; c++) {
+        my_month[1][c] = the_date;
+        the_date++;
+    }
+
+    //===其他行日期
+    for (r = 2; r < 7; r++) {
+        for (c = 0; c < 7; c++) {
+            if (the_date <= days_in_month) {
+                my_month[r][c] = the_date;
+                the_date++;
+            }
+        }
+    }
+    return my_month;
+}
+
+//===绘制日历
+function draw_calendar(the_year, the_month) {
+    var r = 0,
+        c = 0;
+    var my_month;
+    var rowid = "",strTable=''; //为单元格指定根据行、列号确定的id，使其可以访问
+    my_month = make_calendar(the_year, the_month);
+
+    //===绘制表格
+    strTable += "<table border='0'><tr>"
+    //===绘制标题行,写入标题行
+    for (r = 0; r < 7; r++) {
+        strTable += "<td align='center' " + " style='font-size:12px;font-weight:bold'>" + my_month[0][r] + "</td>";
+    }
+    strTable += "</tr>"
+    //===绘制其他行日期
+    for (r = 1; r < 7; r++) {
+        strTable += "<tr>"
+        for (c = 0; c < 7; c++) {
+            rowid = "td" + r + c; //由行、列编号确定单元格id，供后面使用
+            strTable += "<td id=" + rowid + " align=center width=30 height=30'>";
+            //===判断该单元格对应数据是否有内容
+            if (my_month[r][c] > 0) {
+                strTable += "<font style='cursor:hand;" + "font-size:13px;font-weight:bold'>" + my_month[r][c] + "</font>";
+            } else {
+                strTable += "<font style='cursor:hand;" + "font-size:13px;font-weight:bold'>" + "&nbsp;</font>";
+            }
+            strTable += "</td>"
+        }
+        strTable += "</tr>";
+    }
+    strTable += "</table>"
+    return strTable;
+}
+
+//===更新日历
+function update_calendar(the_year, the_month) {
+    var r, c;
+    var rowid = "";
+    my_month = make_calendar(the_year, the_month);
+    for (r = 1; r < 7; r++) {
+        for (c = 0; c < 7; c++) {
+            //通过行、列编号生成单元格id属发生值
+            rowid = "td" + r + c;
+            if (my_month[r][c] > 0) {
+                document.getElementById(rowid).firstChild.innerHTML = my_month[r][c];
+            } else {
+                document.getElementById(rowid).firstChild.innerHTML = "";
+            }
+        }
+    }
+}
+document.getElementById('days').innerHTML = draw_calendar(current_date.getFullYear(), current_date.getMonth() + 1);
+var Kaipan = {
+    /**
+     * @desc : 切换方向
+     */
+    dir:'left',
+    /**
+     * @func : 初始化日历
+     * @param : year:年
+     * @param : month:月
+     */
+    init:function(year, month){
+        month -= 1;
+        var dayCount = [31, (this.isLeap(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+            date = new Date(year, month, 1),
+            currentDay = date.getDay(),
+            indentCell = 0,
+            allCell = 43,
+            dayStart = 0;
+        for(var i = 0; i < 7; i++){
+            dayStart == 7 && (dayStart = 0);
+            dayStart == currentDay && (indentCell = i);
+            dayStart++;
+        }
+        var validCell = indentCell + dayCount[month];
+
+        this.createFrame(year, month, validCell, indentCell, allCell);
+        this.selectDay();
+    },
+    /**
+     * @func : 创建骨架
+     * @param : year:年
+     * @param : month:月
+     * @param : validCell:有效单元格
+     * @param : indentCell:缩进的单元格
+     * @param : allCell:全部单元格
+     */
+    createFrame:function(year, month, validCell, indentCell, allCell){
+        var tbody = '<tr class="ui-animated ui-animated-'+this.dir+'">',
+            thead = '<thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>',
+            today = this.isToday(year, month),
+            that = this,
+            createDay = function(i){
+                var current = today == (i - indentCell) ? ' z-c' : '';
+                tbody = tbody + '<td class="td-day'+current+'">' + that.formatNum((i - indentCell)) + '</td>';
+            },
+            otherDay = function(i){
+                var type = i > validCell ? 'td-back' : 'td-front';
+                tbody += '<td class="'+type+'"></td>';
+            }
+        for(var i = 1; i < allCell; i++){
+            (i>1 && ((i-1) % 7 == 0)) && (tbody += '<tr class="ui-animated ui-animated-'+this.dir+'">');
+            (i>indentCell && i<=validCell) ? createDay(i) : otherDay(i);
+            (i % 7 == 0) && (tbody += '</tr>');
+        }
+        $('.u-kaipan-body').html(thead+'<tbody>'+tbody+'</tbody>');
+        this.fillDay();
+    },
+    /**
+     * @func : 填充空日期
+     */
+    fillDay:function(){
+        var backIndex = 1,
+            frontCnt = $('.u-kaipan-body td.td-front').size()-1,
+            first = $('.u-kaipan-year').text()+'/'+$('.u-kaipan-month').text()+'/01',
+            lastDay = this.formatDate(new Date(first).getTime()-86400000, 'date'),
+            frontIndex = lastDay - frontCnt,
+            that = this;
+        $('.u-kaipan-body td.td-back').each(function(){
+            $(this).text(that.formatNum(backIndex));
+            backIndex += 1;
+        });
+        $('.u-kaipan-body td.td-front').each(function(){
+            $(this).text(that.formatNum(frontIndex));
+            frontIndex += 1;
+        });
+    },
+    /**
+     * @func : 单击选择日
+     */
+    selectDay:function(){
+        var that = this,
+            date = null;
+        $('.u-kaipan-body').undelegate().delegate('td.td-day', 'click', function(){
+            $(this).addClass('z-c').siblings().removeClass('z-c').parent().siblings().children().removeClass('z-c');
+            date = $('.u-kaipan-year').text()+'-'+$('.u-kaipan-month').text()+'-'+$(this).text();
+            that.getData(date);
+        });
+    },
+    /**
+     * @func : 格式化数字
+     */
+    formatNum:function(num){
+        num = num.toString();
+        num.length == 1 && (num = '0'+num);
+        return num;
+    },
+    /**
+     * @func : 格式化时间戳
+     * @param : date:时间戳
+     * @param : type:返回类型
+     */
+    formatDate:function(time, type){
+        var date = new Date(time),
+            year = date.getYear(),
+            month = date.getMonth()+1,
+            date = date.getDate();
+        switch(type){
+            case 'year':
+                return year;
+                break;
+            case 'month':
+                return month;
+                break;
+            case 'date':
+                return date;
+                break;
+            default:
+                return year+'-'+month+'-'+date;
+        }
+    },
+    /**
+     * @func : 返回当天日期
+     */
+    today:function(){
+        var date = new Date();
+        return [date.getFullYear(), date.getMonth(), date.getDate()];
+    },
+    /**
+     * @func : 判断是不是闰年
+     */
+    isLeap:function(year){
+        return year%400== 0 || (year%4 == 0 && year%100 !=0);
+    },
+    /**
+     * @func : 判断是不是当天
+     */
+    isToday:function(year, month){
+        var date = this.today();
+        return (date[0] == year && date[1] == month) ? date[2] : false;
+    },
+    /**
+     * @func : 选择月份后改变其值
+     * @param : year:年
+     * @param : month:月
+     * @param : callback:月、年改变后重置当月日期视图
+     */
+    initDate:function(year, month, callback){
+        month = this.formatNum(month);
+        $('.u-kaipan-month').text(month);
+        $('.u-kaipan-year').text(year);
+        callback && callback.call(this);
+    },
+    /**
+     * @func : 下个月
+     */
+    nextMonth:function(){
+        var month = $('.u-kaipan-month').text(),
+            year = $('.u-kaipan-year').text();
+        if(month < 12){
+            ++month;
+        }
+        else{
+            month = '01';
+            ++year;
+        }
+        this.initDate(year, month, $.proxy(function(){
+            this.dir = 'right';
+            this.init(year, month);
+        }, this));
+    },
+    /**
+     * @func : 上个月
+     */
+    prevMonth:function(){
+        var month = $('.u-kaipan-month').text(),
+            year = $('.u-kaipan-year').text();
+        if(month <= 1){
+            month = 12;
+            --year;
+        }
+        else{
+            --month;
+        }
+        this.initDate(year, month, $.proxy(function(){
+            this.dir = 'left';
+            this.init(year, month);
+        }, this));
+    },
+	/**
+     * @func : 下一年
+     */
+    nextYear:function(){
+        var month = $('.u-kaipan-month').text(),
+            year = $('.u-kaipan-year').text();
+        ++year;
+        this.initDate(year, month, $.proxy(function(){
+            this.dir = 'right';
+            this.init(year, month);
+        }, this));
+    },
+    /**
+     * @func : 上一年
+     */
+    prevYear:function(){
+        var month = $('.u-kaipan-month').text(),
+            year = $('.u-kaipan-year').text();
+		--year;
+        this.initDate(year, month, $.proxy(function(){
+            this.dir = 'left';
+            this.init(year, month);
+        }, this));
+    },
+    /**
+     * @func : ajax请求数据
+     * @param : date:选择的日期
+     */
+    getData:function(date){
+        $('.u-kaipan-footer').text(date);
+    }
+}
+$(function() {
+	var tdy = Kaipan.today(),year  = tdy[0], month = tdy[1]+1;
+	Kaipan.initDate(year, month);
+	Kaipan.init(year, month);
+})
+
+</script>
+</body>
+</html>

@@ -28,10 +28,24 @@ fs.writeFileSync('index.html', `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
 </head>
-<style>.link a {margin-right: 10px;display: inline-block;}</style>
+<style>
+.link {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 10px;
+  }
+
+  .link a {
+    display: block;
+    background: #f5f5f5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>
 <body>
   <h2>所有链接</h2>
   <div class="link">${files.join('')}</div>
 </body>
 </html>`)
-
+console.log('index.html 已生成');

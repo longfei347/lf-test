@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>龙飞 - 全栈工程师简历</title>
+	<style>
+		@page { size: A4; margin: 0; }
+		:root { --ink:#3e3e3e; --heading:#111; --rule:#bdbdbd; }
+		* { box-sizing:border-box; }
+		html { background:#e9e9e9; }
+		body { margin:0; color:var(--ink); background:#e9e9e9; font-family:"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",sans-serif; font-size:14px; line-height:1.9; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+		.resume { width:210mm; min-height:297mm; margin:18px auto; padding:24px 30px 34px; background:#fff; box-shadow:0 0 14px rgba(0,0,0,.12); }
+		.header { position:relative; min-height:125px; padding-right:142px; text-align:center; }
+		.name { margin:0 0 5px; color:#050505; font-size:34px; font-weight:800; line-height:1.35; letter-spacing:1px; }
+		.contact,.target { margin:0; color:#444; font-size:16px; line-height:2.05; white-space:nowrap; }
+		.contact { margin-top:2px; }
+		.contact span { margin:0 7px; }
+		.avatar { position:absolute; top:0; right:0; display:grid; width:82px; height:102px; place-items:center; overflow:hidden; border-radius:5px; color:#fff; background:linear-gradient(145deg,#8696a4,#364553); font-size:27px; font-weight:700; }
+		.avatar::after { content:""; position:absolute; right:-15px; bottom:-27px; width:92px; height:70px; border-radius:50% 50% 0 0; background:rgba(255,255,255,.2); }
+		.section { margin-top:14px; }
+		.section-title { display:flex; align-items:center; margin:0 0 13px; color:var(--heading); font-size:25px; font-weight:800; line-height:1.35; }
+		.section-title::after { content:""; flex:1; height:1px; margin:10px 0 0 13px; background:var(--rule); }
+		.sub-title { margin:5px 0 2px; color:#333; font-size:15px; font-weight:600; }
+		p { margin:0 0 3px; }
+		.advantage p { line-height:1.92; }
+		.job,.project { margin-bottom:16px; }
+		.job-head,.project-head { display:flex; align-items:baseline; gap:42px; padding-bottom:5px; border-bottom:1px solid #d0d0d0; color:#222; line-height:1.55; }
+		.job-company,.project-name { font-size:17px; font-weight:800; }
+		.job-role,.project-role { font-size:15px; font-weight:500; }
+		.job-date,.project-date { margin-left:auto; color:#777; font-size:15px; white-space:nowrap; }
+		.job-body,.project-body { padding-top:4px; }
+		.label { margin-top:3px; color:#333; font-weight:600; }
+		.numbered { margin:0; padding-left:22px; }
+		.numbered li { padding-left:2px; }
+		.tech { color:#444; }
+		.page-break { break-before:page; }
+		@media print { html,body { background:#fff; } .resume { margin:0; box-shadow:none; } }
+		@media (max-width:760px) { html { background:#fff; } .resume { width:100%; min-height:0; margin:0; padding:22px 18px 30px; box-shadow:none; } .header { padding-right:100px; } .name { font-size:30px; } .contact,.target { font-size:12px; white-space:normal; } .avatar { width:72px; height:90px; } .section-title { font-size:23px; } .job-head,.project-head { gap:12px; flex-wrap:wrap; } .job-date,.project-date { margin-left:0; } }
+	</style>
+</head>
+<body>
+	<main class="resume">
+		<header class="header">
+			<h1 class="name">龙飞</h1>
+			<p class="contact">男 <span>|</span> 年龄：39岁 <span>|</span> 13043403780 <span>|</span> lf8899520@163.com</p>
+			<p class="target">16年工作经验 <span>|</span> 求职意向：前端&全栈开发工程师 <span>|</span> 期望薪资：20-40K <span>|</span> 期望城市：深圳</p>
+			<div class="avatar" aria-label="龙飞头像占位">龙飞</div>
+		</header>
+
+		<section class="section advantage">
+			<h2 class="section-title">个人优势</h2>
+			<p>1.前端开发兼具 AI Agent 全栈开发</p>
+			<p>精通原生 JS/ES6、HTML5/CSS3；熟练 Vue3/React/Angular/Svelte/SolidJS/JQuery；掌握 ECharts 可视化、Tailwind、Element Plus、Ant Design 等 UI 库；熟练 Vite/Webpack/Gulp 等打包构建工具，Nuxt/Next/Express/Koa/Fastify 等 Node 脚手架，具备大型中台、低代码、云平台前端架构搭建能力，git 仓库管理。</p>
+			<p>2.后端 &amp; 工程化能力</p>
+			<p>可独立完成全栈开发，熟练 Node.js/Fastify、Go、Python、Java；数据库 MySQL/MongoDB/noSql/Mariadb；熟悉 Docker、Docker-compose 容器化部署、CI/CD、ECR 镜像仓库、ECS/EKS 容器编排、IAM 权限管理、pipelines、Jenkins 流水线、性能调优、接口安全、日志监控、前后端分离整套流程；具备团队管理、新人带教、代码规范落地经验。</p>
+			<p>3.AI Agent 大模型落地（新增核心能力）</p>
+			<p>精通英伟达 A100 显卡环境下多模态大模型私有化部署，熟练 InternVL3.5-8B、Qwen3-VL-8B、Qwen3.6-27B、miniCPM-v4.5 等图文多模态视觉大模型；熟练 vLLM（v0.19.0-cu130）、SGLang（v0.5.9-cu130）、LMDeploy、Ollama、Xinference 主流推理加速引擎；掌握 Langchain-Chatchat、Dify、LobeChat、Open-WebUI、ChatClaw 等 AI 智能体对话框架，可独立搭建企业私有化 AI 对话平台、视频 AI 分析监控系统，完成模型微调、向量检索、多模态识别、模型引擎安装参数优化，前端可视化 AI 业务平台开发。</p>
+			<p>4.业务落地能力</p>
+			<p>深耕安防视频监控、企业数字化中台、金融 H5 / 小程序、云 IDE 低代码平台、网络设备管理系统多领域；可独立承接从需求设计、前后端开发、AI 模型部署、容器运维、多系统对接全流程工作，擅长复杂多平台联调、前端性能优化、安全漏洞修复。</p>
+		</section>
+
+		<section class="section">
+			<h2 class="section-title">工作经历</h2>
+			<article class="job">
+				<div class="job-head"><strong class="job-company">彩讯科技股份有限公司</strong><span class="job-role">全栈工程师</span><span class="job-date">2024.03-至今</span></div>
+				<div class="job-body"><p class="label">内容：</p><p class="label">技术栈</p><p class="tech">前端：Vite+Vue3+Pinia+Element Plus+Axios+VueRouter；后端：Node.js+Fastify+MySQL2；AI 层：英伟达 A100、vLLM/SGLang 推理引擎、InternVL/Qwen/miniCPM 多模态模型、langchain-chatchat 智能体；部署：Docker、Docker-compose、CUDA130 显卡驱动</p><p class="label">工作职责</p><ol class="numbered"><li>独立完成安防监控平台全栈开发，覆盖设备接入、权限管理、视频流预览、批量设备管理、日志监控、多第三方平台对接；完成前端性能优化、接口安全加固、浏览器兼容适配。</li><li>AI 视频智能分析模块搭建，基于公司 A100 算力服务器私有化部署多模态视觉大模型：InternVL3.5-8B、Qwen3-VL-8B、Qwen3.6-27B、miniCPM-v4.5；采用 vLLM（v0.19.0-cu130）、SGLang（v0.5.9-cu130）做模型推理加速，兼容 LMDeploy、Xinference、Ollama 多推理框架。</li><li>搭建 Langchain-Chatchat、Dify-API/Dify-Web、LobeChat、Open-WebUI、ChatClaw 等多套前端 AI 智能对话平台；对接前端可视化页面，集成实现视频画面 AI 识别、异常行为告警、摄像头画面问答、批量视频抽帧分析。</li><li>设计 RESTful AI 模型调用接口，JWT 权限校验，实现前端实时调取大模型分析视频流，支持批量图片 / 视频推理、向量库检索、对话与监测告警历史持久化。</li><li>整套平台容器化打包部署，统一管理 GPU 算力调度、模型版本升级管理、推理资源日志监控，完成 4 套外部业务平台对接联调。</li></ol></div>
+			</article>
+			<article class="job"><div class="job-head"><strong class="job-company">北京外企德科人力资源服务上海有限公司</strong><span class="job-role">高级前端开发工程师</span><span class="job-date">2020.05-2023.12</span></div><div class="job-body"><p class="label">内容</p><p>项目：华为 GDE 数字化低代码中台、NetCareCloud 全球网络保障门户</p><p class="tech">技术栈：TS/Vue3/React/Vite/Webpack/Svelte/Pinia/PWA、Element Plus、Python/Java/MySQL、GDE 低代码编排平台</p><p class="label">工作职责</p><ol class="numbered"><li>负责网络运维门户全需求迭代，前端代码重构、打包优化、PWA 离线缓存、线上故障与安全问题排查，基于华为大中台做业务组件封装。</li><li>基于 GDE 低代码平台完成 UI、流程、数据编排，一站式集成网络变更、风险管控、故障演练、License 管理等运维模块。</li><li>对接后端 Java/Python 服务，完成多页面性能优化，兼容多浏览器，处理全球客户线上反馈问题。</li></ol><p class="label">业绩</p><ol class="numbered"><li>保障门户稳定迭代 4 年，零重大线上安全事故，客户投诉清零。</li><li>封装通用业务组件库，减少新需求开发周期 40%，支撑全球网络设备运维业务稳定运行。</li></ol></div></article>
+			<article class="job"><div class="job-head"><strong class="job-company">马上消费金融股份有限公司</strong><span class="job-role">web 前端开发工程师</span><span class="job-date">2017.05-2020.03</span></div><div class="job-body"><p>负责金融 H5、微信 / 支付宝小程序、公众号、内部管理后台、官网全站开发，覆盖 40+ 金融项目。</p><p class="tech">技术栈：Vue/React/AngularJS、Webpack/Gulp、Express/Koa、MintUI/ElementUI、Jenkins/Docker 部署</p><p class="label">业绩</p><p>负责公司多个核心金融站点迭代维护，保障分期、信贷、营销页面稳定上线，支撑千万级用户访问。</p></div></article>
+			<article class="job"><div class="job-head"><strong class="job-company">软通动力信息技术有限公司</strong><span class="job-role">前端开发工程师</span><span class="job-date">2016.03-2017.05</span></div><div class="job-body"><p>项目：HAE mCloud 云 IDE 低代码开发平台（网页拖拽生成 App）</p><p>技术：原生 JS/ES6、RequireJS、Angular2、Node、VSCode/WebStorm 开发工具</p><p>职责：云 IDE 前端模块开发、拖拽控件、富文本编辑器迭代、代码评审、技术分享，输出标准化开发方案，获团队表彰。</p></div></article>
+			<article class="job"><div class="job-head"><strong class="job-company">店连店科技股份有限公司</strong><span class="job-role">前端开发负责人</span><span class="job-date">2014.04-2016.03</span></div><div class="job-body"><p>负责官网、商城、酒店、支付多站点前端架构搭建，切图、交互开发、浏览器兼容优化；统筹小组任务分配、新人培训、代码规范落地；优化全站加载速度，重构老旧站点。</p></div></article>
+			<article class="job"><div class="job-head"><strong class="job-company">吉祥腾达科技有限公司</strong><span class="job-role">前端开发工程师</span><span class="job-date">2011.04-2014.04</span></div><div class="job-body"><ol class="numbered"><li>路由器设备 Web 管理页面开发，HTML/JQuery/Ajax 交互，Linux C 编写 CGI 前后端接口；搭建 VMware Linux 编译环境，编写 Makefile 编译固件。</li><li>统一设备前端代码规范，完成多款路由器（N60/W65AP/W3000R 等）管理页面开发；带教新人搭建嵌入式前端开发环境。</li></ol></div></article>
+		</section>
+
+		<section class="section page-break">
+			<h2 class="section-title">项目经历</h2>
+			<article class="project"><div class="project-head"><strong class="project-name">AI 视频监控多模态大模型私有化管理平台</strong><span class="project-role">全栈工程师</span><span class="project-date">2024.03-至今</span></div><div class="project-body"><p class="label">项目背景</p><p>传统安防平台无 AI 智能识别能力，依赖人工查看录像；需基于英伟达 A100 搭建私有化多模态大模型推理服务，实现摄像头画面 AI 识别、智能告警、对话式视频检索。</p><p class="label">核心技术</p><ol class="numbered"><li>算力 &amp; 推理引擎：NVIDIA A100、CUDA130；vLLM v0.19.0、SGLang v0.5.9、LMDeploy、Xinference、Ollama 多推理引擎兼容。</li><li>多模态大模型：InternVL3.5-8B、Qwen3-VL-8B、Qwen3.6-27B、miniCPM-v4.5 图文视觉模型。</li><li>AI 应用框架：Langchain-Chatchat、Dify API/Web、LobeChat、Open-WebUI、ChatClaw 智能对话前端。</li><li>业务前后端：Vite+Vue3+Pinia、Node.js Fastify、Python、MySQL、Docker、Docker-compose 容器化。</li></ol><p class="label">项目职责</p><ol class="numbered"><li>独立完成 A100 服务器环境配置，完成多款多模态视觉模型本地私有化部署，对比 vLLM/SGLang 推理性能，优化 GPU 显存调度，提升并发推理吞吐量。</li><li>基于 Dify、Langchain-Chatchat 搭建后端向量检索、对话知识库；对接 LobeChat、Open-WebUI、ChatClaw 等开源 AI 前端，二次开发适配安防监控业务。</li><li>开发视频实时预览、AI 识别结果弹窗、历史录像 AI 检索、对话问答页面；封装大模型统一请求组件，缓存推理结果，降低 GPU 重复计算压力。</li><li>自研 Node.js AI 网关，统一封装模型调用接口，对接原有摄像头、NVR 设备管理系统；实现视频流抽帧、图片送入大模型识别、异常事件自动告警入库。</li><li>容器化打包整套 AI 平台，一键部署、算力监控、模型版本切换，完成与 4 套第三方安防系统 AI 能力对接。</li></ol><p class="label">业绩</p><ol class="numbered"><li>实现全流程私有化 AI，无需依赖第三方公有云大模型，每年节约 AI 服务采购成本超 15 万；vLLM 推理优化后，单张 A100 支持 20 路摄像头实时画面并发识别，响应延迟控制在 200ms 内。</li><li>自然语言对话检索录像功能上线后，人工排查录像耗时降低 80%，异常事件自动识别告警减少人工巡检工作量。</li><li>单人独立完成前端、后端、AI 模型部署、运维整套交付，平台稳定运行至今。</li></ol></div></article>
+			<article class="project"><div class="project-head"><strong class="project-name">华为 NetCareCloud 网络运维中台（GDE 低代码平台）</strong><span class="project-role">高级前端开发工程师</span><span class="project-date">2020.05-2023.12</span></div><div class="project-body"><p>基于华为 GDE 数字化低代码中台搭建全球网络运维门户，整合故障处理、网络变更、风险管理、应急演练；使用 Vue3/TS/Vite 构建多角色一站式运维界面，完成大规模前端性能重构与安全优化，支撑全球运营商客户稳定使用。</p><p class="label">业绩</p><ol class="numbered"><li>保证产品按期交付，优质高效地完成迭代任务。</li><li>保证产品安全上线，无重大生产问题。</li><li>保证无客户投诉，解决相关客诉问题。</li></ol></div></article>
+			<article class="project"><div class="project-head"><strong class="project-name">马上消费金融全渠道前端体系</strong><span class="project-role">前端开发工程师</span><span class="project-date">2017.05-2020.02</span></div><div class="project-body"><p>覆盖 40+ 金融项目，包含 H5、小程序、公众号、企业管理后台；搭建统一前端工程化模板，规范打包、自动化部署流程，支撑信贷、分期、营销多业务线上稳定运行。</p></div></article>
+			<article class="project"><div class="project-head"><strong class="project-name">华为 HAE mCloud 云 IDE 低代码平台</strong><span class="project-role">IDE 前端开发工程师</span><span class="project-date">2016.03-2017.05</span></div><div class="project-body"><p>网页拖拽式可视化开发平台，支持在线编辑控件、富文本、一键打包生成跨端 App；优化拖拽渲染性能，输出团队统一代码规范。</p></div></article>
+		</section>
+
+		<section class="section">
+			<h2 class="section-title">教育经历</h2><p><strong>湖北民族大学</strong>　本科　信息与计算科学　2006-2010</p>
+			<h2 class="section-title">资格证书</h2><p>计算机二级　计算机三级</p>
+		</section>
+	</main>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <!--    <base href="//webapi.amap.com/ui/1.1/ui/misc/PositionPicker/examples/"/>-->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width" />
+    <title>选择选址</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+        font-size: 13px;
+      }
+
+      .map {
+        height: 100%;
+        width: 100%;
+        float: left;
+      }
+
+      #right {
+        display: none;
+      }
+
+      #footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: #fff;
+        border-top: 1px solid #cccccc;
+        z-index: 0;
+        padding: 10px 20px;
+        box-sizing: border-box;
+      }
+
+      .addressBox {
+        width: 100%;
+        padding-left: 40px;
+        box-sizing: border-box;
+        position: relative;
+        font-size: 16px;
+        margin: 10px 0 15px;
+      }
+
+      .addressBox i {
+        width: 24px;
+        height: 28px;
+        background: url('https://weixin.dzrlkj.com/image/location.png') no-repeat;
+        background-size: 24px 28px;
+        display: block;
+        position: absolute;
+        top: 50%;
+        margin-top: -14px;
+        left: 0;
+      }
+
+      .btnOk {
+        line-height: 44px;
+        text-align: center;
+        background: #0091ff;
+        font-size: 18px;
+        color: #fff;
+        border-radius: 5px;
+      }
+
+      .searchBox {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 9999;
+        height: auto;
+        padding: 10px 20px;
+        box-sizing: border-box;
+        background: rgba(255, 255, 255, 0);
+      }
+
+      #search {
+        width: 100%;
+        height: 38px;
+        border-radius: 20px;
+        border: 1px solid #ccc;
+        outline: none;
+        background: rgba(255, 255, 255, 0.5);
+        padding-left: 10px;
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="searchBox">
+      <input type="text" id="search" placeholder="输入关键字选取地点" autocomplete="off" />
+    </div>
+    <div id="container" class="map" tabindex="0"></div>
+    <div id="footer">
+      <div class="addressBox">
+        <i></i>
+        <span id="address"></span>
+      </div>
+      <div class="btnOk" onclick="searchLocationId()">确定</div>
+    </div>
+    <!-- <div id="container" style="width:500px; height:300px"></div> -->
+    <div id="baidu_map" style="width:500px; height:300px"></div>
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=188020f4b90b29d89ce57bc0a5e64c9b"></script>
+    <!-- UI组件库 1.0 -->
+    <script src="https://webapi.amap.com/ui/1.1/main.js?v=1.1.1"></script>
+
+    <script type="text/javascript">
+      var center = ''
+      const map = new AMap.Map('container', {
+        zoom: 17,
+        resizeEnable: true,
+        rotateEnable: true,
+        pitchEnable: true,
+        pitch: 80,
+        rotation: -15,
+        buildingAnimation: true, //楼块出现是否带动画
+        enableHighAccuracy: true, //是否使用高精度定位，默认:true
+        expandZoomRange: true,
+        zooms: [3, 20]
+      })
+      var mapInfo = {
+        latitude: 0,
+        longitude: 0,
+        address: ''
+      }
+
+      function searchLocationId() {
+        const geocoder = new AMap.Geocoder({
+          radius: 1000,
+          extensions: 'all'
+        })
+        console.log([mapInfo.longitude, mapInfo.latitude])
+        geocoder.getAddress([mapInfo.longitude, mapInfo.latitude], function (status, result) {
+          if (status === 'complete' && result.info === 'OK') {
+            if (result && result.regeocode) {
+              // 具体地址
+              mapInfo.address = result.regeocode.formattedAddress
+              // 省
+              mapInfo.province = result.regeocode.addressComponent.province
+              // 市
+              mapInfo.city = result.regeocode.addressComponent.city
+              if (mapInfo.city == '') mapInfo.city = mapInfo.province
+              // 区
+              mapInfo.district = result.regeocode.addressComponent.district
+              openAddress()
+            }
+          } else {
+            alert('获取省市区失败，请重新选择地址')
+          }
+        })
+      }
+
+      function openAddress() {
+        // cityData 你的省市区地址库为了获取省市区id
+        var province = mapInfo.province
+        var city = mapInfo.city
+        var district = mapInfo.district
+        for (var i = 0; i < cityData.length; i++) {
+          if (province.indexOf(cityData[i].text) >= 0 && cityData[i].children) {
+            for (var j = 0; j < cityData[i].children.length; j++) {
+              if (city.indexOf(cityData[i].children[j].text) >= 0 && cityData[i].children[j].children) {
+                for (var k = 0; k < cityData[i].children[j].children.length; k++) {
+                  if (cityData[i].children[j].children[k].text == district) {
+                    mapInfo.provinceId = cityData[i].value
+                    mapInfo.cityId = cityData[i].children[j].value
+                    mapInfo.districtId = cityData[i].children[j].children[k].value
+                  }
+                }
+              }
+            }
+          }
+        }
+        console.log(mapInfo)
+      }
+
+      // getQueryString  获取地址栏的参数，这方法自行解决，或者留言
+      // if (getQueryString('center')) {
+      //     center = getQueryString('center').split(',').map(t => +t);
+      // }
+      //地图开始
+      AMap.plugin('AMap.Geolocation', function () {
+        var geolocation = new AMap.Geolocation({
+          enableHighAccuracy: true, //是否使用高精度定位，默认:true
+          timeout: 10000, //超过10秒后停止定位，默认：无穷大
+          convert: true, //自动偏移坐标，偏移后的坐标为高德坐标，默认：true
+          showButton: true, //显示定位按钮，默认：true
+          showMarker: false, //定位成功后在定位到的位置显示点标记，默认：true
+          showCircle: false, //定位成功后用圆圈表示定位精度范围，默认：true
+          panToLocation: true, //定位成功后将定位到的位置作为地图中心点，默认：true
+          offset: [15, 150], //定位按钮与设置的停靠位置的偏移量，默认：Pixel(10, 20)
+          position: 'LB' //定位按钮停靠位置，默认：'LB'，左下角
+        })
+        map.addControl(geolocation)
+        geolocation.getCurrentPosition(function (status, result) {
+          if (status == 'complete') {
+            console.log(result)
+            mapInfo.longitude = result.position.lng
+            mapInfo.latitude = result.position.lat
+            mapInfo.address = result.formattedAddress
+            // console.log(center); // center [ll9.2323,39.89797]传入回显定位
+            if (center != '') {
+              map.setCenter(center)
+            } else {
+              map.setCenter([result.position.lng, result.position.lat])
+            }
+            $('#address').html(result.formattedAddress)
+          } else {
+            if (center != '') {
+              map.setCenter(center)
+            }
+            console.log('失败原因排查信息:' + result.message)
+          }
+        })
+      })
+      AMapUI.loadUI(['misc/PositionPicker'], function (PositionPicker) {
+        var positionPicker = new PositionPicker({
+          mode: 'dragMap', //dragMap：拖拽地图，dragMarker：拖拽点
+          map: map
+        })
+
+        positionPicker.on('success', function (positionResult) {
+          console.log(positionResult)
+          mapInfo = {
+            latitude: positionResult.position.lat,
+            longitude: positionResult.position.lng,
+            address: positionResult.regeocode.formattedAddress
+          }
+          document.getElementById('address').innerHTML = positionResult.address
+        })
+        positionPicker.on('fail', function (positionResult) {
+          document.getElementById('address').innerHTML = ' '
+        })
+        positionPicker.start()
+      })
+      AMapUI.loadUI(['misc/PoiPicker'], function (PoiPicker) {
+        console.log('打印', PoiPicker)
+
+        const poiPicker = new PoiPicker({
+          input: 'search'
+        })
+
+        //初始化poiPicker
+        poiPicker.on('poiPicked', function (poiResult) {
+          console.log('poiResult', poiResult)
+          const item = poiResult.item
+          mapInfo = {
+            latitude: item.location.lat,
+            longitude: item.location.lng,
+            address: item.district + ' ' + item.name + ' ' + item.address
+          }
+          map.setCenter([item.location.lng, item.location.lat])
+          $('#search').val('')
+        })
+      })
+    // http://api.map.baidu.com/api?v=1.5&key=SZmGyZCCDVGGmYp5hFfSDdZ3&amp;callback=initialize"; //此为v1.4版本及以前版本的引用方式
+// var map = new BMap.Map("container"); //创建地图实例可是id或元素对象
+// var point = new BMap.Point(116.404, 39.915); //创建一个坐标点
+// map.centerAndZoom(point, 15);//设置中心点坐标和地图级别
+/* // 地图控件
+Control：控件的抽象基类，所有控件均继承此类的方法、属性。通过此类您可实现自定义控件。
+NavigationControl：地图平移缩放控件，PC端默认位于地图左上方，它包含控制地图的平移和缩放的功能。移动端提供缩放控件，默认位于地图右下方。
+OverviewMapControl：缩略地图控件，默认位于地图右下方，是一个可折叠的缩略地图。
+ScaleControl：比例尺控件，默认位于地图左下方，显示地图的比例关系。
+MapTypeControl：地图类型控件，默认位于地图右上方。
+CopyrightControl：版权控件，默认位于地图左下方。
+GeolocationControl：定位控件，针对移动端开发，默认位于地图左下方。
+map.addControl(new BMap.NavigationControl());
+map.addControl(new BMap.ScaleControl());
+map.addControl(new BMap.OverviewMapControl());
+map.addControl(new BMap.MapTypeControl());
+map.setCurrentCity("北京"); // 仅当设置城市信息时，MapTypeControl的切换功能才能可用
+
+初始化控件时，可提供一个可选参数，其中的anchor和offset属性共同控制控件在地图上的位置
+anchor允许的值为：
+BMAP_ANCHOR_TOP_LEFT 表示控件定位于地图的左上角。
+BMAP_ANCHOR_TOP_RIGHT 表示控件定位于地图的右上角。
+BMAP_ANCHOR_BOTTOM_LEFT 表示控件定位于地图的左下角。
+BMAP_ANCHOR_BOTTOM_RIGHT 表示控件定位于地图的右下角。
+控件位置偏移
+var opts = {offset: new BMap.Size(150, 5)}
+map.addControl(new BMap.ScaleControl(opts));
+//修改控件配置
+NavigationControl控件就提供了如下类型：
+BMAP_NAVIGATION_CONTROL_LARGE 表示显示完整的平移缩放控件。
+BMAP_NAVIGATION_CONTROL_SMALL 表示显示小型的平移缩放控件。
+BMAP_NAVIGATION_CONTROL_PAN 表示只显示控件的平移部分功能。
+BMAP_NAVIGATION_CONTROL_ZOOM 表示只显示控件的缩放部分功能。 */
+var opts = {type: BMAP_NAVIGATION_CONTROL_SMALL}
+map.addControl(new BMap.NavigationControl(opts));
+
+
+
+var fn = function fn_alias(){
+	console.log(fn_alias);
+};
+(function () {
+	// var map = new BMap.Map("container");          // 创建地图实例
+	/*new BMap.Geocoder().getPoint("江苏省连云港市万润街五岔路口", function (point) {
+		console.log(point)
+		map.centerAndZoom(point, 15);                 // 初始化地图，设置中心点坐标和地图级别
+		//map.centerAndZoom(point,16);
+		map.enableScrollWheelZoom();
+		map.addControl(new BMap.NavigationControl());
+		var transit = new BMap.TransitRoute(map, {
+			renderOptions: {map: map}
+		});
+		var marker = new BMap.Marker(point);
+		map.addOverlay(marker);
+		marker.addEventListener("click",function(){
+			var sContent = '<div class="didInfoWindow">'
+				+ '<p><input type="text" name="qidian"></p>'
+				+ '<p><button type="button" id="seachRoute">搜索</button></p></div>'
+			this.openInfoWindow(new BMap.InfoWindow(sContent))
+			$("#seachRoute").on("click",function() {
+				if ($("input[name=qidian]").val() == "") {
+					alert("请输入起点")
+				} else {
+					transit.search($("input[name=qidian]").val(), "大冲");
+				}
+			})
+			console.log("yes");
+		})
+
+	})*/
+	/*function showMap() {
+		map_load();
+		$("#baidu_map").window('open');
+	}
+	function map_load() {
+		var load = document.createElement("script");
+		load.type = "text/javascript";
+		load.src = "http://api.map.baidu.com/api?v=2.0&ak=EB2d0758c135a0ebd9bb23a2bda33510&callback=map_init";
+		document.body.appendChild(load);
+	}*/
+	var lng = 0.0;
+	var lat = 0.0;
+	var map = new BMap.Map("baidu_map");
+	/*var lng = 119.195555;//$("#lng").textbox('getValue');
+		var lat = 34.615151;//$("#lat").textbox('getValue');
+		var point = new BMap.Point(lng, lat);
+		map.centerAndZoom(point,16);*/
+
+	var geolocation = new BMap.Geolocation();
+	// 开启SDK辅助定位
+	geolocation.enableSDKLocation();
+	geolocation.getCurrentPosition(function(position) {
+		console.log("position:", position)
+		if (this.getStatus() === BMAP_STATUS_SUCCESS) {
+			console.log(position)
+			// new BMap.Marker().setPosition(position.point);
+			// var marker = new BMap.Marker(position.point);  // 创建标注
+			// map.addOverlay(marker);
+			// map.centerAndZoom(position.point,16)
+			console.log('source:', position.point)
+			let convertor = new BMap.Convertor(); 
+      let pointArr = []; 
+      pointArr.push(position.point); 
+      convertor.translate(pointArr, 1, 5, data => { 
+        if(data.status === 0) { 
+        	console.log('target:', data.points[0])
+          let marker = new BMap.Marker(data.points[0]); 
+          map.addOverlay(marker); 
+          let label = new BMap.Label("您的位置!",{offset:new BMap.Size(20,-10)}); 
+          marker.setLabel(label); //添加百度label
+          map.centerAndZoom(data.points[0],16)
+          // map.setCenter(data.points[0]);
+        } 
+      }) 
+		} else {
+			console.log('failed' + this.getStatus());
+			err && err(this.getStatus())
+		}
+	}, {
+		enableHighAccuracy: true,
+		maximumAge: 5 * 60 // 缓存5分钟
+	})
+	navigator.geolocation.getCurrentPosition(function(position) {
+		var x = position.coords.longitude; //经度 
+		var y = position.coords.latitude;//纬度 
+		console.log('lon:',x,"lat:",y)
+		// transTypesParam = getTransType(position.coords.accuracy);//该方法很重要，用来判断手机定位格式，方法在下方
+		/*if($("#testInfo") != null && $("#testInfo").length >0) {
+			$("#testInfo").html("accuracy : " + position.coords.accuracy +  "x : " + x + "  y : " + y);
+		}*/
+		// var ggPoint = new BMap.Point(x,y);
+		// showMap(ggPoint, true);//显示地图坐标
+	}, function(err) {
+		console.log(err)
+	});
+	/*(function map_init() {
+
+		var lng = 119.195555;//$("#lng").textbox('getValue');
+		var lat = 34.615151;//$("#lat").textbox('getValue');
+		var point = new BMap.Point(lng, lat);
+		map.centerAndZoom(point,16);
+		var marker = new BMap.Marker(point);
+		marker.enableDragging();
+		map.addOverlay(marker);
+
+		marker.addEventListener("mouseover", function () {
+			var newPoint = marker.getPosition();
+			var self = this;
+			console.log(newPoint);
+			var content = '';
+			var geoc = new BMap.Geocoder();
+			geoc.getLocation(newPoint, function(rs) {
+				var address = rs.addressComponents;
+				console.log(address);
+				content += address.city+address.district+address.street+address.streetNumber;
+				content +="<br/><br/>经度:"+newPoint.lng+ "<br/>纬度:"+newPoint.lat;
+				console.log(content);
+				var infoWindow = new BMap.InfoWindow("<p style='font-size:14px;'>"+content+"</p>");
+				self.openInfoWindow(infoWindow);
+			});
+			console.log(content);
+			// this.openInfoWindow(infoWindow);
+		});
+
+		map.enableScrollWheelZoom(true);
+		map.enableContinuousZoom(true);
+		map.addControl(new BMap.NavigationControl());
+		map.addControl(new BMap.OverviewMapControl());
+		map.addControl(new BMap.OverviewMapControl({ isOpen: true, anchor: BMAP_ANCHOR_BOTTOM_RIGHT }));
+	})()*/
+
+	var geolocationControl = new BMap.GeolocationControl();
+	  geolocationControl.addEventListener("locationSuccess", function(e){
+	    // 定位成功事件
+	    var address = '';
+	    address += e.addressComponent.province;
+	    address += e.addressComponent.city;
+	    address += e.addressComponent.district;
+	    address += e.addressComponent.street;
+	    address += e.addressComponent.streetNumber;
+	    //alert("当前定位地址为：" + address);
+	  });
+	  /*geolocationControl.addEventListener("locationError",function(e){
+	    // 定位失败事件
+	    alert(e.message);
+	  });*/
+	  map.addControl(geolocationControl);
+
+	/*$("#baidu_map").panel('onClose',function(){
+		console.log('window closed');
+	})*/
+	//var point = new BMap.Point("深圳市");  // 创建点坐标
+	//map.addControl(new BMap.ScaleControl());
+	//map.addControl(new BMap.OverviewMapControl());
+	//map.setCurrentCity("北京");
+	//map.addControl(new BMap.MapTypeControl());
+})();
+</script>
+  </body>
+</html>

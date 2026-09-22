@@ -1,0 +1,27 @@
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.workbuddy/
+
+# Logs
+*.log
+
+# Dependency cache
+node_modules/
+
+# Build outputs
+/dist/
+/build/
+
+# Local temp files
+*.tmp
+*.bak
+
+# Personal artifacts
+_filelist.txt
+_o1.txt
+_o2.txt
+_o3.txt
+_scan.ps1

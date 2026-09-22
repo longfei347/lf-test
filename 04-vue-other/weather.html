@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天气预报查询</title>
+  <script src="../assets/lib/vue.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #74b9ff, #a29bfe);
+      min-height: 100vh;
+      padding: 40px 15px;
+    }
+    #app {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .title {
+      text-align: center;
+      color: #fff;
+      font-size: 28px;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    #cityInput {
+      flex: 1;
+      height: 46px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+    #searchBtn {
+      width: 100px;
+      height: 46px;
+      border: none;
+      border-radius: 8px;
+      background: #0984e3;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #searchBtn:active {
+      background: #066bb9;
+    }
+    .loading, .tip {
+      text-align: center;
+      color: white;
+      font-size: 18px;
+      padding: 40px 0;
+    }
+    .weather-card {
+      background: rgba(255,255,255,0.92);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    }
+    .city-name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #2d3436;
+      margin-bottom: 8px;
+    }
+    .update-time {
+      color: #636e72;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .day-item {
+      border-top: 1px solid #eee;
+      padding: 16px 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .day-item:first-child {
+      border-top: none;
+    }
+    .date-text {
+      font-weight: 500;
+      color: #2d3436;
+    }
+    .weather-text {
+      color: #0984e3;
+    }
+    .temp-text {
+      text-align: right;
+      color: #d63031;
+    }
+    .other-info {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      font-size: 14px;
+      color: #636e72;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <h1 class="title">7天天气预报查询</h1>
+  <div class="search-box">
+    <input id="cityInput" v-model="city" placeholder="输入城市，如：北京、上海、成都">
+    <button id="searchBtn" @click="getWeather">查询天气</button>
+  </div>
+
+  <div class="loading" v-if="loading">正在获取天气数据...</div>
+  <div class="tip" v-if="errorMsg">{{errorMsg}}</div>
+
+  <div class="weather-card" v-if="weatherList && weatherList.length">
+    <div class="city-name">{{cityName}}</div>
+    <div class="update-time">数据更新时间：{{updateTime}}</div>
+    <div class="day-item" v-for="item in weatherList" :key="item.fxDate">
+      <div class="date-text">{{item.fxDate}}</div>
+      <div class="weather-text">{{item.textDay}}</div>
+      <div class="temp-text">{{item.tempMin}}℃ ~ {{item.tempMax}}℃</div>
+    </div>
+    <div class="other-info">
+      <p>风向白天：{{windDirDay}} {{windScaleDay}}级</p>
+      <p>日出：{{sunrise}} ｜ 日落：{{sunset}}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+new Vue({
+  el: '#app',
+  data() {
+    return {
+      // 和风天气新版认证：API Key + 专属 API Host，控制台 https://console.qweather.com 申请
+      key: 'b0c511306d764980a7e681b9a16af5c4',
+      apiHost: 'mr2k5qf4vm.re.qweatherapi.com',
+      city: '',
+      loading: false,
+      errorMsg: '',
+      cityName: '',
+      updateTime: '',
+      sunrise: '',
+      sunset: '',
+      windDirDay: '',
+      windScaleDay: '',
+      weatherList: []
+    }
+  },
+  methods: {
+    async getWeather() {
+      const city = this.city.trim()
+      if (!city) {
+        this.errorMsg = '请输入城市名称'
+        this.weatherList = []
+        return
+      }
+      this.loading = true
+      this.errorMsg = ''
+      try {
+        // 1. 根据城市名称获取城市ID
+        const cityRes = await fetch(`https://${this.apiHost}/geo/v2/city/lookup?location=${encodeURIComponent(city)}`, {
+          headers: { 'X-QW-Api-Key': this.key }
+        })
+        const cityData = await cityRes.json()
+        if (cityData.code !== '200') {
+          throw new Error('未找到该城市，请重新输入')
+        }
+        const locationId = cityData.location[0].id
+        this.cityName = cityData.location[0].adm2 + cityData.location[0].name
+
+        // 2. 通过城市ID获取7天预报
+        const weatherRes = await fetch(`https://${this.apiHost}/v7/weather/7d?location=${locationId}`, {
+          headers: { 'X-QW-Api-Key': this.key }
+        })
+        const weatherData = await weatherRes.json()
+        if (weatherData.code !== '200') {
+          throw new Error('天气数据获取失败')
+        }
+        this.updateTime = weatherData.updateTime
+        this.sunrise = weatherData.daily[0].sunrise
+        this.sunset = weatherData.daily[0].sunset
+        this.windDirDay = weatherData.daily[0].windDirDay
+        this.windScaleDay = weatherData.daily[0].windScaleDay
+        this.weatherList = weatherData.daily
+      } catch (err) {
+        this.errorMsg = err.message
+        this.weatherList = []
+      } finally {
+        this.loading = false
+      }
+    }
+  }
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-cmn-Hans">
+<head>
+<meta charset="utf-8" />
+<title>user-drag_CSS参考手册_web前端开发参考手册系列</title>
+<meta name="author" content="Joy Du(飘零雾雨), dooyoe@gmail.com, www.doyoe.com" />
+<style>
+
+.element {
+    -webkit-user-drag: element;
+    cursor: move;
+    -webkit-user-select: none;
+}
+h1.text {
+    text-align: center;
+    color: #f90;
+    font-size: 48px;
+    font-family: 'Fruktur', cursive;
+    text-shadow: 1px 1px 1px #ccc, 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff, 0 0 40px #ff00de, 0 0 70px #ff00de, 0 0 80px #ff00de, 0 0 100px #ff00de, 0 0 150px #ff00de;
+    animation: run ease-in-out 9s infinite;
+}
+
+@keyframes run {
+    0% {
+        transform: rotateX(-5deg) rotateY(0);
+    }
+    50% {
+        transform: rotateX(0) rotateY(180deg);
+        text-shadow: 1px 1px 1px #ccc, 0 0 10px #fff, 0 0 20px #fff, 0 0 30px #fff, 0 0 40px #3EFF3E, 0 0 70px #3EFFff, 0 0 80px #3EFFff, 0 0 100px #3EFFee, 0 0 150px #3EFFee;
+    }
+    100% {
+        transform: rotateX(5deg) rotateY(360deg);
+    }
+}
+.perspective {
+    width: 150px;
+    height: 150px;
+    margin: 5px auto;
+    border: 1px solid #000;
+    perspective: 50px;
+    transform-style: preserve-3d;
+    animation: test 2s infinite;
+}
+.perspective > div {
+    width: 150px;
+    height: 100px;
+    margin: 40px 10px;
+    background-color: #ccc;
+    transform: rotatex(45deg);
+}
+
+@keyframes test {
+    from {
+        perspective: 50px;
+    }
+    to {
+        perspective: 300px;
+    }
+}
+/* 逐帧动画 */
+.bird {
+    position: absolute;
+    top: 0;
+    width: 170px;
+}
+
+.birdFly {
+    width: 90px;
+    height: 70px;
+    background: url(../assets/img/bird.png) no-repeat;
+    /*写法1*/
+    animation: bird-slow 400ms steps(3) infinite;
+    /*写法2*/
+    /* animation-name: bird-slow;
+    animation-duration: 400ms;
+    animation-timing-function: steps(3);
+    animation-iteration-count: infinite; */
+}
+
+@keyframes bird-slow {
+    0% {background-position-x: 0}
+    100% {background-position-x: -273px}
+}
+@keyframes bounce-down {
+    25% {
+        transform: translateY(-10px);
+    }
+    50%,
+    100% {
+        transform: translateY(0);
+    }
+    75% {
+        transform: translateY(10px);
+    }
+}
+
+.animate-bounce-down {
+    margin: 50px;
+    width: 20px;
+    height: 20px;
+    background-color: #ccc;
+    -webkit-animation: bounce-down 1.5s linear infinite;
+    animation: bounce-down 1.5s linear infinite;
+}
+
+.none {
+    display: none;
+}
+
+.test ol {
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+}
+
+ol {
+    counter-reset: item;
+}
+li:before {
+    counter-increment: item;
+    content: counters(item, ".")".";
+    color: red;
+}
+
+/* .counter3 ol ol {
+    margin: 0 0 0 28px;
+}
+
+.counter3 li {
+    padding: 2px 0;
+    counter-increment: testname3;
+}
+
+.counter3 li:before {
+    content: counter(testname3, decimal)".";
+    color: #f00;
+    font-family: georgia, serif, sans-serif;
+}
+
+.counter3 li li {
+    counter-increment: testname4;
+}
+
+.counter3 li li:before {
+    content: counter(testname3, decimal)"."counter(testname4, decimal)".";
+}
+
+.counter3 li li li {
+    counter-increment: testname5;
+}
+
+.counter3 li li li:before {
+    content: counter(testname3, decimal)"."counter(testname4, decimal)"."counter(testname5, decimal)".";
+} */
+.demo-div {
+    position: relative;
+    min-height: 120px;
+    padding: 10px;
+}
+.clip {
+    width: 100px;
+    height: 100px;
+    overflow: hidden;
+    position: absolute;
+}
+
+.clip span {
+    display: block;
+    width: 100px;
+    height: 100px;
+    position: absolute;/*必须将position: absolute; clip才可使用 */
+    clip: rect(auto, 50px, auto, auto);
+    border-radius: 50px;
+    overflow: hidden;
+    background: #f40;
+    transition: transform 2s linear;
+}
+
+.clip span:nth-of-type(1) {
+    transform: rotate(180deg);
+}
+
+.clip-playA span:nth-of-type(1) {
+    transform: rotate(360deg);
+}
+
+.clip-playB {
+    clip: rect(0, 50px, 100px, 0);
+}
+
+.clip-playB span:nth-of-type(1) {
+    display: none;
+}
+
+.clip-playB span:nth-of-type(2) {
+    transform: rotate(180deg);
+}
+
+.demo-div button {
+    margin-top: 50px;
+    margin-left: 120px;
+    border: none;
+    padding: 8px 15px;
+    background: #1abc9c;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+#clip{
+    position: absolute;
+    display: none;
+    height: 150px;
+    width: 150px;
+    background-color: #ccc;
+    clip: rect(10px,120px,130px, 20px);
+}
+.dotting {
+    display: inline-block; min-width: 2px; min-height: 2px;
+    margin-right: 8px;
+    box-shadow: 2px 0, 6px 0, 10px 0;
+    animation: dot 4s infinite step-start both;
+}
+@keyframes dot {
+    25% { box-shadow: none; }          /* 0个点 */
+    50% { box-shadow: 2px 0; }         /* 1个点 */
+    75% { box-shadow: 2px 0, 6px 0; }  /* 2个点 */
+}
+</style>
+</head>
+<body>
+    <h1 class="text">Hello CSS3</h1>
+    <div class="dotting"></div>
+    <ul class="test">
+        <li class="counter3">
+            <strong>counter(name)拓展应用：</strong>
+            <ol>
+                <li>列表项
+                    <ol>
+                        <li>列表项
+                            <ol>
+                                <li>列表项</li>
+                                <li>列表项</li>
+                            </ol>
+                        </li>
+                        <li>列表项</li>
+                    </ol>
+                </li>
+                <li>列表项
+                    <ol>
+                        <li>列表项</li>
+                        <li>列表项</li>
+                    </ol>
+                </li>
+                <li>列表项
+                    <ol>
+                        <li>列表项</li>
+                        <li>列表项</li>
+                    </ol>
+                </li>
+            </ol>
+        </li>
+    </ul>
+    <div id="clip"></div>
+    <div class="demo-div">
+        <div class="clip" id="Jdiv">
+            <span></span><span></span>
+        </div>
+        <button id="Jbtn">播放</button>
+    </div>
+    <form>
+        <input name="range1" type="range" id="range1" oninput="result1.value = parseInt(range1.value) + parseInt(range2.value)" min="1" max="100">
+        <input name="range2" type="text" value="50">
+        <output name="result1" id="result1"></output>
+    </form>
+    <div class="animate-bounce-down"></div>
+<div class="perspective">
+    <div>1</div>
+</div>
+<div class="bird">
+    <p>steps(3)实现帧动画</p>
+    <div class="birdFly"></div>
+</div>
+</body>
+<script>
+document.querySelector('#Jbtn').addEventListener('click', function() {
+    var ele = document.querySelector('#Jdiv');
+    ele.classList.add('clip-playA');
+    setTimeout(function() {
+        ele.classList.remove('clip-playA')
+        ele.classList.add('clip-playB');
+    }, 2000)
+});
+/*
+var docEl = document.documentElement,
+    resizeEvt = 'orientationchange' in window ? 'orientationchange' : 'resize',
+    // 设置html的font-size 当设备的方向变化（设备横向持或纵向持）此事件被触发。绑定此事件时，
+    // 注意现在当浏览器不支持orientationChange事件的时候我们绑定了resize 事件。
+    // 总来的来就是监听当然窗口的变化，一旦有变化就需要重新设置根字体的值
+    recalc = function() {
+        //设置根字体大小
+        docEl.style.fontSize = 20 * (docEl.clientWidth / 320) + 'px';
+    };
+
+//绑定浏览器缩放与加载时间
+window.addEventListener(resizeEvt, recalc, false);
+document.addEventListener('DOMContentLoaded', recalc, false);*/
+</script>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+
+<head>
+	<meta charset="utf-8" />
+	<title>box-shadow_CSS参考手册_web前端开发参考手册系列,属性级Hack_CSS参考手册_web前端开发参考手册系列</title>
+	<meta name="author" content="Joy Du(飘零雾雨), dooyoe@gmail.com" />
+	<meta name="copyright" content="www.doyoe.com" />
+	<style>
+	.test li {
+		margin-top: 20px;
+		list-style: none;
+	}
+
+	.test .outset {
+		width: 400px;
+		padding: 10px;
+		background: #eee;
+		box-shadow: 5px 5px rgba(0, 0, 0, .6);
+	}
+
+	.test .outset-blur {
+		width: 400px;
+		padding: 10px;
+		background: #eee;
+		box-shadow: 5px 5px 5px rgba(0, 0, 0, .6);
+	}
+
+	.test .outset-extension {
+		width: 400px;
+		padding: 10px;
+		background: #eee;
+		box-shadow: 5px 5px 5px 10px rgba(0, 0, 0, .6);
+	}
+
+	.test .inset {
+		width: 400px;
+		padding: 10px;
+		background: #eee;
+		box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, .6) inset;
+	}
+
+	.test .multiple-shadow {
+		width: 400px;
+		padding: 10px;
+		background: #eee;
+		box-shadow: 0 0 5px 3px rgba(255, 0, 0, .6), 0 0 5px 6px rgba(0, 182, 0, .6), 0 0 5px 10px rgba(255, 255, 0, .6);
+	}
+	.outer {
+		width: 200px;
+		height: 200px;
+		background: #000;
+		filter: alpha(opacity=20);
+		opacity: .2;
+	}
+
+	.inner {
+		width: 200px;
+		height: 200px;
+		margin-top: -200px;
+	}
+
+	#triangle-up {
+		width: 0;
+		height: 0;
+		border-left: 50px solid transparent;
+		border-right: 50px solid transparent;
+		border-bottom: 100px solid red;
+	}
+	#bin {
+		width: 50px;
+		height: 50px;
+		background-color: #ff0;
+	}
+	.w {
+		width: 200px;
+		position: absolute;
+		background: #999;
+		left: 400px;
+		top: 200px;
+		font-size: 12px;
+		text-align: left
+	}
+	/*模拟灰色阴影背景层*/
+
+	.x {
+		width: 180px;
+		position: relative;
+		background: #fff;
+		border: 1px solid #ccc;
+		padding: 10px;
+		left: -4px;
+		top: -4px;
+	}
+	.x a {
+		color: #666;
+		text-decoration: none;
+		line-height: 25px;
+		text-indent: 24px;
+	}
+	/*内容div*/
+
+	.y,
+	.z {
+		position: absolute;
+		left: 141px;
+	}
+
+	.y {
+		color: #ccc;
+		font-size: 19px;
+		top: -12px;
+		z-index: 1;
+	}
+	.z {
+		color: #fff;
+		font-size: 19px;
+		top: -11px;
+		z-index: 3;
+	}
+	</style>
+</head>
+
+<body>
+	<div class="w">
+		<div class="x">
+			<p><a href="#">用面向对象的思想去书写css,用面向对象的心态去书写css。</a></p>
+			<span class="z">◆</span> <span class="y">◆</span> </div>
+	</div>
+	<ul class="test">
+		<li class="outset">外阴影常规效果
+			<br />box-shadow:5px 5px rgba(0,0,0,.6);</li>
+		<li class="outset-blur">外阴影模糊效果
+			<br />box-shadow:5px 5px 5px rgba(0,0,0,.6);</li>
+		<li class="outset-extension">外阴影模糊外延效果
+			<br />box-shadow:5px 5px 5px 10px rgba(0,0,0,.6);</li>
+		<li class="inset">内阴影效果
+			<br />box-shadow:2px 2px 5px 1px rgba(0,0,0,.6) inset;</li>
+		<li class="multiple-shadow">外阴影模糊效果
+			<br />box-shadow:5px 5px 5px rgba(0,0,0,.6);</li>
+	</ul>
+	<div id="triangle-up">transparent</div>
+</body>
+<script src="../assets/lib/jquery.min.js"></script>
+
+</html>

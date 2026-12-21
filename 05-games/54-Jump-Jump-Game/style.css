@@ -1,0 +1,176 @@
+/* 跳一跳 · 页面与面板样式(游戏画面全部由 Canvas 程序化绘制) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(160deg, #232743, #171a2e);
+  color: #3d4966;
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-width: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 舞台:让画布在可用空间内等比缩放并居中 */
+#stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#wrap {
+  position: relative;
+  line-height: 0;
+  border-radius: 18px;
+}
+
+canvas {
+  display: block;
+  border-radius: 18px;
+  background: #e7ecf5;
+  touch-action: none;   /* 阻止移动端滚动/缩放手势 */
+  cursor: pointer;
+}
+
+/* ── 静音按钮 ─────────────────────────────── */
+#btn-mute {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 40;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.68);
+  color: #56638a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  line-height: 0;
+  backdrop-filter: blur(4px);
+  transition: transform 0.15s, background 0.15s;
+}
+#btn-mute:hover { transform: scale(1.08); background: rgba(255, 255, 255, 0.9); }
+#btn-mute:active { transform: scale(0.95); }
+#btn-mute .ic { width: 19px; height: 19px; fill: currentColor; }
+#btn-mute .wave { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+#btn-mute .ic-off { display: none; }
+#btn-mute.muted .ic-on { display: none; }
+#btn-mute.muted .ic-off { display: block; }
+
+/* ── 遮罩面板(开始 / 结束) ───────────────── */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: rgba(38, 44, 78, 0.35);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.25s;
+}
+.overlay.hidden { opacity: 0; pointer-events: none; }
+
+.card {
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 22px;
+  padding: 28px 34px 24px;
+  min-width: 236px;
+  text-align: center;
+  line-height: 1.5;
+  box-shadow: 0 18px 44px rgba(15, 18, 40, 0.35);
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pop {
+  from { transform: translateY(14px) scale(0.94); opacity: 0; }
+}
+
+/* 面板上的小程序人(纯 CSS:圆柱身 + 球头) */
+.guy { margin: 0 auto 10px; width: 20px; height: 52px; position: relative; }
+.guy::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #c3cfdd, #ffffff 45%, #aebccf);
+  box-shadow: 0 3px 6px rgba(60, 70, 110, 0.25);
+}
+.guy::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #bfe0ff 45%, #5f9ee0);
+}
+
+h1 { font-size: 26px; color: #3c4767; letter-spacing: 4px; margin-bottom: 6px; }
+.sub { font-size: 14px; color: #7b87a6; margin-bottom: 20px; }
+
+.btn {
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: #fff;
+  background: linear-gradient(135deg, #6fb1ff, #8f7bff);
+  border: none;
+  border-radius: 999px;
+  padding: 11px 38px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(110, 130, 255, 0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(110, 130, 255, 0.5); }
+.btn:active { transform: translateY(0) scale(0.97); }
+
+.best-line { margin-top: 16px; font-size: 13px; color: #939db8; }
+.best-line span { font-weight: 700; color: #56638a; }
+
+.final { margin: 6px 0 2px; font-size: 15px; color: #7b87a6; }
+.final span { font-size: 46px; font-weight: 800; color: #47536f; margin-right: 4px; }
+
+.record {
+  display: inline-block;
+  margin: 2px 0 4px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9a62, #ff5e8e);
+  border-radius: 999px;
+  animation: bounce 1s infinite;
+}
+.record.hidden { display: none; }
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@media (max-width: 480px) {
+  #stage { padding: 8px; }
+  .card { padding: 22px 24px 20px; min-width: 210px; }
+}

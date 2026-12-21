@@ -1,27 +1,1313 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <meta name="description" content="前端实验与学习笔记的本地可视化索引">
+  <title>LF Lab · 前端实验室</title>
+  <style>
+    :root { --ink: #20251f; --muted: #687068; --paper: #f4f0e8; --line: #d9d4c8; --accent: #d65a3a; --accent-dark: #8f3325; --panel: #fffdf8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: radial-gradient(circle at 10% 0%, #fffaf0 0, transparent 34rem), var(--paper); font: 15px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; }
+    button, input { font: inherit; }
+    .shell { max-width: 1440px; margin: 0 auto; padding: 42px 5vw 72px; }
+    header { display: flex; justify-content: space-between; gap: 32px; align-items: end; margin-bottom: 34px; }
+    .eyebrow { margin: 0 0 10px; color: var(--accent); font: 700 12px/1 "Segoe UI", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 620px; margin: 0; font: 700 clamp(38px, 6vw, 76px)/.98 Georgia, "Times New Roman", serif; letter-spacing: 0; }
+    .intro { max-width: 370px; margin: 0 0 4px; color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--line); background: rgba(255,253,248,.75); }
+    .search { flex: 1 1 260px; min-width: 200px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); outline-color: var(--accent); }
+    .filters { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter { padding: 9px 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+    .filter.active, .filter:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+    .tagbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tagfilter { padding: 4px 9px; border: 1px dashed var(--line); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+    .tagfilter.active { border-style: solid; border-color: var(--accent); color: var(--accent); }
+    .meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 18px 0 10px; color: var(--muted); font-size: 13px; }
+    .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 12px; }
+    .demo-card { min-height: 190px; flex-direction: column; padding: 16px; border: 1px solid var(--line); background: var(--panel); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .demo-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 5px 5px 0 rgba(32,37,31,.08); }
+    .demo-card.is-draft { border-style: dashed; }
+    .card-topline, .card-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-index { color: var(--accent); font: 700 12px Georgia, serif; }
+    .card-folder { color: var(--muted); font-size: 12px; }
+    h3 { margin: 16px 0 6px; font: 700 17px/1.25 Georgia, "Microsoft YaHei", serif; }
+    .draft-flag { margin-left: 5px; color: var(--accent); font-style: normal; cursor: help; }
+    .card-desc { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 14px; }
+    .tag { padding: 2px 7px; border: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .card-actions { margin-top: auto; }
+    .preview-button { padding: 8px 11px; border: 0; background: var(--accent); color: white; cursor: pointer; }
+    .preview-button:hover { background: var(--accent-dark); }
+    .card-actions a { color: var(--ink); font-size: 13px; text-decoration: none; }
+    .empty { grid-column: 1/-1; padding: 48px; text-align: center; color: var(--muted); }
+    dialog { width: min(1100px, 92vw); height: min(82vh, 800px); padding: 0; border: 1px solid var(--line); background: var(--panel); box-shadow: 12px 12px 0 rgba(32,37,31,.16); }
+    dialog::backdrop { background: rgba(32,37,31,.52); }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    .preview-head strong { font: 700 18px Georgia, serif; }
+    .close { border: 0; background: transparent; color: var(--muted); font-size: 24px; cursor: pointer; }
+    iframe { display: block; width: 100%; height: calc(100% - 54px); border: 0; background: white; }
+    .resources { margin-top: 46px; padding-top: 26px; border-top: 1px solid var(--line); }
+    .resources h2 { margin: 0 0 6px; font: 700 22px Georgia, serif; }
+    .resources > p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+    .res { padding: 13px 15px; border: 1px solid var(--line); background: var(--panel); }
+    .res strong { display: block; margin-bottom: 3px; font-size: 14px; }
+    .res span { color: var(--muted); font-size: 12px; }
+    .res a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+    @media (max-width: 700px) { .shell { padding-top: 28px; } header { display: block; } .intro { margin-top: 18px; } .meta { display: block; } }
+  </style>
 </head>
-<style>
-.link {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 10px;
-  }
-
-  .link a {
-    display: block;
-    background: #f5f5f5;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-</style>
 <body>
-  <h2>所有链接</h2>
-  <div class="link"><a href="01-css-html/baiduEx.html">01-css-html/baiduEx</a><a href="01-css-html/box-shadow.html">01-css-html/box-shadow</a><a href="01-css-html/css3-dingdang.html">01-css-html/css3-dingdang</a><a href="01-css-html/css3-test.html">01-css-html/css3-test</a><a href="01-css-html/cssClock.html">01-css-html/cssClock</a><a href="01-css-html/cssClock2.html">01-css-html/cssClock2</a><a href="01-css-html/emoji.html">01-css-html/emoji</a><a href="01-css-html/fengche.html">01-css-html/fengche</a><a href="01-css-html/flex-detail.html">01-css-html/flex-detail</a><a href="01-css-html/grid-layout-tutorial.html">01-css-html/grid-layout-tutorial</a><a href="01-css-html/harker.html">01-css-html/harker</a><a href="01-css-html/hover.html">01-css-html/hover</a><a href="01-css-html/icon.html">01-css-html/icon</a><a href="01-css-html/icon2.html">01-css-html/icon2</a><a href="01-css-html/month.html">01-css-html/month</a><a href="01-css-html/nav.html">01-css-html/nav</a><a href="01-css-html/rotate3d.html">01-css-html/rotate3d</a><a href="01-css-html/simple-slide.html">01-css-html/simple-slide</a><a href="01-css-html/SVG_use.html">01-css-html/SVG_use</a><a href="01-css-html/swiper-vertical.html">01-css-html/swiper-vertical</a><a href="02-canvas/amplify.html">02-canvas/amplify</a><a href="02-canvas/canvas3.html">02-canvas/canvas3</a><a href="02-canvas/canvasClock.html">02-canvas/canvasClock</a><a href="02-canvas/canvasClock2.html">02-canvas/canvasClock2</a><a href="02-canvas/canvasSave.html">02-canvas/canvasSave</a><a href="02-canvas/canvasStudy.html">02-canvas/canvasStudy</a><a href="02-canvas/drawparticle.html">02-canvas/drawparticle</a><a href="02-canvas/flameCup.html">02-canvas/flameCup</a><a href="02-canvas/flower.html">02-canvas/flower</a><a href="02-canvas/heart1.html">02-canvas/heart1</a><a href="02-canvas/heart2.html">02-canvas/heart2</a><a href="02-canvas/heart3.html">02-canvas/heart3</a><a href="02-canvas/lovecanvas.html">02-canvas/lovecanvas</a><a href="02-canvas/loveyou/loveyou.html">02-canvas/loveyou/loveyou</a><a href="02-canvas/monkey.html">02-canvas/monkey</a><a href="02-canvas/monkey2.html">02-canvas/monkey2</a><a href="02-canvas/snow.html">02-canvas/snow</a><a href="02-canvas/svg_inhtml.html">02-canvas/svg_inhtml</a><a href="02-canvas/tearable_cloth.html">02-canvas/tearable_cloth</a><a href="03-js-api/baidumap.html">03-js-api/baidumap</a><a href="03-js-api/calendar.html">03-js-api/calendar</a><a href="03-js-api/chart.html">03-js-api/chart</a><a href="03-js-api/cropper.html">03-js-api/cropper</a><a href="03-js-api/drag.html">03-js-api/drag</a><a href="03-js-api/drag2.html">03-js-api/drag2</a><a href="03-js-api/file-slice.html">03-js-api/file-slice</a><a href="03-js-api/fileOp.html">03-js-api/fileOp</a><a href="03-js-api/fullpage.html">03-js-api/fullpage</a><a href="03-js-api/markdown.html">03-js-api/markdown</a><a href="03-js-api/music-cat.html">03-js-api/music-cat</a><a href="03-js-api/music.html">03-js-api/music</a><a href="03-js-api/note.html">03-js-api/note</a><a href="03-js-api/qrious.html">03-js-api/qrious</a><a href="03-js-api/regexp.html">03-js-api/regexp</a><a href="03-js-api/resume.html">03-js-api/resume</a><a href="03-js-api/song.html">03-js-api/song</a><a href="03-js-api/speech.html">03-js-api/speech</a><a href="03-js-api/speech2.html">03-js-api/speech2</a><a href="03-js-api/speechRecognition.html">03-js-api/speechRecognition</a><a href="03-js-api/sse.html">03-js-api/sse</a><a href="03-js-api/takePhoto.html">03-js-api/takePhoto</a><a href="04-vue-other/hoc.html">04-vue-other/hoc</a><a href="04-vue-other/jquery1.html">04-vue-other/jquery1</a><a href="04-vue-other/layui-demo.html">04-vue-other/layui-demo</a><a href="04-vue-other/lite.html">04-vue-other/lite</a><a href="04-vue-other/need-not-jquery.html">04-vue-other/need-not-jquery</a><a href="04-vue-other/omi.html">04-vue-other/omi</a><a href="04-vue-other/petite-vue-test.html">04-vue-other/petite-vue-test</a><a href="04-vue-other/vue-demo.html">04-vue-other/vue-demo</a><a href="04-vue-other/vue-router.html">04-vue-other/vue-router</a><a href="04-vue-other/vue-test.html">04-vue-other/vue-test</a><a href="04-vue-other/vue-todo.html">04-vue-other/vue-todo</a><a href="04-vue-other/vue3-test.html">04-vue-other/vue3-test</a><a href="04-vue-other/vuetest.html">04-vue-other/vuetest</a><a href="04-vue-other/weather.html">04-vue-other/weather</a><a href="05-games/2048/2048.html">05-games/2048/2048</a><a href="05-games/game-ballbounce.html">05-games/game-ballbounce</a><a href="05-games/game-bird.html">05-games/game-bird</a><a href="05-games/game-blackwhite.html">05-games/game-blackwhite</a><a href="05-games/game-blackwhite2.html">05-games/game-blackwhite2</a><a href="05-games/game-blindness.html">05-games/game-blindness</a><a href="05-games/game-culculate.html">05-games/game-culculate</a><a href="05-games/game-eatbean.html">05-games/game-eatbean</a><a href="05-games/game-grid.html">05-games/game-grid</a><a href="05-games/game-maze.html">05-games/game-maze</a><a href="05-games/game-Russia-Tetris.html">05-games/game-Russia-Tetris</a><a href="05-games/game-shotplane.html">05-games/game-shotplane</a><a href="05-games/game-shotplane2.html">05-games/game-shotplane2</a><a href="05-games/game-shutlamp.html">05-games/game-shutlamp</a><a href="05-games/game-snake.html">05-games/game-snake</a><a href="05-games/game-snake2.html">05-games/game-snake2</a><a href="05-games/game-xiaoxiaokan.html">05-games/game-xiaoxiaokan</a><a href="05-games/game-xiaoxiaokan2.html">05-games/game-xiaoxiaokan2</a><a href="05-games/game-xiaoyixiao.html">05-games/game-xiaoyixiao</a><a href="05-games/game_jinhua.html">05-games/game_jinhua</a><a href="05-games/game_number.html">05-games/game_number</a><a href="05-games/game_number2.html">05-games/game_number2</a><a href="05-games/game_number3.html">05-games/game_number3</a><a href="05-games/game_sudoku.html">05-games/game_sudoku</a><a href="05-games/game_sudoku2.html">05-games/game_sudoku2</a><a href="05-games/game_wuziqi.html">05-games/game_wuziqi</a><a href="05-games/game_xinxin.html">05-games/game_xinxin</a><a href="05-games/landmine/landmine.html">05-games/landmine/landmine</a><a href="05-games/landmine.html">05-games/landmine</a><a href="05-games/pingtu.html">05-games/pingtu</a><a href="05-games/xiangqi/index.html">05-games/xiangqi/index</a><a href="05-games/yang.html">05-games/yang</a><a href="99-playground/blog.html">99-playground/blog</a><a href="99-playground/bookmarks_2024_5_5.html">99-playground/bookmarks_2024_5_5</a><a href="99-playground/test1.html">99-playground/test1</a><a href="99-playground/test10.html">99-playground/test10</a><a href="99-playground/test11.html">99-playground/test11</a><a href="99-playground/test12.html">99-playground/test12</a><a href="99-playground/test2.html">99-playground/test2</a><a href="99-playground/test3.html">99-playground/test3</a><a href="99-playground/test4.html">99-playground/test4</a><a href="99-playground/test5.html">99-playground/test5</a><a href="99-playground/test6.html">99-playground/test6</a><a href="99-playground/test7.html">99-playground/test7</a><a href="99-playground/test8.html">99-playground/test8</a><a href="99-playground/test9.html">99-playground/test9</a><a href="99-playground/threejs.html">99-playground/threejs</a><a href="99-playground/webgl.html">99-playground/webgl</a><a href="index.html">index</a></div>
+  <main class="shell">
+    <header><div><p class="eyebrow">LF / FRONTEND LAB</p><h1>把练习，变成<br>可漫游的实验室。</h1></div><p class="intro">每个练习都标注了知识点与用到的技术。搜索关键词，或按标签筛选，直接预览。</p></header>
+    <section class="toolbar" aria-label="筛选练习">
+      <input class="search" id="search" type="search" placeholder="搜索知识点、标签或文件名..." aria-label="搜索练习">
+      <div class="filters"><button class="filter active" type="button" data-filter="all">全部 169</button><button class="filter" type="button" data-filter="01-css-html">CSS / HTML</button><button class="filter" type="button" data-filter="02-canvas">Canvas / SVG</button><button class="filter" type="button" data-filter="03-js-api">JS / API</button><button class="filter" type="button" data-filter="04-vue-other">Vue / 框架</button><button class="filter" type="button" data-filter="05-games">小游戏</button><button class="filter" type="button" data-filter="99-playground">待整理实验</button><button class="filter" type="button" data-filter="main.html">main.html</button><button class="filter" type="button" data-filter="readmd.html">readmd.html</button></div>
+      <div class="tagbar" id="tagbar"><button class="tagfilter" type="button" data-tag="3D">3D</button><button class="tagfilter" type="button" data-tag="3d">3d</button><button class="tagfilter" type="button" data-tag="AI">AI</button><button class="tagfilter" type="button" data-tag="Blob">Blob</button><button class="tagfilter" type="button" data-tag="Canvas">Canvas</button><button class="tagfilter" type="button" data-tag="Clipboard">Clipboard</button><button class="tagfilter" type="button" data-tag="Drag">Drag</button><button class="tagfilter" type="button" data-tag="ECharts">ECharts</button><button class="tagfilter" type="button" data-tag="Fetch">Fetch</button><button class="tagfilter" type="button" data-tag="FileAPI">FileAPI</button><button class="tagfilter" type="button" data-tag="Flex">Flex</button><button class="tagfilter" type="button" data-tag="Geolocation">Geolocation</button><button class="tagfilter" type="button" data-tag="Grid">Grid</button><button class="tagfilter" type="button" data-tag="IndexedDB">IndexedDB</button><button class="tagfilter" type="button" data-tag="IntersectionObserver">IntersectionObserver</button><button class="tagfilter" type="button" data-tag="Keyframes">Keyframes</button><button class="tagfilter" type="button" data-tag="Media">Media</button><button class="tagfilter" type="button" data-tag="Observer">Observer</button><button class="tagfilter" type="button" data-tag="Promise">Promise</button><button class="tagfilter" type="button" data-tag="Proxy">Proxy</button><button class="tagfilter" type="button" data-tag="RAF">RAF</button><button class="tagfilter" type="button" data-tag="React">React</button><button class="tagfilter" type="button" data-tag="SSE">SSE</button><button class="tagfilter" type="button" data-tag="SVG">SVG</button><button class="tagfilter" type="button" data-tag="Speech">Speech</button><button class="tagfilter" type="button" data-tag="Swiper">Swiper</button><button class="tagfilter" type="button" data-tag="Touch">Touch</button><button class="tagfilter" type="button" data-tag="Vue">Vue</button><button class="tagfilter" type="button" data-tag="WebGL">WebGL</button><button class="tagfilter" type="button" data-tag="WebSocket">WebSocket</button><button class="tagfilter" type="button" data-tag="ajax">ajax</button><button class="tagfilter" type="button" data-tag="alpine">alpine</button><button class="tagfilter" type="button" data-tag="animation">animation</button><button class="tagfilter" type="button" data-tag="api">api</button><button class="tagfilter" type="button" data-tag="audio">audio</button><button class="tagfilter" type="button" data-tag="background">background</button><button class="tagfilter" type="button" data-tag="border">border</button><button class="tagfilter" type="button" data-tag="camera">camera</button><button class="tagfilter" type="button" data-tag="canvas">canvas</button><button class="tagfilter" type="button" data-tag="card">card</button><button class="tagfilter" type="button" data-tag="clip-path">clip-path</button><button class="tagfilter" type="button" data-tag="conic-gradient">conic-gradient</button><button class="tagfilter" type="button" data-tag="console">console</button><button class="tagfilter" type="button" data-tag="css">css</button><button class="tagfilter" type="button" data-tag="css3">css3</button><button class="tagfilter" type="button" data-tag="devtools">devtools</button><button class="tagfilter" type="button" data-tag="dexie">dexie</button><button class="tagfilter" type="button" data-tag="dom">dom</button><button class="tagfilter" type="button" data-tag="drag">drag</button><button class="tagfilter" type="button" data-tag="element-plus">element-plus</button><button class="tagfilter" type="button" data-tag="fetch">fetch</button><button class="tagfilter" type="button" data-tag="file-api">file-api</button><button class="tagfilter" type="button" data-tag="filter">filter</button><button class="tagfilter" type="button" data-tag="flex">flex</button><button class="tagfilter" type="button" data-tag="fullpage">fullpage</button><button class="tagfilter" type="button" data-tag="game">game</button><button class="tagfilter" type="button" data-tag="grid">grid</button><button class="tagfilter" type="button" data-tag="hover">hover</button><button class="tagfilter" type="button" data-tag="htm">htm</button><button class="tagfilter" type="button" data-tag="html">html</button><button class="tagfilter" type="button" data-tag="indexeddb">indexeddb</button><button class="tagfilter" type="button" data-tag="jQuery">jQuery</button><button class="tagfilter" type="button" data-tag="jquery">jquery</button><button class="tagfilter" type="button" data-tag="js">js</button><button class="tagfilter" type="button" data-tag="jsx">jsx</button><button class="tagfilter" type="button" data-tag="layui">layui</button><button class="tagfilter" type="button" data-tag="localstorage">localstorage</button><button class="tagfilter" type="button" data-tag="markdown">markdown</button><button class="tagfilter" type="button" data-tag="marked">marked</button><button class="tagfilter" type="button" data-tag="media">media</button><button class="tagfilter" type="button" data-tag="network">network</button><button class="tagfilter" type="button" data-tag="omi">omi</button><button class="tagfilter" type="button" data-tag="petite-vue">petite-vue</button><button class="tagfilter" type="button" data-tag="pointer">pointer</button><button class="tagfilter" type="button" data-tag="preact">preact</button><button class="tagfilter" type="button" data-tag="raf">raf</button><button class="tagfilter" type="button" data-tag="react">react</button><button class="tagfilter" type="button" data-tag="regexp">regexp</button><button class="tagfilter" type="button" data-tag="router">router</button><button class="tagfilter" type="button" data-tag="scroll">scroll</button><button class="tagfilter" type="button" data-tag="speech">speech</button><button class="tagfilter" type="button" data-tag="sse">sse</button><button class="tagfilter" type="button" data-tag="svg">svg</button><button class="tagfilter" type="button" data-tag="swiper">swiper</button><button class="tagfilter" type="button" data-tag="three">three</button><button class="tagfilter" type="button" data-tag="touch">touch</button><button class="tagfilter" type="button" data-tag="transform">transform</button><button class="tagfilter" type="button" data-tag="transform3d">transform3d</button><button class="tagfilter" type="button" data-tag="vue">vue</button><button class="tagfilter" type="button" data-tag="webgl">webgl</button><button class="tagfilter" type="button" data-tag="websocket">websocket</button><button class="tagfilter" type="button" data-tag="xss">xss</button><button class="tagfilter" type="button" data-tag="交互">交互</button><button class="tagfilter" type="button" data-tag="交互组件">交互组件</button><button class="tagfilter" type="button" data-tag="伪元素">伪元素</button><button class="tagfilter" type="button" data-tag="创意">创意</button><button class="tagfilter" type="button" data-tag="动画">动画</button><button class="tagfilter" type="button" data-tag="图表">图表</button><button class="tagfilter" type="button" data-tag="地图">地图</button><button class="tagfilter" type="button" data-tag="学习">学习</button><button class="tagfilter" type="button" data-tag="导航">导航</button><button class="tagfilter" type="button" data-tag="工具">工具</button><button class="tagfilter" type="button" data-tag="布局">布局</button><button class="tagfilter" type="button" data-tag="待整理">待整理</button><button class="tagfilter" type="button" data-tag="扑克">扑克</button><button class="tagfilter" type="button" data-tag="打印">打印</button><button class="tagfilter" type="button" data-tag="指令">指令</button><button class="tagfilter" type="button" data-tag="插槽">插槽</button><button class="tagfilter" type="button" data-tag="数学">数学</button><button class="tagfilter" type="button" data-tag="新特性">新特性</button><button class="tagfilter" type="button" data-tag="日期">日期</button><button class="tagfilter" type="button" data-tag="框架">框架</button><button class="tagfilter" type="button" data-tag="棋类">棋类</button><button class="tagfilter" type="button" data-tag="模板语法">模板语法</button><button class="tagfilter" type="button" data-tag="消除">消除</button><button class="tagfilter" type="button" data-tag="渐变">渐变</button><button class="tagfilter" type="button" data-tag="滤镜">滤镜</button><button class="tagfilter" type="button" data-tag="演示">演示</button><button class="tagfilter" type="button" data-tag="爱心">爱心</button><button class="tagfilter" type="button" data-tag="物理">物理</button><button class="tagfilter" type="button" data-tag="生态">生态</button><button class="tagfilter" type="button" data-tag="笔记">笔记</button><button class="tagfilter" type="button" data-tag="答题">答题</button><button class="tagfilter" type="button" data-tag="简历">简历</button><button class="tagfilter" type="button" data-tag="算法">算法</button><button class="tagfilter" type="button" data-tag="粒子">粒子</button><button class="tagfilter" type="button" data-tag="组件">组件</button><button class="tagfilter" type="button" data-tag="组件库">组件库</button><button class="tagfilter" type="button" data-tag="绘图">绘图</button><button class="tagfilter" type="button" data-tag="综合">综合</button><button class="tagfilter" type="button" data-tag="资料">资料</button><button class="tagfilter" type="button" data-tag="轮播">轮播</button><button class="tagfilter" type="button" data-tag="输入">输入</button><button class="tagfilter" type="button" data-tag="边框">边框</button><button class="tagfilter" type="button" data-tag="阴影">阴影</button></div>
+    </section>
+    <div class="meta"><span id="result-count">显示 169 个练习</span><span>18 个待标注 · 2 个建议改名 · 更新入口：<code>node readname2index.html.js</code></span></div>
+    <section class="catalog" id="catalog">
+        <article class="demo-card" data-category="01-css-html" data-tags="交互组件|fetch|Keyframes|jQuery" data-search="百度搜索联想下拉 输入框 keyup 联想 + 键盘上下键选择 交互组件 fetch keyframes jquery baiduex 01-css-html/baiduex.html">
+          <div class="card-topline"><span class="card-index">001</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/baiduEx.html">百度搜索联想下拉</h3>
+          <p class="card-desc">输入框 keyup 联想 + 键盘上下键选择</p>
+          <div class="card-tags"><span class="tag">交互组件</span><span class="tag">fetch</span><span class="tag">Keyframes</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/baiduEx.html" data-title="百度搜索联想下拉">预览效果</button><a href="01-css-html/baiduEx.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|阴影|Flex|Grid|Clipboard" data-search="box-shadow 阴影手册 参数详解 + 10 个阴影实例，点击代码块复制完整源码 css 阴影 flex grid clipboard box-shadow 01-css-html/box-shadow.html">
+          <div class="card-topline"><span class="card-index">002</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/box-shadow.html">box-shadow 阴影手册</h3>
+          <p class="card-desc">参数详解 + 10 个阴影实例，点击代码块复制完整源码</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">阴影</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Clipboard</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/box-shadow.html" data-title="box-shadow 阴影手册">预览效果</button><a href="01-css-html/box-shadow.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|transform3d|3d|Flex|Grid|Keyframes|3D" data-search="css 3d 变换手册 10 个 3d 实例：翻转卡、开门、翻书页、旋转木马、折叠展开等，点击复制 css transform3d 3d flex grid keyframes 3d css-3d 01-css-html/css-3d.html">
+          <div class="card-topline"><span class="card-index">003</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-3d.html">CSS 3D 变换手册</h3>
+          <p class="card-desc">10 个 3D 实例：翻转卡、开门、翻书页、旋转木马、折叠展开等，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">transform3d</span><span class="tag">3d</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-3d.html" data-title="CSS 3D 变换手册">预览效果</button><a href="01-css-html/css-3d.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|animation|创意|Flex|Grid|Keyframes|3D" data-search="css 创意动画手册 10 个复杂动画实例：蒸汽波场景、steps 打字机、路径动画、扫光文字等，点击复制 css animation 创意 flex grid keyframes 3d css-animation-sample 01-css-html/css-animation-sample.html">
+          <div class="card-topline"><span class="card-index">004</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-animation-sample.html">CSS 创意动画手册</h3>
+          <p class="card-desc">10 个复杂动画实例：蒸汽波场景、steps 打字机、路径动画、扫光文字等，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">animation</span><span class="tag">创意</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-animation-sample.html" data-title="CSS 创意动画手册">预览效果</button><a href="01-css-html/css-animation-sample.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|background|3d|Grid|Keyframes|3D" data-search="css 背景与 3d 手册 多层背景 + perspective 3d 场景 8 个实例，点击复制 css background 3d grid keyframes 3d css-background-3d 01-css-html/css-background-3d.html">
+          <div class="card-topline"><span class="card-index">005</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-background-3d.html">CSS 背景与 3D 手册</h3>
+          <p class="card-desc">多层背景 + perspective 3D 场景 8 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">background</span><span class="tag">3d</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-background-3d.html" data-title="CSS 背景与 3D 手册">预览效果</button><a href="01-css-html/css-background-3d.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|border|边框|Flex|Grid|Keyframes" data-search="css 花式边框手册 邮票齿孔、双线框、渐变边、流光边等 8 个实例，点击复制 css border 边框 flex grid keyframes css-border 01-css-html/css-border.html">
+          <div class="card-topline"><span class="card-index">006</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-border.html">CSS 花式边框手册</h3>
+          <p class="card-desc">邮票齿孔、双线框、渐变边、流光边等 8 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">border</span><span class="tag">边框</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-border.html" data-title="CSS 花式边框手册">预览效果</button><a href="01-css-html/css-border.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|filter|滤镜|Flex|Grid|Keyframes" data-search="css 滤镜手册 filter / backdrop-filter 8 个实例，点击复制 css filter 滤镜 flex grid keyframes css-filter 01-css-html/css-filter.html">
+          <div class="card-topline"><span class="card-index">007</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-filter.html">CSS 滤镜手册</h3>
+          <p class="card-desc">filter / backdrop-filter 8 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">filter</span><span class="tag">滤镜</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-filter.html" data-title="CSS 滤镜手册">预览效果</button><a href="01-css-html/css-filter.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|flex|grid|布局|Flex|Grid" data-search="css 布局手册 flex / grid 8 个布局实例，点击复制 css flex grid 布局 flex grid css-layout 01-css-html/css-layout.html">
+          <div class="card-topline"><span class="card-index">008</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-layout.html">CSS 布局手册</h3>
+          <p class="card-desc">Flex / Grid 8 个布局实例，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">flex</span><span class="tag">grid</span><span class="tag">布局</span><span class="tag">Flex</span><span class="tag">Grid</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-layout.html" data-title="CSS 布局手册">预览效果</button><a href="01-css-html/css-layout.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|伪元素|Flex|Grid" data-search="css 伪元素手册 ::before/::after 8 个实用实例，点击复制 css 伪元素 flex grid css-pseudo 01-css-html/css-pseudo.html">
+          <div class="card-topline"><span class="card-index">009</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css-pseudo.html">CSS 伪元素手册</h3>
+          <p class="card-desc">::before/::after 8 个实用实例，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">伪元素</span><span class="tag">Flex</span><span class="tag">Grid</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css-pseudo.html" data-title="CSS 伪元素手册">预览效果</button><a href="01-css-html/css-pseudo.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|animation|Flex|Grid|Keyframes" data-search="css3 动画手册 8 个纯 css 动画实例，点击复制完整代码 css3 animation flex grid keyframes css3-animation 01-css-html/css3-animation.html">
+          <div class="card-topline"><span class="card-index">010</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-animation.html">CSS3 动画手册</h3>
+          <p class="card-desc">8 个纯 CSS 动画实例，点击复制完整代码</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">animation</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-animation.html" data-title="CSS3 动画手册">预览效果</button><a href="01-css-html/css3-animation.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|background|渐变|Flex|Grid|Keyframes" data-search="css3 背景手册 渐变、多层背景、文字渐变、流动背景与毛玻璃，点击复制 css3 background 渐变 flex grid keyframes css3-background 01-css-html/css3-background.html">
+          <div class="card-topline"><span class="card-index">011</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-background.html">CSS3 背景手册</h3>
+          <p class="card-desc">渐变、多层背景、文字渐变、流动背景与毛玻璃，点击复制</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">background</span><span class="tag">渐变</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-background.html" data-title="CSS3 背景手册">预览效果</button><a href="01-css-html/css3-background.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|边框|Flex|Grid|Keyframes" data-search="css3 边框手册 圆角、渐变边框、border-image 与流光边框，点击复制 css3 边框 flex grid keyframes css3-border 01-css-html/css3-border.html">
+          <div class="card-topline"><span class="card-index">012</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-border.html">CSS3 边框手册</h3>
+          <p class="card-desc">圆角、渐变边框、border-image 与流光边框，点击复制</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">边框</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-border.html" data-title="CSS3 边框手册">预览效果</button><a href="01-css-html/css3-border.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|transform3d|3D" data-search="css3 画哆啦a梦 纯 css 定位拼出卡通形象 css transform3d 3d css3-dingdang 01-css-html/css3-dingdang.html">
+          <div class="card-topline"><span class="card-index">013</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-dingdang.html">CSS3 画哆啦A梦</h3>
+          <p class="card-desc">纯 CSS 定位拼出卡通形象</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">transform3d</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-dingdang.html" data-title="CSS3 画哆啦A梦">预览效果</button><a href="01-css-html/css3-dingdang.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|hover|交互|Flex|Grid|3D" data-search="css3 悬停交互手册 8 个纯 css hover 效果，点击复制完整代码 css3 hover 交互 flex grid 3d css3-hover 01-css-html/css3-hover.html">
+          <div class="card-topline"><span class="card-index">014</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-hover.html">CSS3 悬停交互手册</h3>
+          <p class="card-desc">8 个纯 CSS hover 效果，点击复制完整代码</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">hover</span><span class="tag">交互</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-hover.html" data-title="CSS3 悬停交互手册">预览效果</button><a href="01-css-html/css3-hover.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|css3|新特性|Flex|Grid|Keyframes|3D|clip-path" data-search="css3+ 新特性速查与实例 css3 及之后的新特性分类整理：语法 + 简要说明 + 可运行演示 css css3 新特性 flex grid keyframes 3d clip-path css3-new-features 01-css-html/css3-new-features.html">
+          <div class="card-topline"><span class="card-index">015</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-new-features.html">CSS3+ 新特性速查与实例</h3>
+          <p class="card-desc">CSS3 及之后的新特性分类整理：语法 + 简要说明 + 可运行演示</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">css3</span><span class="tag">新特性</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span><span class="tag">clip-path</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-new-features.html" data-title="CSS3+ 新特性速查与实例">预览效果</button><a href="01-css-html/css3-new-features.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|animation|Keyframes|3D" data-search="css3 动画基础 keyframes / transition 入门练习 css animation keyframes 3d css3-test 01-css-html/css3-test.html">
+          <div class="card-topline"><span class="card-index">016</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-test.html">CSS3 动画基础</h3>
+          <p class="card-desc">keyframes / transition 入门练习</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">animation</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-test.html" data-title="CSS3 动画基础">预览效果</button><a href="01-css-html/css3-test.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|transform|3d|Flex|Grid|Keyframes|3D" data-search="css3 变换手册 scale / rotate / skew / 3d 翻转与立方体，点击复制 css3 transform 3d flex grid keyframes 3d css3-transform 01-css-html/css3-transform.html">
+          <div class="card-topline"><span class="card-index">017</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-transform.html">CSS3 变换手册</h3>
+          <p class="card-desc">scale / rotate / skew / 3D 翻转与立方体，点击复制</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">transform</span><span class="tag">3d</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-transform.html" data-title="CSS3 变换手册">预览效果</button><a href="01-css-html/css3-transform.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css3|transform|动画|Flex|Grid|Keyframes|3D" data-search="css3 平移手册 translate 位移、百分比居中、3d 景深与无缝滚动，点击复制 css3 transform 动画 flex grid keyframes 3d css3-translate 01-css-html/css3-translate.html">
+          <div class="card-topline"><span class="card-index">018</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/css3-translate.html">CSS3 平移手册</h3>
+          <p class="card-desc">translate 位移、百分比居中、3D 景深与无缝滚动，点击复制</p>
+          <div class="card-tags"><span class="tag">css3</span><span class="tag">transform</span><span class="tag">动画</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/css3-translate.html" data-title="CSS3 平移手册">预览效果</button><a href="01-css-html/css3-translate.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|transform3d|conic-gradient|Flex|Keyframes|3D" data-search="css 时钟合集 横排四种时钟：立体钟、纯css表盘钟、扇形秒针钟、数字翻牌钟 css transform3d conic-gradient flex keyframes 3d cssclock 01-css-html/cssclock.html">
+          <div class="card-topline"><span class="card-index">019</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/cssClock.html">CSS 时钟合集</h3>
+          <p class="card-desc">横排四种时钟：立体钟、纯CSS表盘钟、扇形秒针钟、数字翻牌钟</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">transform3d</span><span class="tag">conic-gradient</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">3D</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/cssClock.html" data-title="CSS 时钟合集">预览效果</button><a href="01-css-html/cssClock.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|animation|Keyframes|clip-path" data-search="css 风车动画 keyframes 旋转 + 多元素组合 css animation keyframes clip-path fengche 01-css-html/fengche.html">
+          <div class="card-topline"><span class="card-index">020</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/fengche.html">CSS 风车动画</h3>
+          <p class="card-desc">keyframes 旋转 + 多元素组合</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">animation</span><span class="tag">Keyframes</span><span class="tag">clip-path</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/fengche.html" data-title="CSS 风车动画">预览效果</button><a href="01-css-html/fengche.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|flex|Flex" data-search="flex 弹性盒模型详解 一文搞懂 flex 属性对布局的影响 css flex flex flex-detail 01-css-html/flex-detail.html">
+          <div class="card-topline"><span class="card-index">021</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/flex-detail.html">Flex 弹性盒模型详解</h3>
+          <p class="card-desc">一文搞懂 flex 属性对布局的影响</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">flex</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/flex-detail.html" data-title="Flex 弹性盒模型详解">预览效果</button><a href="01-css-html/flex-detail.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|grid|Grid" data-search="css grid 网格布局教程 grid 模板、区域、对齐全套示例 css grid grid grid-layout-tutorial 01-css-html/grid-layout-tutorial.html">
+          <div class="card-topline"><span class="card-index">022</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/grid-layout-tutorial.html">CSS Grid 网格布局教程</h3>
+          <p class="card-desc">grid 模板、区域、对齐全套示例</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">grid</span><span class="tag">Grid</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/grid-layout-tutorial.html" data-title="CSS Grid 网格布局教程">预览效果</button><a href="01-css-html/grid-layout-tutorial.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="html|Flex|Grid|Clipboard" data-search="html 特殊字符大全 编码速查 + 19 类分类符号，点击复制 html flex grid clipboard icon 01-css-html/icon.html">
+          <div class="card-topline"><span class="card-index">023</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/icon.html">HTML 特殊字符大全</h3>
+          <p class="card-desc">编码速查 + 19 类分类符号，点击复制</p>
+          <div class="card-tags"><span class="tag">html</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Clipboard</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/icon.html" data-title="HTML 特殊字符大全">预览效果</button><a href="01-css-html/icon.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="css|组件|导航|Flex|Grid|3D|clip-path|Clipboard" data-search="创意导航实例集 10 种导航写法：毛玻璃吸顶栏、滑动下划线、3d 页签、放射菜单、抽屉、dock、tab 栏等，点击复制 css 组件 导航 flex grid 3d clip-path clipboard nav 01-css-html/nav.html">
+          <div class="card-topline"><span class="card-index">024</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/nav.html">创意导航实例集</h3>
+          <p class="card-desc">10 种导航写法：毛玻璃吸顶栏、滑动下划线、3D 页签、放射菜单、抽屉、Dock、Tab 栏等，点击复制</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">组件</span><span class="tag">导航</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">3D</span><span class="tag">clip-path</span><span class="tag">Clipboard</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/nav.html" data-title="创意导航实例集">预览效果</button><a href="01-css-html/nav.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="js|组件|轮播|Flex|Clipboard|jQuery" data-search="幻灯片（轮播）实例集 5 种轮播实现：无缝滑动、淡入淡出、纯 css、scroll-snap、jquery 版，点击复制 js 组件 轮播 flex clipboard jquery simple-slide 01-css-html/simple-slide.html">
+          <div class="card-topline"><span class="card-index">025</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/simple-slide.html">幻灯片（轮播）实例集</h3>
+          <p class="card-desc">5 种轮播实现：无缝滑动、淡入淡出、纯 CSS、scroll-snap、jQuery 版，点击复制</p>
+          <div class="card-tags"><span class="tag">js</span><span class="tag">组件</span><span class="tag">轮播</span><span class="tag">Flex</span><span class="tag">Clipboard</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/simple-slide.html" data-title="幻灯片（轮播）实例集">预览效果</button><a href="01-css-html/simple-slide.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="svg|SVG|Grid|Clipboard" data-search="svg use 复用 &lt;defs&gt;/&lt;use&gt; 复用图形 svg svg grid clipboard svg_use 01-css-html/svg_use.html">
+          <div class="card-topline"><span class="card-index">026</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/SVG_use.html">SVG use 复用</h3>
+          <p class="card-desc">&lt;defs&gt;/&lt;use&gt; 复用图形</p>
+          <div class="card-tags"><span class="tag">svg</span><span class="tag">SVG</span><span class="tag">Grid</span><span class="tag">Clipboard</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/SVG_use.html" data-title="SVG use 复用">预览效果</button><a href="01-css-html/SVG_use.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="01-css-html" data-tags="swiper|组件|轮播|Flex|Clipboard|Drag|Swiper" data-search="swiper 示例合集 使用说明 + 8 个实例（基础/自动播放/垂直/多列/fade/coverflow/响应式/缩略图），代码一键复制 swiper 组件 轮播 flex clipboard drag swiper swiper-sample 01-css-html/swiper-sample.html">
+          <div class="card-topline"><span class="card-index">027</span><span class="card-folder">CSS / HTML</span></div>
+          <h3 title="01-css-html/swiper-sample.html">Swiper 示例合集</h3>
+          <p class="card-desc">使用说明 + 8 个实例（基础/自动播放/垂直/多列/fade/coverflow/响应式/缩略图），代码一键复制</p>
+          <div class="card-tags"><span class="tag">swiper</span><span class="tag">组件</span><span class="tag">轮播</span><span class="tag">Flex</span><span class="tag">Clipboard</span><span class="tag">Drag</span><span class="tag">Swiper</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="01-css-html/swiper-sample.html" data-title="Swiper 示例合集">预览效果</button><a href="01-css-html/swiper-sample.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="css|动画|audio|SVG|Flex|Keyframes|Media" data-search="竹知了 · 摇响发声 css 关键帧动画 + webaudio 合成竹蝉鸣叫 css 动画 audio svg flex keyframes media bamboo-cicada 02-canvas/bamboo-cicada.html">
+          <div class="card-topline"><span class="card-index">028</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/bamboo-cicada.html">竹知了 · 摇响发声</h3>
+          <p class="card-desc">CSS 关键帧动画 + WebAudio 合成竹蝉鸣叫</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">动画</span><span class="tag">audio</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/bamboo-cicada.html" data-title="竹知了 · 摇响发声">预览效果</button><a href="02-canvas/bamboo-cicada.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="css|动画|raf|SVG|RAF|Flex|Keyframes|Touch|算法" data-search="竹知了 · 搓搓飞 搓杆升空的空气阻力与旋转动画模拟 css 动画 raf svg raf flex keyframes touch 算法 bamboo-copter-toy 02-canvas/bamboo-copter-toy.html">
+          <div class="card-topline"><span class="card-index">029</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/bamboo-copter-toy.html">竹知了 · 搓搓飞</h3>
+          <p class="card-desc">搓杆升空的空气阻力与旋转动画模拟</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">动画</span><span class="tag">raf</span><span class="tag">SVG</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Touch</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/bamboo-copter-toy.html" data-title="竹知了 · 搓搓飞">预览效果</button><a href="02-canvas/bamboo-copter-toy.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|交互|Canvas" data-search="canvas 草绘板 鼠标自由绘线（涂鸦板） canvas 交互 canvas canvas3 02-canvas/canvas3.html">
+          <div class="card-topline"><span class="card-index">030</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/canvas3.html">Canvas 草绘板</h3>
+          <p class="card-desc">鼠标自由绘线（涂鸦板）</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">交互</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/canvas3.html" data-title="Canvas 草绘板">预览效果</button><a href="02-canvas/canvas3.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|raf|Canvas" data-search="canvas 时钟 2d 绘表盘 + 秒针刷新 canvas raf canvas canvasclock 02-canvas/canvasclock.html">
+          <div class="card-topline"><span class="card-index">031</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/canvasClock.html">Canvas 时钟</h3>
+          <p class="card-desc">2D 绘表盘 + 秒针刷新</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">raf</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/canvasClock.html" data-title="Canvas 时钟">预览效果</button><a href="02-canvas/canvasClock.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|raf|Canvas" data-search="canvas 时钟 v2 更精细的 canvas 时钟实现 canvas raf canvas canvasclock2 02-canvas/canvasclock2.html">
+          <div class="card-topline"><span class="card-index">032</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/canvasClock2.html">Canvas 时钟 v2</h3>
+          <p class="card-desc">更精细的 canvas 时钟实现</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">raf</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/canvasClock2.html" data-title="Canvas 时钟 v2">预览效果</button><a href="02-canvas/canvasClock2.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="02-canvas" data-tags="canvas|file-api|Canvas|算法" data-search="canvas 画布保存 todataurl 导出画布内容 canvas file-api canvas 算法 canvassave 02-canvas/canvassave.html">
+          <div class="card-topline"><span class="card-index">033</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/canvasSave.html">Canvas 画布保存<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">toDataURL 导出画布内容</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">file-api</span><span class="tag">Canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/canvasSave.html" data-title="Canvas 画布保存">预览效果</button><a href="02-canvas/canvasSave.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|绘图|学习|Canvas|RAF|Flex|Clipboard" data-search="canvas 绘图学习页 使用说明 + 13 个绘图实例，支持一键重绘与复制代码 canvas 绘图 学习 canvas raf flex clipboard canvasstudy 02-canvas/canvasstudy.html">
+          <div class="card-topline"><span class="card-index">034</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/canvasStudy.html">Canvas 绘图学习页</h3>
+          <p class="card-desc">使用说明 + 13 个绘图实例，支持一键重绘与复制代码</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">绘图</span><span class="tag">学习</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Clipboard</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/canvasStudy.html" data-title="Canvas 绘图学习页">预览效果</button><a href="02-canvas/canvasStudy.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|raf|Canvas" data-search="canvas 粒子入门 最小粒子系统：画圆 + 移动 canvas raf canvas drawparticle 02-canvas/drawparticle.html">
+          <div class="card-topline"><span class="card-index">035</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/drawparticle.html">Canvas 粒子入门</h3>
+          <p class="card-desc">最小粒子系统：画圆 + 移动</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">raf</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/drawparticle.html" data-title="Canvas 粒子入门">预览效果</button><a href="02-canvas/drawparticle.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="02-canvas" data-tags="canvas|Canvas" data-search="canvas 画花朵 极坐标/贝塞尔绘制图案 canvas canvas flower 02-canvas/flower.html">
+          <div class="card-topline"><span class="card-index">036</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/flower.html">Canvas 画花朵<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">极坐标/贝塞尔绘制图案</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/flower.html" data-title="Canvas 画花朵">预览效果</button><a href="02-canvas/flower.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="Canvas" data-search="harker  canvas harker 02-canvas/harker.html">
+          <div class="card-topline"><span class="card-index">037</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/harker.html">harker</h3>
+          
+          <div class="card-tags"><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/harker.html" data-title="harker">预览效果</button><a href="02-canvas/harker.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|animation|爱心|Canvas|RAF|Keyframes" data-search="为你封心合集 粒子封心 / 反弹粒子 / css 波点环 / 心形火焰四个版本合一，页签切换 canvas animation 爱心 canvas raf keyframes heart 02-canvas/heart.html">
+          <div class="card-topline"><span class="card-index">038</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/heart.html">为你封心合集</h3>
+          <p class="card-desc">粒子封心 / 反弹粒子 / CSS 波点环 / 心形火焰四个版本合一，页签切换</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">animation</span><span class="tag">爱心</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/heart.html" data-title="为你封心合集">预览效果</button><a href="02-canvas/heart.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="Promise|jQuery" data-search="love-tree  promise jquery love-tree 02-canvas/love-tree/love-tree.html">
+          <div class="card-topline"><span class="card-index">039</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/love-tree/love-tree.html">love-tree</h3>
+          
+          <div class="card-tags"><span class="tag">Promise</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/love-tree/love-tree.html" data-title="love-tree">预览效果</button><a href="02-canvas/love-tree/love-tree.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|粒子|audio|Canvas|RAF|Media|jQuery" data-search="那年我喜欢你（花園动画） 浪漫表白页：花丛生长+烟花+音乐（单文件，去jquery，css星空背景） canvas 粒子 audio canvas raf media jquery loveyou 02-canvas/loveyou/loveyou.html">
+          <div class="card-topline"><span class="card-index">040</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/loveyou/loveyou.html">那年我喜欢你（花園动画）</h3>
+          <p class="card-desc">浪漫表白页：花丛生长+烟花+音乐（单文件，去jQuery，CSS星空背景）</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">粒子</span><span class="tag">audio</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Media</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/loveyou/loveyou.html" data-title="那年我喜欢你（花園动画）">预览效果</button><a href="02-canvas/loveyou/loveyou.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|Canvas" data-search="canvas 孙悟空绘制合集 京剧风 / 龙珠两版孙悟空贝塞尔曲线手绘，页签切换 canvas canvas monkey 02-canvas/monkey.html">
+          <div class="card-topline"><span class="card-index">041</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/monkey.html">Canvas 孙悟空绘制合集</h3>
+          <p class="card-desc">京剧风 / 龙珠两版孙悟空贝塞尔曲线手绘，页签切换</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/monkey.html" data-title="Canvas 孙悟空绘制合集">预览效果</button><a href="02-canvas/monkey.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|raf|粒子|Canvas|RAF" data-search="canvas 飘雪动画 粒子模拟雪花下落 canvas raf 粒子 canvas raf snow 02-canvas/snow.html">
+          <div class="card-topline"><span class="card-index">042</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/snow.html">Canvas 飘雪动画</h3>
+          <p class="card-desc">粒子模拟雪花下落</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">raf</span><span class="tag">粒子</span><span class="tag">Canvas</span><span class="tag">RAF</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/snow.html" data-title="Canvas 飘雪动画">预览效果</button><a href="02-canvas/snow.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="02-canvas" data-tags="canvas|物理|raf|Canvas|RAF" data-search="可撕裂布料模拟 verlet 积分布料，鼠标可撕开 canvas 物理 raf canvas raf tearable_cloth 02-canvas/tearable_cloth.html">
+          <div class="card-topline"><span class="card-index">043</span><span class="card-folder">Canvas / SVG</span></div>
+          <h3 title="02-canvas/tearable_cloth.html">可撕裂布料模拟</h3>
+          <p class="card-desc">Verlet 积分布料，鼠标可撕开</p>
+          <div class="card-tags"><span class="tag">canvas</span><span class="tag">物理</span><span class="tag">raf</span><span class="tag">Canvas</span><span class="tag">RAF</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="02-canvas/tearable_cloth.html" data-title="可撕裂布料模拟">预览效果</button><a href="02-canvas/tearable_cloth.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="audio|media|canvas|Canvas|RAF|Flex|Grid|FileAPI|Media" data-search="音频播放与歌词手册 播放控制 / 模式 / 快捷键 / lrc 歌词 / 歌单 / 频谱，6 个实例 audio media canvas canvas raf flex grid fileapi media audio 03-js-api/audio.html">
+          <div class="card-topline"><span class="card-index">044</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/audio.html">音频播放与歌词手册</h3>
+          <p class="card-desc">播放控制 / 模式 / 快捷键 / LRC 歌词 / 歌单 / 频谱，6 个实例</p>
+          <div class="card-tags"><span class="tag">audio</span><span class="tag">media</span><span class="tag">canvas</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">FileAPI</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/audio.html" data-title="音频播放与歌词手册">预览效果</button><a href="03-js-api/audio.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="地图|api|network|SVG|Flex|Geolocation" data-search="地图选点与 key 接入手册 amap 选点与 poi / bmap 独立加载 / key 申请与降级，需联网 地图 api network svg flex geolocation baidumap 03-js-api/baidumap.html">
+          <div class="card-topline"><span class="card-index">045</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/baidumap.html">地图选点与 Key 接入手册</h3>
+          <p class="card-desc">AMap 选点与 POI / BMap 独立加载 / Key 申请与降级，需联网</p>
+          <div class="card-tags"><span class="tag">地图</span><span class="tag">api</span><span class="tag">network</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Geolocation</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/baidumap.html" data-title="地图选点与 Key 接入手册">预览效果</button><a href="03-js-api/baidumap.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="组件|日期|js|Flex|Grid|Keyframes" data-search="日历组件手册 原生月历 / 年月切换 / 范围选择 / 禁用日期，4 个实例，点击复制 组件 日期 js flex grid keyframes calendar 03-js-api/calendar.html">
+          <div class="card-topline"><span class="card-index">046</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/calendar.html">日历组件手册</h3>
+          <p class="card-desc">原生月历 / 年月切换 / 范围选择 / 禁用日期，4 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">组件</span><span class="tag">日期</span><span class="tag">js</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/calendar.html" data-title="日历组件手册">预览效果</button><a href="03-js-api/calendar.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="media|camera|api|Canvas|Flex|Grid|FileAPI|Media|Promise" data-search="摄像头与屏幕录制手册 getusermedia 预览 / 设备切换 / 拍照 / mediarecorder / 录屏，5 个实例 media camera api canvas flex grid fileapi media promise camera 03-js-api/camera.html">
+          <div class="card-topline"><span class="card-index">047</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/camera.html">摄像头与屏幕录制手册</h3>
+          <p class="card-desc">getUserMedia 预览 / 设备切换 / 拍照 / MediaRecorder / 录屏，5 个实例</p>
+          <div class="card-tags"><span class="tag">media</span><span class="tag">camera</span><span class="tag">api</span><span class="tag">Canvas</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">FileAPI</span><span class="tag">Media</span><span class="tag">Promise</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/camera.html" data-title="摄像头与屏幕录制手册">预览效果</button><a href="03-js-api/camera.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="图表|canvas|svg|Canvas|SVG|Flex|Observer|ECharts" data-search="数据可视化手册 canvas 折线/柱状/饼图 + svg sparkline + echarts + dpr 适配，6 个实例 图表 canvas svg canvas svg flex observer echarts chart 03-js-api/chart.html">
+          <div class="card-topline"><span class="card-index">048</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/chart.html">数据可视化手册</h3>
+          <p class="card-desc">Canvas 折线/柱状/饼图 + SVG sparkline + ECharts + DPR 适配，6 个实例</p>
+          <div class="card-tags"><span class="tag">图表</span><span class="tag">canvas</span><span class="tag">svg</span><span class="tag">Canvas</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Observer</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/chart.html" data-title="数据可视化手册">预览效果</button><a href="03-js-api/chart.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="devtools|console|工具|Flex|Clipboard|jQuery" data-search="devtools snippets 片段合集 24 个控制台实用片段：表单/样式/网络/dom/seo 工具，代码库在 snippet.js，一键复制 devtools console 工具 flex clipboard jquery chrome-snippets 03-js-api/chrome-snippets.html">
+          <div class="card-topline"><span class="card-index">049</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/chrome-snippets.html">DevTools Snippets 片段合集</h3>
+          <p class="card-desc">24 个控制台实用片段：表单/样式/网络/DOM/SEO 工具，代码库在 snippet.js，一键复制</p>
+          <div class="card-tags"><span class="tag">devtools</span><span class="tag">console</span><span class="tag">工具</span><span class="tag">Flex</span><span class="tag">Clipboard</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/chrome-snippets.html" data-title="DevTools Snippets 片段合集">预览效果</button><a href="03-js-api/chrome-snippets.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="交互|pointer|drag|Flex|Drag" data-search="拖拽交互手册 html5 dnd 排序 / 跨列表 / 文件拖入 / pointer 拖拽 / 吸附 / 缩放，6 个实例 交互 pointer drag flex drag drag 03-js-api/drag.html">
+          <div class="card-topline"><span class="card-index">050</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/drag.html">拖拽交互手册</h3>
+          <p class="card-desc">HTML5 DnD 排序 / 跨列表 / 文件拖入 / Pointer 拖拽 / 吸附 / 缩放，6 个实例</p>
+          <div class="card-tags"><span class="tag">交互</span><span class="tag">pointer</span><span class="tag">drag</span><span class="tag">Flex</span><span class="tag">Drag</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/drag.html" data-title="拖拽交互手册">预览效果</button><a href="03-js-api/drag.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="file-api|Blob|canvas|Canvas|Flex|FileAPI|Media|Promise" data-search="文件与二进制处理手册 filereader / 分片合并 / objecturl / 拖放 / 裁剪 / 二维码，8 个实例，点击复制 file-api blob canvas canvas flex fileapi media promise file-api 03-js-api/file-api.html">
+          <div class="card-topline"><span class="card-index">051</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/file-api.html">文件与二进制处理手册</h3>
+          <p class="card-desc">FileReader / 分片合并 / objectURL / 拖放 / 裁剪 / 二维码，8 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">file-api</span><span class="tag">Blob</span><span class="tag">canvas</span><span class="tag">Canvas</span><span class="tag">Flex</span><span class="tag">FileAPI</span><span class="tag">Media</span><span class="tag">Promise</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/file-api.html" data-title="文件与二进制处理手册">预览效果</button><a href="03-js-api/file-api.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="markdown|marked|xss|Flex|Grid|FileAPI|Clipboard|Media" data-search="markdown 渲染与导出手册 marked 实时预览 / 语法速查 / 导出 md 与 html / xss 过滤，4 个实例 markdown marked xss flex grid fileapi clipboard media markdown 03-js-api/markdown.html">
+          <div class="card-topline"><span class="card-index">052</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/markdown.html">Markdown 渲染与导出手册</h3>
+          <p class="card-desc">marked 实时预览 / 语法速查 / 导出 md 与 html / XSS 过滤，4 个实例</p>
+          <div class="card-tags"><span class="tag">markdown</span><span class="tag">marked</span><span class="tag">xss</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">FileAPI</span><span class="tag">Clipboard</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/markdown.html" data-title="Markdown 渲染与导出手册">预览效果</button><a href="03-js-api/markdown.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="localstorage|笔记|工具|SVG|Flex|Grid|FileAPI|Clipboard|Media" data-search="本地笔记应用 纯前端笔记：localstorage 持久化 + 搜索 / 导出 / 导入 localstorage 笔记 工具 svg flex grid fileapi clipboard media note 03-js-api/note.html">
+          <div class="card-topline"><span class="card-index">053</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/note.html">本地笔记应用</h3>
+          <p class="card-desc">纯前端笔记：localStorage 持久化 + 搜索 / 导出 / 导入</p>
+          <div class="card-tags"><span class="tag">localstorage</span><span class="tag">笔记</span><span class="tag">工具</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">FileAPI</span><span class="tag">Clipboard</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/note.html" data-title="本地笔记应用">预览效果</button><a href="03-js-api/note.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="regexp|js|工具|Flex|Grid" data-search="正则表达式练习手册 实时高亮 / 捕获组 / 替换预览 / 常用正则库，4 个实例，点击复制 regexp js 工具 flex grid regexp 03-js-api/regexp.html">
+          <div class="card-topline"><span class="card-index">054</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/regexp.html">正则表达式练习手册</h3>
+          <p class="card-desc">实时高亮 / 捕获组 / 替换预览 / 常用正则库，4 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">regexp</span><span class="tag">js</span><span class="tag">工具</span><span class="tag">Flex</span><span class="tag">Grid</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/regexp.html" data-title="正则表达式练习手册">预览效果</button><a href="03-js-api/regexp.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="综合|简历|打印|Flex|Grid|Fetch|ECharts" data-search="个人简历页 a4 打印排版简历，ctrl/cmd + p 可直接导出 pdf 综合 简历 打印 flex grid fetch echarts resume 03-js-api/resume.html">
+          <div class="card-topline"><span class="card-index">055</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/resume.html">个人简历页</h3>
+          <p class="card-desc">A4 打印排版简历，Ctrl/Cmd + P 可直接导出 PDF</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">简历</span><span class="tag">打印</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Fetch</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/resume.html" data-title="个人简历页">预览效果</button><a href="03-js-api/resume.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="scroll|fullpage|IntersectionObserver|RAF|Flex|Keyframes|Observer|jQuery" data-search="全屏滚动与滚动监听手册 fullpage.js / scroll-snap / 进场动画 / 滚动进度，4 个实例 scroll fullpage intersectionobserver raf flex keyframes observer jquery scroll-fullpage 03-js-api/scroll-fullpage.html">
+          <div class="card-topline"><span class="card-index">056</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/scroll-fullpage.html">全屏滚动与滚动监听手册</h3>
+          <p class="card-desc">fullpage.js / scroll-snap / 进场动画 / 滚动进度，4 个实例</p>
+          <div class="card-tags"><span class="tag">scroll</span><span class="tag">fullpage</span><span class="tag">IntersectionObserver</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Observer</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/scroll-fullpage.html" data-title="全屏滚动与滚动监听手册">预览效果</button><a href="03-js-api/scroll-fullpage.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="network|sse|websocket|Flex|Grid|Keyframes|WebSocket|SSE|Fetch|Promise" data-search="sse 服务端推送手册 sse 格式 / eventsource / 流式 fetch / websocket 对照 / 断线重连，5 个实例 network sse websocket flex grid keyframes websocket sse fetch promise sse 03-js-api/sse.html">
+          <div class="card-topline"><span class="card-index">057</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/sse.html">SSE 服务端推送手册</h3>
+          <p class="card-desc">SSE 格式 / EventSource / 流式 fetch / WebSocket 对照 / 断线重连，5 个实例</p>
+          <div class="card-tags"><span class="tag">network</span><span class="tag">sse</span><span class="tag">websocket</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">WebSocket</span><span class="tag">SSE</span><span class="tag">Fetch</span><span class="tag">Promise</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/sse.html" data-title="SSE 服务端推送手册">预览效果</button><a href="03-js-api/sse.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="speech|audio|api|Canvas|RAF|Flex|Grid|Media|Speech|Promise" data-search="web speech 语音交互手册 识别状态机 / tts / 语音指令 / 麦克风可视化，6 个实例，点击复制 speech audio api canvas raf flex grid media speech promise web-speech 03-js-api/web-speech.html">
+          <div class="card-topline"><span class="card-index">058</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/web-speech.html">Web Speech 语音交互手册</h3>
+          <p class="card-desc">识别状态机 / TTS / 语音指令 / 麦克风可视化，6 个实例，点击复制</p>
+          <div class="card-tags"><span class="tag">speech</span><span class="tag">audio</span><span class="tag">api</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Media</span><span class="tag">Speech</span><span class="tag">Promise</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/web-speech.html" data-title="Web Speech 语音交互手册">预览效果</button><a href="03-js-api/web-speech.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="03-js-api" data-tags="webgl|three|canvas|WebGL|RAF|Flex|Observer" data-search="webgl 与 three.js 渲染手册 原生着色器 / uniform 动画 / 点阵 + three 场景与立方体，6 个实例 webgl three canvas webgl raf flex observer webgl 03-js-api/webgl.html">
+          <div class="card-topline"><span class="card-index">059</span><span class="card-folder">JS / API</span></div>
+          <h3 title="03-js-api/webgl.html">WebGL 与 Three.js 渲染手册</h3>
+          <p class="card-desc">原生着色器 / uniform 动画 / 点阵 + Three 场景与立方体，6 个实例</p>
+          <div class="card-tags"><span class="tag">webgl</span><span class="tag">three</span><span class="tag">canvas</span><span class="tag">WebGL</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Observer</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="03-js-api/webgl.html" data-title="WebGL 与 Three.js 渲染手册">预览效果</button><a href="03-js-api/webgl.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="jquery|dom|ajax|Flex|Keyframes|Promise|jQuery" data-search="jquery 常用操作手册 选择器、dom、事件委托、动画、deferred 与 ajax 六个主题，点击复制完整源码 jquery dom ajax flex keyframes promise jquery jquery 04-vue-other/jquery.html">
+          <div class="card-topline"><span class="card-index">060</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/jquery.html">jQuery 常用操作手册</h3>
+          <p class="card-desc">选择器、DOM、事件委托、动画、Deferred 与 Ajax 六个主题，点击复制完整源码</p>
+          <div class="card-tags"><span class="tag">jquery</span><span class="tag">dom</span><span class="tag">ajax</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Promise</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/jquery.html" data-title="jQuery 常用操作手册">预览效果</button><a href="04-vue-other/jquery.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="petite-vue|alpine|omi|preact|框架|Flex|Vue|React" data-search="微框架与轻量方案手册 petite-vue、alpine、omi、preact、vue vapor 五套轻量方案对比 petite-vue alpine omi preact 框架 flex vue react micro-framework 04-vue-other/micro-framework.html">
+          <div class="card-topline"><span class="card-index">061</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/micro-framework.html">微框架与轻量方案手册</h3>
+          <p class="card-desc">petite-vue、Alpine、Omi、Preact、Vue Vapor 五套轻量方案对比</p>
+          <div class="card-tags"><span class="tag">petite-vue</span><span class="tag">alpine</span><span class="tag">omi</span><span class="tag">preact</span><span class="tag">框架</span><span class="tag">Flex</span><span class="tag">Vue</span><span class="tag">React</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/micro-framework.html" data-title="微框架与轻量方案手册">预览效果</button><a href="04-vue-other/micro-framework.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="react|htm|jsx|Flex|React" data-search="react 基础与免构建 jsx 手册 createroot、usestate、useeffect、列表与表单，用 htm 免构建写类 jsx react htm jsx flex react react-basics 04-vue-other/react-basics.html">
+          <div class="card-topline"><span class="card-index">062</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/react-basics.html">React 基础与免构建 JSX 手册</h3>
+          <p class="card-desc">createRoot、useState、useEffect、列表与表单，用 htm 免构建写类 JSX</p>
+          <div class="card-tags"><span class="tag">react</span><span class="tag">htm</span><span class="tag">jsx</span><span class="tag">Flex</span><span class="tag">React</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/react-basics.html" data-title="React 基础与免构建 JSX 手册">预览效果</button><a href="04-vue-other/react-basics.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|indexeddb|dexie|fetch|Flex|Grid|IndexedDB|Fetch|Promise|Vue" data-search="vue 应用实战手册 indexeddb todo、天气查询（自填 key + 演示数据降级）、dexie 极简笔记 vue indexeddb dexie fetch flex grid indexeddb fetch promise vue vue-app 04-vue-other/vue-app.html">
+          <div class="card-topline"><span class="card-index">063</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-app.html">Vue 应用实战手册</h3>
+          <p class="card-desc">IndexedDB Todo、天气查询（自填 Key + 演示数据降级）、Dexie 极简笔记</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">indexeddb</span><span class="tag">dexie</span><span class="tag">fetch</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">IndexedDB</span><span class="tag">Fetch</span><span class="tag">Promise</span><span class="tag">Vue</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-app.html" data-title="Vue 应用实战手册">预览效果</button><a href="04-vue-other/vue-app.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|生态|导航|Flex|Grid" data-search="vue 生态项目导航 组件库、后台模板、学习项目与设计资源分类索引 vue 生态 导航 flex grid vue-awesome 04-vue-other/vue-awesome.html">
+          <div class="card-topline"><span class="card-index">064</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-awesome.html">Vue 生态项目导航</h3>
+          <p class="card-desc">组件库、后台模板、学习项目与设计资源分类索引</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">生态</span><span class="tag">导航</span><span class="tag">Flex</span><span class="tag">Grid</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-awesome.html" data-title="Vue 生态项目导航">预览效果</button><a href="04-vue-other/vue-awesome.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|模板语法|指令|Flex|Observer|jQuery|Vue|React" data-search="vue 3 基础与模板语法手册 插值、v-model、条件/列表、计算属性、自定义指令、购物车实战 vue 模板语法 指令 flex observer jquery vue react vue-basics 04-vue-other/vue-basics.html">
+          <div class="card-topline"><span class="card-index">065</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-basics.html">Vue 3 基础与模板语法手册</h3>
+          <p class="card-desc">插值、v-model、条件/列表、计算属性、自定义指令、购物车实战</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">模板语法</span><span class="tag">指令</span><span class="tag">Flex</span><span class="tag">Observer</span><span class="tag">jQuery</span><span class="tag">Vue</span><span class="tag">React</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-basics.html" data-title="Vue 3 基础与模板语法手册">预览效果</button><a href="04-vue-other/vue-basics.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|组件|插槽|Grid|Vue" data-search="vue 组件与插槽手册 props/emit、v-model、插槽三件套、动态组件、hoc、手动挂载 vue 组件 插槽 grid vue vue-component 04-vue-other/vue-component.html">
+          <div class="card-topline"><span class="card-index">066</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-component.html">Vue 组件与插槽手册</h3>
+          <p class="card-desc">props/emit、v-model、插槽三件套、动态组件、HOC、手动挂载</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">组件</span><span class="tag">插槽</span><span class="tag">Grid</span><span class="tag">Vue</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-component.html" data-title="Vue 组件与插槽手册">预览效果</button><a href="04-vue-other/vue-component.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|router|Flex|Grid|Vue" data-search="vue router 4 路由手册 最小路由、动态路由、嵌套路由、导航守卫、404 与元信息 vue router flex grid vue vue-router 04-vue-other/vue-router.html">
+          <div class="card-topline"><span class="card-index">067</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-router.html">Vue Router 4 路由手册</h3>
+          <p class="card-desc">最小路由、动态路由、嵌套路由、导航守卫、404 与元信息</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">router</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Vue</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-router.html" data-title="Vue Router 4 路由手册">预览效果</button><a href="04-vue-other/vue-router.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="04-vue-other" data-tags="vue|element-plus|layui|组件库|Vue" data-search="vue ui 组件库手册 element plus 表单/表格/弹层、layui layer，附选型对照表 vue element-plus layui 组件库 vue vue-ui 04-vue-other/vue-ui.html">
+          <div class="card-topline"><span class="card-index">068</span><span class="card-folder">Vue / 框架</span></div>
+          <h3 title="04-vue-other/vue-ui.html">Vue UI 组件库手册</h3>
+          <p class="card-desc">Element Plus 表单/表格/弹层、Layui layer，附选型对照表</p>
+          <div class="card-tags"><span class="tag">vue</span><span class="tag">element-plus</span><span class="tag">layui</span><span class="tag">组件库</span><span class="tag">Vue</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="04-vue-other/vue-ui.html" data-title="Vue UI 组件库手册">预览效果</button><a href="04-vue-other/vue-ui.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|消除" data-search="糖果传奇 三消交换匹配 + 连锁消除 game 消除 index 05-games/01-candy-crush-game/index.html">
+          <div class="card-topline"><span class="card-index">069</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/01-Candy-Crush-Game/index.html">糖果传奇</h3>
+          <p class="card-desc">三消交换匹配 + 连锁消除</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">消除</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/01-Candy-Crush-Game/index.html" data-title="糖果传奇">预览效果</button><a href="05-games/01-Candy-Crush-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法" data-search="吃豆人（英文版） 迷宫移动与幽灵 ai game canvas 算法 index 05-games/02-pac-man-game/index.html">
+          <div class="card-topline"><span class="card-index">070</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/02-Pac-Man-Game/index.html">吃豆人（英文版）</h3>
+          <p class="card-desc">迷宫移动与幽灵 AI</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/02-Pac-Man-Game/index.html" data-title="吃豆人（英文版）">预览效果</button><a href="05-games/02-Pac-Man-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|棋类|SVG" data-search="国际象棋 完整规则·四级电脑对弈·棋谱与悔棋 game 棋类 svg index 05-games/03-chess-game/index.html">
+          <div class="card-topline"><span class="card-index">071</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/03-Chess-Game/index.html">国际象棋</h3>
+          <p class="card-desc">完整规则·四级电脑对弈·棋谱与悔棋</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">棋类</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/03-Chess-Game/index.html" data-title="国际象棋">预览效果</button><a href="05-games/03-Chess-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="涂鸦跳跃 垂直跳跃 + 平台生成 game index 05-games/04-doodle-jump-game/index.html">
+          <div class="card-topline"><span class="card-index">072</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/04-Doodle-Jump-Game/index.html">涂鸦跳跃</h3>
+          <p class="card-desc">垂直跳跃 + 平台生成</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/04-Doodle-Jump-Game/index.html" data-title="涂鸦跳跃">预览效果</button><a href="05-games/04-Doodle-Jump-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|card" data-search="纸牌接龙 牌堆规则与拖拽移动 game card index 05-games/05-solitaire-game/index.html">
+          <div class="card-topline"><span class="card-index">073</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/05-Solitaire-Game/index.html">纸牌接龙</h3>
+          <p class="card-desc">牌堆规则与拖拽移动</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">card</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/05-Solitaire-Game/index.html" data-title="纸牌接龙">预览效果</button><a href="05-games/05-Solitaire-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="数独（英文版） 数独生成与唯一解校验 game 算法 index 05-games/06-sudoku-game/index.html">
+          <div class="card-topline"><span class="card-index">074</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/06-Sudoku-Game/index.html">数独（英文版）</h3>
+          <p class="card-desc">数独生成与唯一解校验</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/06-Sudoku-Game/index.html" data-title="数独（英文版）">预览效果</button><a href="05-games/06-Sudoku-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|WebGL|SVG" data-search="天天过马路 网格跳跃 + 障碍物滚动生成 game webgl svg index 05-games/07-crossy-road-game/index.html">
+          <div class="card-topline"><span class="card-index">075</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/07-Crossy-Road-Game/index.html">天天过马路</h3>
+          <p class="card-desc">网格跳跃 + 障碍物滚动生成</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">WebGL</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/07-Crossy-Road-Game/index.html" data-title="天天过马路">预览效果</button><a href="05-games/07-Crossy-Road-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="石头剪刀布 胜负判定与计分 game index 05-games/08-rock-paper-scissors/index.html">
+          <div class="card-topline"><span class="card-index">076</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/08-Rock-Paper-Scissors/index.html">石头剪刀布</h3>
+          <p class="card-desc">胜负判定与计分</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/08-Rock-Paper-Scissors/index.html" data-title="石头剪刀布">预览效果</button><a href="05-games/08-Rock-Paper-Scissors/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理" data-search="像素鸟 · flappy bird 重制 去掉失效外链图片,程序化绘制 + 昼夜切换 + 难度递增 + 奖牌 game canvas 物理 index 05-games/09-flappy-bird-game/index.html">
+          <div class="card-topline"><span class="card-index">077</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/09-Flappy-Bird-Game/index.html">像素鸟 · Flappy Bird 重制</h3>
+          <p class="card-desc">去掉失效外链图片,程序化绘制 + 昼夜切换 + 难度递增 + 奖牌</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/09-Flappy-Bird-Game/index.html" data-title="像素鸟 · Flappy Bird 重制">预览效果</button><a href="05-games/09-Flappy-Bird-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="2048 重制版 修复跨行合并 bug + 滑动/合并动画 + 12 步撤销 + 触屏滑动 game 算法 index 05-games/10-2048-game/index.html">
+          <div class="card-topline"><span class="card-index">078</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/10-2048-Game/index.html">2048 重制版</h3>
+          <p class="card-desc">修复跨行合并 bug + 滑动/合并动画 + 12 步撤销 + 触屏滑动</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/10-2048-Game/index.html" data-title="2048 重制版">预览效果</button><a href="05-games/10-2048-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="单词猜猜乐 wordle 中文界面 + 首次玩法引导 + 4 档难度 + 英文近义词提示 game 算法 index 05-games/11-wordle-game/index.html">
+          <div class="card-topline"><span class="card-index">079</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/11-Wordle-Game/index.html">单词猜猜乐 Wordle</h3>
+          <p class="card-desc">中文界面 + 首次玩法引导 + 4 档难度 + 英文近义词提示</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/11-Wordle-Game/index.html" data-title="单词猜猜乐 Wordle">预览效果</button><a href="05-games/11-Wordle-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|SVG" data-search="猜单词 吊小人 修复输入法下键盘失灵 + 屏幕字母键盘 + 中文界面 + 战绩统计 game 算法 svg index 05-games/12-hangman-game/index.html">
+          <div class="card-topline"><span class="card-index">080</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/12-Hangman-Game/index.html">猜单词 吊小人</h3>
+          <p class="card-desc">修复输入法下键盘失灵 + 屏幕字母键盘 + 中文界面 + 战绩统计</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/12-Hangman-Game/index.html" data-title="猜单词 吊小人">预览效果</button><a href="05-games/12-Hangman-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|3D|WebGL" data-search="叠方块 tower blocks 中文说明 + 修复小窗口塔底被裁 + 移动端可玩 + 最高分/完美提示/音效 game 3d webgl index 05-games/13-tower-blocks/index.html">
+          <div class="card-topline"><span class="card-index">081</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/13-Tower-Blocks/index.html">叠方块 Tower Blocks</h3>
+          <p class="card-desc">中文说明 + 修复小窗口塔底被裁 + 移动端可玩 + 最高分/完美提示/音效</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">3D</span><span class="tag">WebGL</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/13-Tower-Blocks/index.html" data-title="叠方块 Tower Blocks">预览效果</button><a href="05-games/13-Tower-Blocks/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理" data-search="射箭 archery 零依赖重写(移除失效付费插件)+ 弹弓拉弓 + 风力 + 环带计分 + 中文说明 game canvas 物理 index 05-games/14-archery-game/index.html">
+          <div class="card-topline"><span class="card-index">082</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/14-Archery-Game/index.html">射箭 Archery</h3>
+          <p class="card-desc">零依赖重写(移除失效付费插件)+ 弹弓拉弓 + 风力 + 环带计分 + 中文说明</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/14-Archery-Game/index.html" data-title="射箭 Archery">预览效果</button><a href="05-games/14-Archery-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|棋类" data-search="井字棋 胜负线检测，经典入门 game 棋类 index 05-games/15-tic-tac-toe/index.html">
+          <div class="card-topline"><span class="card-index">083</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/15-Tic-Tac-Toe/index.html">井字棋</h3>
+          <p class="card-desc">胜负线检测，经典入门</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">棋类</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/15-Tic-Tac-Toe/index.html" data-title="井字棋">预览效果</button><a href="05-games/15-Tic-Tac-Toe/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="扫雷 重制版 首击安全 + 三档难度 + 双击快翻 + 每难度最佳时间 game 算法 index 05-games/16-minesweeper-game/index.html">
+          <div class="card-topline"><span class="card-index">084</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/16-Minesweeper-Game/index.html">扫雷 重制版</h3>
+          <p class="card-desc">首击安全 + 三档难度 + 双击快翻 + 每难度最佳时间</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/16-Minesweeper-Game/index.html" data-title="扫雷 重制版">预览效果</button><a href="05-games/16-Minesweeper-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|输入" data-search="限时打字测试 wpm 计算与倒计时 game 输入 index 05-games/17-speed-typing-game/index.html">
+          <div class="card-topline"><span class="card-index">085</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/17-Speed-Typing-Game/index.html">限时打字测试</h3>
+          <p class="card-desc">WPM 计算与倒计时</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">输入</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/17-Speed-Typing-Game/index.html" data-title="限时打字测试">预览效果</button><a href="05-games/17-Speed-Typing-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法" data-search="打砖块 球板反弹 + 砖块碰撞消除 game canvas 算法 index 05-games/18-breakout-game/index.html">
+          <div class="card-topline"><span class="card-index">086</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/18-Breakout-Game/index.html">打砖块</h3>
+          <p class="card-desc">球板反弹 + 砖块碰撞消除</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/18-Breakout-Game/index.html" data-title="打砖块">预览效果</button><a href="05-games/18-Breakout-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|jQuery" data-search="乒乓球 双人 pong 与球速递增 game canvas jquery index 05-games/19-ping-pong-game/index.html">
+          <div class="card-topline"><span class="card-index">087</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/19-Ping-Pong-Game/index.html">乒乓球</h3>
+          <p class="card-desc">双人 Pong 与球速递增</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/19-Ping-Pong-Game/index.html" data-title="乒乓球">预览效果</button><a href="05-games/19-Ping-Pong-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法" data-search="俄罗斯方块 重制版 srs 踢墙 + 幽灵块 + hold 暂存 + 7-bag + 连击计分 game canvas 算法 index 05-games/20-tetris-game/index.html">
+          <div class="card-topline"><span class="card-index">088</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/20-Tetris-Game/index.html">俄罗斯方块 重制版</h3>
+          <p class="card-desc">SRS 踢墙 + 幽灵块 + Hold 暂存 + 7-bag + 连击计分</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/20-Tetris-Game/index.html" data-title="俄罗斯方块 重制版">预览效果</button><a href="05-games/20-Tetris-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|物理|算法" data-search="倾斜迷宫 重力感应控制小球滚洞 game 物理 算法 index 05-games/21-tilting-maze-game/index.html">
+          <div class="card-topline"><span class="card-index">089</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/21-Tilting-Maze-Game/index.html">倾斜迷宫</h3>
+          <p class="card-desc">重力感应控制小球滚洞</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">物理</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/21-Tilting-Maze-Game/index.html" data-title="倾斜迷宫">预览效果</button><a href="05-games/21-Tilting-Maze-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="翻牌记忆配对 三档难度翻牌配对,计时挑战,用时最少为各难度最佳纪录 game index 05-games/22-memory-card-game/index.html">
+          <div class="card-topline"><span class="card-index">090</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/22-Memory-Card-Game/index.html">翻牌记忆配对</h3>
+          <p class="card-desc">三档难度翻牌配对,计时挑战,用时最少为各难度最佳纪录</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/22-Memory-Card-Game/index.html" data-title="翻牌记忆配对">预览效果</button><a href="05-games/22-Memory-Card-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="数字猜猜看 二分思路猜数提示 game index 05-games/23-type-number-guessing-game/index.html">
+          <div class="card-topline"><span class="card-index">091</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/23-Type-Number-Guessing-Game/index.html">数字猜猜看</h3>
+          <p class="card-desc">二分思路猜数提示</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/23-Type-Number-Guessing-Game/index.html" data-title="数字猜猜看">预览效果</button><a href="05-games/23-Type-Number-Guessing-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理|算法" data-search="贪吃蛇 重制版 canvas 插值渲染 + 方向队列 + 金色限时奖励 + 穿墙模式 + 音效 game canvas 物理 算法 index 05-games/24-snake-game/index.html">
+          <div class="card-topline"><span class="card-index">092</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/24-Snake-Game/index.html">贪吃蛇 重制版</h3>
+          <p class="card-desc">Canvas 插值渲染 + 方向队列 + 金色限时奖励 + 穿墙模式 + 音效</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/24-Snake-Game/index.html" data-title="贪吃蛇 重制版">预览效果</button><a href="05-games/24-Snake-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|棋类|SVG" data-search="四子连线 落子下坠与四连判定 game 棋类 svg index 05-games/25-connect-four-game/index.html">
+          <div class="card-topline"><span class="card-index">093</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/25-Connect-Four-Game/index.html">四子连线</h3>
+          <p class="card-desc">落子下坠与四连判定</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">棋类</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/25-Connect-Four-Game/index.html" data-title="四子连线">预览效果</button><a href="05-games/25-Connect-Four-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="捕虫大作战 限时60秒捕虫挑战,连击加分、蜜蜂陷阱与金虫奖励,三档难度最高分纪录 game index 05-games/26-insect-catch-game/index.html">
+          <div class="card-topline"><span class="card-index">094</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/26-Insect-Catch-Game/index.html">捕虫大作战</h3>
+          <p class="card-desc">限时60秒捕虫挑战,连击加分、蜜蜂陷阱与金虫奖励,三档难度最高分纪录</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/26-Insect-Catch-Game/index.html" data-title="捕虫大作战">预览效果</button><a href="05-games/26-Insect-Catch-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|输入" data-search="打字测速 v1 逐词输入校验与错误高亮 game 输入 index 05-games/27-typing-game/index.html">
+          <div class="card-topline"><span class="card-index">095</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/27-Typing-Game/index.html">打字测速 v1</h3>
+          <p class="card-desc">逐词输入校验与错误高亮</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">输入</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/27-Typing-Game/index.html" data-title="打字测速 v1">预览效果</button><a href="05-games/27-Typing-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|css" data-search="骰子模拟器 3d 翻转骰子动画 game css index 05-games/28-dice-roll-simulator/index.html">
+          <div class="card-topline"><span class="card-index">096</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/28-Dice-Roll-Simulator/index.html">骰子模拟器</h3>
+          <p class="card-desc">3D 翻转骰子动画</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">css</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/28-Dice-Roll-Simulator/index.html" data-title="骰子模拟器">预览效果</button><a href="05-games/28-Dice-Roll-Simulator/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="图形点击 随机生成目标与反应速度 game index 05-games/29-shape-clicker-game/index.html">
+          <div class="card-topline"><span class="card-index">097</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/29-Shape-Clicker-Game/index.html">图形点击</h3>
+          <p class="card-desc">随机生成目标与反应速度</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/29-Shape-Clicker-Game/index.html" data-title="图形点击">预览效果</button><a href="05-games/29-Shape-Clicker-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|输入" data-search="打字测速 v2 打字测速的另一版实现 game 输入 index 05-games/30-typing-game/index.html">
+          <div class="card-topline"><span class="card-index">098</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/30-Typing-Game/index.html">打字测速 v2</h3>
+          <p class="card-desc">打字测速的另一版实现</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">输入</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/30-Typing-Game/index.html" data-title="打字测速 v2">预览效果</button><a href="05-games/30-Typing-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|speech|Speech" data-search="语音猜数字 speechrecognition 语音输入 game speech speech index 05-games/31-speak-number-guessing-game/index.html">
+          <div class="card-topline"><span class="card-index">099</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/31-Speak-Number-Guessing-Game/index.html">语音猜数字</h3>
+          <p class="card-desc">SpeechRecognition 语音输入</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">speech</span><span class="tag">Speech</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/31-Speak-Number-Guessing-Game/index.html" data-title="语音猜数字">预览效果</button><a href="05-games/31-Speak-Number-Guessing-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|touch|SVG" data-search="切水果 鼠标轨迹切割与计分 game touch svg index 05-games/32-fruit-slicer-game/index.html">
+          <div class="card-topline"><span class="card-index">100</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/32-Fruit-Slicer-Game/index.html">切水果</h3>
+          <p class="card-desc">鼠标轨迹切割与计分</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">touch</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/32-Fruit-Slicer-Game/index.html" data-title="切水果">预览效果</button><a href="05-games/32-Fruit-Slicer-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="知识问答 内置60题中文题库随机出题,支持自定义题库管理、导入导出与open trivia db在线抓题 game index 05-games/33-quiz-game/index.html">
+          <div class="card-topline"><span class="card-index">101</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/33-Quiz-Game/index.html">知识问答</h3>
+          <p class="card-desc">内置60题中文题库随机出题,支持自定义题库管理、导入导出与Open Trivia DB在线抓题</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/33-Quiz-Game/index.html" data-title="知识问答">预览效果</button><a href="05-games/33-Quiz-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="接表情 下落目标接取与计时 game index 05-games/34-emoji-catcher-game/index.html">
+          <div class="card-topline"><span class="card-index">102</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/34-Emoji-Catcher-Game/index.html">接表情</h3>
+          <p class="card-desc">下落目标接取与计时</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/34-Emoji-Catcher-Game/index.html" data-title="接表情">预览效果</button><a href="05-games/34-Emoji-Catcher-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="打地鼠 随机冒头与限时点击 game index 05-games/35-whack-a-mole-game/index.html">
+          <div class="card-topline"><span class="card-index">103</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/35-Whack-A-Mole-Game/index.html">打地鼠</h3>
+          <p class="card-desc">随机冒头与限时点击</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/35-Whack-A-Mole-Game/index.html" data-title="打地鼠">预览效果</button><a href="05-games/35-Whack-A-Mole-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|audio" data-search="西蒙记忆游戏 序列记忆与音效反馈 game audio index 05-games/36-simon-says-game/index.html">
+          <div class="card-topline"><span class="card-index">104</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/36-Simon-Says-Game/index.html">西蒙记忆游戏</h3>
+          <p class="card-desc">序列记忆与音效反馈</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">audio</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/36-Simon-Says-Game/index.html" data-title="西蒙记忆游戏">预览效果</button><a href="05-games/36-Simon-Says-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="数字华容道 滑块移动与可解性 game 算法 index 05-games/37-sliding-puzzle-game/index.html">
+          <div class="card-topline"><span class="card-index">105</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/37-Sliding-Puzzle-Game/index.html">数字华容道</h3>
+          <p class="card-desc">滑块移动与可解性</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/37-Sliding-Puzzle-Game/index.html" data-title="数字华容道">预览效果</button><a href="05-games/37-Sliding-Puzzle-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|SVG" data-search="猜颜色密码 位置/颜色双提示推断 game svg index 05-games/38-mastermind-game/index.html">
+          <div class="card-topline"><span class="card-index">106</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/38-Mastermind-Game/index.html">猜颜色密码</h3>
+          <p class="card-desc">位置/颜色双提示推断</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/38-Mastermind-Game/index.html" data-title="猜颜色密码">预览效果</button><a href="05-games/38-Mastermind-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|card" data-search="21 点 要牌规则与爆牌判定 game card index 05-games/39-blackjack-game/index.html">
+          <div class="card-topline"><span class="card-index">107</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/39-Blackjack-Game/index.html">21 点</h3>
+          <p class="card-desc">要牌规则与爆牌判定</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">card</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/39-Blackjack-Game/index.html" data-title="21 点">预览效果</button><a href="05-games/39-Blackjack-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas" data-search="泡泡龙 发射吸附 + 同色连通消除 game canvas index 05-games/40-bubble-shooter-game/index.html">
+          <div class="card-topline"><span class="card-index">108</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/40-Bubble-Shooter-Game/index.html">泡泡龙</h3>
+          <p class="card-desc">发射吸附 + 同色连通消除</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/40-Bubble-Shooter-Game/index.html" data-title="泡泡龙">预览效果</button><a href="05-games/40-Bubble-Shooter-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|棋类" data-search="西洋跳棋 中文玩法说明,斜跳吃子与连跳规则,ai 三档难度对战 game 棋类 index 05-games/41-checkers-game/index.html">
+          <div class="card-topline"><span class="card-index">109</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/41-Checkers-Game/index.html">西洋跳棋</h3>
+          <p class="card-desc">中文玩法说明,斜跳吃子与连跳规则,AI 三档难度对战</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">棋类</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/41-Checkers-Game/index.html" data-title="西洋跳棋">预览效果</button><a href="05-games/41-Checkers-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|SVG|算法" data-search="太空侵略者 编队移动与弹幕碰撞,三档难度、掩体、多波次与各难度最高分纪录 game canvas svg 算法 index 05-games/42-space-invaders-game/index.html">
+          <div class="card-topline"><span class="card-index">110</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/42-Space-Invaders-Game/index.html">太空侵略者</h3>
+          <p class="card-desc">编队移动与弹幕碰撞,三档难度、掩体、多波次与各难度最高分纪录</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">SVG</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/42-Space-Invaders-Game/index.html" data-title="太空侵略者">预览效果</button><a href="05-games/42-Space-Invaders-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas" data-search="小行星射击 矢量绘制与惯性运动 game canvas index 05-games/43-asteroids-game/index.html">
+          <div class="card-topline"><span class="card-index">111</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/43-Asteroids-Game/index.html">小行星射击</h3>
+          <p class="card-desc">矢量绘制与惯性运动</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/43-Asteroids-Game/index.html" data-title="小行星射击">预览效果</button><a href="05-games/43-Asteroids-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|棋类" data-search="黑白棋 中文玩法说明,夹击翻转与翻子动画,三档ai与撤销提示 game 棋类 index 05-games/44-reversi-game/index.html">
+          <div class="card-topline"><span class="card-index">112</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/44-Reversi-Game/index.html">黑白棋</h3>
+          <p class="card-desc">中文玩法说明,夹击翻转与翻子动画,三档AI与撤销提示</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">棋类</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/44-Reversi-Game/index.html" data-title="黑白棋">预览效果</button><a href="05-games/44-Reversi-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|SVG" data-search="麻将接龙 成对消除与层级遮挡 game svg index 05-games/45-mahjong-solitaire-game/index.html">
+          <div class="card-topline"><span class="card-index">113</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/45-Mahjong-Solitaire-Game/index.html">麻将接龙</h3>
+          <p class="card-desc">成对消除与层级遮挡</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/45-Mahjong-Solitaire-Game/index.html" data-title="麻将接龙">预览效果</button><a href="05-games/45-Mahjong-Solitaire-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="青蛙过河 车道躲避 + 浮木承载 game index 05-games/46-frogger-game/index.html">
+          <div class="card-topline"><span class="card-index">114</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/46-Frogger-Game/index.html">青蛙过河</h3>
+          <p class="card-desc">车道躲避 + 浮木承载</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/46-Frogger-Game/index.html" data-title="青蛙过河">预览效果</button><a href="05-games/46-Frogger-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|card|SVG" data-search="扑克牌局 五张抽牌对 ai,牌型判定与弃牌策略,三档难度、战绩与最高筹码纪录 game card svg index 05-games/47-poker-game/index.html">
+          <div class="card-topline"><span class="card-index">115</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/47-Poker-Game/index.html">扑克牌局</h3>
+          <p class="card-desc">五张抽牌对 AI,牌型判定与弃牌策略,三档难度、战绩与最高筹码纪录</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">card</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/47-Poker-Game/index.html" data-title="扑克牌局">预览效果</button><a href="05-games/47-Poker-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game" data-search="海战棋 中文玩法说明,网格布雷与一键布置,三档ai追踪对战 game index 05-games/48-battleship-game/index.html">
+          <div class="card-topline"><span class="card-index">116</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/48-Battleship-Game/index.html">海战棋</h3>
+          <p class="card-desc">中文玩法说明,网格布雷与一键布置,三档AI追踪对战</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/48-Battleship-Game/index.html" data-title="海战棋">预览效果</button><a href="05-games/48-Battleship-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|SVG" data-search="数织 行列数字提示填格推理 game 算法 svg index 05-games/49-nonogram-game/index.html">
+          <div class="card-topline"><span class="card-index">117</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/49-Nonogram-Game/index.html">数织</h3>
+          <p class="card-desc">行列数字提示填格推理</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/49-Nonogram-Game/index.html" data-title="数织">预览效果</button><a href="05-games/49-Nonogram-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|SVG" data-search="关灯游戏（英文版） 翻格联动（异或规律） game 算法 svg index 05-games/50-lights-out-game/index.html">
+          <div class="card-topline"><span class="card-index">118</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/50-Lights-Out-Game/index.html">关灯游戏（英文版）</h3>
+          <p class="card-desc">翻格联动（异或规律）</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/50-Lights-Out-Game/index.html" data-title="关灯游戏（英文版）">预览效果</button><a href="05-games/50-Lights-Out-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="推箱子 sokoban 经典关卡 + 无限撤销 + 步数/推数统计 + 最佳纪录 game 算法 index 05-games/51-sokoban-game/index.html">
+          <div class="card-topline"><span class="card-index">119</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/51-Sokoban-Game/index.html">推箱子 Sokoban</h3>
+          <p class="card-desc">经典关卡 + 无限撤销 + 步数/推数统计 + 最佳纪录</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/51-Sokoban-Game/index.html" data-title="推箱子 Sokoban">预览效果</button><a href="05-games/51-Sokoban-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理" data-search="黄金矿工 摆钩物理 + 关卡目标金额 + 炸药道具 game canvas 物理 index 05-games/52-gold-miner-game/index.html">
+          <div class="card-topline"><span class="card-index">120</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/52-Gold-Miner-Game/index.html">黄金矿工</h3>
+          <p class="card-desc">摆钩物理 + 关卡目标金额 + 炸药道具</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/52-Gold-Miner-Game/index.html" data-title="黄金矿工">预览效果</button><a href="05-games/52-Gold-Miner-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理|SVG|算法" data-search="合成大西瓜 圆形碰撞物理 + 同级合并升级 + 危险线判定 game canvas 物理 svg 算法 index 05-games/53-suika-merge-game/index.html">
+          <div class="card-topline"><span class="card-index">121</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/53-Suika-Merge-Game/index.html">合成大西瓜</h3>
+          <p class="card-desc">圆形碰撞物理 + 同级合并升级 + 危险线判定</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span><span class="tag">SVG</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/53-Suika-Merge-Game/index.html" data-title="合成大西瓜">预览效果</button><a href="05-games/53-Suika-Merge-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|物理|SVG" data-search="跳一跳 伪等轴测 + 蓄力跳跃 + 完美落点连击 game canvas 物理 svg index 05-games/54-jump-jump-game/index.html">
+          <div class="card-topline"><span class="card-index">122</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/54-Jump-Jump-Game/index.html">跳一跳</h3>
+          <p class="card-desc">伪等轴测 + 蓄力跳跃 + 完美落点连击</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">物理</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/54-Jump-Jump-Game/index.html" data-title="跳一跳">预览效果</button><a href="05-games/54-Jump-Jump-Game/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|RAF|Keyframes|Touch" data-search="2048 滑动合并+分数与动画（单文件版：js/css 已内联，去除 polyfill 与原站推广死链） game 算法 raf keyframes touch 2048 05-games/2048/2048.html">
+          <div class="card-topline"><span class="card-index">123</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/2048/2048.html">2048</h3>
+          <p class="card-desc">滑动合并+分数与动画（单文件版：js/css 已内联，去除 polyfill 与原站推广死链）</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">RAF</span><span class="tag">Keyframes</span><span class="tag">Touch</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/2048/2048.html" data-title="2048">预览效果</button><a href="05-games/2048/2048.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="05-games" data-tags="game|扑克|Flex|Keyframes" data-search="炸金花 人机对战三张牌:看牌跟注加注开牌弃牌,正确牌型判定与ai博弈,战绩记录 game 扑克 flex keyframes game_jinhua 05-games/game_jinhua.html">
+          <div class="card-topline"><span class="card-index">124</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_jinhua.html">炸金花<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">人机对战三张牌:看牌跟注加注开牌弃牌,正确牌型判定与AI博弈,战绩记录</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">扑克</span><span class="tag">Flex</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_jinhua.html" data-title="炸金花">预览效果</button><a href="05-games/game_jinhua.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="05-games" data-tags="game|Flex" data-search="数字游戏 v1 数字类玩法练习 game flex game_number 05-games/game_number.html">
+          <div class="card-topline"><span class="card-index">125</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_number.html">数字游戏 v1<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">数字类玩法练习</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_number.html" data-title="数字游戏 v1">预览效果</button><a href="05-games/game_number.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="05-games" data-tags="game|数学|Flex|Grid|Keyframes" data-search="幻方挑战 自定义奇数阶填幻方,实时行列和、数字调色板、口诀演示与最佳用时 game 数学 flex grid keyframes game_number2 05-games/game_number2.html">
+          <div class="card-topline"><span class="card-index">126</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_number2.html">幻方挑战<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">自定义奇数阶填幻方,实时行列和、数字调色板、口诀演示与最佳用时</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">数学</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_number2.html" data-title="幻方挑战">预览效果</button><a href="05-games/game_number2.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|SVG|Flex|jQuery" data-search="数独大合集 变换式数独:宫内行列洗牌出题,五档难度与九种特殊形状关卡 game 算法 svg flex jquery game_sudoku 05-games/game_sudoku.html">
+          <div class="card-topline"><span class="card-index">127</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_sudoku.html">数独大合集</h3>
+          <p class="card-desc">变换式数独:宫内行列洗牌出题,五档难度与九种特殊形状关卡</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_sudoku.html" data-title="数独大合集">预览效果</button><a href="05-games/game_sudoku.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|vue|SVG|Flex|Grid|Keyframes|Vue|React|算法" data-search="数独 v2 唯一解数独:回溯生成、五档难度、计时与各难度最快纪录 game vue svg flex grid keyframes vue react 算法 game_sudoku2 05-games/game_sudoku2.html">
+          <div class="card-topline"><span class="card-index">128</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_sudoku2.html">数独 v2</h3>
+          <p class="card-desc">唯一解数独:回溯生成、五档难度、计时与各难度最快纪录</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">vue</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">Vue</span><span class="tag">React</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_sudoku2.html" data-title="数独 v2">预览效果</button><a href="05-games/game_sudoku2.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法|Canvas" data-search="五子棋 落子判定 + 胜负连线检测 game canvas 算法 canvas game_wuziqi 05-games/game_wuziqi.html">
+          <div class="card-topline"><span class="card-index">129</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_wuziqi.html">五子棋</h3>
+          <p class="card-desc">落子判定 + 胜负连线检测</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_wuziqi.html" data-title="五子棋">预览效果</button><a href="05-games/game_wuziqi.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|jQuery" data-search="消星星 star clearing：连通消除 game jquery game_xinxin 05-games/game_xinxin.html">
+          <div class="card-topline"><span class="card-index">130</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game_xinxin.html">消星星</h3>
+          <p class="card-desc">Star Clearing：连通消除</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game_xinxin.html" data-title="消星星">预览效果</button><a href="05-games/game_xinxin.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|物理|SVG|Flex" data-search="弹跳球物理 重力 + 反弹的最小物理引擎 game 物理 svg flex game-ballbounce 05-games/game-ballbounce.html">
+          <div class="card-topline"><span class="card-index">131</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-ballbounce.html">弹跳球物理</h3>
+          <p class="card-desc">重力 + 反弹的最小物理引擎</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">物理</span><span class="tag">SVG</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-ballbounce.html" data-title="弹跳球物理">预览效果</button><a href="05-games/game-ballbounce.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|raf|物理|Canvas|RAF|Flex|Grid|Keyframes|Media|Touch|算法" data-search="像素鸟 重制版 flappy bird：固定步长物理 + 道具 + 主题皮肤 + 本地存档 game canvas raf 物理 canvas raf flex grid keyframes media touch 算法 game-bird 05-games/game-bird.html">
+          <div class="card-topline"><span class="card-index">132</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-bird.html">像素鸟 重制版</h3>
+          <p class="card-desc">Flappy Bird：固定步长物理 + 道具 + 主题皮肤 + 本地存档</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">raf</span><span class="tag">物理</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">Media</span><span class="tag">Touch</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-bird.html" data-title="像素鸟 重制版">预览效果</button><a href="05-games/game-bird.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|SVG|Flex|Keyframes|jQuery" data-search="黑白棋 8×8 夹击翻转,角优先 ai 对战与落子提示 game 算法 svg flex keyframes jquery game-blackwhite 05-games/game-blackwhite.html">
+          <div class="card-topline"><span class="card-index">133</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-blackwhite.html">黑白棋</h3>
+          <p class="card-desc">8×8 夹击翻转,角优先 AI 对战与落子提示</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-blackwhite.html" data-title="黑白棋">预览效果</button><a href="05-games/game-blackwhite.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|Canvas" data-search="看你有多色盲 色块色差辨色游戏 game canvas canvas game-blindness 05-games/game-blindness.html">
+          <div class="card-topline"><span class="card-index">134</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-blindness.html">看你有多色盲</h3>
+          <p class="card-desc">色块色差辨色游戏</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-blindness.html" data-title="看你有多色盲">预览效果</button><a href="05-games/game-blindness.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="05-games" data-tags="game" data-search="速算挑战 四则运算限时答题 game game-culculate 05-games/game-culculate.html">
+          <div class="card-topline"><span class="card-index">135</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-culculate.html">速算挑战<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">四则运算限时答题</p>
+          <div class="card-tags"><span class="tag">game</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-culculate.html" data-title="速算挑战">预览效果</button><a href="05-games/game-culculate.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|SVG|RAF|Flex|Grid|Keyframes|Media" data-search="别踩白块 四轨节奏黑块:键盘 dfjk 或点按,连点奏响旋律,双块行挑战与最高分 game svg raf flex grid keyframes media game-grid 05-games/game-grid.html">
+          <div class="card-topline"><span class="card-index">136</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-grid.html">别踩白块</h3>
+          <p class="card-desc">四轨节奏黑块:键盘 DFJK 或点按,连点奏响旋律,双块行挑战与最高分</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">SVG</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-grid.html" data-title="别踩白块">预览效果</button><a href="05-games/game-grid.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|Canvas|Flex" data-search="扫雷 canvas 扫雷单文件版：图标 canvas 绘制，去水印与无用库，首击安全布雷，旗/问号标记，数字快速展开 game canvas canvas flex game-landmine 05-games/game-landmine.html">
+          <div class="card-topline"><span class="card-index">137</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-landmine.html">扫雷</h3>
+          <p class="card-desc">Canvas 扫雷单文件版：图标 canvas 绘制，去水印与无用库，首击安全布雷，旗/问号标记，数字快速展开</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">Canvas</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-landmine.html" data-title="扫雷">预览效果</button><a href="05-games/game-landmine.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法|Canvas|jQuery" data-search="迷宫游戏 迷宫生成与寻路 game 算法 canvas jquery game-maze 05-games/game-maze.html">
+          <div class="card-topline"><span class="card-index">138</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-maze.html">迷宫游戏</h3>
+          <p class="card-desc">迷宫生成与寻路</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span><span class="tag">Canvas</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-maze.html" data-title="迷宫游戏">预览效果</button><a href="05-games/game-maze.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法" data-search="俄罗斯方块 方块旋转/消行/计分 game canvas 算法 game-russia-tetris 05-games/game-russia-tetris.html">
+          <div class="card-topline"><span class="card-index">139</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-Russia-Tetris.html">俄罗斯方块</h3>
+          <p class="card-desc">方块旋转/消行/计分</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-Russia-Tetris.html" data-title="俄罗斯方块">预览效果</button><a href="05-games/game-Russia-Tetris.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|Canvas|RAF|Flex|Media|Touch|算法" data-search="飞机大战 v1 星空突围:关卡递进(敌机提速加密/弹幕/蛇形机动),道具与连击,粒子爆炸 game canvas canvas raf flex media touch 算法 game-shotplane 05-games/game-shotplane.html">
+          <div class="card-topline"><span class="card-index">140</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-shotplane.html">飞机大战 v1</h3>
+          <p class="card-desc">星空突围:关卡递进(敌机提速加密/弹幕/蛇形机动),道具与连击,粒子爆炸</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Media</span><span class="tag">Touch</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-shotplane.html" data-title="飞机大战 v1">预览效果</button><a href="05-games/game-shotplane.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法" data-search="飞机大战 v2 重构版：精灵图与碰撞 game canvas 算法 game-shotplane2 05-games/game-shotplane2.html">
+          <div class="card-topline"><span class="card-index">141</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-shotplane2.html">飞机大战 v2</h3>
+          <p class="card-desc">重构版：精灵图与碰撞</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-shotplane2.html" data-title="飞机大战 v2">预览效果</button><a href="05-games/game-shotplane2.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|算法" data-search="关灯游戏 点灯翻格（异或规律） game 算法 game-shutlamp 05-games/game-shutlamp.html">
+          <div class="card-topline"><span class="card-index">142</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-shutlamp.html">关灯游戏</h3>
+          <p class="card-desc">点灯翻格（异或规律）</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-shutlamp.html" data-title="关灯游戏">预览效果</button><a href="05-games/game-shutlamp.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|Canvas|RAF|Flex|Media|Touch|算法" data-search="贪吃蛇 霓虹花园:食物/道具/连击系统,障碍关卡递进(v2 已合并删除) game canvas canvas raf flex media touch 算法 game-snake 05-games/game-snake.html">
+          <div class="card-topline"><span class="card-index">143</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-snake.html">贪吃蛇</h3>
+          <p class="card-desc">霓虹花园:食物/道具/连击系统,障碍关卡递进(v2 已合并删除)</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Flex</span><span class="tag">Media</span><span class="tag">Touch</span><span class="tag">算法</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-snake.html" data-title="贪吃蛇">预览效果</button><a href="05-games/game-snake.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|touch|SVG|Flex|Keyframes|Media" data-search="消消看 同色连通消除·连击与全清挑战 game touch svg flex keyframes media game-xiaoxiaokan 05-games/game-xiaoxiaokan.html">
+          <div class="card-topline"><span class="card-index">144</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-xiaoxiaokan.html">消消看</h3>
+          <p class="card-desc">同色连通消除·连击与全清挑战</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">touch</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Media</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-xiaoxiaokan.html" data-title="消消看">预览效果</button><a href="05-games/game-xiaoxiaokan.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|Canvas" data-search="消一消 同类消除玩法变体 game canvas canvas game-xiaoyixiao 05-games/game-xiaoyixiao.html">
+          <div class="card-topline"><span class="card-index">145</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/game-xiaoyixiao.html">消一消</h3>
+          <p class="card-desc">同类消除玩法变体</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/game-xiaoyixiao.html" data-title="消一消">预览效果</button><a href="05-games/game-xiaoyixiao.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="Canvas|Flex|Fetch|Touch" data-search="landmine  canvas flex fetch touch landmine 05-games/landmine.html">
+          <div class="card-topline"><span class="card-index">146</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/landmine.html">landmine</h3>
+          
+          <div class="card-tags"><span class="tag">Canvas</span><span class="tag">Flex</span><span class="tag">Fetch</span><span class="tag">Touch</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/landmine.html" data-title="landmine">预览效果</button><a href="05-games/landmine.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|grid|css|Grid|Drag" data-search="纯 css 拼图 codepen 网格拼图复刻 game grid css grid drag pingtu 05-games/pingtu.html">
+          <div class="card-topline"><span class="card-index">147</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/pingtu.html">纯 CSS 拼图</h3>
+          <p class="card-desc">CodePen 网格拼图复刻</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">grid</span><span class="tag">css</span><span class="tag">Grid</span><span class="tag">Drag</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/pingtu.html" data-title="纯 CSS 拼图">预览效果</button><a href="05-games/pingtu.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="05-games" data-tags="game|canvas|算法|AI|Canvas" data-search="中国象棋 人机对弈：ai搜索+开局库，canvas绘制棋子棋盘（无图片单文件版） game canvas 算法 ai canvas index 05-games/xiangqi/index.html">
+          <div class="card-topline"><span class="card-index">148</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/xiangqi/index.html">中国象棋</h3>
+          <p class="card-desc">人机对弈：AI搜索+开局库，canvas绘制棋子棋盘（无图片单文件版）</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">canvas</span><span class="tag">算法</span><span class="tag">AI</span><span class="tag">Canvas</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/xiangqi/index.html" data-title="中国象棋">预览效果</button><a href="05-games/xiangqi/index.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="05-games" data-tags="game|Flex|jQuery" data-search="羊了个羊 三消叠层玩法复刻 game flex jquery yang 05-games/yang.html">
+          <div class="card-topline"><span class="card-index">149</span><span class="card-folder">小游戏</span></div>
+          <h3 title="05-games/yang.html">羊了个羊<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">三消叠层玩法复刻</p>
+          <div class="card-tags"><span class="tag">game</span><span class="tag">Flex</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="05-games/yang.html" data-title="羊了个羊">预览效果</button><a href="05-games/yang.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="综合|演示|SVG|Flex|Grid|Observer" data-search="机器人路演（放映版） 轻量放映版路演稿，键盘翻页 综合 演示 svg flex grid observer agibot-roadshow-final 99-playground/agibot-roadshow-final.html">
+          <div class="card-topline"><span class="card-index">150</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/agibot-roadshow-final.html">机器人路演（放映版）</h3>
+          <p class="card-desc">轻量放映版路演稿，键盘翻页</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">演示</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Observer</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/agibot-roadshow-final.html" data-title="机器人路演（放映版）">预览效果</button><a href="99-playground/agibot-roadshow-final.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="综合|演示|SVG|Flex|Grid|Keyframes|FileAPI|Clipboard|Media|Promise|Observer|Drag" data-search="机器人路演（可编辑版） 分页路演稿，元素可拖拽编辑与导出 综合 演示 svg flex grid keyframes fileapi clipboard media promise observer drag agibot-roadshow 99-playground/agibot-roadshow.html">
+          <div class="card-topline"><span class="card-index">151</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/agibot-roadshow.html">机器人路演（可编辑版）</h3>
+          <p class="card-desc">分页路演稿，元素可拖拽编辑与导出</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">演示</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">FileAPI</span><span class="tag">Clipboard</span><span class="tag">Media</span><span class="tag">Promise</span><span class="tag">Observer</span><span class="tag">Drag</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/agibot-roadshow.html" data-title="机器人路演（可编辑版）">预览效果</button><a href="99-playground/agibot-roadshow.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="综合|svg|SVG|Flex|ECharts" data-search="博客页原型 个人博客版式练习 综合 svg svg flex echarts blog 99-playground/blog.html">
+          <div class="card-topline"><span class="card-index">152</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/blog.html">博客页原型</h3>
+          <p class="card-desc">个人博客版式练习</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">svg</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/blog.html" data-title="博客页原型">预览效果</button><a href="99-playground/blog.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="资料|Fetch|jQuery|React|ECharts" data-search="浏览器书签备份 书签导出文件，非练习页 资料 fetch jquery react echarts bookmarks_2024_5_5 99-playground/bookmarks_2024_5_5.html">
+          <div class="card-topline"><span class="card-index">153</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/bookmarks_2024_5_5.html">浏览器书签备份</h3>
+          <p class="card-desc">书签导出文件，非练习页</p>
+          <div class="card-tags"><span class="tag">资料</span><span class="tag">Fetch</span><span class="tag">jQuery</span><span class="tag">React</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/bookmarks_2024_5_5.html" data-title="浏览器书签备份">预览效果</button><a href="99-playground/bookmarks_2024_5_5.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="综合|工具|Flex" data-search="作业闯关平台（番茄专注打卡） 任务闯关 + 番茄钟打卡 综合 工具 flex homework 99-playground/homework.html">
+          <div class="card-topline"><span class="card-index">154</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/homework.html">作业闯关平台（番茄专注打卡）</h3>
+          <p class="card-desc">任务闯关 + 番茄钟打卡</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">工具</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/homework.html" data-title="作业闯关平台（番茄专注打卡）">预览效果</button><a href="99-playground/homework.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="综合|答题|Flex" data-search="中级经济师每日答题 题库答题与成绩统计 综合 答题 flex quiz 99-playground/quiz.html">
+          <div class="card-topline"><span class="card-index">155</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/quiz.html">中级经济师每日答题</h3>
+          <p class="card-desc">题库答题与成绩统计</p>
+          <div class="card-tags"><span class="tag">综合</span><span class="tag">答题</span><span class="tag">Flex</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/quiz.html" data-title="中级经济师每日答题">预览效果</button><a href="99-playground/quiz.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|FileAPI|Promise|jQuery" data-search="test1（内容待标注） 待人工确认后改标题 待整理 fileapi promise jquery test1 99-playground/test1.html">
+          <div class="card-topline"><span class="card-index">156</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test1.html">test1（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">待人工确认后改标题</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">FileAPI</span><span class="tag">Promise</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test1.html" data-title="test1（内容待标注）">预览效果</button><a href="99-playground/test1.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|3D|Clipboard|Speech|Fetch|Promise|Proxy|jQuery" data-search="test2（内容待标注） 含剪贴板/语音/proxy 等杂烩 待整理 3d clipboard speech fetch promise proxy jquery test2 99-playground/test2.html">
+          <div class="card-topline"><span class="card-index">157</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test2.html">test2（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含剪贴板/语音/Proxy 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">3D</span><span class="tag">Clipboard</span><span class="tag">Speech</span><span class="tag">Fetch</span><span class="tag">Promise</span><span class="tag">Proxy</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test2.html" data-title="test2（内容待标注）">预览效果</button><a href="99-playground/test2.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|Canvas|RAF|Keyframes|FileAPI|Fetch|Promise|Observer|Drag|jQuery" data-search="test3（内容待标注） 含 canvas/裁剪/observer 等杂烩 待整理 canvas raf keyframes fileapi fetch promise observer drag jquery test3 99-playground/test3.html">
+          <div class="card-topline"><span class="card-index">158</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test3.html">test3（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 canvas/裁剪/Observer 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">Canvas</span><span class="tag">RAF</span><span class="tag">Keyframes</span><span class="tag">FileAPI</span><span class="tag">Fetch</span><span class="tag">Promise</span><span class="tag">Observer</span><span class="tag">Drag</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test3.html" data-title="test3（内容待标注）">预览效果</button><a href="99-playground/test3.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|SVG|Flex|Keyframes|WebSocket|Fetch|Promise|jQuery" data-search="test4（内容待标注） 含 websocket/vue 等杂烩 待整理 svg flex keyframes websocket fetch promise jquery test4 99-playground/test4.html">
+          <div class="card-topline"><span class="card-index">159</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test4.html">test4（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 WebSocket/Vue 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">SVG</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">WebSocket</span><span class="tag">Fetch</span><span class="tag">Promise</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test4.html" data-title="test4（内容待标注）">预览效果</button><a href="99-playground/test4.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="css|svg|SVG|Grid|Keyframes|Promise|jQuery" data-search="404 页面 404 创意页实现 css svg svg grid keyframes promise jquery test5 99-playground/test5.html">
+          <div class="card-topline"><span class="card-index">160</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test5.html">404 页面<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">404 创意页实现</p>
+          <div class="card-tags"><span class="tag">css</span><span class="tag">svg</span><span class="tag">SVG</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">Promise</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test5.html" data-title="404 页面">预览效果</button><a href="99-playground/test5.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="99-playground" data-tags="api|综合|Clipboard|Fetch|Observer|ECharts" data-search="20 个现代 web api 快速体验 剪贴板/observer/fetch 等一页演示 api 综合 clipboard fetch observer echarts test6 99-playground/test6.html">
+          <div class="card-topline"><span class="card-index">161</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test6.html">20 个现代 Web API 快速体验</h3>
+          <p class="card-desc">剪贴板/Observer/fetch 等一页演示</p>
+          <div class="card-tags"><span class="tag">api</span><span class="tag">综合</span><span class="tag">Clipboard</span><span class="tag">Fetch</span><span class="tag">Observer</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test6.html" data-title="20 个现代 Web API 快速体验">预览效果</button><a href="99-playground/test6.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|Flex|Keyframes|Media|Promise|jQuery|Vue" data-search="test7（内容待标注） 含 audio/vue 等杂烩 待整理 flex keyframes media promise jquery vue test7 99-playground/test7.html">
+          <div class="card-topline"><span class="card-index">162</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test7.html">test7（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 audio/Vue 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">Media</span><span class="tag">Promise</span><span class="tag">jQuery</span><span class="tag">Vue</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test7.html" data-title="test7（内容待标注）">预览效果</button><a href="99-playground/test7.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|SVG|RAF|Clipboard|Media|Fetch|Promise|Proxy|jQuery" data-search="test8（内容待标注） 含 svg/proxy/video 等杂烩 待整理 svg raf clipboard media fetch promise proxy jquery test8 99-playground/test8.html">
+          <div class="card-topline"><span class="card-index">163</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test8.html">test8（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 svg/Proxy/video 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">SVG</span><span class="tag">RAF</span><span class="tag">Clipboard</span><span class="tag">Media</span><span class="tag">Fetch</span><span class="tag">Promise</span><span class="tag">Proxy</span><span class="tag">jQuery</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test8.html" data-title="test8（内容待标注）">预览效果</button><a href="99-playground/test8.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|Flex|Keyframes|FileAPI|Media|Promise|Vue|ECharts" data-search="test9（内容待标注） 含 echarts/pptxgen 等杂烩 待整理 flex keyframes fileapi media promise vue echarts test9 99-playground/test9.html">
+          <div class="card-topline"><span class="card-index">164</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test9.html">test9（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 echarts/pptxgen 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">Flex</span><span class="tag">Keyframes</span><span class="tag">FileAPI</span><span class="tag">Media</span><span class="tag">Promise</span><span class="tag">Vue</span><span class="tag">ECharts</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test9.html" data-title="test9（内容待标注）">预览效果</button><a href="99-playground/test9.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|Flex|Grid|Keyframes|3D|clip-path" data-search="test10（内容待标注） 含 3d/clip-path 等杂烩 待整理 flex grid keyframes 3d clip-path test10 99-playground/test10.html">
+          <div class="card-topline"><span class="card-index">165</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test10.html">test10（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">含 3D/clip-path 等杂烩</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span><span class="tag">clip-path</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test10.html" data-title="test10（内容待标注）">预览效果</button><a href="99-playground/test10.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|SVG" data-search="test11（内容待标注） svg 相关练习 待整理 svg test11 99-playground/test11.html">
+          <div class="card-topline"><span class="card-index">166</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test11.html">test11（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">SVG 相关练习</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">SVG</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test11.html" data-title="test11（内容待标注）">预览效果</button><a href="99-playground/test11.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card is-draft" data-category="99-playground" data-tags="待整理|Flex|Grid|Keyframes|3D|clip-path|FileAPI" data-search="test12（内容待标注） 基础语法练习 待整理 flex grid keyframes 3d clip-path fileapi test12 99-playground/test12.html">
+          <div class="card-topline"><span class="card-index">167</span><span class="card-folder">待整理实验</span></div>
+          <h3 title="99-playground/test12.html">test12（内容待标注）<em class="draft-flag" title="标题为推测，可在 demo-catalog.json 中修正">?</em></h3>
+          <p class="card-desc">基础语法练习</p>
+          <div class="card-tags"><span class="tag">待整理</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">Keyframes</span><span class="tag">3D</span><span class="tag">clip-path</span><span class="tag">FileAPI</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="99-playground/test12.html" data-title="test12（内容待标注）">预览效果</button><a href="99-playground/test12.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="main.html" data-tags="工具|WebGL|Grid|jQuery|React|Swiper" data-search="链接面板（备用索引） 由 readname2main.html.js 生成的链接合集页 工具 webgl grid jquery react swiper main main.html">
+          <div class="card-topline"><span class="card-index">168</span><span class="card-folder">main.html</span></div>
+          <h3 title="main.html">链接面板（备用索引）</h3>
+          <p class="card-desc">由 readname2main.html.js 生成的链接合集页</p>
+          <div class="card-tags"><span class="tag">工具</span><span class="tag">WebGL</span><span class="tag">Grid</span><span class="tag">jQuery</span><span class="tag">React</span><span class="tag">Swiper</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="main.html" data-title="链接面板（备用索引）">预览效果</button><a href="main.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article>
+        <article class="demo-card" data-category="readmd.html" data-tags="工具|markdown|Flex|Grid|FileAPI|Fetch|Promise" data-search="markdown 笔记阅读器 读取 docs 下的 md，选中即渲染成 html 工具 markdown flex grid fileapi fetch promise readmd readmd.html">
+          <div class="card-topline"><span class="card-index">169</span><span class="card-folder">readmd.html</span></div>
+          <h3 title="readmd.html">Markdown 笔记阅读器</h3>
+          <p class="card-desc">读取 docs 下的 md，选中即渲染成 HTML</p>
+          <div class="card-tags"><span class="tag">工具</span><span class="tag">markdown</span><span class="tag">Flex</span><span class="tag">Grid</span><span class="tag">FileAPI</span><span class="tag">Fetch</span><span class="tag">Promise</span></div>
+          <div class="card-actions"><button class="preview-button" type="button" data-path="readmd.html" data-title="Markdown 笔记阅读器">预览效果</button><a href="readmd.html" target="_blank" rel="noopener">新窗口 ↗</a></div>
+        </article><p class="empty" hidden>没有找到匹配的练习。</p></section>
+    <section class="resources">
+      <h2>灵感与进阶资源</h2>
+      <p>想补充新练习时，先去这些开源项目里找题目（详细清单见 docs/学习资源.md）。</p>
+      <div class="res-grid">
+        <div class="res"><strong><a href="https://javascript30.com/" target="_blank" rel="noopener">JavaScript30</a></strong><span>30 个纯 JS 交互 demo，和本仓库玩法一致</span></div>
+        <div class="res"><strong><a href="https://github.com/chokcoco/CSS-Inspiration" target="_blank" rel="noopener">CSS-Inspiration</a></strong><span>CSS 技巧全集（本仓库 CSS 技巧页的灵感来源）</span></div>
+        <div class="res"><strong><a href="https://www.tympanus.net/codrops/" target="_blank" rel="noopener">Codrops</a></strong><span>Canvas / 创意交互动效，附开源代码</span></div>
+        <div class="res"><strong><a href="https://cssbattle.dev/" target="_blank" rel="noopener">CSSBattle</a></strong><span>用最少 CSS 还原目标图，练布局功力</span></div>
+        <div class="res"><strong><a href="https://zh.javascript.info/" target="_blank" rel="noopener">现代 JavaScript 教程</a></strong><span>系统补 JS 语言基础，中文开源</span></div>
+        <div class="res"><strong><a href="https://github.com/leonardomso/33-js-concepts" target="_blank" rel="noopener">33-js-concepts</a></strong><span>33 个 JS 核心概念，每条配文章与 demo</span></div>
+        <div class="res"><strong><a href="https://developer.mozilla.org/zh-CN/docs/Web/API" target="_blank" rel="noopener">MDN Web API</a></strong><span>所有浏览器 API 的权威参考</span></div>
+        <div class="res"><strong><a href="https://roadmap.sh/frontend" target="_blank" rel="noopener">roadmap.sh</a></strong><span>前端学习路线图，查漏补缺用</span></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="preview-dialog"><div class="preview-head"><strong id="preview-title">预览</strong><button class="close" type="button" aria-label="关闭预览">×</button></div><iframe id="preview-frame" title="练习预览"></iframe></dialog>
+  <script>
+    const cards = [...document.querySelectorAll('.demo-card')];
+    const search = document.querySelector('#search');
+    const count = document.querySelector('#result-count');
+    let activeFilter = 'all';
+    let activeTag = '';
+    function render() {
+      const keyword = search.value.trim().toLowerCase();
+      let visible = 0;
+      cards.forEach((card) => {
+        const tags = card.dataset.tags.split('|').filter(Boolean);
+        const categoryOk = activeFilter === 'all' || card.dataset.category === activeFilter;
+        const tagOk = !activeTag || tags.includes(activeTag);
+        const searchOk = card.dataset.search.includes(keyword);
+        const matched = categoryOk && tagOk && searchOk;
+        card.hidden = !matched;
+        if (matched) visible += 1;
+      });
+      count.textContent = '显示 ' + visible + ' 个练习';
+      document.querySelector('.empty').hidden = visible !== 0;
+    }
+    document.querySelectorAll('.filter').forEach((button) => button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('.filter').forEach((item) => item.classList.toggle('active', item === button));
+      render();
+    }));
+    document.querySelectorAll('.tagfilter').forEach((button) => button.addEventListener('click', () => {
+      activeTag = activeTag === button.dataset.tag ? '' : button.dataset.tag;
+      document.querySelectorAll('.tagfilter').forEach((item) => item.classList.toggle('active', item === button && activeTag !== ''));
+      render();
+    }));
+    search.addEventListener('input', render);
+    const dialog = document.querySelector('#preview-dialog');
+    const frame = document.querySelector('#preview-frame');
+    document.querySelectorAll('.preview-button').forEach((button) => button.addEventListener('click', () => {
+      document.querySelector('#preview-title').textContent = button.dataset.title;
+      frame.src = button.dataset.path;
+      dialog.showModal();
+    }));
+    document.querySelector('.close').addEventListener('click', () => { frame.src = 'about:blank'; dialog.close(); });
+    dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  </script>
 </body>
 </html>

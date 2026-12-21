@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>推箱子 Sokoban · 经典益智</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- 顶部工具栏:关卡信息 / 统计 / 操作按钮 -->
+    <header id="topbar">
+      <div class="tb-left">
+        <span id="levelBadge" class="badge">第 1/12 关</span>
+        <span id="levelName">热身练习</span>
+      </div>
+      <div class="tb-center">
+        <span class="stat">目标<b id="statGoals">0/3</b></span>
+        <span class="stat">步数<b id="statMoves">0</b></span>
+        <span class="stat">推数<b id="statPushes">0</b></span>
+      </div>
+      <div class="tb-right">
+        <button class="btn tool" id="btnUndo" title="撤销一步(Z)">↩<span class="lbl"> 撤销</span></button>
+        <button class="btn tool" id="btnRestart" title="重开本关(R)">↻<span class="lbl"> 重开</span></button>
+        <button class="btn tool" id="btnPause" title="暂停(Esc)">⏸</button>
+        <button class="btn tool" id="btnLevels" title="选择关卡">☰<span class="lbl"> 选关</span></button>
+        <button class="btn tool" id="btnMute" title="声音开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- 棋盘区域:居中自适应 -->
+    <main id="stage">
+      <div id="boardWrap">
+        <div id="board"></div>
+      </div>
+    </main>
+
+    <!-- 移动端屏幕方向键(触屏/窄屏时显示) -->
+    <nav id="dpad" aria-label="屏幕方向键">
+      <span></span><button class="dp" data-dir="up">▲</button><span></span>
+      <button class="dp" data-dir="left">◀</button>
+      <button class="dp" data-dir="down">▼</button>
+      <button class="dp" data-dir="right">▶</button>
+    </nav>
+
+    <!-- 开始界面 -->
+    <div class="overlay" id="startOverlay">
+      <div class="panel">
+        <div class="logo">📦</div>
+        <h1>推箱子</h1>
+        <p class="sub">Sokoban · 经典益智 · 共 12 关</p>
+        <ul class="rules">
+          <li>🕹️ 方向键 / WASD / 滑动屏幕移动</li>
+          <li>📦 把所有箱子推到 💚 目标点上</li>
+          <li>↩️ Z 撤销 · ↻ R 重开 · ⏸ Esc 暂停</li>
+        </ul>
+        <div>
+          <button class="btn primary" id="btnStart">开始游戏</button>
+        </div>
+        <p class="hint" id="startInfo">将从第 1 关开始</p>
+        <div>
+          <button class="btn" id="btnStartLevels">选择关卡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 暂停界面 -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="panel">
+        <div class="logo">⏸</div>
+        <h2>已暂停</h2>
+        <p class="sub" id="pauseInfo">第 1 关</p>
+        <div class="row">
+          <button class="btn primary" id="btnResume">继续游戏</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnPauseRestart">重开本关</button>
+          <button class="btn" id="btnPauseLevels">选择关卡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 过关界面 -->
+    <div class="overlay hidden" id="winOverlay">
+      <div class="panel">
+        <div class="logo">🎉</div>
+        <h2>过关!</h2>
+        <p class="sub" id="winTitle">第 1 关</p>
+        <p class="stats-line" id="winStats">步数 0 · 推数 0</p>
+        <p class="best-line" id="winBest">历史最佳:0 步 / 0 推</p>
+        <div>
+          <button class="btn primary" id="btnNext">下一关 →</button>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnReplay">再玩一次</button>
+          <button class="btn" id="btnWinLevels">选择关卡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 全部通关庆祝界面 -->
+    <div class="overlay hidden" id="finalOverlay">
+      <div class="panel">
+        <div class="logo big">🏆</div>
+        <h2>恭喜,全部通关!</h2>
+        <p class="sub">🎉 12 个关卡全部完成,你是最强仓库管理员!🎉</p>
+        <p class="stats-line" id="finalStats">各关最佳合计:0 步 / 0 推</p>
+        <div>
+          <button class="btn primary" id="btnRestartAll">从头再来</button>
+        </div>
+        <div>
+          <button class="btn" id="btnFinalLevels">回顾关卡</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 选关界面 -->
+    <div class="overlay hidden" id="levelsOverlay">
+      <div class="panel wide">
+        <h2>☰ 选择关卡</h2>
+        <div id="levelGrid"></div>
+        <p class="hint">🔒 未解锁关卡也可直接挑战,推荐按顺序游玩</p>
+        <div>
+          <button class="btn" id="btnCloseLevels">返回</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="推箱子 Sokoban" data-desc="经典关卡 + 无限撤销 + 步数/推数统计 + 最佳纪录" data-tags="game|算法"></script>
+</body>
+</html>

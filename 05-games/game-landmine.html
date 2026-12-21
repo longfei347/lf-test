@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>扫雷 Minesweeper</title>
+<style>
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	body {
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+		padding: 20px;
+	}
+	.panel {
+		background: #fff;
+		border-radius: 16px;
+		box-shadow: 0 20px 60px rgba(0,0,0,.3);
+		padding: 24px;
+		text-align: center;
+	}
+	h1 {
+		font-size: 22px;
+		color: #2d3748;
+		margin-bottom: 16px;
+	}
+	.toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 16px;
+		margin-bottom: 16px;
+		flex-wrap: wrap;
+	}
+	.toolbar .stat {
+		font-size: 16px;
+		font-weight: bold;
+		color: #2d3748;
+		background: #edf2f7;
+		border-radius: 8px;
+		padding: 6px 14px;
+		min-width: 96px;
+	}
+	.toolbar .stat b { color: #e53e3e; }
+	select, button {
+		font-size: 14px;
+		padding: 7px 14px;
+		border-radius: 8px;
+		border: 1px solid #cbd5e0;
+		background: #fff;
+		color: #2d3748;
+		cursor: pointer;
+	}
+	button {
+		background: #667eea;
+		color: #fff;
+		border: none;
+		font-weight: bold;
+		transition: background .2s;
+	}
+	button:hover { background: #5a67d8; }
+	canvas {
+		display: block;
+		margin: 0 auto;
+		border-radius: 8px;
+		box-shadow: 0 4px 16px rgba(0,0,0,.15);
+		cursor: pointer;
+		user-select: none;
+	}
+	.tips {
+		margin-top: 14px;
+		font-size: 13px;
+		color: #718096;
+		line-height: 1.8;
+	}
+</style>
+</head>
+<body>
+<div class="panel">
+	<h1>💣 扫雷 Minesweeper</h1>
+	<div class="toolbar">
+		<select id="level">
+			<option value="0">初级 9×9</option>
+			<option value="1">中级 16×16</option>
+			<option value="2">高级 30×16</option>
+		</select>
+		<div class="stat">💣 <b id="mines">10</b></div>
+		<div class="stat">⏱ <b id="time">0</b>s</div>
+		<button id="restart">重新开始</button>
+	</div>
+	<canvas id="board" width="252" height="252"></canvas>
+	<p class="tips">左键翻开 · 右键插旗（旗 → 问号 → 取消）<br>左键点已翻开的数字：若周围旗数正确可快速展开</p>
+</div>
+<script>
+(function () {
+	'use strict';
+	var LEVELS = [
+		{ x: 9,  y: 9,  mines: 10 },
+		{ x: 16, y: 16, mines: 40 },
+		{ x: 30, y: 16, mines: 99 }
+	];
+	var SIZE = 28; // 单元格边长
+	var NUM_COLORS = ['#1976d2', '#388e3c', '#d32f2f', '#7b1fa2', '#c2185b', '#0097a7', '#424242', '#757575'];
+
+	var canvas = document.getElementById('board');
+	var ctx = canvas.getContext('2d');
+	var sel = document.getElementById('level');
+	var elMines = document.getElementById('mines');
+	var elTime = document.getElementById('time');
+
+	var cols, rows, mineCount, grid, status, time, timer, hover;
+
+	function inB(r, c) { return r >= 0 && r < rows && c >= 0 && c < cols; }
+
+	function neighbors(r, c, fn) {
+		for (var dr = -1; dr <= 1; dr++) {
+			for (var dc = -1; dc <= 1; dc++) {
+				if ((dr || dc) && inB(r + dr, c + dc)) fn(r + dr, c + dc);
+			}
+		}
+	}
+
+	function reset() {
+		var lv = LEVELS[+sel.value];
+		cols = lv.x; rows = lv.y; mineCount = lv.mines;
+		canvas.width = cols * SIZE;
+		canvas.height = rows * SIZE;
+		grid = [];
+		for (var r = 0; r < rows; r++) {
+			grid[r] = [];
+			for (var c = 0; c < cols; c++) {
+				grid[r][c] = { mine: false, open: false, boom: false, flag: 0, n: 0 }; // flag: 0无 1旗 2问号
+			}
+		}
+		status = 'ready'; // ready | playing | over | won
+		time = 0; hover = null;
+		stopTimer();
+		elTime.textContent = '0';
+		updateMines();
+		draw();
+	}
+
+	// 首次点击时才布雷，并保证第一格不是雷
+	function placeMines(sr, sc) {
+		var placed = 0;
+		while (placed < mineCount) {
+			var r = (Math.random() * rows) | 0, c = (Math.random() * cols) | 0;
+			var m = grid[r][c];
+			if (m.mine || (r === sr && c === sc)) continue;
+			m.mine = true; placed++;
+		}
+		for (r = 0; r < rows; r++) {
+			for (c = 0; c < cols; c++) {
+				if (!grid[r][c].mine) {
+					var n = 0;
+					neighbors(r, c, function (nr, nc) { if (grid[nr][nc].mine) n++; });
+					grid[r][c].n = n;
+				}
+			}
+		}
+	}
+
+	function openCell(r, c) {
+		var m = grid[r][c];
+		if (m.open || m.flag === 1) return;
+		m.open = true;
+		if (m.mine) { m.boom = true; gameOver(false); return; }
+		if (m.n === 0) {
+			neighbors(r, c, function (nr, nc) { openCell(nr, nc); });
+		}
+	}
+
+	// 已翻开数字上点击：周围旗数等于数字时快速展开
+	function openAround(r, c) {
+		var m = grid[r][c], flags = 0;
+		neighbors(r, c, function (nr, nc) { if (grid[nr][nc].flag === 1) flags++; });
+		if (flags !== m.n) return;
+		neighbors(r, c, function (nr, nc) {
+			var t = grid[nr][nc];
+			if (!t.open && t.flag !== 1) openCell(nr, nc);
+		});
+	}
+
+	function flagCount() {
+		var n = 0;
+		for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (grid[r][c].flag === 1) n++;
+		return n;
+	}
+
+	function updateMines() { elMines.textContent = mineCount - flagCount(); }
+
+	function startTimer() {
+		stopTimer();
+		timer = setInterval(function () { time++; elTime.textContent = time; }, 1000);
+	}
+	function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+	function checkWin() {
+		var opened = 0;
+		for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (grid[r][c].open) opened++;
+		if (opened === cols * rows - mineCount) {
+			// 通关：给所有雷自动插旗
+			for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) if (grid[r][c].mine) grid[r][c].flag = 1;
+			gameOver(true);
+		}
+	}
+
+	function gameOver(won) {
+		status = won ? 'won' : 'over';
+		stopTimer();
+		// 揭开所有雷（爆炸的保持红色标记）
+		for (var r = 0; r < rows; r++) {
+			for (var c = 0; c < cols; c++) {
+				var m = grid[r][c];
+				if (m.mine && !m.open && !m.boom) m.open = true;
+				if (m.boom) m.open = true;
+			}
+		}
+		draw();
+	}
+
+	// ---------- 绘制 ----------
+	function draw() {
+		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		for (var r = 0; r < rows; r++) {
+			for (var c = 0; c < cols; c++) {
+				var m = grid[r][c], x = c * SIZE, y = r * SIZE;
+				if (m.open) {
+					ctx.fillStyle = m.boom ? '#e53935' : '#eef1f6';
+				} else {
+					ctx.fillStyle = (hover && hover.r === r && hover.c === c) ? '#cfd6e4' : '#b9c2d0';
+				}
+				ctx.fillRect(x, y, SIZE, SIZE);
+				ctx.strokeStyle = 'rgba(255,255,255,.7)';
+				ctx.strokeRect(x + .5, y + .5, SIZE - 1, SIZE - 1);
+
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				var cx = x + SIZE / 2, cy = y + SIZE / 2 + 1;
+				if (m.open) {
+					if (m.mine) {
+						ctx.font = Math.floor(SIZE * .58) + 'px "Segoe UI Emoji",sans-serif';
+						ctx.fillText('💣', cx, cy);
+					} else if (m.flag === 1) { // 游戏结束时插错的旗
+						ctx.font = Math.floor(SIZE * .58) + 'px "Segoe UI Emoji",sans-serif';
+						ctx.fillText('🚩', cx, cy);
+						ctx.strokeStyle = '#e53935';
+						ctx.lineWidth = 2;
+						ctx.beginPath();
+						ctx.moveTo(x + 5, y + 5); ctx.lineTo(x + SIZE - 5, y + SIZE - 5);
+						ctx.moveTo(x + SIZE - 5, y + 5); ctx.lineTo(x + 5, y + SIZE - 5);
+						ctx.stroke();
+					} else if (m.n > 0) {
+						ctx.font = 'bold ' + Math.floor(SIZE * .56) + 'px Arial';
+						ctx.fillStyle = NUM_COLORS[m.n - 1];
+						ctx.fillText(m.n, cx, cy);
+					}
+				} else {
+					ctx.font = Math.floor(SIZE * .58) + 'px "Segoe UI Emoji",sans-serif';
+					if (m.flag === 1) ctx.fillText('🚩', cx, cy);
+					else if (m.flag === 2) ctx.fillText('❓', cx, cy);
+				}
+			}
+		}
+		if (status === 'over' || status === 'won') {
+			ctx.fillStyle = 'rgba(0,0,0,.55)';
+			ctx.fillRect(0, 0, canvas.width, canvas.height);
+			ctx.fillStyle = status === 'won' ? '#68d391' : '#fc8181';
+			ctx.font = 'bold 36px Arial';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(status === 'won' ? '🎉 YOU WIN!' : '💥 GAME OVER', canvas.width / 2, canvas.height / 2 - 16);
+			ctx.fillStyle = '#fff';
+			ctx.font = '16px Arial';
+			ctx.fillText('点击任意处重新开始', canvas.width / 2, canvas.height / 2 + 24);
+		}
+	}
+
+	function cellAt(e) {
+		var rect = canvas.getBoundingClientRect();
+		return {
+			c: Math.floor((e.clientX - rect.left) / SIZE),
+			r: Math.floor((e.clientY - rect.top) / SIZE)
+		};
+	}
+
+	// ---------- 事件 ----------
+	canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+	canvas.addEventListener('click', function (e) {
+		if (status === 'over' || status === 'won') { reset(); return; }
+		var p = cellAt(e);
+		if (!inB(p.r, p.c)) return;
+		var m = grid[p.r][p.c];
+		if (status === 'ready') {
+			placeMines(p.r, p.c);
+			status = 'playing';
+			startTimer();
+		}
+		if (m.open && m.n > 0) openAround(p.r, p.c);
+		else if (!m.open) openCell(p.r, p.c);
+		if (status === 'playing') checkWin();
+		updateMines();
+		if (status === 'playing' || status === 'ready') draw();
+	});
+	canvas.addEventListener('mousemove', function (e) {
+		if (status !== 'playing' && status !== 'ready') return;
+		var p = cellAt(e);
+		if (!inB(p.r, p.c) || grid[p.r][p.c].open) { hover = null; return; }
+		if (!hover || hover.r !== p.r || hover.c !== p.c) {
+			hover = p;
+			draw();
+		}
+	});
+	canvas.addEventListener('mouseleave', function () {
+		if (hover) { hover = null; draw(); }
+	});
+	canvas.addEventListener('mouseup', function (e) {
+		if (e.button !== 2 || (status !== 'playing' && status !== 'ready')) return;
+		var p = cellAt(e);
+		if (!inB(p.r, p.c)) return;
+		var m = grid[p.r][p.c];
+		if (m.open) return;
+		m.flag = (m.flag + 1) % 3;
+		updateMines();
+		draw();
+	});
+	sel.addEventListener('change', reset);
+	document.getElementById('restart').addEventListener('click', reset);
+
+	reset();
+})();
+</script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="扫雷" data-desc="Canvas 扫雷（单文件版）：图标 canvas 绘制，首击安全，旗/问号标记，快速展开" data-tags="game,canvas"></script>
+</body>
+</html>

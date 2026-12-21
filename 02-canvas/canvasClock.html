@@ -44,13 +44,15 @@ function move() {
 	op.fill();
 	
 	for (var i = 0; i <= 12; i++) {
-		op.lineWidth = 1;
+		op.lineWidth = 3;              // 小时刻度加粗
+		op.strokeStyle = "#333";
 		op.beginPath();
 		op.moveTo(x, y);
 		op.arc(x, y, 150, 30 * i * Math.PI / 180, 30 * (i + 1) * Math.PI / 180);
 		op.closePath();
 		op.stroke();
 	}
+	op.strokeStyle = "#000";
 	//return;
 	op.beginPath();
 	op.fillStyle = "#fff";
@@ -58,6 +60,15 @@ function move() {
 	op.arc(x, y, 140, 0 * Math.PI / 180, 360 * Math.PI / 180);
 	op.closePath();
 	op.fill();
+	// 小时数字 1-12
+	op.fillStyle = "#333";
+	op.font = "bold 22px Arial";
+	op.textAlign = "center";
+	op.textBaseline = "middle";
+	for (var n = 1; n <= 12; n++) {
+		var ang = (n * 30 - 90) * Math.PI / 180;
+		op.fillText(n, x + 112 * Math.cos(ang), y + 112 * Math.sin(ang));
+	}
 	//
 	op.lineWidth = 1;
 	op.beginPath();
@@ -84,5 +95,6 @@ function move() {
 setInterval(move,1000);
 move();
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="Canvas 时钟" data-desc="2D 绘表盘 + 秒针刷新" data-tags="canvas|raf"></script>
 </body>
 </html>

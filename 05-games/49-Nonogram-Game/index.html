@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>数织 · Nonogram</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='34' height='34' fill='%2330bd5f'/><rect x='56' y='10' width='34' height='34' fill='%2330bd5f'/><rect x='10' y='56' width='34' height='34' fill='%2330bd5f'/><rect x='56' y='56' width='34' height='34' fill='%2330bd5f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>▦ 数织</h1>
+    <div class="toolbar">
+      <div class="level-switch" id="level-switch">
+        <button type="button" class="level-btn" data-level="easy">简单 5×5</button>
+        <button type="button" class="level-btn" data-level="medium">中等 10×10</button>
+        <button type="button" class="level-btn" data-level="hard">困难 15×15</button>
+      </div>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="hud">
+      <span>进度 <b id="hud-progress">0 / 0</b></span>
+      <span>用时 <b id="hud-time">0:00</b></span>
+    </div>
+    <div class="stats" id="hud-best">最佳 —</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" id="btn-hint" hidden>💡 提示</button>
+    <button type="button" class="btn ghost" id="btn-undo" disabled>↩ 撤销</button>
+    <button type="button" class="btn" id="btn-new">🔄 换一题</button>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board size-5" aria-label="数织棋盘"></div>
+    <p id="status-text" class="status-text">按数字提示,点亮正确的格子</p>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>▦ 玩法说明</h2>
+        <p class="explain">
+          · 棋盘上方和左侧的数字,表示该<b>列 / 行</b>中<b>连续涂黑格</b>的长度<br>
+          · 例如提示「2 1」= 该行依次有一段 2 连格和一段 1 格,中间至少隔 1 空格<br>
+          · <b>左键点击 / 触屏轻点</b>:切换 填充 ↔ 空<br>
+          · <b>右键 / 触屏长按</b>:标记 ×(记号,表示"确定是空的",不计入答案)<br>
+          · <b>按住拖动可以连刷</b>一整片:左键拖连填/连空,右键拖连标 ×<br>
+          · 当某行/列的填充与提示一致时,提示数字会<b>自动变暗</b><br>
+          · 全部格子与答案一致即通关,通关后会揭示图案名<br>
+          · 简单模式提供 💡 提示(点亮一个正确格子);每一步都可以 ↩ 撤销
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">🎉 通关!</h2>
+        <p class="over-msg" id="over-msg"></p>
+        <div class="result">
+          <div><span>用时</span><b id="over-time">—</b></div>
+          <div><span>本难度最佳</span><b id="over-best">—</b></div>
+        </div>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">拖动连刷 · 行列达标后提示变暗 · × 只是笔记</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="数织" data-desc="行列提示推理·拖刷填格" data-tags="game|算法"></script>
+</body>
+</html>

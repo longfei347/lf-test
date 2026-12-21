@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="docs 目录 Markdown 笔记阅读器">
+  <title>Markdown 笔记阅读器 · LF Lab</title>
+  <style>
+    :root { --ink:#20251f; --muted:#687068; --paper:#f4f0e8; --line:#d9d4c8; --accent:#d65a3a; --accent-dark:#8f3325; --panel:#fffdf8; --code:#f3efe6; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif; }
+    button, input { font: inherit; }
+    .layout { display:grid; grid-template-columns:250px minmax(0,1fr) 210px; height:100vh; }
+    aside, .toc { overflow-y:auto; padding:20px 16px; }
+    aside { border-right:1px solid var(--line); background:rgba(255,253,248,.7); }
+    .toc { border-left:1px solid var(--line); }
+    .brand { margin:0 0 4px; color:var(--accent); font:700 11px/1 "Segoe UI",sans-serif; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:0 0 14px; font:700 21px/1.2 Georgia,"Microsoft YaHei",serif; }
+    .search { width:100%; padding:9px 11px; border:1px solid var(--line); background:var(--panel); color:var(--ink); outline-color:var(--accent); }
+    .file-list { margin:14px 0 0; padding:0; list-style:none; }
+    .file-item { display:block; width:100%; padding:9px 11px; margin-bottom:6px; border:1px solid var(--line); background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+    .file-item:hover { border-color:var(--ink); }
+    .file-item.active { border-color:var(--accent); background:var(--panel); box-shadow:3px 3px 0 rgba(214,90,58,.14); }
+    .file-item strong { display:block; font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .file-item span { color:var(--muted); font-size:11.5px; }
+    .mode { margin-top:16px; padding:10px 11px; border:1px dashed var(--line); color:var(--muted); font-size:11.5px; line-height:1.5; }
+    .mode b { color:var(--ink); font-weight:700; }
+    .mode code { display:inline-block; margin-top:4px; padding:1px 5px; background:var(--code); font-size:11px; }
+    main { overflow-y:auto; padding:0 0 60px; }
+    .topbar { position:sticky; top:0; z-index:5; display:flex; justify-content:space-between; align-items:center; gap:14px; padding:13px 30px; border-bottom:1px solid var(--line); background:rgba(244,240,232,.94); backdrop-filter:blur(4px); }
+    .topbar .path { color:var(--muted); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .topbar a { color:var(--accent-dark); font-size:13px; text-decoration:none; border-bottom:1px dotted var(--accent-dark); white-space:nowrap; }
+    .doc { max-width:860px; padding:30px 30px 0; }
+    .doc h1 { margin:0 0 18px; padding-bottom:12px; border-bottom:2px solid var(--line); font:700 32px/1.25 Georgia,"Microsoft YaHei",serif; }
+    .doc h2 { margin:38px 0 14px; padding-left:11px; border-left:4px solid var(--accent); font:700 23px/1.3 Georgia,"Microsoft YaHei",serif; scroll-margin-top:70px; }
+    .doc h3 { margin:26px 0 10px; font:700 17.5px/1.4 Georgia,"Microsoft YaHei",serif; scroll-margin-top:70px; }
+    .doc h4 { margin:20px 0 8px; font-size:15px; scroll-margin-top:70px; }
+    .doc p, .doc li { font-size:14.5px; }
+    .doc ul, .doc ol { padding-left:24px; }
+    .doc a { color:var(--accent-dark); text-decoration:none; border-bottom:1px solid var(--line); }
+    .doc a:hover { border-color:var(--accent-dark); }
+    .doc code { padding:2px 5px; background:var(--code); font:13px/1.5 Consolas,"Courier New",monospace; }
+    .doc pre { overflow-x:auto; padding:14px 16px; border:1px solid var(--line); background:var(--panel); }
+    .doc pre code { padding:0; background:transparent; font-size:12.5px; }
+    .doc blockquote { margin:16px 0; padding:10px 16px; border-left:3px solid var(--accent); background:rgba(255,253,248,.75); color:var(--muted); }
+    .doc blockquote p { margin:5px 0; }
+    .doc table { width:100%; margin:16px 0; border-collapse:collapse; font-size:13.5px; }
+    .doc th, .doc td { padding:9px 11px; border:1px solid var(--line); text-align:left; vertical-align:top; }
+    .doc th { background:var(--panel); font-weight:700; }
+    .doc tr:nth-child(even) td { background:rgba(255,253,248,.55); }
+    .doc hr { margin:30px 0; border:0; border-top:1px solid var(--line); }
+    .doc img { max-width:100%; }
+    .toc h2 { margin:0 0 10px; color:var(--muted); font:700 11px/1 "Segoe UI",sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+    .toc a { display:block; padding:4px 0; color:var(--muted); font-size:12.5px; text-decoration:none; border-left:2px solid transparent; padding-left:9px; }
+    .toc a:hover, .toc a.active { color:var(--ink); border-left-color:var(--accent); }
+    .toc a.h3 { padding-left:20px; font-size:12px; }
+    .empty { padding:60px 30px; color:var(--muted); }
+    .drop-hint { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(244,240,232,.9); border:3px dashed var(--accent); color:var(--accent-dark); font-size:18px; z-index:20; }
+    .dragging .drop-hint { display:flex; }
+    @media (max-width:1180px) { .layout { grid-template-columns:230px minmax(0,1fr); } .toc { display:none; } }
+    @media (max-width:760px) { .layout { grid-template-columns:1fr; height:auto; } aside { border-right:0; border-bottom:1px solid var(--line); } .doc { padding:22px 18px 0; } }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <p class="brand">LF / DOCS</p>
+      <h1>笔记</h1>
+      <input class="search" id="search" type="search" placeholder="搜索文件名..." aria-label="搜索笔记">
+      <ul class="file-list" id="file-list"></ul>
+      <div class="mode" id="mode"></div>
+    </aside>
+    <main id="main">
+      <div class="topbar">
+        <span class="path" id="current-path">未选择文件</span>
+        <span>
+          <a href="#" id="raw-link" hidden>原始文件</a>
+          <a href="index.html">返回实验室 ↗</a>
+        </span>
+      </div>
+      <article class="doc" id="doc">
+        <div class="empty">从左侧选择一个 Markdown 文件开始阅读。<br>也可以把任意 .md 文件拖到窗口里直接预览。</div>
+      </article>
+    </main>
+    <nav class="toc" id="toc"><h2>本文目录</h2></nav>
+  </div>
+  <div class="drop-hint">松手即预览这个 Markdown 文件</div>
+
+  <script src="assets/lib/marked.min.js"></script>
+  <script src="docs/md-bundle.js"></script>
+  <script>
+    const sidebar = document.querySelector('#file-list');
+    const search = document.querySelector('#search');
+    const doc = document.querySelector('#doc');
+    const toc = document.querySelector('#toc');
+    const pathLabel = document.querySelector('#current-path');
+    const rawLink = document.querySelector('#raw-link');
+    const modeBox = document.querySelector('#mode');
+
+    let files = [];
+    let mode = 'bundle';       // bundle = 离线快照；live = 本地服务器实时读取
+    let current = null;
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderList() {
+      const keyword = search.value.trim().toLowerCase();
+      const visible = files.filter((file) => file.path.toLowerCase().includes(keyword) || file.name.toLowerCase().includes(keyword));
+      sidebar.innerHTML = visible.length
+        ? visible.map((file) => `
+          <li><button class="file-item${current && current.path === file.path ? ' active' : ''}" type="button" data-path="${escapeHtml(file.path)}">
+            <strong>${escapeHtml(file.name)}</strong>
+            <span>${(file.size / 1024).toFixed(1)} KB · ${escapeHtml(file.mtime || '')}</span>
+          </button></li>`).join('')
+        : '<li class="mode">没有匹配的文件</li>';
+    }
+
+    /* 渲染 Markdown，并给标题打上锚点、生成右侧目录 */
+    function renderMarkdown(text, file) {
+      doc.innerHTML = marked.parse(text);
+      const headings = [...doc.querySelectorAll('h1, h2, h3')];
+      const used = new Set();
+      const items = [];
+      headings.forEach((heading, index) => {
+        let id = 'h-' + index + '-' + heading.textContent.trim().replace(/[^\w\u4e00-\u9fa5]+/g, '-').slice(0, 40);
+        while (used.has(id)) id += '-1';
+        used.add(id);
+        heading.id = id;
+        items.push({ id, text: heading.textContent.trim(), level: heading.tagName.toLowerCase() });
+      });
+      toc.innerHTML = '<h2>本文目录</h2>' + (items.length
+        ? items.map((item) => `<a href="#${item.id}" class="${item.level === 'h3' ? 'h3' : ''}" data-target="${item.id}">${escapeHtml(item.text)}</a>`).join('')
+        : '<span class="mode">（无标题）</span>');
+      toc.querySelectorAll('a').forEach((link) => link.addEventListener('click', (event) => {
+        event.preventDefault();
+        document.getElementById(link.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+      doc.querySelectorAll('a[href]').forEach((link) => link.addEventListener('click', (event) => {
+        const href = link.getAttribute('href');
+        if (/^https?:/i.test(href)) { link.target = '_blank'; link.rel = 'noopener'; return; }
+        if (/\.md$/i.test(href)) { event.preventDefault(); open(resolvePath(href), true); return; }
+        link.target = '_blank';
+      }));
+    }
+
+    function resolvePath(href) {
+      const base = current ? current.path.split('/').slice(0, -1) : ['docs'];
+      const parts = href.split('/');
+      const stack = href.startsWith('/') ? [] : [...base];
+      parts.forEach((part) => {
+        if (part === '.' || part === '') return;
+        if (part === '..') stack.pop();
+        else stack.push(part);
+      });
+      return stack.join('/');
+    }
+
+    function show(file, text) {
+      current = file;
+      pathLabel.textContent = file.path + ' · ' + (text.length / 1000).toFixed(1) + 'k 字符';
+      rawLink.hidden = false;
+      rawLink.href = file.path;
+      location.hash = file.path;
+      renderMarkdown(text, file);
+      renderList();
+      document.querySelector('#main').scrollTop = 0;
+      document.title = file.name + ' · LF Lab';
+    }
+
+    async function open(path, silentMissing) {
+      const file = files.find((item) => item.path === path) || { path, name: path.split('/').pop(), size: 0, mtime: '' };
+      if (!files.some((item) => item.path === path)) files.push(file);
+      if (mode === 'live') {
+        try {
+          const response = await fetch(encodeURI(path), { cache: 'no-store' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          show(file, await response.text());
+          return;
+        } catch (error) {
+          modeBox.innerHTML = '<b>读取失败</b><br>' + escapeHtml(error.message);
+          if (silentMissing) return;
+        }
+      }
+      const bundled = (window.__MD_BUNDLE__.files || []).find((item) => item.path === path);
+      if (bundled) show(file, bundled.content);
+      else doc.innerHTML = '<div class="empty">离线快照里没有这个文件，请先运行 <code>node build-readmd.js</code>，或改用本地服务器打开。</div>';
+    }
+
+    async function boot() {
+      /* 优先尝试本地服务器模式，失败则回退到离线快照 */
+      try {
+        const response = await fetch('docs/md-index.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        files = data.files;
+        mode = 'live';
+        modeBox.innerHTML = '<b>实时模式</b>（本地服务器）<br>直接读取 docs 下的最新内容，编辑后刷新即可。';
+      } catch (error) {
+        const bundle = window.__MD_BUNDLE__;
+        if (!bundle) {
+          doc.innerHTML = '<div class="empty">缺少 docs/md-bundle.js，请先运行 <code>node build-readmd.js</code>。</div>';
+          return;
+        }
+        files = bundle.files.map(({ content, ...rest }) => rest);
+        mode = 'bundle';
+        modeBox.innerHTML = '<b>离线快照</b>（' + escapeHtml(bundle.generatedAt) + '）<br>双击打开只能读快照；想看最新内容请运行 <code>node build-readmd.js</code>';
+      }
+      renderList();
+      const initial = decodeURIComponent(location.hash.replace(/^#/, ''));
+      if (initial && files.some((file) => file.path === initial)) open(initial);
+      else if (files.length) open(files[0].path);
+    }
+
+    sidebar.addEventListener('click', (event) => {
+      const button = event.target.closest('.file-item');
+      if (button) open(button.dataset.path);
+    });
+    search.addEventListener('input', renderList);
+
+    /* 拖拽任意 md 文件直接预览 */
+    document.addEventListener('dragover', (event) => { event.preventDefault(); document.body.classList.add('dragging'); });
+    document.addEventListener('dragleave', (event) => { if (event.relatedTarget === null) document.body.classList.remove('dragging'); });
+    document.addEventListener('drop', (event) => {
+      event.preventDefault();
+      document.body.classList.remove('dragging');
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const temp = { path: '拖入的文件/' + file.name, name: file.name, size: file.size, mtime: new Date().toISOString().slice(0, 10) };
+        current = temp;
+        pathLabel.textContent = temp.path;
+        rawLink.hidden = true;
+        renderMarkdown(String(reader.result), temp);
+        document.title = file.name + ' · LF Lab';
+      };
+      reader.readAsText(file);
+    });
+
+    boot();
+  </script>
+</body>
+</html>

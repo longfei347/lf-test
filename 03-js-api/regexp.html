@@ -1,185 +1,640 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Document</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>正则表达式练习手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
 </head>
-<body>
-  <div class="div">hshs</div>
-  <iframe src="http://localhost:3000/visit/visitCheckDistance" frameborder="0" src="">
-    <form action="http://localhost:3000/visit/visitCheckDistance">
-      <input type="text" name="blogUserGuid" vlue="12345">
-      <input type="text" value="提交">
-    </form>
-    <script>
-      window.onload = () => {
-        document.domain = 'localhost:3000'
-        document.forms[0].submit()
-      }
-    </script>
-  </iframe>
+
+<body class="theme-regexp">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">JAVASCRIPT · REGEXP</p>
+				<h1>正则表达式练习手册</h1>
+				<p class="sub">实时高亮、捕获组与命名组、替换预览、常用正则库；覆盖非法正则提示、零长度匹配、<code>lastIndex</code> 状态与 ReDoS 边界。</p>
+				<div class="hero-tags"><span>matchAll</span><span>命名捕获组</span><span>replace</span><span>flags</span><span>ReDoS</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 构造与方法</h3>
+			<pre class="syntax">// 字面量：适合固定模式，斜杠里的反斜杠不用二次转义
+const re = /\b\d{4}-\d{2}-\d{2}\b/g;
+
+// 动态构造：来自用户输入时必须 try/catch
+let dyn;
+try {
+  dyn = new RegExp(pattern, flags); // 非法模式抛 SyntaxError
+} catch (err) {
+  console.error('非法正则：', err.message);
+}
+
+// 常用方法
+re.test(str);            // true / false；带 g 时依赖 lastIndex
+str.match(re);           // 匹配数组或 null
+[...str.matchAll(re)];   // 需要 g 标志，能拿到 index / groups
+str.replace(re, '$1');   // 替换，默认只替换第一处
+re.exec(str);            // 逐次推进，配合 while 循环
+
+// 元字符速记
+.  \d  \w  \s  \b  ^  $       字符类与边界
+*  +  ?  {n,m}                量词；后接 ? 变非贪婪
+( )  (?: )  (?&lt;name&gt; )        捕获 / 非捕获 / 命名捕获
+(?= )  (?! )  (?&lt;= )  (?&lt;! )    前向 / 后向断言
+flags: g 全局  i 忽略大小写  m 多行  s 点匹配换行  u Unicode  y 粘性</pre>
+
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>返回</th><th>关键点</th></tr>
+					<tr><td><code>test(str)</code></td><td>布尔值</td><td>带 <code>g</code> 时每次调用会推进 <code>lastIndex</code>，循环前先归零</td></tr>
+					<tr><td><code>exec(str)</code></td><td>数组 / null</td><td>数组含 <code>index</code>、<code>input</code>、<code>groups</code>；适合逐条遍历</td></tr>
+					<tr><td><code>match(re)</code></td><td>数组 / null</td><td>带 <code>g</code> 时返回全部匹配文本，丢失捕获组</td></tr>
+					<tr><td><code>matchAll(re)</code></td><td>迭代器</td><td>必须带 <code>g</code>，否则抛 TypeError；保留 <code>index</code> 与 <code>groups</code></td></tr>
+					<tr><td><code>replace(re, repl)</code></td><td>新字符串</td><td>可用 <code>$1</code>、<code>$&lt;name&gt;</code>、<code>$&amp;</code>；<code>g</code> 决定替换几处</td></tr>
+					<tr><td><code>split(re)</code></td><td>字符串数组</td><td>捕获组会出现在结果里，容易多出空串</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>用户输入的正则一律包在 <code>try/catch</code> 里，并限制长度与嵌套层数，避免回溯爆炸（ReDoS）拖死页面。</li>
+				<li>用正则高亮时必须先转义 HTML，再包裹 <code>&lt;mark&gt;</code>，否则输入里的标签会被浏览器执行。</li>
+				<li>零长度匹配（如 <code>/^/gm</code>、<code>/a*/g</code>）要手动推进 <code>lastIndex</code>，否则循环永远停不下来。</li>
+				<li>带 <code>g</code> 的正则在 <code>test / exec</code> 之间共享 <code>lastIndex</code>，复用前先重置为 0。</li>
+				<li>手机号、身份证等只做「格式检查」，真实性需接口或校验位算法；不要用正则解析 HTML、JSON 等嵌套结构。</li>
+				<li>涉及中文与 emoji 时加 <code>u</code> 标志，必要时用 <code>\p{Script=Han}</code> 等 Unicode 属性。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>；所有示例均为本地计算，不依赖网络与第三方库。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">输入即计算；非法正则会给出错误提示，不会中断页面。</p>
+
+		<section class="demo" id="re1">
+			<h4>1. 实时匹配高亮</h4>
+			<p class="desc">输入正则与 flags，文本中命中的部分用 <code>&lt;mark&gt;</code> 包裹。为了高亮全部结果，代码会在 flags 缺少 <code>g</code> 时自动补上；非法正则会捕获 <code>SyntaxError</code> 并提示。</p>
+			<div class="demo-body is-block">
+				<div class="re1-box">
+					<div class="re1-form">
+						<label class="re1-field" for="re1-pattern">正则
+							<input class="jd-input re1-input" id="re1-pattern" value="\b\d{4}-\d{2}-\d{2}\b" spellcheck="false">
+						</label>
+						<label class="re1-field" for="re1-flags">flags
+							<input class="jd-input re1-flags" id="re1-flags" value="g" spellcheck="false">
+						</label>
+					</div>
+					<div class="re1-status" id="re1-status"></div>
+					<textarea class="re1-area" id="re1-text" spellcheck="false">项目启动于 2024-05-01，版本发布于 2024-11-18。
+联系邮箱：dev@example.com、ops@example.com。
+官网 https://example.com/docs 可查看 2025-01-09 的更新。</textarea>
+					<div class="re1-result" id="re1-result"></div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="re2">
+			<h4>2. 捕获组与命名组</h4>
+			<p class="desc">用 <code>matchAll</code> 遍历所有匹配，表格展示匹配文本、<code>index</code>、命名组 <code>groups</code> 与普通捕获组。<code>matchAll</code> 必须带 <code>g</code>，代码会自动补齐。</p>
+			<div class="demo-body is-block">
+				<div class="re2-box">
+					<div class="re2-form">
+						<label class="re2-field" for="re2-pattern">正则
+							<input class="jd-input re2-input" id="re2-pattern" value="(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})-(?&lt;day&gt;\d{2})" spellcheck="false">
+						</label>
+						<label class="re2-field" for="re2-flags">flags
+							<input class="jd-input re2-flags" id="re2-flags" value="g" spellcheck="false">
+						</label>
+					</div>
+					<div class="re2-status" id="re2-status"></div>
+					<textarea class="re2-area" id="re2-text" spellcheck="false">2024-05-01 上线
+2025-01-09 更新
+2023-12-31 归档</textarea>
+					<div class="table-scroll re2-table-wrap">
+						<table class="re2-table">
+							<thead>
+								<tr><th>#</th><th>匹配文本</th><th>index</th><th>命名组 groups</th><th>捕获组</th></tr>
+							</thead>
+							<tbody id="re2-body"></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="re3">
+			<h4>3. 替换预览</h4>
+			<p class="desc">展示 <code>replace</code> 前后的文本，支持 <code>$1</code>、<code>$&lt;name&gt;</code>、<code>$&amp;</code> 与 <code>$$</code> 占位符；勾选「全局」才会替换所有匹配，否则只替换第一处。</p>
+			<div class="demo-body is-block">
+				<div class="re3-box">
+					<div class="re3-form">
+						<label class="re3-field" for="re3-pattern">正则
+							<input class="jd-input re3-input" id="re3-pattern" value="(?&lt;y&gt;\d{4})-(?&lt;m&gt;\d{2})-(?&lt;d&gt;\d{2})" spellcheck="false">
+						</label>
+						<label class="re3-field" for="re3-repl">替换为
+							<input class="jd-input re3-input" id="re3-repl" value="$&lt;d&gt;/$&lt;m&gt;/$&lt;y&gt;" spellcheck="false">
+						</label>
+						<label class="re3-check"><input type="checkbox" id="re3-global" checked> 全局替换</label>
+					</div>
+					<div class="re3-chips">
+						<button class="jd-btn" type="button" data-token="$1">$1 第一组</button>
+						<button class="jd-btn" type="button" data-token="$&lt;m&gt;">$&lt;m&gt; 命名组</button>
+						<button class="jd-btn" type="button" data-token="$&amp;">$&amp; 整个匹配</button>
+						<button class="jd-btn" type="button" data-token="$$">$$ 美元符号</button>
+					</div>
+					<textarea class="re3-area" id="re3-text" spellcheck="false">合同日期 2024-05-01
+交付日期 2024-11-18
+验收日期 2025-01-09</textarea>
+					<div class="re3-panes">
+						<div class="re3-pane">
+							<div class="re3-head">替换前</div>
+							<pre class="re3-pre" id="re3-before"></pre>
+						</div>
+						<div class="re3-pane">
+							<div class="re3-head">替换后</div>
+							<pre class="re3-pre is-after" id="re3-after"></pre>
+						</div>
+					</div>
+					<div class="re3-status" id="re3-status"></div>
+				</div>
+				<p class="jd-note">占位符：<code>$1</code> 第 1 个捕获组、<code>$&lt;name&gt;</code> 命名组、<code>$&amp;</code> 整个匹配、<code>$$</code> 一个美元符号。替换字符串里的 <code>$</code> 有特殊含义，需要字面量时写 <code>$$</code>。</p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="re4">
+			<h4>4. 常用正则库与逐行校验</h4>
+			<p class="desc">内置手机号、邮箱、身份证、URL、日期、IPv4、中文姓名、强密码八组模式，点击卡片把示例填入测试区，按行显示是否通过；可自由修改测试文本。</p>
+			<div class="demo-body is-block">
+				<div class="re4-box">
+					<div class="re4-grid" id="re4-grid"></div>
+					<div class="re4-test">
+						<div class="jd-row" style="justify-content:flex-start">
+							<span class="re4-label" id="re4-name">手机号（中国大陆）</span>
+							<code class="re4-current" id="re4-current"></code>
+							<button class="jd-btn" id="re4-run" type="button">重新测试</button>
+						</div>
+						<textarea class="re4-area" id="re4-text" spellcheck="false"></textarea>
+						<div class="re4-result" id="re4-result"></div>
+					</div>
+				</div>
+				<p class="jd-note warn">边界提醒：正则只适合格式校验，不要用正则解析 HTML / JSON / 嵌套括号；日期 2024-02-30 能通过格式正则但并不存在；手机号、身份证的真实性需校验位算法或接口。复杂输入要限制长度与尝试次数，防止 ReDoS。</p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="re1">
+		.re1-box { display: flex; flex-direction: column; gap: 10px; }
+		.re1-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+		.re1-field { display: flex; flex-direction: column; gap: 4px; color: #475569; font-size: 12px; }
+		.re1-input { min-width: 240px; font-family: Consolas, monospace; }
+		.re1-flags { width: 92px; font-family: Consolas, monospace; }
+		.re1-status { color: #64748b; font-size: 12.5px; }
+		.re1-status.is-err { color: #b91c1c; }
+		.re1-status.is-ok { color: #b45309; }
+		.re1-area { width: 100%; height: 150px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.re1-area:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .12); }
+		.re1-result { min-height: 84px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155; font: 12.5px/1.8 Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+		.re1-result mark { padding: 1px 2px; border-radius: 3px; background: #fde68a; color: #92400e; }
+		.re1-result.is-err { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+	</style>
+	<style data-for="re2">
+		.re2-box { display: flex; flex-direction: column; gap: 10px; }
+		.re2-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+		.re2-field { display: flex; flex-direction: column; gap: 4px; color: #475569; font-size: 12px; }
+		.re2-input { min-width: 250px; font-family: Consolas, monospace; }
+		.re2-flags { width: 92px; font-family: Consolas, monospace; }
+		.re2-status { color: #64748b; font-size: 12.5px; }
+		.re2-status.is-err { color: #b91c1c; }
+		.re2-status.is-ok { color: #b45309; }
+		.re2-area { width: 100%; height: 130px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.re2-area:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .12); }
+		.re2-table-wrap { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+		.re2-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+		.re2-table th, .re2-table td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+		.re2-table th { background: #fffbeb; color: #92400e; white-space: nowrap; }
+		.re2-table tr:last-child td { border-bottom: 0; }
+		.re2-table td code { color: #b45309; font: 11.5px/1.6 Consolas, monospace; }
+		.re2-empty { padding: 14px; color: #64748b; text-align: center; }
+		.re2-err { color: #b91c1c; }
+	</style>
+	<style data-for="re3">
+		.re3-box { display: flex; flex-direction: column; gap: 10px; }
+		.re3-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+		.re3-field { display: flex; flex-direction: column; gap: 4px; color: #475569; font-size: 12px; }
+		.re3-input { min-width: 230px; font-family: Consolas, monospace; }
+		.re3-status { color: #64748b; font-size: 12.5px; }
+		.re3-status.is-err { color: #b91c1c; }
+		.re3-status.is-ok { color: #b45309; }
+		.re3-area { width: 100%; height: 120px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.re3-area:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .12); }
+		.re3-check { display: flex; align-items: center; gap: 5px; color: #475569; font-size: 12.5px; }
+		.re3-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+		.re3-chips .jd-btn { padding: 4px 10px; font-size: 12px; font-family: Consolas, monospace; }
+		.re3-panes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		.re3-pane { min-width: 0; }
+		.re3-head { margin-bottom: 5px; color: #64748b; font-size: 12px; }
+		.re3-pre { margin: 0; max-height: 150px; overflow: auto; padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #475569; font: 12px/1.7 Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+		.re3-pre.is-after { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+		@media (max-width: 760px) {
+			.re3-panes { grid-template-columns: 1fr; }
+		}
+	</style>
+	<style data-for="re4">
+		.re4-box { display: flex; flex-direction: column; gap: 12px; }
+		.re4-area { width: 100%; height: 110px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.re4-area:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .12); }
+		.re4-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
+		.re4-card { padding: 9px 11px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+		.re4-card:hover, .re4-card:focus { border-color: #d97706; background: #fffbeb; outline: none; }
+		.re4-card.is-active { border-color: #d97706; background: #fffbeb; box-shadow: 0 0 0 2px rgba(217, 119, 6, .12); }
+		.re4-card b { display: block; color: #92400e; font-size: 12.5px; }
+		.re4-card span { display: block; color: #64748b; font-size: 11px; line-height: 1.6; }
+		.re4-card code { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b45309; font: 11px/1.6 Consolas, monospace; }
+		.re4-test { display: flex; flex-direction: column; gap: 8px; }
+		.re4-label { color: #92400e; font-size: 12.5px; font-weight: 600; }
+		.re4-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b45309; font: 11.5px/1.6 Consolas, monospace; }
+		.re4-result { display: flex; flex-direction: column; gap: 4px; }
+		.re4-line { display: flex; justify-content: space-between; gap: 12px; padding: 5px 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; font-size: 12px; }
+		.re4-line code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #334155; font-family: Consolas, monospace; }
+		.re4-line b { flex: none; font-size: 11.5px; }
+		.re4-line.is-ok b { color: #15803d; }
+		.re4-line.is-no b { color: #b91c1c; }
+		.re4-note { padding: 10px 12px; border: 1px dashed #cbd5e1; border-radius: 8px; color: #64748b; font-size: 12px; }
+	</style>
+
+	<script type="text/js-demo" data-for="re1">
+		(function () {
+			var patternInput = document.getElementById('re1-pattern');
+			var flagsInput = document.getElementById('re1-flags');
+			var textarea = document.getElementById('re1-text');
+			var result = document.getElementById('re1-result');
+			var status = document.getElementById('re1-status');
+
+			function esc(str) {
+				return String(str).replace(/[&<>"']/g, function (ch) {
+					return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+				});
+			}
+
+			function render() {
+				var source = patternInput.value;
+				var flags = flagsInput.value.trim();
+				status.className = 're1-status';
+				result.className = 're1-result';
+				if (!source) {
+					status.textContent = '请输入正则表达式。';
+					result.textContent = '等待输入正则…';
+					return;
+				}
+				var usedFlags = flags.indexOf('g') === -1 ? flags + 'g' : flags;
+				var re;
+				try {
+					re = new RegExp(source, usedFlags);
+				} catch (err) {
+					status.className = 're1-status is-err';
+					result.className = 're1-result is-err';
+					status.textContent = '非法正则：' + err.message;
+					result.textContent = '修正模式或 flags 后会立即重新匹配。';
+					return;
+				}
+				var text = textarea.value;
+				var out = '';
+				var last = 0;
+				var count = 0;
+				var match;
+				re.lastIndex = 0;
+				while ((match = re.exec(text)) !== null && count < 2000) {
+					out += esc(text.slice(last, match.index)) + '<mark>' + esc(match[0]) + '</mark>';
+					last = match.index + match[0].length;
+					if (match[0] === '') re.lastIndex += 1;
+					count += 1;
+				}
+				out += esc(text.slice(last));
+				result.innerHTML = out || '（文本为空）';
+				var extra = usedFlags === flags ? '' : '（已自动补充 g：高亮需要全局匹配）';
+				status.className = 're1-status is-ok';
+				status.textContent = '命中 ' + count + ' 处 · 实际 flags：' + usedFlags + extra +
+					(count >= 2000 ? ' · 已截断到 2000 处' : '');
+			}
+
+			[patternInput, flagsInput, textarea].forEach(function (el) {
+				el.addEventListener('input', render);
+			});
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="re2">
+		(function () {
+			var patternInput = document.getElementById('re2-pattern');
+			var flagsInput = document.getElementById('re2-flags');
+			var textarea = document.getElementById('re2-text');
+			var body = document.getElementById('re2-body');
+			var status = document.getElementById('re2-status');
+
+			function cell(row, text, tag) {
+				var td = document.createElement('td');
+				if (tag === 'code') {
+					var code = document.createElement('code');
+					code.textContent = text;
+					td.appendChild(code);
+				} else {
+					td.textContent = text;
+				}
+				row.appendChild(td);
+				return td;
+			}
+
+			function render() {
+				body.innerHTML = '';
+				status.className = 're2-status';
+				var source = patternInput.value;
+				var flags = flagsInput.value.trim();
+				if (!source) {
+					status.textContent = '请输入正则表达式。';
+					return;
+				}
+				var usedFlags = flags.indexOf('g') === -1 ? flags + 'g' : flags;
+				var re;
+				try {
+					re = new RegExp(source, usedFlags);
+				} catch (err) {
+					status.className = 're2-status is-err';
+					status.textContent = '非法正则：' + err.message;
+					var errRow = document.createElement('tr');
+					var errCell = document.createElement('td');
+					errCell.colSpan = 5;
+					errCell.className = 're2-err';
+					errCell.textContent = '无法解析：' + err.message;
+					errRow.appendChild(errCell);
+					body.appendChild(errRow);
+					return;
+				}
+				var matches = [];
+				try {
+					for (var m of textarea.value.matchAll(re)) {
+						matches.push(m);
+						if (matches.length >= 200) break;
+					}
+				} catch (err) {
+					status.className = 're2-status is-err';
+					status.textContent = 'matchAll 失败：' + err.message + '（需要 g 标志）';
+					return;
+				}
+				if (!matches.length) {
+					var empty = document.createElement('tr');
+					var emptyCell = document.createElement('td');
+					emptyCell.colSpan = 5;
+					emptyCell.className = 're2-empty';
+					emptyCell.textContent = '没有匹配结果，试着放宽模式。';
+					empty.appendChild(emptyCell);
+					body.appendChild(empty);
+				}
+				matches.forEach(function (match, i) {
+					var row = document.createElement('tr');
+					cell(row, String(i + 1));
+					cell(row, match[0], 'code');
+					cell(row, String(match.index));
+					var named = '—';
+					if (match.groups) {
+						named = Object.keys(match.groups).map(function (key) {
+							return key + ' = ' + (match.groups[key] === undefined ? 'undefined' : match.groups[key]);
+						}).join(' · ') || '（空对象）';
+					}
+					cell(row, named, 'code');
+					cell(row, match.slice(1).map(function (g) {
+						return g === undefined ? 'undefined' : g;
+					}).join(' | ') || '—', 'code');
+					body.appendChild(row);
+				});
+				status.className = 're2-status is-ok';
+				status.textContent = '共 ' + matches.length + ' 条匹配 · 实际 flags：' + usedFlags;
+			}
+
+			[patternInput, flagsInput, textarea].forEach(function (el) {
+				el.addEventListener('input', render);
+			});
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="re3">
+		(function () {
+			var patternInput = document.getElementById('re3-pattern');
+			var replInput = document.getElementById('re3-repl');
+			var globalInput = document.getElementById('re3-global');
+			var textarea = document.getElementById('re3-text');
+			var before = document.getElementById('re3-before');
+			var after = document.getElementById('re3-after');
+			var status = document.getElementById('re3-status');
+
+			function render() {
+				status.className = 're3-status';
+				before.textContent = textarea.value;
+				var source = patternInput.value;
+				if (!source) {
+					status.textContent = '请输入正则表达式。';
+					after.textContent = '';
+					return;
+				}
+				var flags = globalInput.checked ? 'g' : '';
+				var re;
+				try {
+					re = new RegExp(source, flags);
+				} catch (err) {
+					status.className = 're3-status is-err';
+					status.textContent = '非法正则：' + err.message;
+					after.textContent = '修正模式后会重新计算。';
+					return;
+				}
+				var count = 0;
+				try {
+					var countRe = new RegExp(source, flags.indexOf('g') === -1 ? 'g' : flags);
+					count = (textarea.value.match(countRe) || []).length;
+				} catch (err) {
+					count = -1;
+				}
+				try {
+					after.textContent = textarea.value.replace(re, replInput.value);
+					status.className = 're3-status is-ok';
+					status.textContent = (globalInput.checked ? '全局替换' : '仅替换第一处') +
+						' · 匹配 ' + (count < 0 ? '?' : count) + ' 处 · 结果 ' + after.textContent.length + ' 字符';
+				} catch (err) {
+					status.className = 're3-status is-err';
+					status.textContent = '替换失败：' + err.message;
+					after.textContent = '';
+				}
+			}
+
+			[patternInput, replInput, textarea].forEach(function (el) {
+				el.addEventListener('input', render);
+			});
+			globalInput.addEventListener('change', render);
+			Array.prototype.slice.call(document.querySelectorAll('.re3-chips .jd-btn')).forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					replInput.value += btn.getAttribute('data-token');
+					replInput.focus();
+					render();
+				});
+			});
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="re4">
+		(function () {
+			var grid = document.getElementById('re4-grid');
+			var current = document.getElementById('re4-current');
+			var nameEl = document.getElementById('re4-name');
+			var textarea = document.getElementById('re4-text');
+			var result = document.getElementById('re4-result');
+			var run = document.getElementById('re4-run');
+			var active = null;
+			var lib = [
+				{
+					name: '手机号（中国大陆）',
+					desc: '11 位，1 开头，第二位 3–9',
+					flags: '',
+					pattern: '^1[3-9]\\d{9}$',
+					sample: '13800138000\n12345678901\n19912345678'
+				},
+				{
+					name: '邮箱（宽松）',
+					desc: '本地部分 + 域名 + 顶级域',
+					flags: '',
+					pattern: '^[\\w.%+-]+@[\\w.-]+\\.[A-Za-z]{2,}$',
+					sample: 'dev@example.com\nops@example.com\ndev@example'
+				},
+				{
+					name: '身份证（18 位）',
+					desc: '出生日期范围 + 末位数字或 X',
+					flags: '',
+					pattern: '^[1-9]\\d{5}(18|19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[0-9Xx]$',
+					sample: '110105199001011234\n11010519900101123X\n110105199013011234'
+				},
+				{
+					name: 'URL（http/https）',
+					desc: '协议、主机、路径、查询与片段',
+					flags: '',
+					pattern: '^https?:\\/\\/([\\w-]+\\.)+[\\w-]{2,}(\\/[\\w\\-.~%!$&\'()*+,;=:@]*)*(\\?[^\\s#]*)?(#[^\\s]*)?$',
+					sample: 'https://example.com/docs?id=1#top\nhttps://sub.example.com/a/b\nftp://example.com/file'
+				},
+				{
+					name: '日期（YYYY-MM-DD）',
+					desc: '只校验月日格式，不判断大小月',
+					flags: '',
+					pattern: '^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$',
+					sample: '2024-05-01\n2024-13-01\n2024-02-30'
+				},
+				{
+					name: 'IPv4',
+					desc: '四段 0–255，禁止前导零',
+					flags: '',
+					pattern: '^(?:(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1\\d{2}|[1-9]?\\d)$',
+					sample: '192.168.1.1\n255.255.255.255\n256.1.1.1'
+				},
+				{
+					name: '中文姓名',
+					desc: '2–8 个基本汉字，生僻字需放宽',
+					flags: '',
+					pattern: '^[\\u4e00-\\u9fa5]{2,8}$',
+					sample: '张三\n欧阳娜娜\nTom'
+				},
+				{
+					name: '强密码',
+					desc: '至少 8 位，含字母、数字、符号',
+					flags: '',
+					pattern: '^(?=.*[A-Za-z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}$',
+					sample: 'Abcd1234!\n12345678\nabc12345'
+				}
+			];
+
+			function test() {
+				result.innerHTML = '';
+				if (!active) return;
+				var lines = textarea.value.split('\n').filter(function (line, i, arr) {
+					return line !== '' || i < arr.length - 1;
+				});
+				if (!lines.length) {
+					var empty = document.createElement('div');
+					empty.className = 're4-note';
+					empty.textContent = '测试文本为空，每行会单独校验。';
+					result.appendChild(empty);
+					return;
+				}
+				var re;
+				try {
+					re = new RegExp(active.pattern, active.flags);
+				} catch (err) {
+					var errBox = document.createElement('div');
+					errBox.className = 're4-note';
+					errBox.textContent = '正则无法编译：' + err.message;
+					result.appendChild(errBox);
+					return;
+				}
+				lines.forEach(function (line) {
+					var ok = re.test(line);
+					re.lastIndex = 0;
+					var row = document.createElement('div');
+					row.className = 're4-line ' + (ok ? 'is-ok' : 'is-no');
+					var code = document.createElement('code');
+					code.textContent = line === '' ? '（空行）' : line;
+					var flag = document.createElement('b');
+					flag.textContent = ok ? '通过' : '不通过';
+					row.appendChild(code);
+					row.appendChild(flag);
+					result.appendChild(row);
+				});
+			}
+
+			function select(item, card) {
+				active = item;
+				nameEl.textContent = item.name;
+				current.textContent = '/' + item.pattern + '/' + item.flags;
+				textarea.value = item.sample;
+				Array.prototype.slice.call(grid.children).forEach(function (el) {
+					el.classList.toggle('is-active', el === card);
+				});
+				test();
+			}
+
+			lib.forEach(function (item) {
+				var card = document.createElement('button');
+				card.type = 'button';
+				card.className = 're4-card';
+				var title = document.createElement('b');
+				title.textContent = item.name;
+				var desc = document.createElement('span');
+				desc.textContent = item.desc + ' · 点击填入测试区';
+				var code = document.createElement('code');
+				code.textContent = '/' + item.pattern + '/';
+				card.appendChild(title);
+				card.appendChild(desc);
+				card.appendChild(code);
+				card.addEventListener('click', function () { select(item, card); });
+				grid.appendChild(card);
+			});
+
+			run.addEventListener('click', test);
+			textarea.addEventListener('input', test);
+			select(lib[0], grid.children[0]);
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="正则表达式练习手册" data-desc="匹配高亮 / 捕获组 / 替换预览 / 常用正则库，4 个实例" data-tags="regexp|matchAll|replace"></script>
 </body>
-
-<script src="../assets/lib/jquery.min.js"></script>
-<script>
-$('body').on('click', '.div', ()=>console.log(11))
-$('.div').removeClass('div').addClass('ddd').click(()=>console.log(22))
-/*function aa({headers = {api: 'msfqapi'}}) {
-  console.log(arguments, headers)
-}
-aa({})
-
-function foo({a='', text='请稍等'}={}) {// 如果没有后面的空对象,不传参数会报错
-  console.log(a,text)
-}
-foo()*/
-function horizontalScreen(className){
-    // transform 强制横屏
-    var conW = window.innerWidth || document.documentElement.clientWidth || document.body.clientWidth;
-    var conH = window.innerHeight || document.documentElement.clientHeight || document.body.clientHeight;
-    // transform: rotate(90deg); width: 667px; height: 375px;transform-origin:28% 50%;
-    //var iosTopHe = 0;//若有其他样式判断，写于此
-    
-    $(className).css({
-        "transform":"rotate(90deg) translate("+((conH-conW)/2)+"px,"+((conH-conW)/2)+"px)",
-        "width":conH+"px",
-        "height":conW+"px",
-        //"margin-top":iosTopHe+"px",
-        // "border-left":iosTopHe+"px solid #000",
-        "transform-origin":"center center",
-        "-webkit-transform-origin": "center center"
-    });
-}
-horizontalScreen('.long')
-let m=1,i=1,arr=[],temp=[1,2,3,4,5,6,7,8,9];
-for (;i<10;i++) {
-  arr[i-1]=[].concat(temp);
-  m=temp.shift()
-  temp.push(m)
-}
-/*var urlArr = ['http://www.qq.com','http://www.qq.com','http://www.qq.com'];
-function makaPromiseList(dataArr,handler) {
-    return dataArr.reduce((promise, obj) => {
-        return promise.then((ret) => {
-            return handler(obj);
-        })
-    }, Promise.resolve())
-}
-
-var result = [];
-function makeRequest(url){
-    return new Promise((resolve,reject)=>{
-        fetch(url).then((ret)=>{
-            result.push(ret)
-            resolve(result)
-        }, ()=>{
-            reject()
-        })
-    })
-}
-
-makaPromiseList(urlArr,makeRequest).then((result)=>{
-    console.log(result)
-});*/
-/*const a={
-  key1: Symbol(),
-  key2:10
-}
-console.log(JSON.stringify(a))*/
-/*async function computeAnswer() {
-  return 42;
-}
-const p = computeAnswer();
-// → Promise
-p.then(console.log);
-var aPromise = new Promise(function (resolve) {
-  resolve(100);
-});
-
-aPromise.then(function (value) {
-  console.log(value)
-  return value * 2;
-});
-
-aPromise.then(function (value) {
-  console.log(value)
-  return value * 2;
-});
-
-aPromise.then(function (value) {
-  console.log(value)
-  console.log("1: " + value); // => 100
-});
-class Sleep {
-  constructor(timeout) {
-    this.timeout = timeout;
-  }
-  then(resolve, reject) {
-    const startTime = Date.now();
-    setTimeout(() => resolve(Date.now() - startTime),
-               this.timeout);
-  }
-}
-
-(async () => {
-  const actualTime = await new Sleep(1000);
-  console.log(actualTime);
-})();*/
-{
-  /*str = "numA2 numA2numB3C4 numD5E6numF7G8";
-  reg = /(num([A-Z][0-9]){1,}?){2}/g;
-  arr_m = str.match(reg);
-  console.log(arr_m);
-
-  str = "pic1.1 gif2.gif pic.gif"
-  reg = /(.+)([1-4])\.\1/;
-  arr_m = str.match(reg);
-  console.log(arr_m);
-
-  str = "Happy is the Selection";
-  reg = /(^\w+)\b(.*)\b(\w+$)/;
-  arr_m = str.match(reg);
-  str2 = str.replace(reg,"$3$2$1");
-
-  str = "img1.jpg,img2.gif,img3.bmp";
-  reg = /(\w*)(?=\.gif)/;
-  arr_m = str.match(reg);
-  console.log(arr_m);
-
-  str = "img1.jpg,img2.gif,img3.bmp";
-  reg = /(?:\w+)(?=\.gif)/;
-  arr_m = str.match(reg);
-  console.log(arr_m);
-
-  str = "JavaScript is not java\njavascript and java are different.";
-  reg1 = /(^java\w*)|(java$)/ig;
-  reg2 = /(^java\w*)|(java$)/img;
-  arr_m1 = str.match(reg1);
-  arr_m2 = str.match(reg2);
-  console.log(arr_m1, arr_m2);
-
-  str = "JavaScript is not java. Java and javascript are different.";
-  reg = /java\w{0,}/img;
-
-  while((arr_m = reg.exec(str))!= null) {
-    console.log(arr_m[0]);
-  }
-
-  str = "JavaScript is not java. Java and javascript are different.";
-  reg = /java\w{0,}/ig;
-  num = 0;
-  while(reg.test(str)) {
-    num++;
-    // console.log(num);
-    if (num>3)
-      break
-  }
-
-  str = "133,cdsm@sohu.com,address,mlts@tom.com,sohu.com";
-  reg = /(\b\w+)(?=@)(?:@)([\w\.]+\b)/gi;
-  arr_m = str.match(reg);
-  console.log(arr_m)*/
-}
-</script>
 
 </html>

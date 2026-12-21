@@ -1,0 +1,305 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne+Mono&display=swap');
+
+:root {
+  --primary-color: #BBE0EF;
+  --secondary-color: #06599F;
+  --overlay-color: #1A1314;
+  --gradient-color: #F2F3F4;
+  --text-color: #F0F0ED;
+  --ok-color: #7BE495;
+  --bad-color: #FF6B6B;
+  --gold-color: #FFD166;
+  --border-radius: 0.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--primary-color);
+  background-image: linear-gradient(315deg, var(--primary-color) 0%, var(--gradient-color) 100%);
+  font-family: "Syne Mono", "Consolas", monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  margin: 0;
+}
+
+button {
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  border-radius: var(--border-radius);
+  padding: 10px 15px;
+  border: none;
+}
+
+button:hover {
+  color: var(--text-color);
+  background-color: var(--overlay-color);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+select {
+  width: 200px;
+  padding: 5px;
+  font-family: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border-radius: var(--border-radius);
+  background-color: var(--gradient-color);
+}
+
+select:focus,
+button:focus, input:focus {
+  outline: 0;
+}
+
+.settings-btn {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  font-size: 20px;
+  padding: 8px 12px;
+  background: var(--secondary-color);
+  color: var(--text-color);
+  border-radius: 50%;
+}
+
+.settings {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--overlay-color);
+  color: var(--text-color);
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  transform: translateY(0);
+  transition: transform 0.3s ease-in-out;
+  z-index: 5;
+}
+
+.settings.hide {
+  transform: translateY(-100%);
+}
+
+.settings label {
+  font-size: 14px;
+}
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.container {
+  background-color: var(--secondary-color);
+  padding: 20px;
+  border-radius: var(--border-radius);
+  box-shadow: 0 3px 5px var(--overlay-color);
+  color: var(--text-color);
+  position: relative;
+  text-align: center;
+  width: 520px;
+  max-width: 90vw;
+}
+
+h2 {
+  background-color: var(--overlay-color);
+  padding: 8px;
+  border-radius: var(--border-radius);
+  margin: 0 0 16px;
+}
+
+/* ---------- 数据面板 ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background-color: var(--overlay-color);
+  border-radius: var(--border-radius);
+  padding: 8px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.stat-value.danger {
+  color: var(--bad-color);
+  animation: pulse 0.5s infinite alternate;
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+.stat-value.bump {
+  animation: bump 0.25s;
+}
+
+@keyframes bump {
+  50% { transform: scale(1.3); color: var(--gold-color); }
+}
+
+/* ---------- 单词区 ---------- */
+.word-wrap {
+  position: relative;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#word {
+  font-size: 2.6rem;
+  letter-spacing: 0.1rem;
+  user-select: none;
+}
+
+#word span.right {
+  color: var(--ok-color);
+}
+
+#word span.wrong {
+  color: var(--bad-color);
+}
+
+#word.pop {
+  animation: word-pop 0.3s;
+}
+
+@keyframes word-pop {
+  40% { transform: scale(1.18); }
+}
+
+.hint {
+  opacity: 0.6;
+  font-size: 12px;
+}
+
+/* ---------- 飘字与粒子 ---------- */
+.float-score {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  transform: translateX(-50%);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold-color);
+  text-shadow: 0 1px 3px var(--overlay-color);
+  pointer-events: none;
+  animation: float-up 0.8s ease-out forwards;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+@keyframes float-up {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -46px; }
+}
+
+.particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: burst 0.55s ease-out forwards;
+}
+
+@keyframes burst {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+/* ---------- 输入框 ---------- */
+input {
+  border: 0;
+  border-radius: var(--border-radius);
+  font-size: 16px;
+  font-family: inherit;
+  width: 300px;
+  padding: 12px 20px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+input.err-flash {
+  animation: err-flash 0.25s;
+}
+
+@keyframes err-flash {
+  50% { box-shadow: 0 0 0 3px var(--bad-color); }
+}
+
+/* ---------- 结束画面 ---------- */
+.end-game-container {
+  background-color: rgba(26, 19, 20, 0.94);
+  border-radius: inherit;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  padding: 20px;
+}
+
+.end-game-container h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.end-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(120px, 1fr));
+  gap: 8px 24px;
+  font-size: 0.95rem;
+  margin-bottom: 6px;
+}
+
+.end-stats span {
+  color: var(--gold-color);
+  font-weight: 700;
+}
+
+.new-record {
+  color: var(--gold-color);
+  font-weight: 700;
+  animation: pulse 0.5s infinite alternate;
+}

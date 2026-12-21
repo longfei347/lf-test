@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN" dir="ltr">
+ <head>
+  <meta charset="utf-8">
+  <title>翻牌记忆配对 - Memory Card Game</title>
+
+  <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ </head>
+ <body>
+  <div class="wrapper">
+   <h1 class="game-title">翻牌记忆配对</h1>
+
+   <!-- 游戏说明 -->
+   <div class="help" id="helpBox">
+    <div class="help-head">
+      <span>游戏说明</span>
+      <button class="help-toggle" id="helpToggle" type="button">收起</button>
+    </div>
+    <ul class="help-body" id="helpBody">
+      <li>点击卡片翻开，每次只能翻两张。</li>
+      <li>两张图案相同即配对成功并保持翻开；不同则自动扣回。</li>
+      <li>从翻开第一张牌开始计时，全部配对成功计时结束。</li>
+      <li>用时越少成绩越好，每个难度的最佳用时会被单独记录。</li>
+    </ul>
+   </div>
+
+   <!-- 难度选择 + 计时 + 最佳成绩 -->
+   <div class="panel">
+    <div class="diff" id="diffBox">
+      <button class="diff-btn active" data-diff="easy" type="button">简单 4×2</button>
+      <button class="diff-btn" data-diff="medium" type="button">中等 4×3</button>
+      <button class="diff-btn" data-diff="hard" type="button">困难 4×4</button>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">用时</span>
+        <span class="stat-value" id="timer">0.0s</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">最佳</span>
+        <span class="stat-value" id="bestTime">--</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">步数</span>
+        <span class="stat-value" id="moves">0</span>
+      </div>
+    </div>
+   </div>
+
+   <ul class="cards" id="cardsBox"></ul>
+
+   <!-- 通关提示 -->
+   <div class="result" id="resultBox"></div>
+
+   <button class="restart" id="restartBtn" type="button">重新开始</button>
+  </div>
+  <script src="script.js"></script>
+
+<script src="../../assets/demo-header.js" data-demo-header data-title="翻牌记忆配对" data-desc="卡片翻转动画与配对判定，支持三档难度、计时与最佳纪录" data-tags="game"></script>
+</body></html>

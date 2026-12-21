@@ -106,6 +106,13 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .hint{color:var(--muted);font-size:12px;margin-top:14px;text-align:center}
+  .guide{
+    display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;padding:10px 14px;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel);
+    color:var(--muted);font-size:12.5px;line-height:1.7
+  }
+  .guide b{color:var(--text);font-weight:600}
+  .guide i{color:var(--brand);font-style:normal;font-family:Consolas,monospace}
 </style>
 </head>
 <body>
@@ -119,6 +126,14 @@
     <button class="btn" id="importBtn">导入</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
   </header>
+
+  <div class="guide">
+    <span><b>保存</b> <i>Ctrl/Cmd + S</i> 或点“保存”</span>
+    <span><b>新建</b> <i>Ctrl/Cmd + Enter</i> 或点“＋ 新建”</span>
+    <span><b>搜索</b> 标题与正文实时匹配并高亮</span>
+    <span><b>存储</b> 仅保存在本机 localStorage（键 <i>localnotes.v1</i>），不会上传</span>
+    <span><b>备份</b> “导出 JSON” / “导入”可迁移数据</span>
+  </div>
 
   <div class="toolbar">
     <label class="search">
@@ -487,5 +502,6 @@
   renderList();
 })();
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="本地笔记应用" data-desc="纯前端笔记：localStorage 持久化 + 搜索 / 导出 / 导入" data-tags="localstorage|笔记|工具"></script>
 </body>
 </html>

@@ -7,10 +7,111 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="start" href="http://www.ruanyifeng.com/blog/" title="Home" />
   <style>
+    * { box-sizing: border-box; }
     body {
-  background-color: #f5f5d5;
-}
-</style>
+      margin: 0;
+      padding: 24px 16px 60px;
+      background: #f4f6f9;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 15px;
+      color: #2c3e50;
+      line-height: 1.85;
+    }
+    /* 文章卡片 */
+    #entry-2073 {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .07);
+      padding: 36px 44px 44px;
+    }
+    /* 标题与元信息 */
+    #page-title {
+      font-size: 26px;
+      line-height: 1.4;
+      margin: 0 0 8px;
+      color: #1a2733;
+    }
+    .asset-meta {
+      color: #94a3b8;
+      font-size: 13px;
+      border-bottom: 1px solid #e5eaf1;
+      padding-bottom: 14px;
+      margin-bottom: 26px;
+    }
+    .asset-meta p { margin: 2px 0; }
+    .asset-meta a { color: #64748b; }
+    /* markdown 风格分级标题 */
+    .entry-content h2 {
+      font-size: 21px;
+      color: #1a2733;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e5eaf1;
+    }
+    .entry-content h3 {
+      font-size: 17px;
+      color: #1a2733;
+      margin: 26px 0 10px;
+    }
+    h3 br { display: none; } /* 去掉抓取残留的强制换行 */
+    /* 正文 */
+    .entry-content p { margin: 10px 0; }
+    .entry-content ul { margin: 10px 0; padding-left: 26px; }
+    .entry-content li { margin: 4px 0; }
+    .entry-content a { color: #2563eb; text-decoration: none; }
+    .entry-content a:hover { text-decoration: underline; }
+    .entry-content strong { color: #b03532; }
+    /* 行内代码 */
+    .entry-content code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: .88em;
+      background: #eef2f7;
+      color: #c0392b;
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+    /* 代码块：深底色，与全站示例页统一 */
+    .entry-content pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+      line-height: 1.6;
+    }
+    .entry-content pre code {
+      display: block;
+      background: none;
+      color: inherit;
+      padding: 0;
+      font-size: 13px;
+      white-space: pre;
+    }
+    /* 引用块（教程里代码多包在 blockquote 里） */
+    .entry-content blockquote {
+      margin: 12px 0;
+      padding: 2px 16px;
+      border-left: 4px solid #cbd5e1;
+      color: #52606d;
+      background: #f8fafc;
+      border-radius: 0 6px 6px 0;
+    }
+    .entry-content blockquote p { margin: 8px 0; }
+    .entry-content blockquote pre {
+      background: #1e293b;
+      margin: 8px 0;
+    }
+    .entry-content blockquote ul { margin: 8px 0; }
+    /* 参考链接区 */
+    .entry-content > ul li { margin: 6px 0; }
+    @media (max-width: 640px) {
+      #entry-2073 { padding: 22px 18px 32px; }
+      #page-title { font-size: 21px; }
+    }
+  </style>
   <title>CSS Grid 网格布局教程 - 阮一峰的网络日志</title>
 </head>
 
@@ -622,6 +723,7 @@
       </div>
     </article>
   </div>
+<script src="../assets/demo-header.js" data-demo-header data-title="CSS Grid 网格布局教程" data-desc="阮一峰教程 · markdown 排版：grid 模板、区域、对齐全套示例" data-tags="css|grid"></script>
 </body>
 
 </html>

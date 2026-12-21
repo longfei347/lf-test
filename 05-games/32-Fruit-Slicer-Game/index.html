@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>切水果 · Fruit Slicer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='78' font-size='80'>🍉</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🍉 切水果</h1>
+    <div class="toolbar">
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-restart" title="重新开始">🔄</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="hud-item">得分 <b id="score">0</b></div>
+    <div class="hud-item">最高 <b id="best">0</b></div>
+    <div class="hud-item">最大连斩 <b id="max-combo">0</b></div>
+    <div class="hud-item lives" id="lives">❤️❤️❤️</div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="800" height="520"></canvas>
+
+    <div class="hint" id="hint">🖱️ 按住拖动切水果 · 切到 💣 扣一颗心 · 漏接落地也扣心</div>
+    <div class="banner" id="banner"></div>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>🍉 玩法说明</h2>
+        <p class="explain">
+          · <b>按住鼠标(或手指)拖动</b>划出刀光,刀光碰到水果即切开<br>
+          · 普通水果 +1 · 🍍 菠萝 +2 · ✨🍏 金苹果 +5<br>
+          · 一次挥刀连切 <b>3 个及以上</b>触发连斩,每个额外 +2<br>
+          · 切到 💣 炸弹 <b>-1 生命</b>,水果落地漏接也 <b>-1 生命</b><br>
+          · 生命 ❤️×3,耗尽结束;得分越高水果飞得越密越快
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <div class="result">
+          <div><span>得分</span><b id="over-score">0</b></div>
+          <div><span>最高</span><b id="over-best">0</b></div>
+          <div><span>最大连斩</span><b id="over-combo">0</b></div>
+        </div>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">刀光只在移动中生效 · 小心炸弹</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="切水果" data-desc="刀光轨迹切水果·连斩与炸弹" data-tags="game|touch"></script>
+</body>
+</html>

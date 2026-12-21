@@ -1,241 +1,582 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
+
 <head>
-<title>开花导航</title>
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta charset="utf-8">
-<style type="text/css">
-.nav {
-	position: relative;
-	width: 300px;
-	height: 300px;
-	background-color: #eee;
-}
-.nav-btn,.nav-item{
-	position:absolute;
-	left:50%;
-	top:50%;
-	width:50px;
-	height:50px;
-	margin-top: -25px;
-	margin-left: -25px;
-	text-align: center;
-	line-height: 45px;
-	color:#fff;
-	border-radius:50%;
-	transition:all 0.8s;
-}
-.nav-btn{
-	background:green;
-	z-index:2;
-}
-.nav-btn:after{content:"展开";}
-.nav-btn.active:after{content:"关闭";}
-.nav-item{
-	background:blue;
-}
-/* 伪元素,before,after
-1,多列均匀布局 2,梯形标签 3,平行四边形 4,清浮 5,画分隔线 6,计数器
- */
-.clearfix:after{
-    content: "";
-    display: block;
-    clear:both;
-}
-.line {
+	<meta charset="utf-8">
+	<title>创意导航实例集</title>
+	<style>
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #f3f5f7;
+		color: #234;
+		font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+	}
+	.wrap {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 16px 20px 60px;
+	}
+	h1 { font-size: 24px; margin: 8px 0 10px; }
+	h2.sec {
+		margin: 26px 0 14px;
+		font-size: 18px;
+		border-left: 5px solid #06F;
+		padding-left: 10px;
+	}
+	.intro {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 12px 16px;
+	}
+	.intro p { margin: 6px 0; }
+	.intro table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+		margin-top: 8px;
+	}
+	.intro th, .intro td {
+		border: 1px solid #e3e6e8;
+		padding: 5px 10px;
+		text-align: left;
+	}
+	.intro th { background: #f6f8fa; }
+	/* 实例卡片 */
+	.demo {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 14px 16px;
+		margin-bottom: 18px;
+	}
+	.demo h4 {
+		margin: 0 0 10px;
+		font-size: 15px;
+		border-bottom: 1px dashed #dde;
+		padding-bottom: 6px;
+	}
+	.codebox {
+		position: relative;
+		margin: 12px 0 0;
+		background: #f6f8fa;
+		border-radius: 6px;
+		padding: 10px 12px;
+		overflow: auto;
+		font: 12px/1.5 Consolas, monospace;
+		max-height: 240px;
+		cursor: pointer;
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+	.codebox::after {
+		content: '复制';
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		padding: 1px 8px;
+		border-radius: 10px;
+		background: #e2e8ee;
+		color: #567;
+		font-size: 11px;
+		font-family: "Microsoft YaHei", sans-serif;
+	}
+	.codebox:hover { background: #eef5ff; }
+	.codebox:hover::after { background: #06F; color: #fff; }
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		transform: translateX(-50%);
+		background: rgba(32, 37, 31, .9);
+		color: #fff;
+		padding: 8px 18px;
+		border-radius: 20px;
+		font-size: 14px;
+		opacity: 0;
+		transition: opacity .25s;
+		pointer-events: none;
+		z-index: 9999;
+	}
+	</style>
+</head>
 
-}
-.line:after, .line:before {
+<body>
+<div class="wrap">
+	<h1>创意导航实例集</h1>
+	<div class="intro">
+		<p><b>使用说明：</b>本页收集了 10 种常见的导航 / 菜单实现，全部为原生 HTML + CSS + JS，无任何依赖。点击每个实例底部的代码块，即可复制一份<b>完整可运行的 HTML 代码</b>，保存为 .html 文件双击就能跑。</p>
+		<p><b>改配色：</b>搜索 CSS 里的 <code>#06F</code>（主色）与渐变色值替换成自己的品牌色即可；<b>改条目：</b>直接增删 <code>&lt;a&gt;</code> 链接；<b>固定定位演示：</b>实例 1 / 6 / 7 用"迷你窗口"（overflow + absolute/sticky）模拟了吸顶、全屏菜单、抽屉效果，复制到真实页面后把容器改为 fixed / 全屏即可。</p>
+		<p><b>同页放多个实例：</b>注意 class / id 前缀不能重复（本页用 nv1 ~ nv10 前缀互相隔离，复制多个到同一页面时记得改前缀）。</p>
+		<table>
+			<tr><th>方案</th><th>是否需要 JS</th><th>特点</th><th>适用场景</th></tr>
+			<tr><td>1. 粘性毛玻璃导航栏</td><td>不需要</td><td>sticky 吸顶 + backdrop-filter 毛玻璃</td><td>官网、博客顶部栏</td></tr>
+			<tr><td>2. 滑动下划线指示器</td><td>需要</td><td>指示块跟随悬停 / 选中项滑动（lavalamp）</td><td>暗色顶栏、标签切换</td></tr>
+			<tr><td>3. 悬停动效三连</td><td>不需要</td><td>背景填充 / 文字翻滚 / 渐变下划线</td><td>给现有导航加动效</td></tr>
+			<tr><td>4. 3D 立体标签页</td><td>不需要</td><td>perspective + rotateX 梯形页签，CSS 经典技巧</td><td>标签页、复古 UI</td></tr>
+			<tr><td>5. 开花放射菜单</td><td>需要</td><td>圆形菜单环绕展开，交错延迟动画</td><td>移动端快捷操作、趣味入口</td></tr>
+			<tr><td>6. 汉堡全屏覆盖菜单</td><td>需要</td><td>clip-path 圆形展开 + 链接逐条上浮</td><td>移动端 / 极简站点</td></tr>
+			<tr><td>7. 侧边抽屉导航</td><td>需要</td><td>translateX 滑出 + 遮罩</td><td>App、管理后台</td></tr>
+			<tr><td>8. macOS Dock 放大</td><td>需要</td><td>按鼠标距离放大图标，物理感</td><td>趣味导航、工具面板</td></tr>
+			<tr><td>9. 移动端底部 Tab 栏</td><td>需要</td><td>中间凸起 FAB 按钮</td><td>H5 / 移动端页面</td></tr>
+			<tr><td>10. 面包屑导航</td><td>不需要</td><td>clip-path 箭头贴片 / 斜杠分隔两种风格</td><td>内容站层级路径</td></tr>
+		</table>
+	</div>
+
+	<h2 class="sec">实例</h2>
+
+	<!-- ============ 实例 1：粘性毛玻璃导航栏 ============ -->
+	<div class="demo">
+		<h4>1. 粘性毛玻璃导航栏（sticky + backdrop-filter）</h4>
+		<div class="demo-body"><style>
+.nv1-stage { height: 260px; overflow: auto; border-radius: 10px; background: linear-gradient(160deg, #dbe9f9, #f6e6f5); }
+.nv1-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 20px; padding: 10px 18px; background: rgba(255, 255, 255, .55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, .6); }
+.nv1-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #123; margin-right: auto; }
+.nv1-logo i { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, #06F, #8A2BE2); }
+.nv1-bar a { position: relative; color: #345; text-decoration: none; font-size: 14px; padding: 4px 2px; }
+.nv1-bar a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: #06F; transform: scaleX(0); transition: transform .25s; }
+.nv1-bar a:hover::after, .nv1-bar a.on::after { transform: scaleX(1); }
+.nv1-bar a.on { color: #06F; }
+.nv1-bar a.nv1-cta { padding: 5px 14px; border-radius: 16px; background: #06F; color: #fff; }
+.nv1-bar a.nv1-cta::after { display: none; }
+.nv1-body { padding: 16px; }
+.nv1-card { height: 90px; border-radius: 10px; margin-bottom: 12px; background: rgba(255, 255, 255, .7); display: flex; align-items: center; justify-content: center; color: #89a; }
+</style>
+<div class="nv1-stage">
+	<div class="nv1-bar">
+		<div class="nv1-logo"><i></i>Brand</div>
+		<a class="on" href="#">首页</a>
+		<a href="#">产品</a>
+		<a href="#">文档</a>
+		<a href="#">关于</a>
+		<a class="nv1-cta" href="#">开始使用</a>
+	</div>
+	<div class="nv1-body">
+		<div class="nv1-card">向下滚动这个窗口，导航栏吸顶并保持毛玻璃</div>
+		<div class="nv1-card">内容区 2</div>
+		<div class="nv1-card">内容区 3</div>
+	</div>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 2：滑动下划线指示器 ============ -->
+	<div class="demo">
+		<h4>2. 滑动下划线指示器（lavalamp 熔岩灯效果）</h4>
+		<div class="demo-body"><style>
+.nv2-wrap { text-align: center; padding: 18px 0; }
+.nv2 { position: relative; display: inline-flex; gap: 2px; padding: 4px; background: #20232a; border-radius: 24px; }
+.nv2 a { position: relative; z-index: 1; padding: 8px 18px; color: #aab; text-decoration: none; font-size: 14px; transition: color .25s; }
+.nv2 a:hover { color: #dde; }
+.nv2 a.on { color: #fff; }
+.nv2-ind { position: absolute; top: 4px; left: 0; width: 0; height: calc(100% - 8px); border-radius: 20px; background: linear-gradient(135deg, #06F, #8A2BE2); transition: left .3s cubic-bezier(.6, 0, .3, 1.2), width .3s; }
+</style>
+<div class="nv2-wrap">
+	<nav class="nv2">
+		<span class="nv2-ind"></span>
+		<a class="on" href="#">首页</a>
+		<a href="#">作品</a>
+		<a href="#">服务</a>
+		<a href="#">博客</a>
+		<a href="#">关于</a>
+	</nav>
+</div></div>
+		<script>
+		(function () {
+			var nav = document.querySelector('.nv2');
+			var ind = nav.querySelector('.nv2-ind');
+			var links = Array.from(nav.querySelectorAll('a'));
+			function move(el) {
+				ind.style.left = el.offsetLeft + 'px';
+				ind.style.width = el.offsetWidth + 'px';
+			}
+			links.forEach(function (a) {
+				a.addEventListener('mouseenter', function () { move(a); });
+				a.addEventListener('click', function (e) {
+					e.preventDefault();
+					links.forEach(function (x) { x.classList.remove('on'); });
+					a.classList.add('on');
+					move(a);
+				});
+			});
+			// 鼠标移出整个导航时，指示块回到选中项
+			nav.addEventListener('mouseleave', function () { move(nav.querySelector('a.on')); });
+			move(nav.querySelector('a.on'));
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 3：悬停动效三连 ============ -->
+	<div class="demo">
+		<h4>3. 悬停动效三连（纯 CSS，可单独取用）</h4>
+		<div class="demo-body"><style>
+.nv3 { display: grid; gap: 6px; padding: 8px 0; }
+.nv3 p { margin: 4px 0 0; font-size: 12px; color: #89a; text-align: center; }
+.nv3 nav { display: flex; gap: 6px; justify-content: center; }
+.nv3 a { text-decoration: none; font-size: 14px; color: #234; }
+/* 效果一：背景上滑填充 */
+.nv3a a { position: relative; z-index: 0; padding: 8px 16px; overflow: hidden; border-radius: 6px; transition: color .25s; }
+.nv3a a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #06F; transform: translateY(101%); transition: transform .25s; }
+.nv3a a:hover { color: #fff; }
+.nv3a a:hover::before { transform: translateY(0); }
+/* 效果二：文字翻滚 */
+.nv3b a { display: inline-block; height: 1.6em; line-height: 1.6em; padding: 2px 6px; overflow: hidden; }
+.nv3b a span { position: relative; display: block; transition: transform .3s; }
+.nv3b a span::after { content: attr(data-t); position: absolute; top: 100%; left: 0; white-space: nowrap; color: #06F; font-weight: 700; }
+.nv3b a:hover span { transform: translateY(-100%); }
+/* 效果三：渐变下划线中心展开 */
+.nv3c a { position: relative; padding: 8px 6px; }
+.nv3c a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #06F, #8A2BE2); transform: scaleX(0); transition: transform .3s; }
+.nv3c a:hover::after { transform: scaleX(1); }
+</style>
+<div class="nv3">
+	<p>① 背景上滑填充</p>
+	<nav class="nv3a"><a href="#">首页</a><a href="#">产品</a><a href="#">案例</a><a href="#">关于</a></nav>
+	<p>② 文字翻滚（用 data-t 存第二行文字）</p>
+	<nav class="nv3b"><a href="#"><span data-t="首页">首页</span></a><a href="#"><span data-t="产品">产品</span></a><a href="#"><span data-t="案例">案例</span></a><a href="#"><span data-t="关于">关于</span></a></nav>
+	<p>③ 渐变下划线中心展开</p>
+	<nav class="nv3c"><a href="#">首页</a><a href="#">产品</a><a href="#">案例</a><a href="#">关于</a></nav>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 4：3D 立体标签页 ============ -->
+	<div class="demo">
+		<h4>4. 3D 立体标签页（perspective 梯形页签，CSS 经典技巧）</h4>
+		<div class="demo-body"><style>
+.nv4 { padding: 10px 0 0; }
+.nv4-nav { position: relative; z-index: 1; padding-left: 1em; }
+.nv4-nav > a { position: relative; display: inline-block; padding: .3em 1em 0; margin: 0 -.3em; color: inherit; text-decoration: none; }
+.nv4-nav > a::before, .nv4-main { border: 1px solid rgba(0, 0, 0, .35); }
+.nv4-nav > a::before {
 	content: '';
-	position: absolute;
-	width: 100px;
-}
-.button {
-	position: relative;
-	display: inline-block;
-	padding: .5em 1em;
-	border: 0;
-	background: transparent;
-	text-transform: uppercase;
-	outline: none;
-}
-
-.button::before {
-	content: '';
-	position: absolute;
-	top: 0; right: 0; bottom: 0; left: 0;
-	z-index: -1;
-	background: #58a;
-	transform: skew(-45deg);
-}
-#nav {
-	display: none;
-}
-nav {
-	position: relative;
-	z-index: 1;
-	padding-left: 1em;
-}
-
-nav > a {
-	position: relative;
-	display: inline-block;
-	padding: .3em 1em 0;
-	color: inherit;
-	text-decoration: none;
-	margin: 0 -.3em;
-}
-
-nav > a::before,
-main {
-	border: .1em solid rgba(0,0,0,.4);
-}
-
-nav a::before {
-	content: ''; /* To generate the box */
 	position: absolute;
 	top: 0; right: 0; bottom: 0; left: 0;
 	z-index: -1;
 	border-bottom: none;
 	border-radius: .5em .5em 0 0;
-	background: #ccc linear-gradient(hsla(0,0%,100%,.6), hsla(0,0%,100%,0));
-	box-shadow: 0 .15em white inset;
+	background: #ccc linear-gradient(hsla(0, 0%, 100%, .6), hsla(0, 0%, 100%, 0));
+	box-shadow: 0 .15em #fff inset;
 	transform: scale(1.1, 1.3) perspective(.5em) rotateX(5deg);
 	transform-origin: bottom;
 }
-
-nav a.selected { z-index: 2;}
-
-nav a.selected::before {
-	background-color: #eee;
-	margin-bottom: -.08em;
-}
-
-main {
-	display: block;
-	margin-bottom: 1em;
-	background: #eee;
-	padding: 1em;
-	border-radius: .15em;
-}
-
-nav.left > a::before {
-	transform: scale(1.2, 1.3) perspective(.5em) rotateX(5deg);
-	transform-origin: bottom left;
-}
-
-nav.right { padding-left: 2em; }
-
-nav.right > a::before {
-	transform: scale(1.2, 1.3) perspective(.5em) rotateX(5deg);
-	transform-origin: bottom right;
-}
+.nv4-nav > a.on { z-index: 2; color: #06F; }
+.nv4-nav > a.on::before { background: #fff; margin-bottom: -.08em; }
+.nv4-main { margin: 0 0 1.2em; background: #fff; padding: .8em 1em; border-radius: .15em; color: #567; font-size: 13px; }
+.nv4-nav.nv4-left > a::before { transform: scale(1.2, 1.3) perspective(.5em) rotateX(5deg); transform-origin: bottom left; }
+.nv4-nav.nv4-right { padding-left: 2em; }
+.nv4-nav.nv4-right > a::before { transform: scale(1.2, 1.3) perspective(.5em) rotateX(5deg); transform-origin: bottom right; }
 </style>
-</head>
-	<body>
-		<!-- <button id="showNotice">显示桌面通知</button> -->
-		<button class="button" id="showNotice">click me显示桌面通知</button>
-		<div id="nav">
-			<nav>
-				<a href="#">Home</a>
-				<a href="#" class="selected">Projects</a>
-				<a href="#">About</a>
-			</nav>
-			<main>
-				Content area
-			</main>
+<div class="nv4">
+	<nav class="nv4-nav"><a href="#">首页</a><a class="on" href="#">项目</a><a href="#">关于</a></nav>
+	<div class="nv4-main">对称斜边（选中页 = 给 a 加 on 类）</div>
+	<nav class="nv4-nav nv4-left"><a href="#">首页</a><a class="on" href="#">项目</a><a href="#">关于</a></nav>
+	<div class="nv4-main">左侧倾斜</div>
+	<nav class="nv4-nav nv4-right"><a href="#">首页</a><a class="on" href="#">项目</a><a href="#">关于</a></nav>
+	<div class="nv4-main">右侧倾斜</div>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
 
-			<nav class="left">
-				<a href="#">Home</a>
-				<a href="#" class="selected">Projects</a>
-				<a href="#">About</a>
-			</nav>
-			<main>
-				Content area
-			</main>
+	<!-- ============ 实例 5：开花放射菜单 ============ -->
+	<div class="demo">
+		<h4>5. 开花放射菜单（点击中心按钮环绕展开）</h4>
+		<div class="demo-body"><style>
+.nv5 { position: relative; width: 330px; height: 330px; margin: 10px auto; border-radius: 12px; background: radial-gradient(circle at 50% 50%, #fdfbfb, #e8edf5); }
+.nv5-btn, .nv5-item { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; transition: transform .5s cubic-bezier(.6, 0, .3, 1.3), opacity .4s; }
+.nv5-btn { z-index: 2; width: 60px; height: 60px; margin: -30px 0 0 -30px; background: linear-gradient(135deg, #06F, #8A2BE2); cursor: pointer; box-shadow: 0 4px 14px rgba(0, 80, 255, .35); }
+.nv5-btn::before { content: '+'; font-size: 32px; line-height: 1; transition: transform .4s; }
+.nv5.open .nv5-btn::before { transform: rotate(45deg); }
+.nv5-item { width: 50px; height: 50px; margin: -25px 0 0 -25px; font-size: 18px; transform: translate(0, 0) scale(.2); opacity: 0; box-shadow: 0 3px 8px rgba(0, 0, 0, .18); }
+.nv5.open .nv5-item { opacity: 1; }
+</style>
+<div class="nv5">
+	<div class="nv5-btn"></div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#f6d365,#fda085)">♥</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">★</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">♪</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#fccb90,#d57eeb)">☀</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">✈</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#fbc2eb,#a6c1ee)">⚙</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#fdcbf1,#e6dee9)">✉</div>
+	<div class="nv5-item" style="background:linear-gradient(135deg,#fddb92,#d1fdff)">☂</div>
+</div></div>
+		<script>
+		(function () {
+			var box = document.querySelector('.nv5');
+			var items = Array.from(box.querySelectorAll('.nv5-item'));
+			var r = 118, n = items.length;
+			// 预先算好每一项的落点，并存入 data，收起时归位
+			items.forEach(function (el, i) {
+				var deg = (2 * Math.PI / n) * i - Math.PI / 2; // 从正上方开始
+				el.setAttribute('data-tf', 'translate(' + (r * Math.cos(deg)).toFixed(1) + 'px,' + (r * Math.sin(deg)).toFixed(1) + 'px) scale(1)');
+				el.style.transitionDelay = (i * 40) + 'ms'; // 交错延迟
+			});
+			box.querySelector('.nv5-btn').addEventListener('click', function () {
+				var open = box.classList.toggle('open');
+				items.forEach(function (el) {
+					el.style.transform = open ? el.getAttribute('data-tf') : 'translate(0,0) scale(.2)';
+				});
+			});
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
 
-			<nav class="right">
-				<a href="#">Home</a>
-				<a href="#" class="selected">Projects</a>
-				<a href="#">About</a>
-			</nav>
-			<main>
-				Content area
-			</main>
-		</div>
-		<div class="nav">
-			<div class="nav-btn"></div>
-			<div class="nav-item">A</div>
-			<div class="nav-item">B</div>
-			<div class="nav-item">C</div>
-			<div class="nav-item">D</div>
-			<div class="nav-item">E</div>
-			<div class="nav-item">F</div>
-			<div class="nav-item">G</div>
-			<div class="nav-item">H</div>
-			<div class="nav-item">I</div>
-		</div>
-<script type="text/javascript">
-//(function () {
-var oBtn = document.querySelector("#showNotice");
-oNotifications = window.Notification;
-if(oNotifications){
-	oBtn.addEventListener("click", showMsg, false);
-}else{
-	console.log("浏览器不支持桌面通知呦，使用chrome或者firefox看看效果吧。");
-}
+	<!-- ============ 实例 6：汉堡全屏覆盖菜单 ============ -->
+	<div class="demo">
+		<h4>6. 汉堡按钮 + 全屏覆盖菜单（clip-path 圆形展开）</h4>
+		<div class="demo-body"><style>
+.nv6-stage { position: relative; height: 300px; border-radius: 10px; overflow: hidden; background: linear-gradient(150deg, #1d2b64, #f8cdda); }
+.nv6-top { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
+.nv6-logo { color: #fff; font-weight: 700; letter-spacing: 2px; }
+.nv6-burger { width: 40px; height: 40px; border: none; background: rgba(255, 255, 255, .18); border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+.nv6-burger i { display: block; width: 20px; height: 2px; background: #fff; border-radius: 2px; transition: transform .35s, opacity .25s; }
+.nv6-stage.open .nv6-burger i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nv6-stage.open .nv6-burger i:nth-child(2) { opacity: 0; }
+.nv6-stage.open .nv6-burger i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.nv6-mask { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: rgba(18, 22, 38, .94); clip-path: circle(0 at calc(100% - 38px) 38px); transition: clip-path .6s ease; }
+.nv6-stage.open .nv6-mask { clip-path: circle(150% at calc(100% - 38px) 38px); }
+.nv6-mask a { color: #cfd6ea; text-decoration: none; font-size: 22px; padding: 6px 12px; opacity: 0; transform: translateY(16px); transition: opacity .4s, transform .4s, color .2s; }
+.nv6-mask a:hover { color: #fff; }
+.nv6-stage.open .nv6-mask a { opacity: 1; transform: translateY(0); }
+.nv6-stage.open .nv6-mask a:nth-child(1) { transition-delay: .15s; }
+.nv6-stage.open .nv6-mask a:nth-child(2) { transition-delay: .22s; }
+.nv6-stage.open .nv6-mask a:nth-child(3) { transition-delay: .29s; }
+.nv6-stage.open .nv6-mask a:nth-child(4) { transition-delay: .36s; }
+.nv6-stage.open .nv6-mask a:nth-child(5) { transition-delay: .43s; }
+.nv6-tip { position: absolute; left: 0; right: 0; bottom: 14px; z-index: 1; text-align: center; color: rgba(255, 255, 255, .8); font-size: 13px; }
+</style>
+<div class="nv6-stage">
+	<div class="nv6-top">
+		<span class="nv6-logo">LOGO</span>
+		<button class="nv6-burger"><i></i><i></i><i></i></button>
+	</div>
+	<div class="nv6-mask">
+		<a href="#">首页</a>
+		<a href="#">作品</a>
+		<a href="#">服务</a>
+		<a href="#">博客</a>
+		<a href="#">联系</a>
+	</div>
+	<div class="nv6-tip">点击右上角汉堡按钮，菜单以圆形从按钮处展开</div>
+</div></div>
+		<script>
+		(function () {
+			var stage = document.querySelector('.nv6-stage');
+			stage.querySelector('.nv6-burger').addEventListener('click', function () {
+				stage.classList.toggle('open');
+			});
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
 
-function showMsg(){
-	if(oNotifications.permission == "granted"){
-		var demo = new Notification("这里是标题", {icon: "/images/001.gif", body: "Notification弹出的某一些内容"});
-		demo.onshow = function(){
-			console.log("The notification is showed");
-			setTimeout(function(){
-				demo.close();
-			}, 10000);
-		};
-		demo.onclick = function(){
-			console.log("You Click The notification");
-			window.focus();
-		}
-		demo.onclose = function(){ /*do something*/ }
-		demo.onerror = function(){ /*do something*/ }
-	}else{
-		oNotifications.requestPermission();
+	<!-- ============ 实例 7：侧边抽屉导航 ============ -->
+	<div class="demo">
+		<h4>7. 侧边抽屉导航（translateX 滑出 + 遮罩）</h4>
+		<div class="demo-body"><style>
+.nv7-stage { position: relative; height: 300px; border-radius: 10px; overflow: hidden; background: #eef1f6; }
+.nv7-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .06); }
+.nv7-open-btn { width: 36px; height: 36px; border: 1px solid #dde; background: #fff; border-radius: 8px; cursor: pointer; font-size: 16px; color: #456; }
+.nv7-content { padding: 16px; color: #89a; font-size: 13px; }
+.nv7-dim { position: absolute; inset: 0; z-index: 1; background: rgba(20, 26, 40, .4); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.nv7-stage.open .nv7-dim { opacity: 1; pointer-events: auto; }
+.nv7-drawer { position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: 210px; background: #1f2733; transform: translateX(-100%); transition: transform .35s cubic-bezier(.6, 0, .3, 1); display: flex; flex-direction: column; }
+.nv7-stage.open .nv7-drawer { transform: translateX(0); }
+.nv7-drawer h5 { margin: 0; padding: 16px; color: #fff; font-size: 15px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.nv7-drawer a { padding: 12px 16px; color: #9fb0c8; text-decoration: none; font-size: 14px; border-left: 3px solid transparent; transition: .2s; }
+.nv7-drawer a:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+.nv7-drawer a.on { border-left-color: #06F; color: #fff; background: rgba(0, 102, 255, .15); }
+.nv7-foot { margin-top: auto; padding: 14px 16px; color: #678; font-size: 12px; }
+</style>
+<div class="nv7-stage">
+	<div class="nv7-top"><button class="nv7-open-btn">☰</button><b>我的应用</b></div>
+	<div class="nv7-content">点击左上角 ☰ 打开抽屉菜单，点击灰色遮罩关闭。<br><br>内容区 …</div>
+	<div class="nv7-dim"></div>
+	<div class="nv7-drawer">
+		<h5>菜单</h5>
+		<a class="on" href="#">控制面板</a>
+		<a href="#">项目管理</a>
+		<a href="#">数据分析</a>
+		<a href="#">系统设置</a>
+		<div class="nv7-foot">v1.0 · 侧边抽屉导航</div>
+	</div>
+</div></div>
+		<script>
+		(function () {
+			var stage = document.querySelector('.nv7-stage');
+			stage.querySelector('.nv7-open-btn').addEventListener('click', function () {
+				stage.classList.add('open');
+			});
+			stage.querySelector('.nv7-dim').addEventListener('click', function () {
+				stage.classList.remove('open');
+			});
+			stage.querySelectorAll('.nv7-drawer a').forEach(function (a) {
+				a.addEventListener('click', function (e) {
+					e.preventDefault();
+					stage.querySelectorAll('.nv7-drawer a').forEach(function (x) { x.classList.remove('on'); });
+					a.classList.add('on');
+				});
+			});
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 8：macOS Dock 放大导航 ============ -->
+	<div class="demo">
+		<h4>8. macOS Dock 放大导航（按鼠标距离放大图标）</h4>
+		<div class="demo-body"><style>
+.nv8-stage { display: flex; align-items: flex-end; justify-content: center; height: 190px; border-radius: 10px; background: linear-gradient(160deg, #3a1c71, #d76d77 55%, #ffaf7b); padding-bottom: 18px; }
+.nv8-dock { display: flex; align-items: flex-end; gap: 10px; padding: 10px 14px; background: rgba(255, 255, 255, .25); border: 1px solid rgba(255, 255, 255, .35); border-radius: 20px; backdrop-filter: blur(8px); }
+.nv8-dock a { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 12px; color: #fff; font-size: 20px; text-decoration: none; transform-origin: bottom center; box-shadow: 0 3px 8px rgba(0, 0, 0, .2); }
+</style>
+<div class="nv8-stage">
+	<div class="nv8-dock">
+		<a href="#" style="background:linear-gradient(135deg,#667eea,#764ba2)">✦</a>
+		<a href="#" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">✉</a>
+		<a href="#" style="background:linear-gradient(135deg,#fa709a,#fee140)">♪</a>
+		<a href="#" style="background:linear-gradient(135deg,#30cfd0,#330867)">☂</a>
+		<a href="#" style="background:linear-gradient(135deg,#a8edea,#fed6e3)">★</a>
+		<a href="#" style="background:linear-gradient(135deg,#f093fb,#f5576c)">⚙</a>
+	</div>
+</div></div>
+		<script>
+		(function () {
+			var dock = document.querySelector('.nv8-dock');
+			var icons = Array.from(dock.querySelectorAll('a'));
+			dock.addEventListener('mousemove', function (e) {
+				icons.forEach(function (ic) {
+					var r = ic.getBoundingClientRect();
+					var d = Math.abs(e.clientX - (r.left + r.width / 2));
+					// 离鼠标越近放大越多，140px 以外恢复原始大小
+					var s = 1 + Math.max(0, 1 - d / 140) * 0.9;
+					ic.style.transform = 'scale(' + s.toFixed(2) + ') translateY(' + (-(s - 1) * 16).toFixed(1) + 'px)';
+				});
+			});
+			dock.addEventListener('mouseleave', function () {
+				icons.forEach(function (ic) { ic.style.transform = ''; });
+			});
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 9：移动端底部 Tab 栏 ============ -->
+	<div class="demo">
+		<h4>9. 移动端底部 Tab 栏（中间凸起 FAB 按钮）</h4>
+		<div class="demo-body"><style>
+.nv9-stage { display: flex; align-items: flex-end; justify-content: center; height: 210px; border-radius: 10px; background: linear-gradient(180deg, #e8ecf3, #cfd8e6); padding-bottom: 22px; }
+.nv9-bar { display: flex; align-items: flex-start; width: 340px; max-width: 92%; background: #fff; border-radius: 18px; box-shadow: 0 6px 18px rgba(30, 45, 70, .15); padding: 6px 4px; }
+.nv9-bar a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: #93a1b5; text-decoration: none; font-size: 12px; transition: color .2s; }
+.nv9-bar a b { font-size: 18px; font-weight: 400; }
+.nv9-bar a.on { color: #06F; }
+.nv9-fab { position: relative; top: -22px; flex: 0 0 52px; width: 52px; height: 52px; margin: 0 2px; border: none; border-radius: 50%; background: linear-gradient(135deg, #06F, #8A2BE2); color: #fff; font-size: 26px; cursor: pointer; box-shadow: 0 6px 14px rgba(0, 90, 255, .4); transition: transform .2s; }
+.nv9-fab:active { transform: scale(.92); }
+</style>
+<div class="nv9-stage">
+	<div class="nv9-bar">
+		<a class="on" href="#"><b>⌂</b>首页</a>
+		<a href="#"><b>✦</b>发现</a>
+		<button class="nv9-fab">＋</button>
+		<a href="#"><b>✉</b>消息</a>
+		<a href="#"><b>⚙</b>我的</a>
+	</div>
+</div></div>
+		<script>
+		(function () {
+			var bar = document.querySelector('.nv9-bar');
+			bar.querySelectorAll('a').forEach(function (a) {
+				a.addEventListener('click', function (e) {
+					e.preventDefault();
+					bar.querySelectorAll('a').forEach(function (x) { x.classList.remove('on'); });
+					a.classList.add('on');
+				});
+			});
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 10：面包屑导航 ============ -->
+	<div class="demo">
+		<h4>10. 面包屑导航（纯 CSS，两种风格）</h4>
+		<div class="demo-body"><style>
+.nv10 { display: grid; gap: 6px; padding: 10px 0; }
+.nv10 p { margin: 4px 0; font-size: 12px; color: #89a; }
+/* 风格一：箭头贴片（clip-path） */
+.nv10a { display: flex; flex-wrap: wrap; }
+.nv10a a { position: relative; padding: 9px 16px 9px 26px; background: #eef2f6; color: #456; text-decoration: none; font-size: 13px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%, 12px 50%); transition: .2s; }
+.nv10a a:first-child { padding-left: 14px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%); border-radius: 6px 0 0 6px; }
+.nv10a a:hover { background: #dbe7ff; color: #06F; }
+.nv10a a.cur { background: #06F; color: #fff; }
+/* 风格二：斜杠分隔 */
+.nv10b { display: flex; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.nv10b li + li::before { content: '/'; margin: 0 10px; color: #b6c2d2; }
+.nv10b a { color: #456; text-decoration: none; }
+.nv10b a:hover { color: #06F; text-decoration: underline; }
+.nv10b li:last-child a { color: #234; font-weight: 700; pointer-events: none; }
+</style>
+<div class="nv10">
+	<p>风格一：箭头贴片</p>
+	<nav class="nv10a"><a href="#">首页</a><a href="#">前端笔记</a><a href="#">CSS</a><a class="cur" href="#">面包屑</a></nav>
+	<p>风格二：斜杠分隔（相邻兄弟选择器 li + li）</p>
+	<ul class="nv10b"><li><a href="#">首页</a></li><li><a href="#">组件</a></li><li><a href="#">导航</a></li></ul>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+	// 把每个实例的真实源码展示在代码块中，点击复制"完整可运行 HTML"
+	document.querySelectorAll('.demo').forEach(function (card) {
+		var body = card.querySelector('.demo-body');
+		var script = card.querySelector('script');
+		var title = card.querySelector('h4').textContent;
+		// 页面展示的代码 = 样式 + 结构 (+ 脚本)
+		card.querySelector('code').textContent = body.innerHTML.trim() +
+			(script ? '\n<script>\n' + script.textContent.trim() + '\n</' + 'script>' : '');
+		// 点击复制：包装成独立 HTML 文档
+		card.querySelector('.codebox').addEventListener('click', function () {
+			var doc = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<title>' + title + '</title>\n' +
+				'<style>\nbody{margin:0;padding:24px;background:#f3f5f7;font-family:"Segoe UI","Microsoft YaHei",sans-serif;}\n</style>\n</head>\n<body>\n' +
+				body.innerHTML.trim() + '\n' +
+				(script ? '<script>\n' + script.textContent.trim() + '\n<\/script>\n' : '') +
+				'</body>\n</html>';
+			copyText(doc, function () { showToast('已复制完整代码，保存为 .html 即可运行'); });
+		});
+	});
+
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1500);
 	}
-}
-
-var navObj = function(opt) {
-	let {btn,items,n,r,transform} = Object.assign({
-		btn: document.querySelector(".nav-btn"),
-		items: document.querySelectorAll(".nav-item"),
-		n: document.querySelectorAll(".nav-item").length,
-		r: 120,
-		transform(x){this.style.transform = x;}
-	},opt)
-	var deg = (2 * Math.PI) / n;
-	while (n--) {
-		items[n].data_transform = "translate(" + r * Math.cos(n * deg) + "px," + r * Math.sin(n * deg) + "px)";
-		items[n].style.transitionDelay=(n*50)+"ms";
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
 	}
-	btn.addEventListener("click", function (e) {
-		this.classList.toggle("active");
-		var i = items.length;
-		if (this.classList.contains("active")) {
-			while (i--)
-				transform.call(items[i], items[i].data_transform)//,
-				//items[i].style.transitionDelay = items[i].style.webkitTransitionDelay = items[i].style.mozTransitionDelay = items[i].style.msTransitionDelay = items[i].style.oTransitionDelay = (i * 50) + "ms";
+	function copyText(text, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
 		} else {
-			while (i--)
-				transform.call(items[i], 'translate(0,0)')//,
-				//items[i].style.transitionDelay = items[i].style.webkitTransitionDelay = items[i].style.mozTransitionDelay = items[i].style.msTransitionDelay = items[i].style.oTransitionDelay = ((items.length - i) * 50) + "ms";
+			legacyCopy(text);
+			done();
 		}
-	})
-}
-navObj({r:100})
-
-//})();
-
+	}
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="创意导航实例集" data-desc="10 种导航 / 菜单实现，点击代码块复制完整可运行源码" data-tags="css|组件|导航"></script>
 </body>
 </html>

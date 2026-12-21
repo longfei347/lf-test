@@ -1,194 +1,605 @@
-<!doctype html>
-<html lang="zh-cn">
-  <head>
-    <meta charset="utf-8" />
-    <title>border-radius_CSS参考手册_web前端开发参考手册系列</title>
-    <meta name="author" content="Joy Du(飘零雾雨), dooyoe@gmail.com" />
-    <meta name="copyright" content="www.doyoe.com" />
-    <!-- <link rel="shortcut icon" type="image/x-icon" href="favicon.ico"> -->
-    <link rel="stylesheet" href="../assets/css/fontawesome.css" />
-    <script src="../assets/lib/jquery.min.js"></script>
-  </head>
-  <style>
-    body {
-      padding: 0;
-      margin: 0;
-    }
-    .dustbin {
-      width: 100px;
-      height: 100px;
-      border: 1px solid #f00;
-    }
-  </style>
-  <body>
-    <div
-      id="box"
-      style="
-        background-color: #ccc;
-        width: 40px;
-        height: 40px;
-        cursor: move;
-        position: absolute;
-        left: 200px;
-      "
-    >
-      <div
-        id="coor"
-        style="
-          width: 10px;
-          height: 10px;
-          background: #c00;
-          overflow: hidden;
-          cursor: se-resize;
-          position: absolute;
-          right: 0;
-          bottom: 0;
-        "
-      ></div>
-    </div>
-    <!-- <form id="form" onsubmit="return false;">
-		<input type="number" maxlength="3" max="100" min="10" step="5" onkeypress="if(event.keyCode<48||event.keyCode>57)return false;">
-		<input type="text" list="long">
-		<datalist id="long">
-			<option>1</option>
-			<option>2</option>
-		</datalist>
-		<details>
-			<summary>long fei</summary>
-			<p id="">oh yes you are right</p>
-			<mark id="">you are welcome</mark>
-		</details>
-		<progress>
-			<span id="objprogress">85</span>%
-		</progress>
-		<meter min="0" max="20" high="30" value="5">5</meter>
-		<button type="submit" onclick="document.getElementById('form').submit()">提交</button>
-	</form> -->
-    <div class="dustbin"><br />垃 <br />圾 <br />箱</div>
-    <div class="dragbox">
-      <div class="draglist" title="拖拽我" draggable="true">列表1</div>
-      <div class="draglist" title="拖拽我" draggable="true">列表2</div>
-      <div class="draglist" title="拖拽我" draggable="true">列表3</div>
-    </div>
-    <div class="dragremind"></div>
-  </body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>拖拽交互手册：HTML5 DnD 与 Pointer Events</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-drag">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">INTERACTION · DRAG &amp; POINTER</p>
+				<h1>拖拽交互手册</h1>
+				<p class="sub"><code>dragstart / dragover / drop</code> 负责元素与文件的“拖放”，<code>pointerdown + setPointerCapture</code> 负责自由拖动、缩放与吸附。6 个实例覆盖列表排序、跨列表、文件拖入、Pointer 事件、边界限制与手柄缩放。</p>
+				<div class="hero-tags"><span>HTML5 DnD</span><span>dataTransfer</span><span>Pointer Events</span><span>setPointerCapture</span><span>文件拖入</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 核心事件与语法</h3>
+			<pre class="syntax">// 让元素可拖
+el.draggable = true;
+
+// 拖起：写入数据并声明拖拽效果
+el.addEventListener('dragstart', e =&gt; {
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', el.id);
+});
+
+// 悬停目标：必须阻止默认行为，否则不会触发 drop
+zone.addEventListener('dragover', e =&gt; e.preventDefault());
+
+// 放下：读取数据并搬运节点
+zone.addEventListener('drop', e =&gt; {
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  zone.appendChild(document.getElementById(id));
+});
+
+// Pointer Events：捕获后拖出元素也能持续收到 move
+box.addEventListener('pointerdown', e =&gt; {
+  box.setPointerCapture(e.pointerId);
+  start = { x: e.clientX, y: e.clientY, left: box.offsetLeft, top: box.offsetTop };
+});
+box.addEventListener('pointermove', e =&gt; {
+  if (!start) return;
+  box.style.left = start.left + e.clientX - start.x + 'px';
+});
+box.addEventListener('pointerup', e =&gt; {
+  if (box.hasPointerCapture(e.pointerId)) box.releasePointerCapture(e.pointerId);
+});</pre>
+
+			<h3>2. 事件与 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>事件 / API</th><th>触发时机</th><th>关键点</th></tr>
+					<tr><td><code>dragstart</code></td><td>开始拖动被拖元素</td><td>设置 <code>effectAllowed</code>，用 <code>setData</code> 写入标识</td></tr>
+					<tr><td><code>dragover</code></td><td>拖动经过目标元素</td><td>必须 <code>preventDefault()</code>，同时可设置 <code>dropEffect</code></td></tr>
+					<tr><td><code>drop</code></td><td>在目标上松开鼠标</td><td>同样要 <code>preventDefault()</code>，否则浏览器可能打开文件</td></tr>
+					<tr><td><code>dragend</code></td><td>拖动结束（无论成功）</td><td>清理拖拽样式与闭包变量</td></tr>
+					<tr><td><code>dataTransfer.files</code></td><td>拖入本地文件</td><td>只读 FileList，需在 <code>drop</code> 中读取</td></tr>
+					<tr><td><code>pointerdown / move / up</code></td><td>指针交互全流程</td><td>鼠标、触摸、笔统一；配合 <code>pointercancel</code> 收尾</td></tr>
+					<tr><td><code>setPointerCapture</code></td><td>pointerdown 时调用</td><td>后续事件始终派发给该元素，拖出边界也不丢</td></tr>
+					<tr><td><code>touch-action</code></td><td>CSS 属性</td><td>设为 <code>none</code> 阻止手势滚动干扰拖动</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>任何“可接收放下”的元素都要在 <code>dragover</code> 里 <code>preventDefault()</code>，这是 drop 触发的必要条件。</li>
+				<li><code>getData()</code> 在 <code>dragover</code> 阶段多数浏览器拿不到内容，排序逻辑要用闭包变量记录当前拖拽元素。</li>
+				<li><code>dragleave</code> 会被子元素反复触发，用进入计数器或 <code>relatedTarget</code> 判断真正离开。</li>
+				<li>Pointer 拖拽务必调用 <code>setPointerCapture</code>，否则指针移出元素后 <code>pointermove</code> 中断，拖动会“粘住”。</li>
+				<li>拖动区域加 <code>touch-action: none</code>，避免触摸屏上页面跟着滚动；同时保留键盘可访问的替代操作。</li>
+				<li>文件拖入必须阻止浏览器默认的“打开文件”行为，只在本地读取元信息，不上传服务器。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">示例自带前缀类名，复制出去不依赖本页样式与脚本。</p>
+
+		<section class="demo" id="dg1">
+			<h4>1. HTML5 拖放实现列表排序</h4>
+			<p class="desc">拖动卡片上下移动即可改变顺序。<code>dragstart</code> 记录元素，<code>dragover</code> 中按指针位置插入节点，<code>dragend</code> 清理拖拽样式。</p>
+			<div class="demo-body is-block">
+				<div class="dg1-box">
+					<ul class="dg1-list" id="dg1-list">
+						<li draggable="true" data-name="需求评审"><span class="dg1-dot"></span>需求评审<span class="dg1-handle">⋮⋮</span></li>
+						<li draggable="true" data-name="交互设计"><span class="dg1-dot"></span>交互设计<span class="dg1-handle">⋮⋮</span></li>
+						<li draggable="true" data-name="视觉稿"><span class="dg1-dot"></span>视觉稿<span class="dg1-handle">⋮⋮</span></li>
+						<li draggable="true" data-name="开发联调"><span class="dg1-dot"></span>开发联调<span class="dg1-handle">⋮⋮</span></li>
+						<li draggable="true" data-name="上线"><span class="dg1-dot"></span>上线<span class="dg1-handle">⋮⋮</span></li>
+					</ul>
+					<p class="dg1-status" id="dg1-status">当前顺序：需求评审 → 交互设计 → 视觉稿 → 开发联调 → 上线</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="dg2">
+			<h4>2. 跨列表拖拽与垃圾桶删除</h4>
+			<p class="desc">两个列表互为放置目标，拖进回收区即删除。列表与回收区都要 <code>dragover</code> + <code>preventDefault</code>，并用计数提示当前项数。</p>
+			<div class="demo-body is-block">
+				<div class="dg2-box">
+					<div class="dg2-cols">
+						<div class="dg2-col">
+							<b>待办（<span id="dg2-na">3</span>）</b>
+							<ul class="dg2-list" id="dg2-a">
+								<li draggable="true" data-name="写周报">写周报</li>
+								<li draggable="true" data-name="评审埋点">评审埋点</li>
+								<li draggable="true" data-name="修复登录">修复登录</li>
+							</ul>
+						</div>
+						<div class="dg2-col">
+							<b>已完成（<span id="dg2-nb">2</span>）</b>
+							<ul class="dg2-list" id="dg2-b">
+								<li draggable="true" data-name="整理接口">整理接口</li>
+								<li draggable="true" data-name="更新文档">更新文档</li>
+							</ul>
+						</div>
+						<div class="dg2-trash" id="dg2-trash">
+							<span class="dg2-trash-icon">×</span>
+							<b>拖到这里删除</b>
+							<span id="dg2-ntrash">已删除 0 项</span>
+						</div>
+					</div>
+					<p class="dg2-status" id="dg2-status">拖动卡片在两个列表间移动，或拖进回收区删除。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="dg3">
+			<h4>3. 文件拖入读取元信息</h4>
+			<p class="desc"><code>drop</code> 事件里的 <code>dataTransfer.files</code> 只读本地文件列表。阻止默认行为可避免浏览器直接打开文件，示例仅展示名称、大小与类型。</p>
+			<div class="demo-body is-block">
+				<div class="dg3-box">
+					<div class="dg3-zone" id="dg3-zone">
+						<strong>把文件拖到这里</strong>
+						<span>不会上传，只在本地显示文件名、大小与类型</span>
+					</div>
+					<div class="dg3-list" id="dg3-list"><div class="dg3-empty">尚未拖入文件</div></div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="dg4">
+			<h4>4. Pointer Events 自由拖拽</h4>
+			<p class="desc">用 <code>pointerdown / pointermove / pointerup</code> 统一鼠标、触摸与触控笔，配合 <code>setPointerCapture</code> 保证指针移出元素后仍能继续拖动。</p>
+			<div class="demo-body is-block">
+				<div class="dg4-box">
+					<div class="dg4-stage" id="dg4-stage">
+						<div class="dg4-card" id="dg4-card">
+							<b>按住拖动</b>
+							<span>Pointer Events</span>
+						</div>
+						<div class="dg4-readout" id="dg4-readout">left: 24 · top: 24</div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="dg5">
+			<h4>5. 边界限制 / 单轴锁定 / 网格吸附</h4>
+			<p class="desc">同一套 Pointer 拖动逻辑，切换模式后分别做边界裁剪、单轴锁定与 20px 网格吸附。吸附后仍需二次裁剪，避免贴边超出。</p>
+			<div class="demo-body is-block">
+				<div class="dg5-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<label class="dg5-label">模式
+							<select class="jd-select" id="dg5-mode">
+								<option value="free">自由拖动</option>
+								<option value="limit">边界限制</option>
+								<option value="x">锁定水平</option>
+								<option value="y">锁定垂直</option>
+								<option value="grid" selected>网格吸附 20px</option>
+							</select>
+						</label>
+						<span class="dg5-status" id="dg5-status">left: 40 · top: 40</span>
+					</div>
+					<div class="dg5-stage dg5-grid" id="dg5-stage">
+						<div class="dg5-card" id="dg5-card">拖动我</div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="dg6">
+			<h4>6. 拖拽右下角手柄缩放</h4>
+			<p class="desc">在手柄上按下并捕获指针，按位移增量修改宽高，设置最小尺寸并限制不超出舞台，尺寸实时显示。</p>
+			<div class="demo-body is-block">
+				<div class="dg6-box">
+					<div class="dg6-stage" id="dg6-stage">
+						<div class="dg6-card" id="dg6-card">
+							<span class="dg6-tag">可缩放卡片</span>
+							<span class="dg6-size" id="dg6-size">240 × 150</span>
+							<span class="dg6-handle" id="dg6-handle" title="拖动调整大小"></span>
+						</div>
+					</div>
+					<p class="dg6-hint">拖动右下角手柄，最小 80 × 60，最大不超过舞台。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="dg1">
+		.dg1-box { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 22px; }
+		.dg1-list { flex: 1 1 300px; max-width: 360px; margin: 0; padding: 0; list-style: none; }
+		.dg1-list li { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid #dfe6f1; border-radius: 9px; background: #fff; color: #243b53; font-size: 13px; cursor: grab; transition: border-color .15s, box-shadow .15s, opacity .15s; }
+		.dg1-list li:hover { border-color: #4f6ef7; box-shadow: 0 3px 10px rgba(79, 110, 247, .14); }
+		.dg1-list li.dg1-dragging { opacity: .35; border-style: dashed; }
+		.dg1-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #4f6ef7; }
+		.dg1-handle { margin-left: auto; color: #b6c2d2; letter-spacing: -2px; }
+		.dg1-status { flex: 1 1 240px; min-width: 220px; margin: 0; padding: 10px 12px; border-left: 3px solid #4f6ef7; border-radius: 0 8px 8px 0; background: #eef4ff; color: #35518b; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="dg2">
+		.dg2-box { display: flex; flex-direction: column; gap: 10px; }
+		.dg2-cols { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+		.dg2-col { flex: 1 1 180px; min-width: 160px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+		.dg2-col > b { display: block; margin-bottom: 8px; color: #334155; font-size: 12.5px; }
+		.dg2-list { min-height: 140px; margin: 0; padding: 0; list-style: none; border-radius: 8px; transition: background .15s; }
+		.dg2-list.dg2-over { background: #eef2ff; }
+		.dg2-list li { margin-bottom: 6px; padding: 8px 10px; border: 1px solid #dfe6f1; border-radius: 7px; background: #f8fafc; color: #243b53; font-size: 12.5px; cursor: grab; }
+		.dg2-list li.dg2-dragging { opacity: .35; }
+		.dg2-trash { flex: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 150px; padding: 12px; border: 2px dashed #fca5a5; border-radius: 10px; background: #fff5f5; color: #b91c1c; font-size: 12px; text-align: center; transition: border-color .15s, background .15s; }
+		.dg2-trash.dg2-over { border-color: #ef4444; background: #fee2e2; }
+		.dg2-trash-icon { width: 28px; height: 28px; line-height: 26px; border: 1px solid currentColor; border-radius: 50%; font-size: 16px; }
+		.dg2-status { margin: 0; color: #64748b; font-size: 12.5px; }
+	</style>
+	<style data-for="dg3">
+		.dg3-box { display: flex; flex-direction: column; gap: 10px; }
+		.dg3-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 30px 20px; border: 2px dashed #94a3b8; border-radius: 12px; background: #fff; color: #475569; transition: border-color .15s, background .15s; }
+		.dg3-zone strong { color: #4f6ef7; font-size: 14px; }
+		.dg3-zone span { color: #94a3b8; font-size: 12px; }
+		.dg3-zone.dg3-over { border-color: #4f6ef7; background: #eef2ff; }
+		.dg3-list { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+		.dg3-empty { color: #94a3b8; }
+		.dg3-item { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; color: #334155; }
+		.dg3-item b { max-width: 55%; overflow: hidden; color: #1f2937; text-overflow: ellipsis; white-space: nowrap; }
+		.dg3-item span { color: #64748b; white-space: nowrap; }
+	</style>
+	<style data-for="dg4">
+		.dg4-box { display: flex; flex-direction: column; gap: 8px; }
+		.dg4-stage { position: relative; height: 260px; overflow: hidden; border: 1px solid #dfe6f1; border-radius: 12px; background: linear-gradient(#f8fafc, #eef2f8); }
+		.dg4-card { position: absolute; left: 24px; top: 24px; width: 150px; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, #4f6ef7, #6d8bff); color: #fff; text-align: center; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 10px 22px rgba(79, 110, 247, .35); }
+		.dg4-card.dg4-active { cursor: grabbing; box-shadow: 0 16px 32px rgba(79, 110, 247, .45); }
+		.dg4-card b { display: block; font-size: 13px; }
+		.dg4-card span { font-size: 11px; opacity: .8; }
+		.dg4-readout { position: absolute; left: 12px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .85); color: #475569; font: 11.5px/1.6 Consolas, monospace; }
+	</style>
+	<style data-for="dg5">
+		.dg5-box { display: flex; flex-direction: column; gap: 10px; }
+		.dg5-label { display: flex; align-items: center; gap: 6px; color: #475569; font-size: 12.5px; }
+		.dg5-status { color: #64748b; font: 12px/1.6 Consolas, monospace; }
+		.dg5-stage { position: relative; height: 240px; overflow: hidden; border: 1px solid #dfe6f1; border-radius: 12px; background-color: #f8fafc; }
+		.dg5-stage.dg5-grid { background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px); background-size: 20px 20px; }
+		.dg5-stage.dg5-free { overflow: visible; }
+		.dg5-card { position: absolute; left: 40px; top: 40px; width: 120px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 9px; background: #4f6ef7; color: #fff; font-size: 12.5px; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 8px 18px rgba(79, 110, 247, .3); }
+		.dg5-card.dg5-active { cursor: grabbing; }
+	</style>
+	<style data-for="dg6">
+		.dg6-box { display: flex; flex-direction: column; gap: 10px; }
+		.dg6-stage { position: relative; height: 280px; overflow: hidden; border: 1px solid #dfe6f1; border-radius: 12px; background: #f8fafc; }
+		.dg6-card { position: absolute; left: 20px; top: 20px; width: 240px; height: 150px; display: flex; flex-direction: column; gap: 6px; padding: 14px; overflow: hidden; border: 1px solid #c7d2fe; border-radius: 10px; background: linear-gradient(135deg, #eef2ff, #fff); color: #334155; }
+		.dg6-tag { font-size: 12.5px; font-weight: 600; }
+		.dg6-size { color: #64748b; font: 12px/1.6 Consolas, monospace; }
+		.dg6-handle { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; border-bottom-right-radius: 9px; background: linear-gradient(135deg, transparent 46%, #4f6ef7 46%); cursor: nwse-resize; touch-action: none; }
+		.dg6-handle::after { content: ''; position: absolute; right: 3px; bottom: 3px; width: 7px; height: 7px; border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
+		.dg6-hint { margin: 0; color: #64748b; font-size: 12.5px; }
+	</style>
+
+	<script type="text/js-demo" data-for="dg1">
+		(function () {
+			var list = document.getElementById('dg1-list');
+			var status = document.getElementById('dg1-status');
+			var items = Array.prototype.slice.call(list.querySelectorAll('li'));
+			var dragging = null;
+
+			function orderText() {
+				return '当前顺序：' + Array.prototype.map.call(list.children, function (li) {
+					return li.getAttribute('data-name');
+				}).join(' → ');
+			}
+			function afterElement(y) {
+				var els = Array.prototype.slice.call(list.querySelectorAll('li:not(.dg1-dragging)'));
+				var closest = null;
+				var closestOffset = Number.NEGATIVE_INFINITY;
+				els.forEach(function (el) {
+					var box = el.getBoundingClientRect();
+					var offset = y - box.top - box.height / 2;
+					if (offset < 0 && offset > closestOffset) {
+						closestOffset = offset;
+						closest = el;
+					}
+				});
+				return closest;
+			}
+			items.forEach(function (li) {
+				li.addEventListener('dragstart', function (e) {
+					dragging = li;
+					li.classList.add('dg1-dragging');
+					e.dataTransfer.effectAllowed = 'move';
+					e.dataTransfer.setData('text/plain', li.getAttribute('data-name'));
+				});
+				li.addEventListener('dragend', function () {
+					li.classList.remove('dg1-dragging');
+					dragging = null;
+					status.textContent = orderText();
+				});
+			});
+			list.addEventListener('dragover', function (e) {
+				e.preventDefault();
+				e.dataTransfer.dropEffect = 'move';
+				if (!dragging) return;
+				var after = afterElement(e.clientY);
+				if (after) list.insertBefore(dragging, after);
+				else list.appendChild(dragging);
+			});
+			list.addEventListener('drop', function (e) {
+				e.preventDefault();
+				status.textContent = orderText();
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="dg2">
+		(function () {
+			var dragging = null;
+			var deleted = 0;
+			var lists = [document.getElementById('dg2-a'), document.getElementById('dg2-b')];
+			var trash = document.getElementById('dg2-trash');
+			var status = document.getElementById('dg2-status');
+			var na = document.getElementById('dg2-na');
+			var nb = document.getElementById('dg2-nb');
+			var nt = document.getElementById('dg2-ntrash');
+
+			function refresh() {
+				na.textContent = document.getElementById('dg2-a').children.length;
+				nb.textContent = document.getElementById('dg2-b').children.length;
+				nt.textContent = '已删除 ' + deleted + ' 项';
+			}
+			Array.prototype.forEach.call(document.querySelectorAll('#dg2-a li, #dg2-b li'), function (li) {
+				li.addEventListener('dragstart', function (e) {
+					dragging = li;
+					li.classList.add('dg2-dragging');
+					e.dataTransfer.effectAllowed = 'move';
+					e.dataTransfer.setData('text/plain', li.getAttribute('data-name'));
+				});
+				li.addEventListener('dragend', function () {
+					li.classList.remove('dg2-dragging');
+					dragging = null;
+					lists.concat([trash]).forEach(function (el) {
+						el.classList.remove('dg2-over');
+					});
+				});
+			});
+			function bind(target, onDrop) {
+				var depth = 0;
+				target.addEventListener('dragenter', function (e) {
+					e.preventDefault();
+					depth++;
+					target.classList.add('dg2-over');
+				});
+				target.addEventListener('dragover', function (e) {
+					e.preventDefault();
+					e.dataTransfer.dropEffect = 'move';
+				});
+				target.addEventListener('dragleave', function () {
+					depth--;
+					if (depth <= 0) {
+						depth = 0;
+						target.classList.remove('dg2-over');
+					}
+				});
+				target.addEventListener('drop', function (e) {
+					e.preventDefault();
+					depth = 0;
+					target.classList.remove('dg2-over');
+					if (!dragging) return;
+					onDrop(dragging);
+					dragging = null;
+					refresh();
+				});
+			}
+			lists.forEach(function (ul) {
+				bind(ul, function (el) {
+					ul.appendChild(el);
+					status.textContent = '已移动「' + el.getAttribute('data-name') + '」到 ' +
+						(ul.id === 'dg2-a' ? '待办' : '已完成') + '。';
+				});
+			});
+			bind(trash, function (el) {
+				el.remove();
+				deleted++;
+				status.textContent = '已删除「' + el.getAttribute('data-name') + '」，可通过刷新还原列表。';
+			});
+			refresh();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="dg3">
+		(function () {
+			var zone = document.getElementById('dg3-zone');
+			var list = document.getElementById('dg3-list');
+			var depth = 0;
+
+			function sizeText(bytes) {
+				if (bytes < 1024) return bytes + ' B';
+				if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+				return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+			}
+			zone.addEventListener('dragenter', function (e) {
+				e.preventDefault();
+				depth++;
+				zone.classList.add('dg3-over');
+			});
+			zone.addEventListener('dragover', function (e) {
+				e.preventDefault();
+				e.dataTransfer.dropEffect = 'copy';
+			});
+			zone.addEventListener('dragleave', function () {
+				depth--;
+				if (depth <= 0) {
+					depth = 0;
+					zone.classList.remove('dg3-over');
+				}
+			});
+			zone.addEventListener('drop', function (e) {
+				e.preventDefault();
+				depth = 0;
+				zone.classList.remove('dg3-over');
+				var files = Array.prototype.slice.call(e.dataTransfer.files);
+				if (!files.length) {
+					list.innerHTML = '<div class="dg3-empty">没有检测到文件，拖入的可能是文字或链接。</div>';
+					return;
+				}
+				list.innerHTML = files.map(function (f) {
+					return '<div class="dg3-item"><b>' + f.name + '</b><span>' +
+						(f.type || '未知类型') + ' · ' + sizeText(f.size) + '</span></div>';
+				}).join('');
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="dg4">
+		(function () {
+			var stage = document.getElementById('dg4-stage');
+			var card = document.getElementById('dg4-card');
+			var readout = document.getElementById('dg4-readout');
+			var move = null;
+
+			card.addEventListener('pointerdown', function (e) {
+				move = {
+					id: e.pointerId,
+					x: e.clientX,
+					y: e.clientY,
+					left: card.offsetLeft,
+					top: card.offsetTop
+				};
+				card.setPointerCapture(e.pointerId);
+				card.classList.add('dg4-active');
+				e.preventDefault();
+			});
+			card.addEventListener('pointermove', function (e) {
+				if (!move || e.pointerId !== move.id) return;
+				var maxX = stage.clientWidth - card.offsetWidth;
+				var maxY = stage.clientHeight - card.offsetHeight;
+				var left = Math.max(0, Math.min(maxX, move.left + e.clientX - move.x));
+				var top = Math.max(0, Math.min(maxY, move.top + e.clientY - move.y));
+				card.style.left = left + 'px';
+				card.style.top = top + 'px';
+				readout.textContent = 'left: ' + Math.round(left) + ' · top: ' + Math.round(top) + ' · pointerId: ' + e.pointerId;
+			});
+			function end(e) {
+				if (!move) return;
+				if (card.hasPointerCapture(move.id)) card.releasePointerCapture(move.id);
+				move = null;
+				card.classList.remove('dg4-active');
+				readout.textContent = '结束：left ' + card.offsetLeft + ' · top ' + card.offsetTop;
+				if (e && e.type === 'pointercancel') readout.textContent += '（pointercancel）';
+			}
+			card.addEventListener('pointerup', end);
+			card.addEventListener('pointercancel', end);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="dg5">
+		(function () {
+			var stage = document.getElementById('dg5-stage');
+			var card = document.getElementById('dg5-card');
+			var modeSel = document.getElementById('dg5-mode');
+			var status = document.getElementById('dg5-status');
+			var move = null;
+
+			function label() {
+				return modeSel.options[modeSel.selectedIndex].textContent;
+			}
+			modeSel.addEventListener('change', function () {
+				stage.classList.toggle('dg5-grid', modeSel.value === 'grid');
+				stage.classList.toggle('dg5-free', modeSel.value === 'free');
+				status.textContent = '模式：' + label() + ' · left: ' + card.offsetLeft + ' · top: ' + card.offsetTop;
+			});
+			card.addEventListener('pointerdown', function (e) {
+				move = {
+					id: e.pointerId,
+					x: e.clientX,
+					y: e.clientY,
+					left: card.offsetLeft,
+					top: card.offsetTop
+				};
+				card.setPointerCapture(e.pointerId);
+				card.classList.add('dg5-active');
+				e.preventDefault();
+			});
+			card.addEventListener('pointermove', function (e) {
+				if (!move || e.pointerId !== move.id) return;
+				var mode = modeSel.value;
+				var maxX = stage.clientWidth - card.offsetWidth;
+				var maxY = stage.clientHeight - card.offsetHeight;
+				var left = move.left + (e.clientX - move.x);
+				var top = move.top + (e.clientY - move.y);
+				if (mode === 'x') top = move.top;
+				if (mode === 'y') left = move.left;
+				if (mode !== 'free') {
+					left = Math.max(0, Math.min(maxX, left));
+					top = Math.max(0, Math.min(maxY, top));
+				}
+				if (mode === 'grid') {
+					left = Math.min(maxX, Math.round(left / 20) * 20);
+					top = Math.min(maxY, Math.round(top / 20) * 20);
+				}
+				card.style.left = left + 'px';
+				card.style.top = top + 'px';
+				status.textContent = '模式：' + label() + ' · left: ' + Math.round(left) + ' · top: ' + Math.round(top);
+			});
+			function end(e) {
+				if (!move) return;
+				if (card.hasPointerCapture(move.id)) card.releasePointerCapture(move.id);
+				move = null;
+				card.classList.remove('dg5-active');
+			}
+			card.addEventListener('pointerup', end);
+			card.addEventListener('pointercancel', end);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="dg6">
+		(function () {
+			var stage = document.getElementById('dg6-stage');
+			var card = document.getElementById('dg6-card');
+			var handle = document.getElementById('dg6-handle');
+			var size = document.getElementById('dg6-size');
+			var resize = null;
+			var MIN_W = 80;
+			var MIN_H = 60;
+
+			handle.addEventListener('pointerdown', function (e) {
+				resize = {
+					id: e.pointerId,
+					x: e.clientX,
+					y: e.clientY,
+					w: card.offsetWidth,
+					h: card.offsetHeight
+				};
+				handle.setPointerCapture(e.pointerId);
+				e.preventDefault();
+				e.stopPropagation();
+			});
+			handle.addEventListener('pointermove', function (e) {
+				if (!resize || e.pointerId !== resize.id) return;
+				var maxW = stage.clientWidth - card.offsetLeft;
+				var maxH = stage.clientHeight - card.offsetTop;
+				var w = Math.max(MIN_W, Math.min(maxW, resize.w + e.clientX - resize.x));
+				var h = Math.max(MIN_H, Math.min(maxH, resize.h + e.clientY - resize.y));
+				card.style.width = w + 'px';
+				card.style.height = h + 'px';
+				size.textContent = Math.round(w) + ' × ' + Math.round(h);
+			});
+			function end(e) {
+				if (!resize) return;
+				if (handle.hasPointerCapture(resize.id)) handle.releasePointerCapture(resize.id);
+				resize = null;
+			}
+			handle.addEventListener('pointerup', end);
+			handle.addEventListener('pointercancel', end);
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="拖拽交互手册" data-desc="HTML5 DnD + Pointer Events，6 个实例" data-tags="drag|pointer|交互"></script>
+</body>
+
 </html>
-<script>
-  var eleDrag = null,
-    pos = {};
-  $(".draglist").each((i, item) => {
-    item.onselectstart = function () {
-      return false;
-    };
-    item.ondragstart = function (ev) {
-      //拖拽开始
-      //拖拽效果
-      ev.dataTransfer.effectAllowed = "move";
-      ev.dataTransfer.setData("text", ev.target.innerHTML);
-      ev.dataTransfer.setDragImage(ev.target, 0, 0);
-      eleDrag = ev.target;
-      return true;
-    };
-    item.ondragend = function (ev) {
-      //拖拽结束
-      ev.dataTransfer.clearData("text");
-      eleDrag = null;
-      return false;
-    };
-  });
-  $(".dustbin").on({
-    dragover(ev) {
-      //拖拽元素在目标元素头上移动的时候
-      ev.preventDefault();
-      return true;
-    },
-    dragenter(ev) {
-      //拖拽元素进入目标元素头上的时候
-      this.style.color = "#f90";
-      return true;
-    },
-    dragover(ev) {
-      //拖拽元素在目标元素头上移动的时候
-      ev.preventDefault();
-      return true;
-    },
-    drop(ev) {
-      //拖拽元素进入目标元素头上，同时鼠标松开的时候
-      if (eleDrag) {
-        $(".dragremind").html('"' + eleDrag.innerHTML + '"被扔进了垃圾箱');
-        eleDrag.parentNode.removeChild(eleDrag);
-      }
-      this.style.color = "#000000";
-
-      return false;
-    },
-  });
-  $(document).on({
-    mousemove: function (e) {
-      if (this.move) {
-        var posix = !document.move_target
-            ? {
-                x: 0,
-                y: 0,
-              }
-            : document.move_target.posix,
-          callback =
-            document.call_down ||
-            function () {
-              $(this.move_target).css({
-                top: e.pageY - posix.y,
-                left: e.pageX - posix.x,
-              });
-            };
-
-        callback.call(this, e, posix);
-      }
-    },
-    mouseup: function (e) {
-      console.log(this.move);
-      if (this.move) {
-        $(this.move_target).css({
-          top: e.pageY - this.move_target.y,
-          left: e.pageX - this.move_target.x,
-        });
-        $.extend(this, {
-          move: false,
-          move_target: null,
-          call_down: false,
-        });
-      }
-    },
-  });
-  var $box = $("#box")
-    .mousedown(function (e) {
-      var offset = $(this).offset();
-      this.posix = {
-        x: e.pageX - offset.left,
-        y: e.pageY - offset.top,
-      };
-      $.extend(document, {
-        move: true,
-        move_target: this,
-      });
-      // console.log("clientY:"+e.clientY, "pageY:"+e.pageY);
-      // console.log("offsetX:" + e.offsetX, "offsetY:" + e.offsetY);
-    })
-    .on("mousedown", "#coor", function (e) {
-      var posix = {
-        w: $box.width(),
-        h: $box.height(),
-        x: e.pageX,
-        y: e.pageY,
-      };
-
-      $.extend(document, {
-        move: true,
-        call_down: function (e) {
-          $box.css({
-            width: Math.max(30, e.pageX - posix.x + posix.w),
-            height: Math.max(30, e.pageY - posix.y + posix.h),
-          });
-        },
-      });
-    });
-</script>

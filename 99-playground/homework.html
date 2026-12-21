@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作业闯关平台｜番茄专注打卡</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft Yahei",sans-serif}
+body{background:#f7faff;color:#333;padding:16px;max-width:1100px;margin:0 auto}
+h1{text-align:center;color:#4285f4;margin-bottom:20px;font-size:24px}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px #00000012}
+.flex-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+input,select,button{padding:10px;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{cursor:pointer;border:none;background:#4285f4;color:#fff}
+button.success{background:#34a853}
+button.warning{background:#fbbc05;color:#222}
+button.danger{background:#ea4335}
+.timer-wrap{text-align:center;padding:20px}
+.timer{font-size:60px;font-weight:bold;color:#ea4335;margin:10px 0}
+.work-list{margin-top:10px}
+.work-item{border:1px solid #eee;border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.status-未完成{border-left:6px solid #ea4335}
+.status-部分完成{border-left:6px solid #fbbc05}
+.status-完成{border-left:6px solid #34a853}
+.point-box{background:#fffde7;border-radius:12px;padding:12px;text-align:center;font-size:18px}
+@media(max-width:640px){.timer{font-size:42px}}
+</style>
+</head>
+<body>
+<h1>📚 作业闯关平台｜番茄专注打卡</h1>
+
+<div class="point-box">
+当前积分：<span id="point">0</span> 分｜完成番茄回合：<span id="tomatoCount">0</span>
+</div>
+
+<div class="card">
+<h3>➕ 添加新作业</h3>
+<div class="flex-row">
+<input id="workName" placeholder="作业名称，如数学口算">
+<input id="workSubject" placeholder="科目">
+<input id="workTime" placeholder="预估用时(分钟)" type="number">
+<select id="workStatus">
+<option value="未完成">未完成</option>
+<option value="部分完成">部分完成</option>
+<option value="完成">完成</option>
+</select>
+<button onclick="addWork()">添加作业</button>
+</div>
+</div>
+
+<div class="card">
+<h3>🍅 番茄闯关时钟（专注25分钟｜休息5分钟）</h3>
+<div class="timer-wrap">
+<div class="timer" id="timerText">25:00</div>
+<div class="flex-row" style="justify-content:center">
+<button onclick="startTimer()">开始专注</button>
+<button onclick="pauseTimer()">暂停</button>
+<button onclick="resetTimer()">重置</button>
+<button class="success" onclick="switchRest()">切换休息</button>
+</div>
+<p id="timerTip">专注模式，认真完成作业，闯关成功获得积分！</p>
+</div>
+</div>
+
+<div class="card">
+<h3>📋 我的作业清单</h3>
+<div id="workList" class="work-list"></div>
+</div>
+
+<script>
+// 数据初始化
+let data = JSON.parse(localStorage.getItem("homeworkData")) || {
+  point:0,
+  tomatoCount:0,
+  workList:[]
+}
+// 番茄时钟变量
+let timer = null
+let timeLeft = 25*60
+let isRest = false
+let running = false
+
+// 保存到本地存储
+function saveData(){
+  localStorage.setItem("homeworkData",JSON.stringify(data))
+  render()
+}
+
+// 渲染页面
+function render(){
+  document.getElementById("point").innerText = data.point
+  document.getElementById("tomatoCount").innerText = data.tomatoCount
+  const wrap = document.getElementById("workList")
+  wrap.innerHTML = ""
+  data.workList.forEach((item,idx)=>{
+    const div = document.createElement("div")
+    div.className = `work-item status-${item.status}`
+    div.innerHTML = `
+    <div>
+    <b>${item.name}</b>｜${item.subject}｜预估${item.needTime}分钟｜状态：${item.status}
+    </div>
+    <div class="flex-row">
+    <select onchange="changeStatus(${idx},this.value)">
+    <option ${item.status==="未完成"?"selected":""}>未完成</option>
+    <option ${item.status==="部分完成"?"selected":""}>部分完成</option>
+    <option ${item.status==="完成"?"selected":""}>完成</option>
+    </select>
+    <button class="success" onclick="finishWork(${idx})">完成作业+积分</button>
+    <button class="danger" onclick="delWork(${idx})">删除</button>
+    </div>
+    `
+    wrap.appendChild(div)
+  })
+}
+
+// 添加作业
+function addWork(){
+  const name = document.getElementById("workName").value.trim()
+  const subject = document.getElementById("workSubject").value.trim()
+  const needTime = Number(document.getElementById("workTime").value)
+  const status = document.getElementById("workStatus").value
+  if(!name || !needTime){
+    alert("作业名称和预估用时不能为空！")
+    return
+  }
+  data.workList.push({name,subject,needTime,status})
+  saveData()
+  document.getElementById("workName").value=""
+  document.getElementById("workSubject").value=""
+  document.getElementById("workTime").value=""
+}
+
+// 修改状态
+function changeStatus(idx,val){
+  data.workList[idx].status = val
+  saveData()
+}
+
+// 完成作业奖励积分
+function finishWork(idx){
+  data.workList[idx].status = "完成"
+  data.point += 10
+  saveData()
+  alert("太棒啦！完成作业，获得10积分！")
+}
+
+// 删除作业
+function delWork(idx){
+  data.workList.splice(idx,1)
+  saveData()
+}
+
+// 番茄时钟
+function formatTime(s){
+  let m = Math.floor(s/60)
+  let sec = s%60
+  return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")
+}
+function updateTimerUI(){
+  document.getElementById("timerText").innerText = formatTime(timeLeft)
+}
+function startTimer(){
+  if(running) return
+  running = true
+  timer = setInterval(()=>{
+    timeLeft--
+    updateTimerUI()
+    if(timeLeft <=0){
+      clearInterval(timer)
+      running = false
+      if(!isRest){
+        data.point +=5
+        data.tomatoCount +=1
+        saveData()
+        alert("🍅 专注闯关成功！+5积分！快去休息一下！")
+      }else{
+        alert("休息结束，继续闯关写作业！")
+      }
+    }
+  },1000)
+}
+function pauseTimer(){
+  clearInterval(timer)
+  running = false
+}
+function resetTimer(){
+  clearInterval(timer)
+  running = false
+  isRest = false
+  timeLeft = 25*60
+  updateTimerUI()
+  document.getElementById("timerTip").innerText = "专注模式，认真完成作业，闯关成功获得积分！"
+}
+function switchRest(){
+  clearInterval(timer)
+  running = false
+  isRest = true
+  timeLeft = 5*60
+  updateTimerUI()
+  document.getElementById("timerTip").innerText = "休息模式，放松眼睛，不要玩手机！"
+}
+
+render()
+updateTimerUI()
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="homework"></script>
+</body>
+</html>

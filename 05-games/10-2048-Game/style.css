@@ -1,0 +1,271 @@
+/* 2048 重写版样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #faf8ef 0%, #f1e9da 100%);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #776e65;
+  padding: 16px;
+}
+
+.wrap {
+  width: min(480px, 94vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.topbar h1 {
+  font-size: 58px;
+  font-weight: 800;
+  color: #776e65;
+  line-height: 1;
+}
+
+.scores {
+  display: flex;
+  gap: 8px;
+}
+
+.score-box {
+  position: relative;
+  min-width: 86px;
+  padding: 8px 14px;
+  background: #bbada0;
+  border-radius: 8px;
+  text-align: center;
+  color: #fff;
+}
+
+.score-label {
+  display: block;
+  font-size: 11px;
+  color: #eee4da;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.score-box b {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 加分飘字 */
+.score-add {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 18px;
+  font-weight: 800;
+  color: rgba(119, 110, 101, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.score-add.show {
+  animation: score-float 0.8s ease forwards;
+}
+
+@keyframes score-float {
+  0% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -34px); }
+}
+
+.subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.ops {
+  display: flex;
+  gap: 8px;
+}
+
+.op {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #8f7a66;
+  color: #f9f6f2;
+  font-size: 13px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.op:hover { filter: brightness(1.12); }
+.op:active { transform: scale(0.95); }
+.op:disabled { opacity: 0.45; cursor: default; }
+
+/* ===== 棋盘 ===== */
+.board-outer {
+  position: relative;
+}
+
+.board {
+  position: relative;
+  width: 456px;
+  height: 456px;
+  padding: 12px;
+  background: #bbada0;
+  border-radius: 12px;
+  touch-action: none;
+  user-select: none;
+}
+
+.cells, .tiles {
+  position: absolute;
+  inset: 12px;
+  width: 408px;
+  height: 408px;
+}
+
+.cells .cell {
+  position: absolute;
+  width: 93px;
+  height: 93px;
+  border-radius: 7px;
+  background: rgba(238, 228, 218, 0.35);
+}
+
+/* 每个数字块绝对定位,通过 transform 过渡实现滑动动画 */
+.tile {
+  position: absolute;
+  width: 93px;
+  height: 93px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  transition: transform 0.13s ease-in-out;
+  will-change: transform;
+  z-index: 2;
+}
+
+.tile.new {
+  animation: tile-pop 0.18s ease 0.13s backwards;
+}
+
+.tile.merged {
+  animation: tile-bump 0.16s ease 0.13s;
+  z-index: 3;
+}
+
+@keyframes tile-pop {
+  0% { transform: scale(0) var(--pos); opacity: 0; }
+  100% { transform: scale(1) var(--pos); opacity: 1; }
+}
+
+@keyframes tile-bump {
+  0%, 100% { transform: scale(1) var(--pos); }
+  50% { transform: scale(1.18) var(--pos); }
+}
+
+/* 数字配色(对齐官方 2048 色板) */
+.tile[data-v="2"]    { background: #eee4da; color: #776e65; font-size: 44px; }
+.tile[data-v="4"]    { background: #ede0c8; color: #776e65; font-size: 44px; }
+.tile[data-v="8"]    { background: #f2b179; color: #f9f6f2; font-size: 44px; }
+.tile[data-v="16"]   { background: #f59563; color: #f9f6f2; font-size: 38px; }
+.tile[data-v="32"]   { background: #f67c5f; color: #f9f6f2; font-size: 38px; }
+.tile[data-v="64"]   { background: #f65e3b; color: #f9f6f2; font-size: 38px; }
+.tile[data-v="128"]  { background: #edcf72; color: #f9f6f2; font-size: 32px; box-shadow: 0 0 18px rgba(247, 215, 108, 0.4); }
+.tile[data-v="256"]  { background: #edcc61; color: #f9f6f2; font-size: 32px; box-shadow: 0 0 20px rgba(247, 215, 108, 0.5); }
+.tile[data-v="512"]  { background: #edc850; color: #f9f6f2; font-size: 32px; box-shadow: 0 0 24px rgba(247, 215, 108, 0.55); }
+.tile[data-v="1024"] { background: #edc53f; color: #f9f6f2; font-size: 26px; box-shadow: 0 0 28px rgba(247, 215, 108, 0.6); }
+.tile[data-v="2048"] { background: #edc22e; color: #f9f6f2; font-size: 26px; box-shadow: 0 0 34px rgba(247, 215, 108, 0.75); }
+.tile[data-v="4096"] { background: #5eda95; color: #f9f6f2; font-size: 26px; box-shadow: 0 0 34px rgba(94, 218, 149, 0.7); }
+.tile[data-v="8192"] { background: #4cc2ff; color: #f9f6f2; font-size: 26px; box-shadow: 0 0 34px rgba(76, 194, 255, 0.7); }
+
+/* ===== 结算覆盖层 ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(238, 228, 218, 0.78);
+  border-radius: 12px;
+  backdrop-filter: blur(2px);
+}
+
+/* 关键:display:flex 会覆盖 hidden 属性的 UA 默认隐藏,必须显式声明 */
+.overlay[hidden] { display: none; }
+
+.overlay-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.overlay-panel h2 {
+  font-size: 42px;
+  color: #776e65;
+}
+
+.overlay-panel p {
+  font-size: 15px;
+  color: #8f806f;
+}
+
+.btn {
+  padding: 11px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: #8f7a66;
+  color: #f9f6f2;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.btn:hover { filter: brightness(1.12); }
+.btn:active { transform: scale(0.96); }
+
+.btn.primary {
+  background: #edc22e;
+  color: #776e65;
+}
+
+.foot {
+  text-align: center;
+  font-size: 12px;
+  color: #a89e91;
+}
+
+/* 小屏等比缩放整块棋盘 */
+@media (max-width: 520px) {
+  .board-outer {
+    width: 100%;
+    aspect-ratio: 1;
+  }
+  .board {
+    transform: scale(calc(100vw / 512));
+    transform-origin: top left;
+  }
+  .topbar h1 { font-size: 44px; }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>西洋跳棋 - Checkers</title>
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- 难度选择 -->
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>西洋跳棋</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" title="玩法说明" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">AI 随机走子 · 优先吃子</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">极小极大搜索 · 预判 2 步</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">极小极大搜索 · 预判 4 步</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 游戏界面 -->
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>西洋跳棋</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" title="玩法说明" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span class="turn-label" id="turnLabel">轮到你了</span>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">换难度</button>
+            <button type="button" id="newGameBtn" class="btn">新开一局</button>
+          </div>
+        </header>
+
+        <main class="game-container">
+          <div class="board-wrap">
+            <div id="board" class="board" role="grid" aria-label="跳棋棋盘"></div>
+          </div>
+        </main>
+
+        <!-- 胜负/平局结算 -->
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle">你赢了!</h2>
+            <p id="resultMessage">黑方棋子已被全部吃掉。</p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 玩法说明弹窗 -->
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-labelledby="helpTitle" aria-modal="true">
+        <div class="help-header">
+          <h2 id="helpTitle">玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>美式跳棋,8×8 棋盘。你是<b>红方</b>,AI 执<b>黑方</b>,红方先行。</p>
+          <ul>
+            <li><strong>移动:</strong>点击你的棋子,再点击高亮的目标格。普通棋子只能<b>向前斜走</b>一格,王可以前后斜走。</li>
+            <li><strong>吃子:</strong>跳过紧邻的对方棋子,落在其正后方的空格上。吃子不是强制的——可以吃子的棋子会带高亮提示。</li>
+            <li><strong>连跳:</strong>一次跳吃落地后,如果同一棋子还能继续吃子,可以连续跳跃、一子多吃。</li>
+            <li><strong>升王:</strong>棋子走到对方底线即加冕为<b>王</b>(♛),王可以沿任意斜方向移动和吃子。</li>
+            <li><strong>胜负:</strong>吃光对方棋子、或让对方无子可动即获胜;同一局面重复出现三次则判和。</li>
+            <li><strong>难度:</strong>简单=AI 随机走子(优先吃子);中等/困难=极小极大搜索,分别预判 2 步和 4 步。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="西洋跳棋" data-desc="斜跳吃子与连跳规则,AI 三档难度对战" data-tags="game|棋类"></script>
+</body>
+</html>

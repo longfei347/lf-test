@@ -1,126 +1,136 @@
 <!DOCTYPE html>
-<!-- saved from url=(0048)http://xiechengxiong.com/xui/demos/minesweeping/ -->
-<html>
+<html lang="zh-CN">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
-    <title>扫雷游戏</title>
-    <!-- <link rel="stylesheet" href="x.base.css"> -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>扫雷（Canvas 版）</title>
     <style>
-      html,
-      body,
-      div,
-      span,
-      h1,
-      h2,
-      h3,
-      h4,
-      h5,
-      h6,
-      p,
-      pre,
-      a,
-      code,
-      em,
-      img,
-      small,
-      strong,
-      sub,
-      sup,
-      u,
-      i,
-      center,
-      dl,
-      dt,
-      dd,
-      ol,
-      ul,
-      li,
-      fieldset,
-      form,
-      label {
+      * {
         margin: 0;
         padding: 0;
-        border: 0;
-        outline: 0;
-        font-size: 100%;
-        vertical-align: baseline;
-        background: transparent;
-      }
-      a {
-        color: #000;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      ol,
-      ul {
-        list-style: none;
-      }
-      table {
-        border-collapse: collapse;
-        border-spacing: 0;
+        box-sizing: border-box;
       }
       body {
-        height: 100%;
-        font: 12px/18px Tahoma, Helvetica, Arial, Verdana, '\5b8b\4f53', sans-serif;
-        color: #000;
+        min-height: 100vh;
+        padding: 28px 14px 40px;
+        font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        color: #2b2f3a;
+        background: linear-gradient(135deg, #3a4764 0%, #232b42 60%, #1a2033 100%);
+        background-attachment: fixed;
       }
-      img {
-        border: none;
-        vertical-align: middle;
-      }
-      button {
-        cursor: pointer;
-      }
-      em {
-        font-style: normal;
-      }
-    </style>
-    <style>
       .wrap {
-        width: 100%;
-        height: 100%;
+        max-width: 720px;
+        margin: 0 auto;
         text-align: center;
       }
-
-      .wrap canvas,
-      .wrap dl {
-        display: inline-block;
-        vertical-align: middle;
+      .page-head h1 {
+        color: #fff;
+        font-size: 26px;
+        letter-spacing: 8px;
+        margin-bottom: 6px;
+        text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
       }
-
-      .wrap dl {
-        font-size: 1.5em;
+      .page-head .sub {
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 13px;
+        margin-bottom: 20px;
       }
-
-      .wrap dd {
-        line-height: 1.5;
-        margin-bottom: 0.5em;
-        color: #ff0000;
-        font-weight: bold;
+      .panel {
+        background: #fff;
+        border-radius: 16px;
+        padding: 18px;
+        box-shadow: 0 14px 40px rgba(10, 14, 40, 0.35);
+      }
+      .stats {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .stats .stat {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f3f9;
+        border-radius: 999px;
+        padding: 6px 16px;
+      }
+      .stats dt {
+        font-size: 13px;
+        color: #7a7f8e;
+      }
+      .stats dd {
+        font-size: 15px;
+        font-weight: 700;
+        color: #d64545;
+        min-width: 1.2em;
+      }
+      .stats select {
+        border: 1px solid #d5d8e3;
+        border-radius: 8px;
+        background: #fff;
+        font: 600 14px/1.2 inherit;
+        font-family: inherit;
+        color: #3c4257;
+        padding: 4px 8px;
+        outline: none;
+        cursor: pointer;
+      }
+      .board-wrap {
+        overflow: auto;
+        border-radius: 10px;
+        background: #ddd;
+        line-height: 0;
+      }
+      .board-wrap canvas {
+        display: block;
+        margin: 0 auto;
+        cursor: pointer;
+      }
+      .tip {
+        margin-top: 14px;
+        font-size: 12.5px;
+        color: #9aa0b0;
+      }
+      @media (max-width: 530px) {
+        .page-head h1 {
+          font-size: 20px;
+          letter-spacing: 5px;
+        }
+        .stats .stat {
+          padding: 5px 12px;
+        }
       }
     </style>
   </head>
 
-  <body style="overflow: hidden" ryt12418="1">
+  <body>
     <div class="wrap">
-      <canvas style="background: rgb(221, 221, 221)" width="600" height="320"></canvas>
-      <dl>
-        <dt>当前级别</dt>
-        <dd>
-          <select>
-            <option value="0">初级</option>
-            <option value="1">中级</option>
-            <option value="2">高级</option>
-          </select>
-        </dd>
-        <dt>剩余雷数</dt>
-        <dd>99</dd>
-        <dt>游戏耗时</dt>
-        <dd>0秒</dd>
-      </dl>
+      <header class="page-head">
+        <h1>扫雷</h1>
+        <p class="sub">Canvas 手绘版 · 初级 / 中级 / 高级</p>
+      </header>
+      <div class="panel">
+        <dl class="stats">
+          <div class="stat">
+            <dt>级别</dt>
+            <dd><select></select></dd>
+          </div>
+          <div class="stat">
+            <dt>剩余雷数</dt>
+            <dd>99</dd>
+          </div>
+          <div class="stat">
+            <dt>耗时</dt>
+            <dd>0秒</dd>
+          </div>
+        </dl>
+        <div class="board-wrap">
+          <canvas width="600" height="320"></canvas>
+        </div>
+        <p class="tip">左键翻开格子 · 右键循环标记 旗子→问号 · 点击已翻开的数字可展开周围格子</p>
+      </div>
     </div>
     <script>
       var imageData =
@@ -864,13 +874,12 @@
         var Color = {
           bg: '#ddd', //空白颜色
           border: ['#888' /*正常颜色*/, '#ff0000' /*hover颜色*/], //方块边框颜色
-          btnBg: '#00ffff', //按钮背景
+          btnBg: '#666', //按钮背景
           btnFont: '#ff0000', //按钮字体颜色
           mask: 'rgba(0,0,0,0.8)', //遮罩背景颜色，半透明
           number: ['#0000ff', '#008000', '#ff0000', '#000080', '#800000', '#008080', '#000000', '#808080'], //数字颜色
           bombBg: '#ff0000', //点击使爆炸游戏结束的方块背景
-          overFont: '#ffffff', //结束文字颜色
-          copy: 'darkgray' //版权文字颜色
+          overFont: '#ffffff' //结束文字颜色
         };
         var levels = [
           {
@@ -1018,9 +1027,10 @@
            * @param count 雷的个数
            */
           createMines: function (count) {
+            //全盘均匀随机布雷(原实现用 ceil(n-1),第 0 行/列永远不会被布雷)
             while (count > 0) {
-              var i = Math.ceil(Math.random() * (level.y - 1));
-              var j = Math.ceil(Math.random() * (level.x - 1));
+              var i = Math.floor(Math.random() * level.y);
+              var j = Math.floor(Math.random() * level.x);
               if (matrix[i][j].bomb !== 1) {
                 matrix[i][j].bomb = 1;
                 count--;
@@ -1098,7 +1108,6 @@
                 this.drawBorder(x, y, m.hover);
               }
             }
-            this.drawCopy();
           },
           /**
            * 绘制边框
@@ -1112,16 +1121,6 @@
             context.rect(x, y, Config.size, Config.size);
             context.closePath();
             context.stroke();
-          },
-          /**
-           * 绘制版权信息
-           */
-          drawCopy: function () {
-            context.textAlign = 'center';
-            context.textBaseline = 'middle';
-            context.font = '12px Arial';
-            context.fillStyle = Color.copy;
-            context.fillText('All right by 谢承雄 版权所有!', canvas.width / 2, canvas.height / 2);
           },
           /**
            * 绘制图形
@@ -1199,11 +1198,8 @@
                 this.openBlock(x, y);
               }
             } else if (m.flag === 1) {
-              //如果有旗子的话，会造成游戏结束，此种情况可能发生在自动打开周围方格时
-              m.hidden = 0;
-              m.flag = 0;
-              m.bomb = 2;
-              this.over();
+              //已插旗的格子保持关闭,连锁展开会自动跳过(原实现碰到旗子直接判负)
+              return;
             } else {
               //如果有数字,正常情况是直接显示数字
               m.hidden = 0;
@@ -1217,7 +1213,7 @@
                 x > 0 && y > 0 && matrix[y - 1][x - 1].hidden === 1 && this.openBlock(x - 1, y - 1);
                 y > 0 && matrix[y - 1][x].hidden === 1 && this.openBlock(x, y - 1);
                 y > 0 && x < level.x - 1 && matrix[y - 1][x + 1].hidden === 1 && this.openBlock(x + 1, y - 1);
-                x < level.x - 1 && matrix[y][x + 1] === 1 && this.openBlock(x + 1, y);
+                x < level.x - 1 && matrix[y][x + 1].hidden === 1 && this.openBlock(x + 1, y);
                 y < level.y - 1 && x < level.x - 1 && matrix[y + 1][x + 1].hidden === 1 && this.openBlock(x + 1, y + 1);
                 y < level.y - 1 && matrix[y + 1][x].hidden === 1 && this.openBlock(x, y + 1);
                 y < level.y - 1 && x > 0 && matrix[y + 1][x - 1].hidden === 1 && this.openBlock(x - 1, y + 1);
@@ -1382,7 +1378,6 @@
         mineSweeping = new MineSweeping();
       })(window, document);
     </script>
-    <!-- <script src="x.core.js"></script>
-	<script src="x.minesweeping.js"></script> -->
-  </body>
+  <script src="../assets/demo-header.js" data-demo-header data-title="扫雷（Canvas 版）" data-desc="雷区生成 + 连锁展开,棋盘水印已移除" data-tags="game|canvas"></script>
+</body>
 </html>

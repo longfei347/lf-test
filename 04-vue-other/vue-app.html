@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue 应用实战手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-app">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · VUE 3 APP</p>
+				<h1>Vue 应用实战手册</h1>
+				<p class="sub">IndexedDB Todo、天气查询（自填 Key + 演示数据降级）、Dexie 极简笔记，三个完整应用全部离线可运行。</p>
+				<div class="hero-tags"><span>IndexedDB</span><span>组合式 API</span><span>fetch</span><span>Dexie</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 技术栈与数据流</h3>
+			<pre class="syntax">// 组合式 API：ref + computed + watch
+const { createApp, ref, computed, watch } = Vue;
+
+createApp({
+  setup() {
+    const list = ref([]);
+    const done = computed(() => list.value.filter(i => i.done).length);
+    watch(list, (val) => saveToDB(val), { deep: true });
+    return { list, done };
+  }
+}).mount('#app');</pre>
+
+			<h3>2. 三个应用的技术点</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>应用</th><th>核心技术</th><th>数据持久化</th><th>适用场景</th></tr>
+					<tr><td>IndexedDB Todo</td><td>Vue 3 组合式 API、ref/computed、watch</td><td>IndexedDB（原生 API）</td><td>本地任务管理、离线可用</td></tr>
+					<tr><td>天气查询</td><td>Vue 3 + fetch、loading/error 状态、演示数据降级</td><td>无（需联网 + 自备 Key）</td><td>学习第三方 API 接入与错误处理</td></tr>
+					<tr><td>Dexie 笔记</td><td>Dexie.js 封装 IndexedDB</td><td>IndexedDB（Dexie）</td><td>对比原生 IndexedDB 的代码量差异</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>IndexedDB 是浏览器本地数据库，数据不会上传到服务器，清除浏览器数据会丢失。</li>
+				<li>天气查询需要自备和风天气 API Key，示例提供演示数据保证离线可看。</li>
+				<li>Dexie 把 IndexedDB 的回调地狱封装成 Promise，代码量约为原生 API 的 1/5。</li>
+				<li>本页所有数据操作都在浏览器本地完成，不依赖任何远程服务。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的本地库，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">三个完整应用：Todo、天气、笔记，覆盖数据持久化、API 接入与库封装对比。</p>
+
+		<section class="demo" id="va1">
+			<h4>1. IndexedDB Todo（组合式 API）<span class="jd-tag lib">Vue 3</span></h4>
+			<p class="desc">新增、勾选、删除、筛选、统计、进度条、清空已完成；数据存 IndexedDB，刷新不丢失。</p>
+			<template class="demo-src">
+				<div class="va-box">
+					<div id="va1-app">
+						<div class="va-input-row">
+							<input class="jd-input" v-model="draft" placeholder="输入新任务，回车添加" @keyup.enter="add">
+							<button class="jd-btn primary" @click="add">添加</button>
+						</div>
+						<div class="va-tabs">
+							<button class="jd-btn" :class="{ primary: tab === 'all' }" @click="tab = 'all'">全部</button>
+							<button class="jd-btn" :class="{ primary: tab === 'todo' }" @click="tab = 'todo'">未完成</button>
+							<button class="jd-btn" :class="{ primary: tab === 'done' }" @click="tab = 'done'">已完成</button>
+							<button class="jd-btn" @click="clearDone" :disabled="doneCount === 0">清空已完成</button>
+							<button class="jd-btn" @click="reset">重置数据</button>
+						</div>
+						<div class="va-progress">
+							<div class="va-progress-bar" :style="{ width: progress + '%' }"></div>
+						</div>
+						<p class="va-stat">已完成 {{ doneCount }} / {{ list.length }}（{{ progress }}%）</p>
+						<ul class="va-list">
+							<li v-for="item in visibleList" :key="item.id">
+								<input type="checkbox" v-model="item.done" @change="save">
+								<span :class="{ 'va-done': item.done }">{{ item.text }}</span>
+								<button class="va-del" @click="remove(item.id)">删除</button>
+							</li>
+						</ul>
+						<p v-if="visibleList.length === 0" class="va-empty">当前筛选下没有任务</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="va2">
+			<h4>2. 天气查询（自填 Key + 演示数据降级）<span class="jd-tag warn">需联网</span></h4>
+			<p class="desc">输入自己的和风天气 API Key 与 Host 查询真实数据；不填则用内置北京 7 天演示数据，离线也能看效果。</p>
+			<template class="demo-src">
+				<div class="va-box">
+					<div id="va2-app">
+						<div class="va-form">
+							<div class="va-field">
+								<label>API Key</label>
+								<input class="jd-input" v-model="key" placeholder="X-QW-Api-Key，不填则用演示数据">
+							</div>
+							<div class="va-field">
+								<label>API Host</label>
+								<input class="jd-input" v-model="host" placeholder="例如 https://devapi.qweather.com">
+							</div>
+							<div class="va-field">
+								<label>城市</label>
+								<input class="jd-input" v-model="city" placeholder="北京">
+							</div>
+							<div class="va-field">
+								<button class="jd-btn primary" @click="query" :disabled="loading">{{ loading ? '查询中…' : '查询' }}</button>
+								<button class="jd-btn" @click="useDemo">使用演示数据</button>
+							</div>
+						</div>
+						<p v-if="error" class="va-error">{{ error }}</p>
+						<div v-if="weather" class="va-weather">
+							<div class="va-now">
+								<p class="va-city">{{ weather.city }}</p>
+								<p class="va-temp">{{ weather.now.temp }}°</p>
+								<p class="va-text">{{ weather.now.text }}</p>
+							</div>
+							<div class="va-daily">
+								<div v-for="d in weather.daily" :key="d.date" class="va-day">
+									<p class="va-date">{{ d.date }}</p>
+									<p class="va-day-text">{{ d.text }}</p>
+									<p class="va-day-temp">{{ d.low }}° ~ {{ d.high }}°</p>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="va3">
+			<h4>3. Dexie 极简笔记<span class="jd-tag lib">Dexie 4</span></h4>
+			<p class="desc">用 Dexie.js 操作 IndexedDB：新增、删除、清空、实时列表；与原生 IndexedDB 的代码量对比写在下方面板。</p>
+			<template class="demo-src">
+				<div class="va-box">
+					<div id="va3-app">
+						<div class="va-input-row">
+							<input class="jd-input" v-model="draft" placeholder="输入笔记内容" @keyup.enter="add">
+							<button class="jd-btn primary" @click="add">添加</button>
+							<button class="jd-btn" @click="clear" :disabled="list.length === 0">清空</button>
+						</div>
+						<ul class="va-list">
+							<li v-for="item in list" :key="item.id">
+								<span>{{ item.text }}</span>
+								<span class="va-time">{{ formatTime(item.createdAt) }}</span>
+								<button class="va-del" @click="remove(item.id)">删除</button>
+							</li>
+						</ul>
+						<p v-if="list.length === 0" class="va-empty">暂无笔记</p>
+						<div class="jd-note">
+							<b>代码量对比：</b>原生 IndexedDB 需要打开数据库、创建 ObjectStore、事务、游标遍历等约 40 行；Dexie 只需 <code>new Dexie().version().stores()</code> + <code>table.add/getAll/delete</code> 约 8 行。
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="va1">
+		.va-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.va-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+		.va-input-row .jd-input { flex: 1; }
+		.va-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+		.va-progress { height: 6px; background: #e4e9f1; border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+		.va-progress-bar { height: 100%; background: #0d9488; transition: width .3s; }
+		.va-stat { margin: 0 0 12px; color: #667085; font-size: 12px; }
+		.va-list { margin: 0; padding: 0; list-style: none; }
+		.va-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px dashed #e4e9f1; font-size: 13px; }
+		.va-list li:last-child { border-bottom: 0; }
+		.va-done { color: #98a2b3; text-decoration: line-through; }
+		.va-del { padding: 2px 9px; border: 1px solid #fecaca; border-radius: 6px; background: #fff; color: #b91c1c; font-size: 12px; cursor: pointer; }
+		.va-del:hover { background: #fef2f2; }
+		.va-empty { margin: 10px 0; color: #b54708; font-size: 12.5px; }
+	</style>
+
+	<style data-for="va2">
+		.va-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.va-form { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+		.va-field { display: flex; align-items: center; gap: 10px; }
+		.va-field label { flex: none; width: 70px; color: #475467; font-size: 12.5px; }
+		.va-field .jd-input { flex: 1; }
+		.va-error { margin: 10px 0; color: #b91c1c; font-size: 13px; }
+		.va-weather { margin-top: 12px; }
+		.va-now { text-align: center; padding: 20px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 12px; color: #fff; margin-bottom: 12px; }
+		.va-city { margin: 0; font-size: 14px; opacity: .9; }
+		.va-temp { margin: 8px 0; font-size: 42px; font-weight: 700; }
+		.va-text { margin: 0; font-size: 14px; opacity: .9; }
+		.va-daily { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+		.va-day { padding: 10px; border: 1px solid #e4e9f1; border-radius: 8px; text-align: center; }
+		.va-date { margin: 0; color: #667085; font-size: 12px; }
+		.va-day-text { margin: 6px 0; font-size: 13px; }
+		.va-day-temp { margin: 0; color: #0d9488; font-size: 12px; font-weight: 600; }
+	</style>
+
+	<style data-for="va3">
+		.va-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.va-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+		.va-input-row .jd-input { flex: 1; }
+		.va-list { margin: 0 0 12px; padding: 0; list-style: none; }
+		.va-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px dashed #e4e9f1; font-size: 13px; }
+		.va-list li:last-child { border-bottom: 0; }
+		.va-time { margin-left: auto; color: #98a2b3; font-size: 12px; }
+		.va-del { padding: 2px 9px; border: 1px solid #fecaca; border-radius: 6px; background: #fff; color: #b91c1c; font-size: 12px; cursor: pointer; }
+		.va-del:hover { background: #fef2f2; }
+		.va-empty { margin: 10px 0; color: #b54708; font-size: 12.5px; }
+	</style>
+
+	<script type="text/js-demo" data-for="va1" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, ref, computed, watch, onMounted } = Vue;
+		const DB_NAME = 'VueTodoDemoDB';
+		const STORE = 'todos';
+		const SEED = [
+		  { text: '读完 Vue 3 组合式 API', done: true },
+		  { text: '写一个 IndexedDB 封装', done: false },
+		  { text: '把示例复制成独立页面', done: false }
+		];
+
+		function openDB() {
+		  return new Promise((resolve, reject) => {
+		    const req = indexedDB.open(DB_NAME, 1);
+		    req.onupgradeneeded = () => {
+		      const db = req.result;
+		      if (!db.objectStoreNames.contains(STORE)) {
+		        db.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+		      }
+		    };
+		    req.onsuccess = () => resolve(req.result);
+		    req.onerror = () => reject(req.error);
+		  });
+		}
+
+		function getAll(db) {
+		  return new Promise((resolve, reject) => {
+		    const tx = db.transaction(STORE, 'readonly');
+		    const req = tx.objectStore(STORE).getAll();
+		    req.onsuccess = () => resolve(req.result);
+		    req.onerror = () => reject(req.error);
+		  });
+		}
+
+		function putAll(db, items) {
+		  return new Promise((resolve, reject) => {
+		    const tx = db.transaction(STORE, 'readwrite');
+		    const store = tx.objectStore(STORE);
+		    store.clear();
+		    items.forEach(item => store.add(item));
+		    tx.oncomplete = () => resolve();
+		    tx.onerror = () => reject(tx.error);
+		  });
+		}
+
+		createApp({
+		  setup() {
+		    const draft = ref('');
+		    const list = ref([]);
+		    const tab = ref('all');
+		    let db = null;
+
+		    const visibleList = computed(() => {
+		      if (tab.value === 'done') return list.value.filter(i => i.done);
+		      if (tab.value === 'todo') return list.value.filter(i => !i.done);
+		      return list.value;
+		    });
+		    const doneCount = computed(() => list.value.filter(i => i.done).length);
+		    const progress = computed(() => list.value.length ? Math.round(doneCount.value / list.value.length * 100) : 0);
+
+		    async function load() {
+		      db = await openDB();
+		      const items = await getAll(db);
+		      if (items.length === 0) {
+		        await putAll(db, SEED.map((t, i) => ({ id: Date.now() + i, ...t })));
+		        list.value = await getAll(db);
+		      } else {
+		        list.value = items;
+		      }
+		    }
+
+		    async function save() {
+		      if (db) await putAll(db, JSON.parse(JSON.stringify(list.value)));
+		    }
+
+		    function add() {
+		      const text = draft.value.trim();
+		      if (!text) return;
+		      list.value.push({ id: Date.now(), text, done: false });
+		      draft.value = '';
+		      save();
+		    }
+
+		    function remove(id) {
+		      list.value = list.value.filter(i => i.id !== id);
+		      save();
+		    }
+
+		    function clearDone() {
+		      list.value = list.value.filter(i => !i.done);
+		      save();
+		    }
+
+		    async function reset() {
+		      await putAll(db, SEED.map((t, i) => ({ id: Date.now() + i, ...t })));
+		      list.value = await getAll(db);
+		    }
+
+		    onMounted(load);
+		    return { draft, list, tab, visibleList, doneCount, progress, add, remove, clearDone, reset, save };
+		  }
+		}).mount('#va1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="va2" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, ref } = Vue;
+
+		const DEMO = {
+		  city: '北京',
+		  now: { temp: 22, text: '晴' },
+		  daily: [
+		    { date: '10-25', text: '晴', low: 12, high: 22 },
+		    { date: '10-26', text: '多云', low: 14, high: 24 },
+		    { date: '10-27', text: '小雨', low: 13, high: 20 },
+		    { date: '10-28', text: '阴', low: 11, high: 19 },
+		    { date: '10-29', text: '晴', low: 10, high: 21 },
+		    { date: '10-30', text: '晴', low: 12, high: 23 },
+		    { date: '10-31', text: '多云', low: 14, high: 22 }
+		  ]
+		};
+
+		createApp({
+		  setup() {
+		    const key = ref('');
+		    const host = ref('');
+		    const city = ref('北京');
+		    const loading = ref(false);
+		    const error = ref('');
+		    const weather = ref(null);
+
+		    function useDemo() {
+		      weather.value = JSON.parse(JSON.stringify(DEMO));
+		      error.value = '';
+		    }
+
+		    async function query() {
+		      if (!key.value || !host.value) {
+		        error.value = '请填写 API Key 与 Host，或点击「使用演示数据」';
+		        return;
+		      }
+		      loading.value = true;
+		      error.value = '';
+		      weather.value = null;
+		      try {
+		        const url = host.value.replace(/\/$/, '') + '/v7/weather/7d?location=' + encodeURIComponent(city.value) + '&key=' + encodeURIComponent(key.value);
+		        const res = await fetch(url);
+		        const data = await res.json();
+		        if (data.code !== '200') throw new Error('接口返回 code=' + data.code);
+		        weather.value = {
+		          city: city.value,
+		          now: { temp: data.now.temp, text: data.now.text },
+		          daily: data.daily.map(d => ({ date: d.fxDate.slice(5), text: d.textDay, low: d.tempMin, high: d.tempMax }))
+		        };
+		      } catch (e) {
+		        error.value = '查询失败：' + e.message;
+		      } finally {
+		        loading.value = false;
+		      }
+		    }
+
+		    return { key, host, city, loading, error, weather, query, useDemo };
+		  }
+		}).mount('#va2-app');
+	</script>
+
+	<script type="text/js-demo" data-for="va3" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/dexie.min.js">
+		const { createApp, ref, onMounted } = Vue;
+
+		const db = new Dexie('VueDexieDemo');
+		db.version(1).stores({ notes: '++id, text, createdAt' });
+
+		createApp({
+		  setup() {
+		    const draft = ref('');
+		    const list = ref([]);
+
+		    async function load() {
+		      list.value = await db.notes.orderBy('createdAt').reverse().toArray();
+		    }
+
+		    async function add() {
+		      const text = draft.value.trim();
+		      if (!text) return;
+		      await db.notes.add({ text, createdAt: Date.now() });
+		      draft.value = '';
+		      await load();
+		    }
+
+		    async function remove(id) {
+		      await db.notes.delete(id);
+		      await load();
+		    }
+
+		    async function clear() {
+		      await db.notes.clear();
+		      await load();
+		    }
+
+		    function formatTime(ts) {
+		      const d = new Date(ts);
+		      return (d.getMonth() + 1) + '-' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+		    }
+
+		    onMounted(load);
+		    return { draft, list, add, remove, clear, formatTime };
+		  }
+		}).mount('#va3-app');
+	</script>
+
+	<script src="../assets/lib/vue.global.pro.js"></script>
+	<script src="../assets/lib/dexie.min.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

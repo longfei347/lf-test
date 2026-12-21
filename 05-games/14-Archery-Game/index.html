@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>射箭 · Archery</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🏹 射箭</h1>
+    <div class="hud">
+      <div class="hud-item">得分 <b id="score">0</b></div>
+      <div class="hud-item">最高 <b id="best">0</b></div>
+      <div class="hud-item">箭 <b id="arrows-left">10</b></div>
+      <div class="hud-item" id="wind-item">风 <b id="wind">—</b></div>
+    </div>
+    <div class="toolbar">
+      <button class="tool" id="btn-mute">🔊</button>
+      <button class="tool" id="btn-help">❓</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="1000" height="420"></canvas>
+
+    <div class="banner" id="banner"></div>
+
+    <!-- 说明面板:默认隐藏,点 ❓ 再弹出 -->
+    <div class="overlay" id="overlay-start" hidden>
+      <div class="panel">
+        <h2>🏹 射箭</h2>
+        <p class="explain">
+          按住鼠标(或手指)<b>向后下方拖拽拉弓</b>,瞄准后松手射箭。<br>
+          箭沿抛物线飞行,注意顶部<b>风向</b>的影响。<br>
+          🎯 靶心 +50 · 内环 +30 · 外环 +10 · 连续靶心额外加分<br>
+          每局 <b>10 支箭</b>,命中后靶子会换位置。
+        </p>
+        <button class="btn primary" id="btn-start">开 始 射 箭</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <div class="result">
+          <div><span>得分</span><b id="over-score">0</b></div>
+          <div><span>最高</span><b id="over-best">0</b></div>
+          <div><span>命中</span><b id="over-hits">0/10</b></div>
+        </div>
+        <p class="new-record" id="new-record" hidden>🎉 新纪录!</p>
+        <button class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">拖拽方向决定角度,拖拽距离决定力度 · 松手即射</p>
+</div>
+<script src="script.js?v=20261025b"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="射箭 Archery" data-desc="零依赖重写(移除失效付费插件)+ 弹弓拉弓 + 风力 + 环带计分 + 中文说明" data-tags="game|canvas|物理"></script>
+</body>
+</html>

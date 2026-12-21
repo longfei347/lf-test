@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>音频播放与歌词手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-audio">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · AUDIO / WEB AUDIO</p>
+				<h1>音频播放与歌词手册</h1>
+				<p class="sub"><code>HTMLAudioElement</code> 控制播放、<code>ended</code> 驱动播放模式、音量与进度双向绑定、键盘快捷键、LRC 时间轴高亮、<code>localStorage</code> 歌单与 <code>AnalyserNode</code> 频谱。6 个实例，没有音频文件也能用合成音演示。</p>
+				<div class="hero-tags"><span>HTMLAudioElement</span><span>ended</span><span>Web Audio</span><span>AnalyserNode</span><span>LRC</span><span>localStorage</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 核心对象与语法</h3>
+			<pre class="syntax">// 1. 基本控制：play() 返回 Promise，可能被自动播放策略拒绝
+audio.play().catch(err =&gt; console.warn(err.name));
+audio.pause();
+audio.currentTime = 12;          // 跳转到第 12 秒
+audio.volume = 0.6;              // 取值范围 0 ~ 1
+audio.duration;                  // 元数据加载后才有值
+
+// 2. 常用事件
+audio.addEventListener('loadedmetadata', render); // 拿到 duration
+audio.addEventListener('timeupdate', render);    // 播放进度，约 4 次/秒
+audio.addEventListener('ended', next);           // 一首播完
+
+// 3. Web Audio 频谱：同一个 audio 元素只能创建一次 MediaElementSource
+const ac = new AudioContext();
+const source = ac.createMediaElementSource(audio);
+const analyser = ac.createAnalyser();
+analyser.fftSize = 256;
+source.connect(analyser);
+analyser.connect(ac.destination);  // 不接 destination 会没有声音
+const data = new Uint8Array(analyser.frequencyBinCount);
+
+// 4. LRC 行解析：一行可以有多个时间标签
+const re = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+// 5. 歌单持久化
+localStorage.setItem('au6-playlist', JSON.stringify(tracks));</pre>
+
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>audio.play()</code> / <code>pause()</code></td><td>播放与暂停</td><td><code>play()</code> 返回 Promise，无用户手势时抛 <code>NotAllowedError</code></td></tr>
+					<tr><td><code>currentTime</code></td><td>读写播放位置（秒）</td><td>写入前确认 <code>duration</code> 已就绪；超出范围会被夹取</td></tr>
+					<tr><td><code>duration</code></td><td>媒体总时长</td><td><code>loadedmetadata</code> 后才可靠；直播流可能是 <code>Infinity</code></td></tr>
+					<tr><td><code>volume</code> / <code>muted</code></td><td>音量与静音</td><td>音量 0–1；移动端可能由系统音量接管</td></tr>
+					<tr><td><code>loadedmetadata</code> / <code>durationchange</code></td><td>元数据就绪</td><td>初始化进度条、时间文案应放在这里</td></tr>
+					<tr><td><code>timeupdate</code></td><td>播放进度事件</td><td>频率约 4 Hz，不适合做逐帧动画；拖动时暂停回写</td></tr>
+					<tr><td><code>ended</code></td><td>播放自然结束</td><td><code>audio.loop = true</code> 时不会触发，单曲循环需手动处理</td></tr>
+					<tr><td><code>createMediaElementSource</code></td><td>把 audio 接入 Web Audio</td><td>同一元素重复调用会抛 <code>InvalidStateError</code></td></tr>
+					<tr><td><code>AnalyserNode</code></td><td>实时频谱 / 波形</td><td><code>fttSize</code> 决定频点数量，数据用 <code>Uint8Array</code> 接收</td></tr>
+					<tr><td><code>localStorage</code></td><td>持久化歌单</td><td>只能存字符串，需 <code>JSON.stringify</code>；对象 URL 不能持久化</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>自动播放策略：没有用户手势时 <code>play()</code> 会被拒绝，必须捕获 Promise 的 <code>NotAllowedError</code> 并给出提示。</li>
+				<li>没有音频文件也能学习：示例内置“载入合成音”按钮，用脚本生成 WAV <code>Blob</code>；选择本地音频时文件不会上传。</li>
+				<li><code>duration</code> 只在 <code>loadedmetadata</code> / <code>durationchange</code> 之后可靠，进度条初始化不要写在加载完成之前。</li>
+				<li>音量写 0–1，不要写 0–100；<code>audio.volume</code> 在部分移动浏览器上可能被系统音量覆盖。</li>
+				<li>单曲循环用 <code>ended</code> + <code>currentTime = 0</code> 实现，便于观察事件；设置 <code>loop = true</code> 不会触发 <code>ended</code>。</li>
+				<li>快捷键绑定在聚焦的演示区域内并 <code>preventDefault()</code>，避免劫持整页滚动；离开区域后按键恢复默认行为。</li>
+				<li>LRC 支持 <code>[mm:ss]</code> 与 <code>[mm:ss.xx]</code>，一行多个时间标签会展开为多行，解析后按时间排序。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">每个示例都可独立运行；没有本地音频时，点击“载入合成音”即可生成一段可播放的 WAV。</p>
+
+		<section class="demo" id="au1">
+			<h4>1. 播放控制与进度显示</h4>
+			<p class="desc"><code>play / pause</code> 控制播放，<code>currentTime / duration</code> 计算进度，<code>ended</code> 重置状态。支持本地音频与脚本生成的合成音。</p>
+			<div class="demo-body is-block">
+				<div class="au1-box">
+					<audio id="au1-audio" preload="metadata"></audio>
+					<div class="au1-row">
+						<label class="au1-btn primary">选择本地音频<input class="au1-file" id="au1-file" type="file" accept="audio/*" hidden></label>
+						<button class="au1-btn" id="au1-synth" type="button">载入合成示例音</button>
+						<button class="au1-btn" id="au1-play" type="button">播放</button>
+						<button class="au1-btn" id="au1-pause" type="button">暂停</button>
+						<span class="au1-state" id="au1-state">未载入</span>
+					</div>
+					<div class="au1-track"><div class="au1-bar" id="au1-bar"></div></div>
+					<div class="au1-meta" id="au1-meta">时长 --:-- · 当前 00:00</div>
+					<p class="au1-note">本地文件只在浏览器内解码，不会上传；合成音由脚本生成 WAV Blob，18 秒后触发 ended。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="au2">
+			<h4>2. 顺序 / 单曲循环 / 随机播放<span class="jd-tag">ended</span></h4>
+			<p class="desc">用 <code>ended</code> 事件驱动模式切换：顺序播下一首、单曲把 <code>currentTime</code> 归零、随机抽一首不同的曲目。曲目列表是虚拟的，不依赖真实文件。</p>
+			<div class="demo-body is-block">
+				<div class="au2-box">
+					<audio id="au2-audio" preload="metadata"></audio>
+					<div class="au2-row">
+						<button class="au2-btn" id="au2-prev" type="button">上一首</button>
+						<button class="au2-btn primary" id="au2-play" type="button">播放 / 暂停</button>
+						<button class="au2-btn" id="au2-next" type="button">下一首</button>
+						<button class="au2-btn" id="au2-mode" type="button">顺序播放</button>
+					</div>
+					<div class="au2-now" id="au2-now">曲目 1 / 3 · 练习曲 A</div>
+					<div class="au2-log" id="au2-log">等待播放…</div>
+					<p class="au2-note">单曲循环没有设置 <code>audio.loop</code>，而是在 ended 里把 currentTime 归零，这样才能观察到事件。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="au3">
+			<h4>3. 音量与进度条双向绑定</h4>
+			<p class="desc"><code>input[type=range]</code> 写入 <code>volume</code> 与 <code>currentTime</code>；<code>timeupdate</code> 反向更新滑块与时间戳。拖动期间暂停回写，避免滑块跳动。</p>
+			<div class="demo-body is-block">
+				<div class="au3-box">
+					<audio id="au3-audio" preload="metadata"></audio>
+					<div class="au3-row">
+						<label class="au3-btn primary">选择本地音频<input id="au3-file" type="file" accept="audio/*" hidden></label>
+						<button class="au3-btn" id="au3-synth" type="button">载入合成示例音</button>
+						<button class="au3-btn" id="au3-play" type="button">播放 / 暂停</button>
+						<button class="au3-btn" id="au3-mute" type="button">静音</button>
+						<span class="au3-state" id="au3-state">未载入</span>
+					</div>
+					<div class="au3-line">
+						<span class="au3-label">音量</span>
+						<input class="au3-range" id="au3-vol" type="range" min="0" max="100" step="1" value="80">
+						<b class="au3-value" id="au3-vol-val">80%</b>
+					</div>
+					<div class="au3-line">
+						<span class="au3-label">进度</span>
+						<input class="au3-range" id="au3-seek" type="range" min="0" max="100" step="0.1" value="0" disabled>
+						<b class="au3-value" id="au3-time">00:00 / 00:00</b>
+					</div>
+					<p class="au3-note">进度滑块的百分比按 duration 换算成秒；时长就绪前滑块保持禁用。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="au4">
+			<h4>4. 键盘快捷键与按键日志</h4>
+			<p class="desc">空格播放/暂停、↑↓ 调音量、←→ 快进/快退 5 秒；绑定在聚焦区域并 <code>preventDefault()</code>，阻止方向键滚动页面，同时记录按键日志。</p>
+			<div class="demo-body is-block">
+				<div class="au4-box">
+					<audio id="au4-audio" preload="metadata"></audio>
+					<div class="au4-row">
+						<label class="au4-btn primary">选择本地音频<input id="au4-file" type="file" accept="audio/*" hidden></label>
+						<button class="au4-btn" id="au4-synth" type="button">载入合成示例音</button>
+						<button class="au4-btn" id="au4-play" type="button">播放 / 暂停</button>
+						<span class="au4-state" id="au4-state">未载入</span>
+					</div>
+					<div class="au4-pad" id="au4-pad" tabindex="0">
+						<strong>点击这里获得焦点，然后按键</strong>
+						<span>空格 播放 / 暂停 · ↑↓ 音量 · ←→ 快进 / 快退 5 秒</span>
+					</div>
+					<pre class="au4-log" id="au4-log">按键日志会显示在这里…</pre>
+					<p class="au4-note">只有该区域聚焦时才拦截按键；失焦后页面恢复正常滚动。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="au5">
+			<h4>5. LRC 歌词解析与高亮<span class="jd-tag">LRC</span></h4>
+			<p class="desc">解析 <code>[mm:ss.xx]</code> 时间标签并按时间排序，<code>timeupdate</code> 驱动高亮当前行并滚动到可视区。可粘贴自己的 LRC，或载入 24 秒合成音直接演示。</p>
+			<div class="demo-body is-block">
+				<div class="au5-box">
+					<audio id="au5-audio" preload="metadata"></audio>
+					<div class="au5-row">
+						<label class="au5-btn primary">选择本地音频<input id="au5-file" type="file" accept="audio/*" hidden></label>
+						<button class="au5-btn" id="au5-synth" type="button">载入 24 秒合成音</button>
+						<button class="au5-btn" id="au5-play" type="button">播放 / 暂停</button>
+						<button class="au5-btn" id="au5-parse" type="button">重新解析歌词</button>
+						<span class="au5-state" id="au5-state">未载入</span>
+					</div>
+					<div class="au5-grid">
+						<textarea class="au5-lrc" id="au5-lrc" spellcheck="false">[ti:示例歌词]
+[ar:本地合成音]
+[00:00.00]点击“载入 24 秒合成音”再开始播放
+[00:03.00]第一句：currentTime 决定高亮行
+[00:06.50]第二句：解析 [mm:ss.xx] 时间标签
+[00:10.00]第三句：一行可以放多个时间标签
+[00:13.50]第四句：高亮行会滚动到可视区
+[00:17.00]第五句：合成音由脚本生成 WAV
+[00:20.50]第六句：也可以换成自己的本地音频
+[00:23.00]最后一句：播放结束</textarea>
+						<ul class="au5-lines" id="au5-lines"></ul>
+					</div>
+					<p class="au5-note">内置歌词按 24 秒编写；换成较长的本地音频时，后可自行调整时间标签。元数据行（ti / ar）不会生成歌词行。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="au6">
+			<h4>6. 本地歌单与频谱<span class="jd-tag lib">Web Audio</span></h4>
+			<p class="desc"><code>localStorage</code> 保存歌单 JSON 并可导出/导入；播放时用 <code>AnalyserNode</code> 画实时频谱。合成曲目由参数生成，本地文件仅本次会话有效。</p>
+			<div class="demo-body is-block">
+				<div class="au6-box">
+					<audio id="au6-audio" preload="metadata"></audio>
+					<canvas class="au6-canvas" id="au6-canvas" width="560" height="120"></canvas>
+					<div class="au6-row">
+						<button class="au6-btn primary" id="au6-add" type="button">添加合成曲目</button>
+						<label class="au6-btn">添加本地文件<input id="au6-file" type="file" accept="audio/*" multiple hidden></label>
+						<button class="au6-btn" id="au6-export" type="button">导出 JSON</button>
+						<label class="au6-btn">导入 JSON<input id="au6-import" type="file" accept="application/json,.json" hidden></label>
+						<button class="au6-btn" id="au6-clear" type="button">清空歌单</button>
+						<span class="au6-state" id="au6-state">等待操作</span>
+					</div>
+					<ul class="au6-list" id="au6-list"></ul>
+					<p class="au6-note">歌单只持久化名称与合成参数；本地文件的 objectURL 无法跨刷新保存，刷新后需要重新选择。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="au1">
+		.au1-box { display: flex; flex-direction: column; gap: 12px; }
+		.au1-box [hidden] { display: none !important; }
+		.au1-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au1-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au1-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au1-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au1-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au1-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au1-state { color: #64748b; font-size: 12.5px; }
+		.au1-track { height: 10px; overflow: hidden; border-radius: 999px; background: #ede9fe; }
+		.au1-bar { width: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8b5cf6, #c4b5fd); transition: width .15s linear; }
+		.au1-meta { color: #64748b; font: 12.5px/1.7 Consolas, "Courier New", monospace; }
+		.au1-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="au2">
+		.au2-box { display: flex; flex-direction: column; gap: 12px; }
+		.au2-box [hidden] { display: none !important; }
+		.au2-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au2-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au2-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au2-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au2-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au2-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au2-now { padding: 8px 12px; border-radius: 8px; background: #f5f3ff; color: #5b21b6; font-size: 13px; font-weight: 600; }
+		.au2-log { min-height: 100px; max-height: 140px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; font: 12px/1.7 Consolas, "Courier New", monospace; white-space: pre-wrap; }
+		.au2-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="au3">
+		.au3-box { display: flex; flex-direction: column; gap: 12px; }
+		.au3-box [hidden] { display: none !important; }
+		.au3-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au3-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au3-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au3-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au3-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au3-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au3-state { color: #64748b; font-size: 12.5px; }
+		.au3-line { display: flex; align-items: center; gap: 12px; }
+		.au3-label { flex: none; width: 34px; color: #475569; font-size: 12.5px; }
+		.au3-range { flex: 1; min-width: 120px; accent-color: #8b5cf6; }
+		.au3-value { flex: none; min-width: 92px; color: #5b21b6; font: 12px/1.7 Consolas, "Courier New", monospace; }
+		.au3-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="au4">
+		.au4-box { display: flex; flex-direction: column; gap: 12px; }
+		.au4-box [hidden] { display: none !important; }
+		.au4-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au4-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au4-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au4-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au4-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au4-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au4-state { color: #64748b; font-size: 12.5px; }
+		.au4-pad { display: flex; flex-direction: column; gap: 4px; padding: 18px; border: 2px dashed #c4b5fd; border-radius: 12px; background: #faf5ff; color: #5b21b6; cursor: pointer; outline: none; }
+		.au4-pad:focus { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, .15); }
+		.au4-pad strong { font-size: 13.5px; }
+		.au4-pad span { color: #7c3aed; font-size: 12.5px; }
+		.au4-log { margin: 0; min-height: 110px; max-height: 150px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; font: 12px/1.7 Consolas, "Courier New", monospace; white-space: pre-wrap; }
+		.au4-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="au5">
+		.au5-box { display: flex; flex-direction: column; gap: 12px; }
+		.au5-box [hidden] { display: none !important; }
+		.au5-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au5-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au5-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au5-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au5-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au5-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au5-state { color: #64748b; font-size: 12.5px; }
+		.au5-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+		.au5-lrc { width: 100%; min-height: 220px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; resize: vertical; background: #fff; color: #334155; font: 12px/1.7 Consolas, "Courier New", monospace; }
+		.au5-lines { margin: 0; padding: 0; height: 220px; overflow: auto; list-style: none; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+		.au5-line { display: flex; gap: 10px; padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: #64748b; font-size: 12.5px; line-height: 1.6; }
+		.au5-line.active { background: #f5f3ff; color: #5b21b6; font-weight: 600; }
+		.au5-time { flex: none; color: #94a3b8; font: 11.5px/1.7 Consolas, "Courier New", monospace; }
+		.au5-empty { padding: 10px; color: #94a3b8; font-size: 12.5px; }
+		.au5-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+		@media (max-width: 680px) {
+			.au5-grid { grid-template-columns: minmax(0, 1fr); }
+			.au5-lines { height: 180px; }
+		}
+	</style>
+	<style data-for="au6">
+		.au6-box { display: flex; flex-direction: column; gap: 12px; }
+		.au6-box [hidden] { display: none !important; }
+		.au6-canvas { display: block; width: 100%; height: 120px; border-radius: 10px; background: #0f172a; }
+		.au6-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.au6-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.au6-btn:hover { border-color: #8b5cf6; color: #8b5cf6; }
+		.au6-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.au6-btn.primary { border-color: #8b5cf6; background: #8b5cf6; color: #fff; }
+		.au6-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.au6-state { color: #64748b; font-size: 12.5px; }
+		.au6-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+		.au6-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155; font-size: 12.5px; cursor: pointer; }
+		.au6-item:hover { border-color: #c4b5fd; }
+		.au6-item.active { border-color: #8b5cf6; background: #f5f3ff; color: #5b21b6; font-weight: 600; }
+		.au6-num { flex: none; width: 20px; color: #94a3b8; font: 11.5px/1.7 Consolas, "Courier New", monospace; }
+		.au6-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+		.au6-del { flex: none; width: 22px; height: 22px; padding: 0; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #94a3b8; cursor: pointer; line-height: 1; }
+		.au6-del:hover { border-color: #ef4444; color: #ef4444; }
+		.au6-empty { padding: 10px; color: #94a3b8; font-size: 12.5px; }
+		.au6-note { margin: 0; padding: 8px 12px; border-left: 3px solid #8b5cf6; border-radius: 0 6px 6px 0; background: #f5f3ff; color: #5b21b6; font-size: 12.5px; line-height: 1.7; }
+	</style>
+
+	<script type="text/js-demo" data-for="au1">
+		(function () {
+			var audio = document.getElementById('au1-audio');
+			var file = document.getElementById('au1-file');
+			var synthBtn = document.getElementById('au1-synth');
+			var playBtn = document.getElementById('au1-play');
+			var pauseBtn = document.getElementById('au1-pause');
+			var bar = document.getElementById('au1-bar');
+			var state = document.getElementById('au1-state');
+			var meta = document.getElementById('au1-meta');
+			var url = '';
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function fmt(sec) {
+				if (!isFinite(sec) || sec < 0) return '--:--';
+				var m = Math.floor(sec / 60);
+				var s = Math.floor(sec % 60);
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function render() {
+				var d = audio.duration;
+				var pct = isFinite(d) && d > 0 ? audio.currentTime / d * 100 : 0;
+				bar.style.width = Math.min(100, pct) + '%';
+				meta.textContent = '时长 ' + fmt(d) + ' · 当前 ' + fmt(audio.currentTime) + ' · 音量 ' + Math.round(audio.volume * 100) + '%';
+			}
+
+			function load(src, label) {
+				var old = url;
+				url = src;
+				audio.src = src;
+				audio.load();
+				if (old) URL.revokeObjectURL(old);
+				state.textContent = label;
+				render();
+			}
+
+			audio.volume = 0.8;
+
+			file.addEventListener('change', function () {
+				var f = file.files[0];
+				if (!f) return;
+				load(URL.createObjectURL(f), '本地：' + f.name);
+			});
+
+			synthBtn.addEventListener('click', function () {
+				load(toneUrl(18, 220), '合成音（18 秒）');
+			});
+
+			playBtn.addEventListener('click', function () {
+				if (!audio.getAttribute('src')) {
+					state.textContent = '请先选择本地音频或载入合成音';
+					return;
+				}
+				audio.play().catch(function (err) {
+					state.textContent = '播放失败：' + err.name + '（需要用户手势）';
+				});
+			});
+
+			pauseBtn.addEventListener('click', function () {
+				audio.pause();
+			});
+
+			audio.addEventListener('loadedmetadata', render);
+			audio.addEventListener('durationchange', render);
+			audio.addEventListener('timeupdate', render);
+			audio.addEventListener('play', function () {
+				state.textContent = '播放中';
+				render();
+			});
+			audio.addEventListener('pause', function () {
+				if (!audio.ended) state.textContent = '已暂停';
+				render();
+			});
+			audio.addEventListener('ended', function () {
+				state.textContent = '播放结束';
+				bar.style.width = '100%';
+				render();
+			});
+
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="au2">
+		(function () {
+			var audio = document.getElementById('au2-audio');
+			var playBtn = document.getElementById('au2-play');
+			var prevBtn = document.getElementById('au2-prev');
+			var nextBtn = document.getElementById('au2-next');
+			var modeBtn = document.getElementById('au2-mode');
+			var now = document.getElementById('au2-now');
+			var logBox = document.getElementById('au2-log');
+
+			var tracks = [
+				{ name: '练习曲 A', root: 220, sec: 14 },
+				{ name: '练习曲 B', root: 262, sec: 14 },
+				{ name: '练习曲 C', root: 330, sec: 14 }
+			];
+			var modes = ['顺序播放', '单曲循环', '随机播放'];
+			var current = 0;
+			var mode = 0;
+			var url = '';
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function log(msg) {
+				var lines = logBox.textContent === '等待播放…' ? [] : logBox.textContent.split('\n');
+				lines.unshift(msg);
+				logBox.textContent = lines.slice(0, 6).join('\n');
+			}
+
+			function play() {
+				audio.play().catch(function (err) {
+					log('播放失败：' + err.name);
+				});
+			}
+
+			function loadTrack(index, autoplay) {
+				current = (index + tracks.length) % tracks.length;
+				var old = url;
+				url = toneUrl(tracks[current].sec, tracks[current].root);
+				audio.src = url;
+				audio.load();
+				if (old) URL.revokeObjectURL(old);
+				now.textContent = '曲目 ' + (current + 1) + ' / ' + tracks.length + ' · ' + tracks[current].name;
+				if (autoplay) play();
+			}
+
+			playBtn.addEventListener('click', function () {
+				if (!audio.getAttribute('src')) {
+					loadTrack(0, true);
+					log('开始播放：' + tracks[current].name);
+					return;
+				}
+				if (audio.paused) {
+					play();
+					log('播放：' + tracks[current].name);
+				} else {
+					audio.pause();
+					log('暂停');
+				}
+			});
+
+			prevBtn.addEventListener('click', function () {
+				loadTrack(current - 1, true);
+				log('上一首 → ' + tracks[current].name);
+			});
+
+			nextBtn.addEventListener('click', function () {
+				if (mode === 2) {
+					var pick = current;
+					while (pick === current) pick = Math.floor(Math.random() * tracks.length);
+					loadTrack(pick, true);
+					log('随机下一首 → ' + tracks[pick].name);
+					return;
+				}
+				loadTrack(current + 1, true);
+				log('下一首 → ' + tracks[current].name);
+			});
+
+			modeBtn.addEventListener('click', function () {
+				mode = (mode + 1) % modes.length;
+				modeBtn.textContent = modes[mode];
+				if (mode === 1) log('切换到单曲循环：ended 时把 currentTime 归零');
+				if (mode === 2) log('切换到随机播放：ended 时随机挑一首');
+				if (mode === 0) log('切换到顺序播放：ended 时播下一首');
+			});
+
+			audio.addEventListener('ended', function () {
+				log('ended 触发（当前模式：' + modes[mode] + '）');
+				if (mode === 0) {
+					loadTrack(current + 1, true);
+				} else if (mode === 1) {
+					audio.currentTime = 0;
+					play();
+				} else {
+					var pick = current;
+					while (pick === current) pick = Math.floor(Math.random() * tracks.length);
+					loadTrack(pick, true);
+					log('随机选中 → ' + tracks[pick].name);
+				}
+			});
+
+			loadTrack(0, false);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="au3">
+		(function () {
+			var audio = document.getElementById('au3-audio');
+			var file = document.getElementById('au3-file');
+			var synthBtn = document.getElementById('au3-synth');
+			var playBtn = document.getElementById('au3-play');
+			var muteBtn = document.getElementById('au3-mute');
+			var vol = document.getElementById('au3-vol');
+			var volVal = document.getElementById('au3-vol-val');
+			var seek = document.getElementById('au3-seek');
+			var timeLabel = document.getElementById('au3-time');
+			var state = document.getElementById('au3-state');
+			var url = '';
+			var dragging = false;
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function fmt(sec) {
+				if (!isFinite(sec) || sec < 0) return '00:00';
+				var m = Math.floor(sec / 60);
+				var s = Math.floor(sec % 60);
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function syncTime() {
+				var d = audio.duration;
+				var cur = audio.currentTime;
+				timeLabel.textContent = fmt(cur) + ' / ' + fmt(d);
+				if (!dragging && isFinite(d) && d > 0) seek.value = cur / d * 100;
+			}
+
+			function load(src, label) {
+				var old = url;
+				url = src;
+				audio.src = src;
+				audio.load();
+				if (old) URL.revokeObjectURL(old);
+				state.textContent = label;
+			}
+
+			audio.volume = 0.8;
+
+			file.addEventListener('change', function () {
+				var f = file.files[0];
+				if (!f) return;
+				load(URL.createObjectURL(f), '本地：' + f.name);
+			});
+			synthBtn.addEventListener('click', function () {
+				load(toneUrl(18, 220), '合成音（18 秒）');
+			});
+
+			playBtn.addEventListener('click', function () {
+				if (!audio.getAttribute('src')) {
+					state.textContent = '请先选择本地音频或载入合成音';
+					return;
+				}
+				if (audio.paused) {
+					audio.play().catch(function (err) {
+						state.textContent = '播放失败：' + err.name;
+					});
+				} else {
+					audio.pause();
+				}
+			});
+
+			vol.addEventListener('input', function () {
+				audio.volume = Number(vol.value) / 100;
+				volVal.textContent = vol.value + '%';
+				if (audio.muted) {
+					audio.muted = false;
+					muteBtn.textContent = '静音';
+				}
+			});
+
+			muteBtn.addEventListener('click', function () {
+				audio.muted = !audio.muted;
+				muteBtn.textContent = audio.muted ? '恢复音量' : '静音';
+				state.textContent = audio.muted ? '已静音' : '已取消静音';
+			});
+
+			seek.addEventListener('pointerdown', function () { dragging = true; });
+			seek.addEventListener('pointerup', function () { dragging = false; });
+			seek.addEventListener('change', function () { dragging = false; });
+			seek.addEventListener('input', function () {
+				var d = audio.duration;
+				if (!isFinite(d) || d <= 0) return;
+				audio.currentTime = Number(seek.value) / 100 * d;
+				syncTime();
+			});
+
+			audio.addEventListener('loadedmetadata', function () {
+				seek.disabled = false;
+				seek.value = 0;
+				syncTime();
+			});
+			audio.addEventListener('durationchange', syncTime);
+			audio.addEventListener('timeupdate', syncTime);
+			audio.addEventListener('play', function () {
+				playBtn.textContent = '暂停';
+				state.textContent = '播放中';
+			});
+			audio.addEventListener('pause', function () {
+				playBtn.textContent = '播放 / 暂停';
+				if (!audio.ended) state.textContent = '已暂停';
+			});
+			audio.addEventListener('ended', function () {
+				state.textContent = '播放结束';
+				syncTime();
+			});
+
+			syncTime();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="au4">
+		(function () {
+			var audio = document.getElementById('au4-audio');
+			var file = document.getElementById('au4-file');
+			var synthBtn = document.getElementById('au4-synth');
+			var playBtn = document.getElementById('au4-play');
+			var state = document.getElementById('au4-state');
+			var pad = document.getElementById('au4-pad');
+			var logBox = document.getElementById('au4-log');
+			var url = '';
+			var entries = [];
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function fmt(sec) {
+				if (!isFinite(sec) || sec < 0) return '00:00';
+				var m = Math.floor(sec / 60);
+				var s = Math.floor(sec % 60);
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function log(msg) {
+				entries.unshift(msg);
+				logBox.textContent = entries.slice(0, 8).join('\n');
+			}
+
+			function load(src, label) {
+				var old = url;
+				url = src;
+				audio.src = src;
+				audio.load();
+				if (old) URL.revokeObjectURL(old);
+				state.textContent = label;
+			}
+
+			function toggle() {
+				if (!audio.getAttribute('src')) {
+					log('请先载入音频，再按空格');
+					return;
+				}
+				if (audio.paused) {
+					audio.play().catch(function (err) {
+						log('播放失败：' + err.name);
+					});
+					log('空格 → 播放');
+				} else {
+					audio.pause();
+					log('空格 → 暂停');
+				}
+			}
+
+			file.addEventListener('change', function () {
+				var f = file.files[0];
+				if (!f) return;
+				load(URL.createObjectURL(f), '本地：' + f.name);
+			});
+			synthBtn.addEventListener('click', function () {
+				load(toneUrl(18, 220), '合成音（18 秒）');
+			});
+			playBtn.addEventListener('click', toggle);
+
+			pad.addEventListener('click', function () {
+				pad.focus();
+			});
+
+			pad.addEventListener('keydown', function (e) {
+				if (e.key === ' ' || e.code === 'Space') {
+					e.preventDefault();
+					toggle();
+					return;
+				}
+				if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+					e.preventDefault();
+					var delta = e.key === 'ArrowUp' ? 0.1 : -0.1;
+					audio.volume = Math.min(1, Math.max(0, audio.volume + delta));
+					log((e.key === 'ArrowUp' ? '↑ 音量 → ' : '↓ 音量 → ') + Math.round(audio.volume * 100) + '%');
+					state.textContent = '音量 ' + Math.round(audio.volume * 100) + '%';
+					return;
+				}
+				if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+					e.preventDefault();
+					if (!audio.getAttribute('src')) {
+						log('请先载入音频，再快进 / 快退');
+						return;
+					}
+					if (!isFinite(audio.duration) || audio.duration <= 0) {
+						log('时长尚未就绪，稍后再试');
+						return;
+					}
+					var step = e.key === 'ArrowLeft' ? -5 : 5;
+					audio.currentTime = Math.min(audio.duration, Math.max(0, audio.currentTime + step));
+					log((e.key === 'ArrowLeft' ? '← 后退 5 秒 → ' : '→ 前进 5 秒 → ') + fmt(audio.currentTime));
+					return;
+				}
+				log('未处理的按键：' + e.key);
+			});
+
+			audio.addEventListener('play', function () {
+				state.textContent = '播放中';
+			});
+			audio.addEventListener('pause', function () {
+				if (!audio.ended) state.textContent = '已暂停';
+			});
+			audio.addEventListener('ended', function () {
+				state.textContent = '播放结束';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="au5">
+		(function () {
+			var audio = document.getElementById('au5-audio');
+			var file = document.getElementById('au5-file');
+			var synthBtn = document.getElementById('au5-synth');
+			var playBtn = document.getElementById('au5-play');
+			var parseBtn = document.getElementById('au5-parse');
+			var textarea = document.getElementById('au5-lrc');
+			var lines = document.getElementById('au5-lines');
+			var state = document.getElementById('au5-state');
+			var url = '';
+			var lyrics = [];
+			var activeIndex = -1;
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function fmt(ms) {
+				var total = Math.floor(ms / 1000);
+				var m = Math.floor(total / 60);
+				var s = total % 60;
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function parse() {
+				var raw = textarea.value.split(/\r?\n/);
+				var output = [];
+				raw.forEach(function (line) {
+					var re = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+					var match;
+					var stamps = [];
+					while ((match = re.exec(line))) {
+						var frac = match[3] ? Number((match[3] + '00').slice(0, 3)) : 0;
+						stamps.push(Number(match[1]) * 60000 + Number(match[2]) * 1000 + frac);
+					}
+					var text = line.replace(/\[[^\]]*\]/g, '').trim();
+					stamps.forEach(function (ms) {
+						output.push({ time: ms, text: text || '♪' });
+					});
+				});
+				output.sort(function (a, b) { return a.time - b.time; });
+				return output;
+			}
+
+			function render() {
+				lines.innerHTML = '';
+				activeIndex = -1;
+				if (!lyrics.length) {
+					var empty = document.createElement('li');
+					empty.className = 'au5-empty';
+					empty.textContent = '没有解析到时间标签，请检查 [mm:ss] 格式。';
+					lines.appendChild(empty);
+					state.textContent = '解析到 0 行';
+					return;
+				}
+				lyrics.forEach(function (item) {
+					var li = document.createElement('li');
+					li.className = 'au5-line';
+					var time = document.createElement('span');
+					time.className = 'au5-time';
+					time.textContent = fmt(item.time);
+					var text = document.createElement('span');
+					text.textContent = item.text;
+					li.appendChild(time);
+					li.appendChild(text);
+					lines.appendChild(li);
+				});
+				state.textContent = '解析到 ' + lyrics.length + ' 行';
+			}
+
+			function highlight() {
+				if (!lyrics.length) return;
+				var now = audio.currentTime * 1000;
+				var index = -1;
+				for (var i = 0; i < lyrics.length; i++) {
+					if (lyrics[i].time <= now) index = i;
+					else break;
+				}
+				if (index === activeIndex) return;
+				activeIndex = index;
+				var items = lines.children;
+				for (var k = 0; k < items.length; k++) {
+					items[k].className = k === index ? 'au5-line active' : 'au5-line';
+				}
+				if (index >= 0 && items[index]) {
+					items[index].scrollIntoView({ block: 'nearest' });
+				}
+			}
+
+			function load(src, label) {
+				var old = url;
+				url = src;
+				audio.src = src;
+				audio.load();
+				if (old) URL.revokeObjectURL(old);
+				state.textContent = label;
+			}
+
+			file.addEventListener('change', function () {
+				var f = file.files[0];
+				if (!f) return;
+				load(URL.createObjectURL(f), '本地：' + f.name + '（歌词按当前文本）');
+			});
+			synthBtn.addEventListener('click', function () {
+				load(toneUrl(24, 220), '合成音（24 秒）');
+			});
+			playBtn.addEventListener('click', function () {
+				if (!audio.getAttribute('src')) {
+					state.textContent = '请先载入合成音或本地音频';
+					return;
+				}
+				if (audio.paused) {
+					audio.play().catch(function (err) {
+						state.textContent = '播放失败：' + err.name;
+					});
+				} else {
+					audio.pause();
+				}
+			});
+			parseBtn.addEventListener('click', function () {
+				lyrics = parse();
+				render();
+				highlight();
+			});
+			textarea.addEventListener('input', function () {
+				lyrics = parse();
+				render();
+				highlight();
+			});
+
+			audio.addEventListener('timeupdate', highlight);
+			audio.addEventListener('ended', function () {
+				activeIndex = -1;
+				highlight();
+			});
+
+			lyrics = parse();
+			render();
+			setInterval(highlight, 250);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="au6">
+		(function () {
+			var audio = document.getElementById('au6-audio');
+			var canvas = document.getElementById('au6-canvas');
+			var g = canvas.getContext('2d');
+			var addBtn = document.getElementById('au6-add');
+			var fileInput = document.getElementById('au6-file');
+			var exportBtn = document.getElementById('au6-export');
+			var importInput = document.getElementById('au6-import');
+			var clearBtn = document.getElementById('au6-clear');
+			var list = document.getElementById('au6-list');
+			var state = document.getElementById('au6-state');
+
+			var defaults = [
+				{ name: '练习曲 A', root: 220, sec: 15 },
+				{ name: '练习曲 B', root: 262, sec: 15 },
+				{ name: '练习曲 C', root: 330, sec: 15 }
+			];
+			var tracks = [];
+			var current = 0;
+			var lastGenerated = '';
+			var ac = null;
+			var analyser = null;
+			var sourceNode = null;
+			var freqData = null;
+
+			function toneUrl(seconds, root) {
+				var rate = 22050;
+				var total = Math.floor(rate * seconds);
+				var buffer = new ArrayBuffer(44 + total * 2);
+				var view = new DataView(buffer);
+				function writeText(offset, text) {
+					for (var i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+				}
+				writeText(0, 'RIFF');
+				view.setUint32(4, 36 + total * 2, true);
+				writeText(8, 'WAVEfmt ');
+				view.setUint32(16, 16, true);
+				view.setUint16(20, 1, true);
+				view.setUint16(22, 1, true);
+				view.setUint32(24, rate, true);
+				view.setUint32(28, rate * 2, true);
+				view.setUint16(32, 2, true);
+				view.setUint16(34, 16, true);
+				writeText(36, 'data');
+				view.setUint32(40, total * 2, true);
+				var scale = [0, 2, 4, 7, 9, 12, 9, 7, 4, 2, 0, -3];
+				var stepLen = 0.45;
+				for (var i = 0; i < total; i++) {
+					var t = i / rate;
+					var idx = Math.floor(t / stepLen) % scale.length;
+					var local = t % stepLen;
+					var freq = root * Math.pow(2, scale[idx] / 12);
+					var env = Math.min(1, local / 0.03) * Math.max(0, 1 - local / stepLen);
+					var sample = (Math.sin(2 * Math.PI * freq * t) * 0.6 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.25) * env * 0.32;
+					view.setInt16(44 + i * 2, sample * 32767, true);
+				}
+				return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+			}
+
+			function loadPlaylist() {
+				try {
+					var raw = localStorage.getItem('au6-playlist');
+					if (!raw) return defaults.slice();
+					var parsed = JSON.parse(raw);
+					if (!Array.isArray(parsed)) return defaults.slice();
+					return parsed.filter(function (item) {
+						return item && typeof item.name === 'string';
+					}).map(function (item, i) {
+						return {
+							name: item.name,
+							root: Number(item.root) || [220, 262, 330][i % 3],
+							sec: Math.min(60, Math.max(5, Number(item.sec) || 15))
+						};
+					});
+				} catch (err) {
+					return defaults.slice();
+				}
+			}
+
+			function save() {
+				try {
+					var plain = tracks.filter(function (t) { return !t.local; }).map(function (t) {
+						return { name: t.name, root: t.root, sec: t.sec };
+					});
+					localStorage.setItem('au6-playlist', JSON.stringify(plain));
+				} catch (err) {
+					state.textContent = 'localStorage 不可用，歌单只在本次会话有效';
+				}
+			}
+
+			function render() {
+				list.innerHTML = '';
+				if (!tracks.length) {
+					var empty = document.createElement('li');
+					empty.className = 'au6-empty';
+					empty.textContent = '歌单为空，点击“添加合成曲目”开始。';
+					list.appendChild(empty);
+					return;
+				}
+				tracks.forEach(function (track, index) {
+					var li = document.createElement('li');
+					li.className = index === current ? 'au6-item active' : 'au6-item';
+					var num = document.createElement('span');
+					num.className = 'au6-num';
+					num.textContent = index + 1;
+					var name = document.createElement('span');
+					name.className = 'au6-name';
+					name.textContent = track.name + (track.local ? '（本地，仅本次）' : '');
+					var del = document.createElement('button');
+					del.className = 'au6-del';
+					del.type = 'button';
+					del.title = '删除';
+					del.textContent = '×';
+					del.addEventListener('click', function (e) {
+						e.stopPropagation();
+						tracks.splice(index, 1);
+						if (current >= tracks.length) current = 0;
+						save();
+						render();
+						state.textContent = '已删除，剩余 ' + tracks.length + ' 首';
+					});
+					li.addEventListener('click', function () {
+						playTrack(index);
+					});
+					li.appendChild(num);
+					li.appendChild(name);
+					li.appendChild(del);
+					list.appendChild(li);
+				});
+			}
+
+			function ensureGraph() {
+				if (ac) {
+					if (ac.state === 'suspended') ac.resume();
+					return;
+				}
+				var AC = window.AudioContext || window.webkitAudioContext;
+				if (!AC) return;
+				ac = new AC();
+				try {
+					sourceNode = ac.createMediaElementSource(audio);
+				} catch (err) {
+					state.textContent = '音频图创建失败：' + err.name;
+					return;
+				}
+				analyser = ac.createAnalyser();
+				analyser.fftSize = 256;
+				sourceNode.connect(analyser);
+				analyser.connect(ac.destination);
+				freqData = new Uint8Array(analyser.frequencyBinCount);
+				ac.resume();
+			}
+
+			function playTrack(index) {
+				if (!tracks[index]) return;
+				current = index;
+				var track = tracks[index];
+				var next = track.local ? track.url : toneUrl(track.sec || 15, track.root || 220);
+				if (lastGenerated) URL.revokeObjectURL(lastGenerated);
+				lastGenerated = track.local ? '' : next;
+				audio.src = next;
+				audio.load();
+				render();
+				ensureGraph();
+				audio.play().catch(function (err) {
+					state.textContent = '播放失败：' + err.name;
+				});
+				state.textContent = '播放中：' + track.name;
+			}
+
+			function draw() {
+				requestAnimationFrame(draw);
+				var W = canvas.width;
+				var H = canvas.height;
+				g.clearRect(0, 0, W, H);
+				g.fillStyle = '#0f172a';
+				g.fillRect(0, 0, W, H);
+				if (!analyser) {
+					g.fillStyle = '#64748b';
+					g.font = '12px "Microsoft YaHei", sans-serif';
+					g.fillText('播放曲目后显示频谱（首次播放会创建 AudioContext）', 16, H / 2 + 4);
+					return;
+				}
+				analyser.getByteFrequencyData(freqData);
+				var bars = 48;
+				var step = (W - 20) / bars;
+				var barWidth = Math.max(2, step - 2);
+				var grad = g.createLinearGradient(0, H, 0, 0);
+				grad.addColorStop(0, '#4c1d95');
+				grad.addColorStop(1, '#c4b5fd');
+				g.fillStyle = grad;
+				for (var i = 0; i < bars; i++) {
+					var value = freqData[i] / 255;
+					var barHeight = Math.max(2, value * (H - 16));
+					g.fillRect(10 + i * step, H - 8 - barHeight, barWidth, barHeight);
+				}
+			}
+
+			addBtn.addEventListener('click', function () {
+				var roots = [196, 220, 247, 262, 294, 330];
+				tracks.push({
+					name: '合成曲目 ' + (tracks.length + 1),
+					root: roots[tracks.length % roots.length],
+					sec: 15
+				});
+				save();
+				render();
+				state.textContent = '已添加合成曲目，共 ' + tracks.length + ' 首';
+			});
+
+			fileInput.addEventListener('change', function () {
+				var files = Array.prototype.slice.call(fileInput.files);
+				if (!files.length) return;
+				files.forEach(function (f) {
+					tracks.push({ name: f.name, local: true, url: URL.createObjectURL(f) });
+				});
+				render();
+				state.textContent = '已添加 ' + files.length + ' 个本地文件（仅本次会话）';
+				fileInput.value = '';
+			});
+
+			exportBtn.addEventListener('click', function () {
+				var plain = tracks.filter(function (t) { return !t.local; }).map(function (t) {
+					return { name: t.name, root: t.root, sec: t.sec };
+				});
+				var blob = new Blob([JSON.stringify(plain, null, 2)], { type: 'application/json' });
+				var a = document.createElement('a');
+				a.href = URL.createObjectURL(blob);
+				a.download = 'au6-playlist.json';
+				a.click();
+				setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+				state.textContent = '已导出 ' + plain.length + ' 首（本地文件不含在内）';
+			});
+
+			importInput.addEventListener('change', function () {
+				var f = importInput.files[0];
+				if (!f) return;
+				var reader = new FileReader();
+				reader.onload = function () {
+					try {
+						var parsed = JSON.parse(String(reader.result));
+						if (!Array.isArray(parsed)) throw new Error('顶层必须是数组');
+						var next = [];
+						parsed.forEach(function (item, i) {
+							if (!item || typeof item.name !== 'string') return;
+							next.push({
+								name: item.name,
+								root: Number(item.root) || [220, 262, 330][i % 3],
+								sec: Math.min(60, Math.max(5, Number(item.sec) || 15))
+							});
+						});
+						if (!next.length) throw new Error('没有有效曲目');
+						tracks = next;
+						current = 0;
+						save();
+						render();
+						state.textContent = '已导入 ' + tracks.length + ' 首曲目';
+					} catch (err) {
+						state.textContent = '导入失败：' + err.message;
+					}
+				};
+				reader.onerror = function () {
+					state.textContent = '读取文件失败';
+				};
+				reader.readAsText(f);
+				importInput.value = '';
+			});
+
+			clearBtn.addEventListener('click', function () {
+				tracks = [];
+				current = 0;
+				audio.pause();
+				audio.removeAttribute('src');
+				audio.load();
+				if (lastGenerated) {
+					URL.revokeObjectURL(lastGenerated);
+					lastGenerated = '';
+				}
+				save();
+				render();
+				state.textContent = '歌单已清空';
+			});
+
+			tracks = loadPlaylist();
+			render();
+			draw();
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="音频播放与歌词手册" data-desc="audio 控制 / 播放模式 / 音量进度 / 快捷键 / LRC / 歌单频谱，6 个实例" data-tags="audio|media"></script>
+</body>
+
+</html>

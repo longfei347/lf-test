@@ -1,58 +1,176 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 
 <head>
 	<meta charset="UTF-8">
-	<title>Document</title>
-</head>
-<style>
-pre {
-	font-size: 16px;
-}
-
-.red {
-	color: #f33;
-}
-
-.orange {
-	color: #f90;
-}
-ul {
-	display: flex;
-	align-content: flex-start;
-	padding-left: 0;
-	list-style: none;
-}
-ul li {
-	width: 180px;
-	white-space: pre;
-	padding-right: 15px;
-}
-ul li h4{
-	display: inline;
+	<title>HTML 特殊字符大全</title>
+	<style>
+* { box-sizing: border-box; }
+body {
 	margin: 0;
-	line-height: 1.5;
+	background: #f3f5f7;
+	color: #234;
+	font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
 }
-</style>
+.wrap { max-width: 1280px; margin: 0 auto; padding: 12px 14px 50px; }
+h1 { font-size: 19px; margin: 6px 0 10px; }
+.intro {
+	background: #fffbe8;
+	border-left: 3px solid #f90;
+	border-radius: 6px;
+	padding: 7px 10px;
+	margin-bottom: 10px;
+	font-size: 12px;
+}
+.intro p { margin: 2px 0; }
+.red { color: #f33; }
+.bar {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	background: rgba(255, 255, 255, .96);
+	border-bottom: 1px solid #e3e6e8;
+	padding: 5px 14px;
+	margin: 0 -14px 6px;
+}
+.bar a {
+	display: inline-block;
+	margin: 2px 3px 2px 0;
+	padding: 1px 8px;
+	border-radius: 12px;
+	background: #eef2f5;
+	color: #345;
+	text-decoration: none;
+	font-size: 12px;
+}
+.bar a:hover { background: #06F; color: #fff; }
+h2.sec {
+	margin: 16px 0 8px;
+	font-size: 15px;
+	border-left: 4px solid #06F;
+	padding-left: 8px;
+}
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+	gap: 8px;
+}
+.card {
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+	padding: 8px 10px;
+}
+.card h4 {
+	margin: 0 0 5px;
+	font-size: 13px;
+	border-bottom: 1px dashed #dde;
+	padding-bottom: 4px;
+}
+.cat {
+	background: #fff;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+	padding: 8px 12px;
+	margin-bottom: 10px;
+}
+.cat h4 {
+	margin: 0 0 6px;
+	font-size: 13px;
+	border-bottom: 1px dashed #dde;
+	padding-bottom: 4px;
+}
+.cat h4 .more {
+	float: right;
+	font-size: 11.5px;
+	font-weight: normal;
+	color: #06F;
+	text-decoration: none;
+}
+.codes { margin: 0; }
+.row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 1px 4px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+.row:hover { background: #f0f7ff; }
+.row .g {
+	width: 1.6em;
+	text-align: center;
+	font-size: 16px;
+	font-family: "Segoe UI Symbol", "Microsoft YaHei", sans-serif;
+}
+.row .c {
+	font: 11px/1 Consolas, monospace;
+	color: #789;
+}
+.glyphs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+.glyph {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0 2px;
+	font-size: 17px;
+	font-family: "Segoe UI Symbol", "Segoe UI Emoji", "Microsoft YaHei", sans-serif;
+	background: #f6f8fa;
+	border: 1px solid #e6eaee;
+	border-radius: 5px;
+	cursor: pointer;
+	transition: all .15s;
+}
+.glyphs.emoji-face .glyph {
+	font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+	font-variant-emoji: emoji;
+}
+.glyph:hover {
+	background: #06F;
+	color: #fff;
+	transform: scale(1.15);
+}
+#toast {
+	position: fixed;
+	left: 50%;
+	bottom: 40px;
+	transform: translateX(-50%);
+	background: rgba(32, 37, 31, .9);
+	color: #fff;
+	padding: 8px 18px;
+	border-radius: 20px;
+	font-size: 14px;
+	opacity: 0;
+	transition: opacity .25s;
+	pointer-events: none;
+	z-index: 9999;
+}
+	</style>
+</head>
 
 <body>
-<h1>HTML特殊字符大全</h1>
-<pre>
-使用方法：
+<div class="wrap" id="top">
+	<h1>HTML 特殊字符大全</h1>
+	<div class="intro">
+		<p><b>使用方法：</b>这些字符属于 Unicode 字符集，文档需声明为 UTF-8；第一部分每个符号后跟两列编号，前为十进制、后为十六进制。</p>
+		<p class="red">用于 HTML：十进制写成 (&amp;#十进制;)，十六进制写成 (&amp;#x十六进制;)，分号可有可无；</p>
+		<p class="red">用于 CSS 文件：用反斜杠 \ 加十六进制转义；用于 JavaScript：用 \u 加十六进制转义。</p>
+		<p><b>注意：</b>个别字符在不同浏览器下表现不同（如 ☃），98% 的字符可正常显示，移动端识别度可能较差。<b>点击任意符号即可复制。</b></p>
+	</div>
 
-这些字符属于unicode字符集，所以，你的文档需要声明为UTF-8；
-下面符号列表的后面有两列编号，前面是十进制,后面是十六进制，
-<span class="red">用于html时，第一列需要在前面加上(&#)(;),第二列需加上(&#x)(;)分号可有可无</span>
-<span class="red">第二列用于CSS文件时,需要用反斜杠\转义☺</span>
-<span class="red">第二列用于javascript,要用\u来转义</span>
-需要主意的是：
+	<nav class="bar">
+		<a href="#codes">编码速查</a><a href="#hot">常用符号</a><a href="#teshufuhao">特殊符号</a><a href="#bianhaoxuhao">编号序号</a><a href="#shuxuefuhao">数学符号</a><a href="#shangbiaoxiabiao">上标下标</a><a href="#aixinfuhao">爱心符号</a><a href="#biaodianfuhao">标点符号</a><a href="#danweifuhao">单位符号</a><a href="#huobifuhao">货币符号</a><a href="#jiantoufuhao">箭头符号</a><a href="#fuhaotuan">符号图案</a><a href="#xilazimu">希腊字母</a><a href="#eyuzimu">俄语字母</a><a href="#hanyupinyin">汉语拼音</a><a href="#zhongwenzifu">中文字符</a><a href="#riyu">日文假名</a><a href="#zhibiaofu">制表符</a><a href="#emoji">emoji</a><a href="#huangguanfuhao">皇冠符号</a>
+	</nav>
 
-有的字符在不同的浏览器下表现不太一样,这不是字符代码的问题,而是浏览器的差异,比如小雪人 ☃ 在firefox和Chrome下不太一样,
-98%的字符都能在所有浏览器下正常显示,有的字符在Android/iOS等智能终端的识别度比较差,使用的时候要特别注意移动浏览器～～
-</pre>
-<ul>
-<li><h4>各种箭头</h4>
-⇠ 8672 21E0
+	<h2 class="sec" id="codes">一、编码速查（字形 + 十进制 / 十六进制）</h2>
+	<div class="cards">
+		<div class="card"><h4>各种箭头</h4><pre class="codes">⇠ 8672 21E0
 ⇢ 8674 21E2
 ⇡ 8673 21E1
 ⇣ 8675 21E3
@@ -79,11 +197,8 @@ ul li h4{
 ↚ 8602 219A
 ↛ 8603 219B
 ↮ 8622 21AE
-↭ 8621 21AD
-</li>
-
-<li><h4>向右的箭头</h4>
-➔ 10132 2794
+↭ 8621 21AD</pre></div>
+		<div class="card"><h4>向右的箭头</h4><pre class="codes">➔ 10132 2794
 ➙ 10137 2799
 ➨ 10152 27A8
 ➲ 10162 27B2
@@ -101,9 +216,8 @@ ul li h4{
 ➽ 10173 27BD
 ➺ 10170 27BA
 ➳ 10163 27B3
-➾ 10174 27BE</li>
-<li><h4>形状</h4>
-⇦ 8678 21E6
+➾ 10174 27BE</pre></div>
+		<div class="card"><h4>形状</h4><pre class="codes">⇦ 8678 21E6
 ⇨ 8680 21E8
 ⇧ 8679 21E7
 ⇩ 8681 21E9
@@ -117,9 +231,8 @@ ul li h4{
 ⟱ 10225 27F1
 ↵ 8629 21B5
 ↯ 8623 21AF
-⇵ 8693 21F5
-<h4>基本形状</h4>
-▲ 9650 25B2
+⇵ 8693 21F5</pre></div>
+		<div class="card"><h4>基本形状</h4><pre class="codes">▲ 9650 25B2
 ► 9658 25BA
 ▼ 9660 25BC
 ◄ 9668 25C4
@@ -130,10 +243,8 @@ ul li h4{
 ☀ 9728 2600
 ◆ 9670 25C6
 ◈ 9672 25C8
-▣ 9635 25A3</li>
-
-<li><h4>标点</h4>
-« 171 00AB
+▣ 9635 25A3</pre></div>
+		<div class="card"><h4>标点</h4><pre class="codes">« 171 00AB
 » 187 00BB
 ‹ 139 008B
 › 155 009B
@@ -147,7 +258,7 @@ ul li h4{
 ¿ 191 00BF
 ℅ 8453 2105
 № 8470 2116
-& 38 0026
+&amp; 38 0026
 @ 64 0040
 ℞ 8478 211E
 ℃ 8451 2103
@@ -160,27 +271,21 @@ ul li h4{
 … 8230 2026
 ¶ 182 00B6
 ∼ 8764 223C
-≠ 8800 2260</li>
-
-<li><h4>法律符号</h4>
-® 174 00AE
+≠ 8800 2260</pre></div>
+		<div class="card"><h4>法律符号</h4><pre class="codes">® 174 00AE
 © 169 00A9
 ℗ 8471 2117
 ™ 153 0099
-℠ 8480 2120
-
-<h4>货币</h4>
-$ 36 0024
+℠ 8480 2120</pre></div>
+		<div class="card"><h4>货币</h4><pre class="codes">$ 36 0024
 ¢ 162 00A2
 £ 163 00A3
 ¤ 164 00A4
 € 8364 20AC
 ¥ 165 00A5
 ₱ 8369 20B1
-₹ 8377 20B9
-
-<h4>数学</h4>
-½ 189 00BD
+₹ 8377 20B9</pre></div>
+		<div class="card"><h4>数学</h4><pre class="codes">½ 189 00BD
 ¼ 188 00BC
 ¾ 190 00BE
 ⅓ 8531 2153
@@ -190,31 +295,25 @@ $ 36 0024
 ⅝ 8541 215D
 ‰ 8240 2030
 % 37 0025
-< 60 003C
-> 62 003E
-
-<li><h4>音乐符号</h4>
-♩ 9833 2669
+&lt; 60 003C
+&gt; 62 003E</pre></div>
+		<div class="card"><h4>音乐符号</h4><pre class="codes">♩ 9833 2669
 ♪ 9834 266A
 ♫ 9835 266B
 ♬ 9836 266C
 ♭ 9837 266D
-♯ 9839 266F
-
-<h4>对号、错号</h4>
-160 00A0
+♯ 9839 266F</pre></div>
+		<div class="card"><h4>对号、错号</h4><pre class="codes"> 160 00A0
 ☐ 9744 2610
 ☑ 9745 2611
 ☒ 9746 2612
 ✓ 10003 2713
 ✔ 10004 2714
-✕ 10005 10005
+✕ 10005 2715
 ✖ 10006 2716
 ✗ 10007 2717
-✘ 10008 2718
-
-<h4>十字</h4>
-☨ 9768 2628
+✘ 10008 2718</pre></div>
+		<div class="card"><h4>十字</h4><pre class="codes">☨ 9768 2628
 ☩ 9769 2629
 ✝ 10013 271D
 ✞ 10014 271E
@@ -225,10 +324,8 @@ $ 36 0024
 ✢ 10018 2722
 ✤ 10020 2724
 ✣ 10019 2723
-✥ 10021 2725</li>
-
-<li><h4>星星、星号、雪花</h4>
-★ 9733 2605
+✥ 10021 2725</pre></div>
+		<div class="card"><h4>星星、星号、雪花</h4><pre class="codes">★ 9733 2605
 ✭ 10029 272D
 ✮ 10030 272E
 ☆ 9734 2606
@@ -249,17 +346,15 @@ $ 36 0024
 ❋ 10059 274B
 ❆ 10054 2746
 ❄ 10052 2744
-❅ 10053 2745</li>
-
-<li><h4>杂项</h4>
-☻ 9787 263B
+❅ 10053 2745</pre></div>
+		<div class="card"><h4>杂项</h4><pre class="codes">☻ 9787 263B
 ☺ 9786 263A
 ☹ 9785 2639
 ✉ 9993 2709
 ☎ 9742 260E
 ☏ 9743 260F
 ✆ 9990 2706
-� 65533 FFFD
+ 65533 FFFD
 ☁ 9729 2601
 ☂ 9730 2602
 ❄ 10052 2744
@@ -270,7 +365,7 @@ $ 36 0024
 ❁ 10049 2741
 ☘ 9752 2618
 ❦ 10086 2766
-☕ 9749 9749
+☕ 9749 2615
 ❂ 10050 2742
 ☥ 9765 2625
 ☮ 9774 262E
@@ -287,9 +382,8 @@ $ 36 0024
 ☢ 9762 2622
 ♻ 9851 267B
 ♿ 9855 267F
-☠ 9760 2620 </li>
-<li><h4>手型、铅笔、笔</h4>
-☜ 9756 261C
+☠ 9760 2620</pre></div>
+		<div class="card"><h4>手型、铅笔、笔</h4><pre class="codes">☜ 9756 261C
 ☞ 9758 261E
 ☝ 9757 261D
 ☟ 9759 261F
@@ -299,10 +393,8 @@ $ 36 0024
 ✐ 10000 2710
 ✏ 9999 270F
 ✑ 10001 2711
-✒ 10002 2712
-
-<h4>天空、植物</h4>
-☽ 9789 263D
+✒ 10002 2712</pre></div>
+		<div class="card"><h4>天空、行星</h4><pre class="codes">☽ 9789 263D
 ☾ 9790 263E
 ♂ 9794 2642
 ♀ 9792 2640
@@ -312,10 +404,8 @@ $ 36 0024
 ♄ 9796 2644
 ♅ 9797 2645
 ♆ 9798 2646
-♇ 9799 2647
-</li>
-<li><h4>星座</h4>
-♈ 9800 2648
+♇ 9799 2647</pre></div>
+		<div class="card"><h4>星座</h4><pre class="codes">♈ 9800 2648
 ♉ 9801 2649
 ♊ 9802 264A
 ♋ 9803 264B
@@ -325,9 +415,8 @@ $ 36 0024
 ♏ 9807 264F
 ♑ 9809 2651
 ♒ 9810 2652
-♓ 9811 2653
-<h4>象棋，扑克牌</h4>
-♚ 9818 265A
+♓ 9811 2653</pre></div>
+		<div class="card"><h4>象棋、扑克牌</h4><pre class="codes">♚ 9818 265A
 ♛ 9819 265B
 ♜ 9820 265C
 ♝ 9821 265D
@@ -346,10 +435,8 @@ $ 36 0024
 ♤ 9828 2664
 ♧ 9831 2667
 ♡ 9825 2661
-♢ 9826 2662
-</li>
-<li><h4>希腊字母</h4>
-Α 913 0391
+♢ 9826 2662</pre></div>
+		<div class="card"><h4>希腊字母</h4><pre class="codes">Α 913 0391
 Β 914 0392
 Γ 915 0393
 Δ 916 0394
@@ -372,13 +459,107 @@ $ 36 0024
 Φ 934 03A6
 Χ 935 03A7
 Ψ 936 03A8
-Ω 937 03A9
-</li>
-</ul>
-	<!-- </pre> -->
-</body>
-<script>
+Ω 937 03A9</pre></div>
+	</div>
 
+	<h2 class="sec" id="cats">二、分类符号速查（含 icon2 全部内容）</h2>
+	<div class="cat" id="hot"><h4>常用符号</h4><div class="glyphs">❤❥웃유♋☮✌☏☢☠✔☑♚▲♪✈✞÷↑↓◆◇⊙■□△▽¿─│♥❣♂♀☿Ⓐ✍✉☣☤✘☒♛▼♫⌘☪≈←→◈◎☉★☆⊿※¡━┃♡ღツ☼☁❅♒✎©®™Σ✪✯☭➳卐√↖↗●◐Θ◤◥︻〖〗┄┆℃℉°✿ϟ☃☂✄¢€£∞✫★½✡×↙↘○◑⊕◣◢︼【】┅┇☽☾✚〓▂▃▄▅▆▇█▉▊▋▌▍▎▏↔↕☽☾の•▸◂▴▾┈┊①②③④⑤⑥⑦⑧⑨⑩ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ㍿▓♨♛❖♓☪✙┉┋☹☺☻تヅツッシÜϡﭢ™℠℗©®♥❤❥❣❦❧♡۵웃유ღ♋♂♀☿☼☀☁☂☄☾☽❄☃☈⊙☉℃℉❅✺ϟ☇♤♧♡♢♠♣♥♦☜☞☝✍☚☛☟✌✽✾✿❁❃❋❀⚘☑✓✔√☐☒✗✘ㄨ✕✖✖⋆✢✣✤✥❋✦✧✩✰✪✫✬✭✮✯❂✡★✱✲✳✴✵✶✷✸✹✺✻✼❄❅❆❇❈❉❊†☨✞✝☥☦☓☩☯☧☬☸✡♁✙♆。，、＇：∶；?‘’“”〝〞ˆˇ﹕︰﹔﹖﹑•¨….¸;！´？！～—ˉ｜‖＂〃｀@﹫¡¿﹏﹋﹌︴々﹟#﹩$﹠&amp;﹪%*﹡﹢﹦﹤‐￣¯―﹨ˆ˜﹍﹎+=<＿_-\ˇ~﹉﹊（）〈〉‹›﹛﹜『』〖〗［］《》〔〕{}「」【】︵︷︿︹︽_﹁﹃︻︶︸﹀︺︾ˉ﹂﹄︼☩☨☦✞✛✜✝✙✠✚†‡◉○◌◍◎●◐◑◒◓◔◕◖◗❂☢⊗⊙◘◙◍⅟½⅓⅕⅙⅛⅔⅖⅚⅜¾⅗⅝⅞⅘≂≃≄≅≆≇≈≉≊≋≌≍≎≏≐≑≒≓≔≕≖≗≘≙≚≛≜≝≞≟≠≡≢≣≤≥≦≧≨≩⊰⊱⋛⋚∫∬∭∮∯∰∱∲∳%℅‰‱㊣㊎㊍㊌㊋㊏㊐㊊㊚㊛㊤㊥㊦㊧㊨㊒㊞㊑㊒㊓㊔㊕㊖㊗㊘㊜㊝㊟㊠㊡㊢㊩㊪㊫㊬㊭㊮㊯㊰㊙㉿囍♔♕♖♗♘♙♚♛♜♝♞♟ℂℍℕℙℚℝℤℬℰℯℱℊℋℎℐℒℓℳℴ℘ℛℭ℮ℌℑℜℨ♪♫♩♬♭♮♯°øⒶ☮✌☪✡☭✯卐✐✎✏✑✒✍✉✁✂✃✄✆✉☎☏➟➡➢➣➤➥➦➧➨➚➘➙➛➜➝➞➸♐➲➳⏎➴➵➶➷➸➹➺➻➼➽←↑→↓↔↕↖↗↘↙↚↛↜↝↞↟↠↡↢↣↤↥↦↧↨➫➬➩➪➭➮➯➱↩↪↫↬↭↮↯↰↱↲↳↴↵↶↷↸↹↺↻↼↽↾↿⇀⇁⇂⇃⇄⇅⇆⇇⇈⇉⇊⇋⇌⇍⇎⇏⇐⇑⇒⇓⇔⇕⇖⇗⇘⇙⇚⇛⇜⇝⇞⇟⇠⇡⇢⇣⇤⇥⇦⇧⇨⇩⇪➀➁➂➃➄➅➆➇➈➉➊➋➌➍➎➏➐➑➒➓㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉ⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅬⅭⅮⅯⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻⅼⅽⅾⅿ┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋╌╍╎╏═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╪╫╬◤◥◄►▶◀◣◢▲▼◥▸◂▴▾△▽▷◁⊿▻◅▵▿▹◃❏❐❑❒▀▁▂▃▄▅▆▇▉▊▋█▌▍▎▏▐░▒▓▔▕■□▢▣▤▥▦▧▨▩▪▫▬▭▮▯㋀㋁㋂㋃㋄㋅㋆㋇㋈㋉㋊㋋㏠㏡㏢㏣㏤㏥㏦㏧㏨㏩㏪㏫㏬㏭㏮㏯㏰㏱㏲㏳㏴㏵㏶㏷㏸㏹㏺㏻㏼㏽㏾㍙㍚㍛㍜㍝㍞㍟㍠㍡㍢㍣㍤㍥㍦㍧㍨㍩㍪㍫㍬㍭㍮㍯㍰㍘☰☲☱☴☵☶☳☷☯</div></div>
+	<div class="cat" id="teshufuhao"><h4>特殊符号</h4><div class="glyphs">♠♣♧♡♥❤❥❣♂♀✲☀☼☾☽◐◑☺☻☎☏✿❀№↑↓←→√×÷★℃℉°◆◇⊙■□△▽¿½☯✡㍿卍卐♂♀✚〓㎡♪♫♩♬㊚㊛囍㊒㊖Φ♀♂‖$@*&amp;#※卍卐Ψ♫♬♭♩♪♯♮⌒¶∮‖€￡¥$2</div>
+	<div class="cat" id="bianhaoxuhao"><h4>编号序号</h4><div class="glyphs">①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳⓪⓿❶❷❸❹❺❻❼❽❾❿⓫⓬⓭⓮⓯⓰⓱⓲⓳⓴⓵⓶⓷⓸⓹⓺⓻⓼⓽⓾㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉㈠㈡㈢㈣㈤㈥㈦㈧㈨㈩⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇⒈⒉⒊⒋⒌⒍⒎⒏⒐⒑⒒⒓⒔⒕⒖⒗⒘⒙⒚⒛ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ⒜⒝⒞⒟⒠⒡⒢⒣⒤⒥⒦⒧⒨⒩⒪⒫⒬⒭⒮⒯⒰⒱⒲⒳⒴⒵</div></div>
+	<div class="cat" id="shuxuefuhao"><h4>数学符号</h4><div class="glyphs">﹢﹣×÷±+-*/^=≌∽≦≧≒﹤﹥≈≡≠≤≥≮≯∷∶∝∞∧∨∑∏∪∩∈∵∴⊥∥∠⌒⊙√∛∜∟⊿㏒㏑%‰⅟½⅓⅕⅙⅐⅛⅑⅒⅔¾⅖⅗⅘⅚⅜⅝⅞≂≃≄≅≆≇≉≊≋≍≎≏≐≑≓≔≕≖≗≘≙≚≛≜≝≞≟≢≣≨≩⊰⊱⋛⋚∫∮∬∭∯∰∱∲∳℅øπ∀∁∂∃∄∅∆∇∉∊∋∌∍∎∐−∓∔∕∖∗∘∙∡∢∣∤∦∸∹∺∻∼∾∿≀≁≪≫≬≭≰≱≲≳≴≵≶≷≸≹≺≻≼≽≾≿⊀⊁⊂⊃⊄⊅⊆⊇⊈⊉⊊⊋⊌⊍⊎⊏⊐⊑⊒⊓⊔⊕⊖⊗⊘⊚⊛⊜⊝⊞⊟⊠⊡⊢⊣⊤⊦⊧⊨⊩⊪⊫⊬⊭⊮⊯⊲⊳⊴⊵⊶⊷⊸⊹⊺⊻⊼⊽⊾⋀⋁⋂⋃⋄⋅⋆⋇⋈⋉⋊⋋⋌⋍⋎⋏⋐⋑⋒⋓⋔⋕⋖⋗⋘⋙⋜⋝⋞⋟⋠⋡⋢⋣⋤⋥⋦⋧⋨⋩⋪⋫⋬⋭⋮⋯⋰⋱⋲⋳⋴⋵⋶⋷⋸⋹⋺⋻⋼⋽⋾⋿ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫⅬⅭⅮⅯↁↂↃↅↆↇↈ↉↊↋■□▢▣▤▥▦▧▨▩▪▫▬▭▮▯▰▱▲△▴▵▶▷▸▹►▻▼▽▾▿◀◁◂◃◄◅◆◇◈◉◊○◌◍◎●◐◑◒◓◔◕◖◗◘◙◚◛◜◝◞◟◠◡◢◣◤◥◦◧◨◩◪◫◬◭◮◯◰◱◲◳◴◵◶◷◸◹◺◿◻◼◽◾⏢⏥⌓⌔⌖</div></div>
+	<div class="cat" id="shangbiaoxiabiao"><h4>上标下标</h4><div class="glyphs">⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₒₓₔₕₖₗₘₙₚₛₜ</div></div>
+	<div class="cat" id="aixinfuhao"><h4>爱心符号</h4><div class="glyphs">♥❣ღ♠♡♤❤❥</div></div>
+	<div class="cat" id="biaodianfuhao"><h4>标点符号</h4><div class="glyphs">。，、＇：∶；?‘’“”〝〞ˆˇ﹕︰﹔﹖﹑•¨….¸;！´？！～—ˉ｜‖＂〃｀@﹫¡¿﹏﹋﹌︴々﹟#﹩$﹠&amp;﹪%*﹡﹢﹦﹤‐￣¯―﹨ˆ˜﹍﹎+=<＿_-\ˇ~﹉﹊（）〈〉‹›﹛﹜『』〖〗［］《》〔〕{}「」【】︵︷︿︹︽_﹁﹃︻︶︸﹀︺︾ˉ﹂﹄︼❝❞‐‑‒–―‖‗‘’‚‛“”„‟†‡•‣․‥…‧‪‫‬‭‮‰‱′″‴‵‶‷‸※‼‽‾‿⁀⁁⁂⁃⁄⁇⁈⁉⁊⁋⁌⁍⁎⁏⁐⁑⁒⁓⁔⁕⁖⁗⁘⁙⁚⁛⁜⁝⁞⁠⁡⁢⁣⁤</div></div>
+	<div class="cat" id="danweifuhao"><h4>单位符号</h4><div class="glyphs">°′″＄￥〒￠￡％＠℃℉﹩﹪‰﹫㎡㎥m²m³㎜㎟㎣㎝㎠㎤㍷㍸㍹㎞㎢㎦㏎㎚㎛㏕㎍㎎㎏㏄º○¤%$º¹²³㍺㎀㎁㎂㎃㎄㎅㎆㎇㎈㎉㎊㎋㎌㎐㎑㎒㎓㎔㎕㎖㎗㎘㎙㎧㎨㎩㎪㎫㎬㎭㎮㎯㎰㎱㎲㎳㎴㎵㎶㎷㎸㎹㎺㎻㎼㎽㎾㎿㏀㏁㏂㏃㏄㏅㏆㏇㏈㏉㏊㏋㏌㏍㏎㏏㏐㏑㏒㏓㏔㏕㏖㏗㏘㏙㏚㏛㏜㏝㏞㏟㍱㍲㍳㍴㍵㍶</div></div>
+	<div class="cat" id="huobifuhao"><h4>货币符号</h4><div class="glyphs">€£Ұ₴$₰¢₤¥₳₲₪₵元₣₱฿¤₡₮₭₩ރ円₢₥₫₦zł﷼₠₧₯₨Kčर₹ƒ₸￠</div></div>
+	<div class="cat" id="jiantoufuhao"><h4>箭头符号</h4><div class="glyphs">↑↓←→↖↗↘↙↔↕➻➼➽➸➳➺➻➴➵➶➷➹▶►▷◁◀◄«»➩➪➫➬➭➮➯➱⏎➲➾➔➘➙➚➛➜➝➞➟➠➡➢➣➤➥➦➧➨↚↛↜↝↞↟↠↠↡↢↣↤↤↥↦↧↨⇄⇅⇆⇇⇈⇉⇊⇋⇌⇍⇎⇏⇐⇑⇒⇓⇔⇖⇗⇘⇙⇜↩↪↫↬↭↮↯↰↱↲↳↴↵↶↷↸↹☇☈↼↽↾↿⇀⇁⇂⇃⇞⇟⇠⇡⇢⇣⇤⇥⇦⇧⇨⇩⇪↺↻⇚⇛♐</div></div>
+	<div class="cat" id="fuhaotuan"><h4>符号图案</h4><div class="glyphs">✐✎✏✑✒✍✉✁✂✃✄✆✉☎☏☑✓✔√☐☒✗✘ㄨ✕✖✖☢☠☣✈★☆✡囍㍿☯☰☲☱☴☵☶☳☷☜☞☝✍☚☛☟✌♤♧♡♢♠♣♥♦☀☁☂❄☃♨웃유❖☽☾☪✿♂♀✪✯☭➳卍卐√×■◆●○◐◑✙☺☻❀⚘♔♕♖♗♘♙♚♛♜♝♞♟♧♡♂♀♠♣♥❤☜☞☎☏⊙◎☺☻☼▧▨♨◐◑↔↕▪▒◊◦▣▤▥▦▩◘◈◇♬♪♩♭♪の★☆→あぃ￡Ю〓§♤♥▶¤✲❈✿✲❈➹☀☂☁【】┱┲❣✚✪✣✤✥✦❉❥❦❧❃❂❁❀✄☪☣☢☠☭ღ▶▷◀◁☀☁☂☃☄★☆☇☈⊙☊☋☌☍ⓛⓞⓥⓔ╬『』∴☀♫♬♩♭♪☆∷﹌の★◎▶☺☻►◄▧▨♨◐◑↔↕↘▀▄█▌◦☼♪の☆→♧ぃ￡❤▒▬♦◊◦♠♣▣۰•❤•۰►◄▧▨♨◐◑↔↕▪▫☼♦⊙●○①⊕◎Θ⊙¤㊣★☆♀◆◇◣◢◥▲▼△▽⊿◤◥✐✌✍✡✓✔✕✖♂♀♥♡☜☞☎☏⊙◎☺☻►◄▧▨♨◐◑↔↕♥♡▪▫☼♦▀▄█▌▐░▒▬♦◊◘◙◦☼♠♣▣▤▥▦▩◘◙◈♫♬♪♩♭♪✄☪☣☢☠♯♩♪♫♬♭♮☎☏☪♈ºº₪¤큐«»™♂✿♥◕‿-｡｡◕‿◕｡</div></div>
+	<div class="cat" id="xilazimu"><h4>希腊字母</h4><div class="glyphs">ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζνξοπρσηθικλμτυφχψω</div></div>
+	<div class="cat" id="eyuzimu"><h4>俄语字母</h4><div class="glyphs">АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя</div></div>
+	<div class="cat" id="hanyupinyin"><h4>汉语拼音</h4><div class="glyphs">āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜüêɑńňɡㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ</div></div>
+	<div class="cat" id="zhongwenzifu"><h4>中文字符</h4><div class="glyphs">零壹贰叁肆伍陆柒捌玖拾佰仟万亿吉太拍艾分厘毫微卍卐卄巜弍弎弐朤氺曱甴囍兀々〆のぁ〡〢〣〤〥〦〧〨〩㊎㊍㊌㊋㊏㊚㊛㊐㊊㊣㊤㊥㊦㊧㊨㊒㊫㊑㊓㊔㊕㊖㊗㊘㊜㊝㊞㊟㊠㊡㊢㊩㊪㊬㊭㊮㊯㊰㊀㊁㊂㊃㊄㊅㊆㊇㊈㊉</div></div>
+	<div class="cat" id="riyu"><h4>日文假名</h4><div class="glyphs">ぁあぃいぅうぇえぉおかがきぎくぐけげこごさざしじすずせぜそぞただちぢっつづてでとどなにぬねのはばぱひびぴふぶぷへべぺほぼぽまみむめもゃやゅゆょよらりるれろゎわゐゑをんゔゕゖァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶヷヸヹヺ・ーヽヾヿ゠ㇰㇱㇲㇳㇴㇵㇶㇷㇸㇹㇺㇻㇼㇽㇾㇿ</div></div>
+	<div class="cat" id="zhibiaofu"><h4>制表符</h4><div class="glyphs">─━│┃╌╍╎╏┄┅┆┇┈┉┊┋┌┍┎┏┐┑┒┓└┕┖┗┘┙┚┛├┝┞┟┠┡┢┣┤┥┦┧┨┩┪┫┬┭┮┯┰┱┲┳┴┵┶┷┸┹┺┻┼┽┾┿╀╁╂╃╄╅╆╇╈╉╊╋╪╫╬═║╒╓╔╕╖╗╘╙╚╛╜╝╞╟╠╡╢╣╤╥╦╧╨╩╳╔╗╝╚╬═╓╩┠┨┯┷┏┓┗┛┳⊥﹃﹄┌╮╭╯╰</div></div>
+	<div class="cat" id="huangguanfuhao"><h4>皇冠符号</h4><div class="glyphs">♚♛♝♞♜♟♔♕♗♘♖♙</div></div>
+	<div class="cat" id="emoji"><h4>emoji<a class="more" href="emoji.html#emojidaquan">更多 →</a></h4><div class="glyphs emoji-face">✌✋👌👍👊👋👏✍👣👀👂👃👅👄💋👑💍🌂⚽⚾🎮🎲🎷🎸🎺🎻🚲⌚⏰📻☎💰💳♠♥♦♣💯💘❤💓💔💕💖💗💙💚💛💜💝💞💟❣📱📶📳😂😃😄😅😆😋😎😍🌀🌁🌂🌃🌄🌅🌆🌇🌈🌉🌊🌋🌌🌍🌎🌏🌐🌑🌒🌓🌔🌕🌖🌗🌘🌙🌚🌛🌜🌝🌞🌟🌠🌡🌢🌣🌤🌥🌦🌧🌨🌩🌪🌫🌬🌭🌮🌯🌰🌱🌲🌳🌴🌵🌶🌷🌸🌹🌺🌻🌼🌽🌾🌿🍀🍁🍂🍃🍄🍅🍆🍇🍈🍉🍊🍋🍌🍍🍎🍏🍐🍑🍒🍓🍔🍕🍖🍗🍘🍙🍚🍛🍜🍝🍞🍟🍠🍡🍢🍣🍤🍥🍦🍧🍨🍩🍪🍫🍬🍭🍮🍯🍰🍱🍲🍳🍴🍵🍶🍷🍸🍹🍺🍻🍼🍽🍾🍿🎀🎁🎂🎃🎄🎅🎆🎇🎈🎉🎊🎋🎌🎍🎎🎏🎐🎑🎒🎓🎔🎕🎖🎗🎘🎙🎚🎛🎜🎝🎞🎟🎠🎡🎢🎣🎤🎥🎦🎧🎨🎩🎪🎫🎬🎭🎮🎯🎰🎱🎲🎳🎴🎵🎶🎷🎸🎹🎺🎻🎼🎽🎾🎿🏀🏁🏂🏃🏄🏅🏆🏇🏈🏉🏊🏋🏌🏍🏎🏏🏐🏑🏒🏓🏔🏕🏖🏗🏘🏙🏚🏛🏜🏝🏞🏟🏠🏡🏢🏣🏤🏥🏦🏧🏨🏩🏪🏫🏬🏭🏮🏯🏰🏱🏲🏳🏴🏵🏶🏷🏸🏹🏺🏻🏼🏽🏾🏿🐀🐁🐂🐃🐄🐅🐆🐇🐈🐉🐊🐋🐌🐍🐎🐏🐐🐑🐒🐓🐔🐕🐖🐗🐘🐙🐚🐛🐜🐝🐞🐟🐠🐡🐢🐣🐤🐥🐦🐧🐨🐩🐪🐫🐬🐭🐮🐯🐰🐱🐲🐳🐴🐵🐶🐷🐸🐹🐺🐻🐼🐽🐾🐿👀👁👂👃👄👅👆👇👈👉👊👋👌👍👎👏👐👑👒👓👔👕👖👗👘👙👚👛👜👝👞👟👠👡👢👣👤👥👦👧👨👩👪👫👬👭👮👯👰👱👲👳👴👵👶👷👸👹👺👻👼👽👾👿💀💁💂💃💄💅💆💇💈💉💊💋💌💍💎💏💐💑💒💓💔💕💖💗💘💙💚💛💜💝💞💟💠💡💢💣💤💥💦💧💨💩💪💫💬💭💮💯💰💱💲💳💴💵💶💷💸💹💺💻💼💽💾💿📀📁📂📃📄📅📆📇📈📉📊📋📌📍📎📏📐📑📒📓📔📕📖📗📘📙📚📛📜📝📞📟📠📡📢📣📤📥📦📧📨📩📪📫📬📭📮📯📰📱📲📳📴📵📶📷📸📹📺📻📼📽📾📿🔀🔁🔂🔃🔄🔅🔆🔇🔈🔉🔊🔋🔌🔍🔎🔏🔐🔑🔒🔓🔔🔕🔖🔗🔘🔙🔚🔛🔜🔝🔞🔟🔠🔡🔢🔣🔤🔥🔦🔧🔨🔩🔪🔫🔬🔭🔮🔯🔰🔱🔲🔳🔴🔵🔶🔷🔸🔹🔺🔻🔼🔽🔾🔿🕀🕁🕂🕃🕄🕅🕆🕇🕈🕉🕊🕋🕌🕍🕎🕏🕐🕑🕒🕓🕔🕕🕖🕗🕘🕙🕚🕛🕜🕝🕞🕟🕠🕡🕢🕣🕤🕥🕦🕧🕨🕩🕪🕫🕬🕭🕮🕯🕰🕱🕲🕳🕴🕵🕶🕷🕸🕹🕺🕻🕼🕽🕾🕿🖀🖁🖂🖃🖄🖅🖆🖇🖈🖉🖊🖋🖌🖍🖎🖏🖐🖑🖒🖓🖔🖕🖖🖗🖘🖙🖚🖛🖜🖝🖞🖟🖠🖡🖢🖣🖤🖥🖦🖧🖨🖩🖪🖫🖬🖭🖮🖯🖰🖱🖲🖳🖴🖵🖶🖷🖸🖹🖺🖻🖼🖽🖾🖿🗀🗁🗂🗃🗄🗅🗆🗇🗈🗉🗊🗋🗌🗍🗎🗏🗐🗑🗒🗓🗔🗕🗖🗗🗘🗙🗚🗛🗜🗝🗞🗟🗠🗡🗢🗣🗤🗥🗦🗧🗨🗩🗪🗫🗬🗭🗮🗯🗰🗱🗲🗳🗴🗵🗶🗷🗸🗹🗺🗻🗼🗽🗾🗿😀😁😂😃😄😅😆😇😈😉😊😋😌😍😎😏😐😑😒😓😔😕😖😗😘😙😚😛😜😝😞😟😠😡😢😣😤😥😦😧😨😩😪😫😬😭😮😯😰😱😲😳😴😵😶😷😸😹😺😻😼😽😾😿🙀🙁🙂🙃🙄🙅🙆🙇🙈🙉🙊🙋🙌🙍🙎🙏🙐🙑🙒🙓🙔🙕🙖🙗🙘🙙🙚🙛🙜🙝🙞🙟🙠🙡🙢🙣🙤🙥🙦🙧🙨🙩🙪🙫🙬🙭🙮🙯🙰🙱🙲🙳🙴🙵🙶🙷🙸🙹🙺🙻🙼🙽🙾🙿🚀🚁🚂🚃🚄🚅🚆🚇🚈🚉🚊🚋🚌🚍🚎🚏🚐🚑🚒🚓🚔🚕🚖🚗🚘🚙🚚🚛🚜🚝🚞🚟🚠🚡🚢🚣🚤🚥🚦🚧🚨🚩🚪🚫🚬🚭🚮🚯🚰🚱🚲🚳🚴🚵🚶🚷🚸🚹🚺🚻🚼🚽🚾🚿🛀🛁🛂🛃🛄🛅🛆🛇🛈🛉🛊🛋🛌🛍🛎🛏🛐🛑🛒🛕🛖🛗🛘🛜🛝🛞🛟🛠🛡🛢🛣🛤🛥🛦🛧🛨🛩🛪🛫🛬🛴🛵🛶🛷🛸🛹🛺🛻🛼</div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+	// 编码速查：把 "字形 十进制 十六进制" 的文本行转换为可点击的行
+	document.querySelectorAll('pre.codes').forEach(function (pre) {
+		var lines = pre.textContent.replace(/\n+$/, '').split('\n');
+		var frag = document.createDocumentFragment();
+		lines.forEach(function (line) {
+			var m = line.match(/^\s*(\D)?\s*(\d+)\s+([0-9A-Fa-f]{2,})\s*$/);
+			if (!m) return;
+			var ch = m[1] || ' ';
+			var row = document.createElement('div');
+			row.className = 'row';
+			row.dataset.ch = ch;
+			row.title = '点击复制；HTML: &#' + m[2] + '; 或 &#x' + m[3] + ';';
+			var g = document.createElement('span');
+			g.className = 'g';
+			g.textContent = ch === ' ' ? '␣' : ch;
+			var c = document.createElement('span');
+			c.className = 'c';
+			c.textContent = m[2] + ' / ' + m[3];
+			row.appendChild(g);
+			row.appendChild(c);
+			frag.appendChild(row);
+		});
+		pre.replaceWith(frag);
+	});
+
+	// 分类速查：把整段字符拆成单个字符片
+	document.querySelectorAll('.glyphs').forEach(function (box) {
+		var text = box.textContent;
+		box.textContent = '';
+		Array.from(text).forEach(function (ch) {
+			if (/\s/.test(ch) || ch === '‍') return;
+			var s = document.createElement('span');
+			s.className = 'glyph';
+			s.textContent = ch;
+			s.title = '点击复制';
+			box.appendChild(s);
+		});
+	});
+
+	// 点击复制
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1200);
+	}
+	function copyChar(ch) {
+		var label = ch === ' ' ? '(空格)' : ch;
+		function done() { showToast('已复制：' + label); }
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(ch).then(done, function () { legacyCopy(ch); done(); });
+		} else {
+			legacyCopy(ch);
+			done();
+		}
+	}
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
+	}
+	document.addEventListener('click', function (e) {
+		var g = e.target.closest('.glyph');
+		if (g) { copyChar(g.textContent); return; }
+		var r = e.target.closest('.row');
+		if (r) { copyChar(r.dataset.ch); }
+	});
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="HTML 特殊字符大全" data-desc="编码速查 + 19 类分类符号，点击复制" data-tags="html"></script>
+</body>
 
 </html>

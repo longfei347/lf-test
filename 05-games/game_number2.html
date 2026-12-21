@@ -1,149 +1,699 @@
-<!DOCTYPE HTML>
-<html>
-
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-	<title>无标题文档</title>
-</head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>幻方挑战 - 填数字</title>
 <style>
-table {
-	border-spacing: 0;
-	border-collapse: collapse;
-	margin: 0 auto;
-}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    padding: 26px 14px 44px;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: #2b2f3a;
+    background: linear-gradient(135deg, #4a3f78 0%, #322a5e 55%, #241f45 100%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; }
+  h1 {
+    color: #fff; text-align: center;
+    font-size: 26px; letter-spacing: 6px; margin-bottom: 6px;
+    text-shadow: 0 3px 10px rgba(0,0,0,.3);
+  }
+  .sub {
+    text-align: center; color: rgba(255,255,255,.72);
+    font-size: 13px; margin-bottom: 18px;
+  }
+  .card {
+    background: #fff; border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 12px 32px rgba(15,12,45,.35); margin-bottom: 14px;
+  }
 
-table td {
-	border: 1px solid #333;
-	width: 30px;
-	height: 24px;
-	line-height: 24px;
-	text-align: center;
-	vertical-align: top;
-	padding: 0;
-	/*padding: 5px;*/
-}
-h2, p {
-	text-align: center;
-}
-.purple {
-	color: purple;
-}
-.red {
-	color: #f00;
-}
+  /* 说明 */
+  .help-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: #5a4fcf; }
+  .help-toggle {
+    border: none; background: #efedff; color: #5a4fcf;
+    font-size: 12px; padding: 3px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .help-body { margin-top: 8px; font-size: 13.5px; line-height: 1.9; color: #555a68; }
+  .help-body ul { padding-left: 18px; }
+  .rhyme {
+    margin-top: 8px; padding: 10px 14px; border-radius: 10px;
+    background: #fff7e6; border: 1px dashed #e6b84c;
+    color: #9a6b00; font-size: 13.5px; line-height: 2; text-align: center;
+  }
+  .rhyme b { display: block; margin-bottom: 2px; color: #b98300; }
+
+  /* 工具栏 */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  .n-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .n-label { font-size: 13px; color: #7a7f8e; }
+  .n-btn {
+    border: 1.5px solid #d8d6ee; background: #f7f6ff; color: #5a4fcf;
+    font-size: 13px; padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    transition: all .15s;
+  }
+  .n-btn:hover { background: #ece9ff; }
+  .n-btn.active { background: #5a4fcf; border-color: #5a4fcf; color: #fff; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 9px; padding: 8px 15px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer;
+    background: #eceef4; color: #3c3f52; transition: all .15s;
+  }
+  .btn:hover { filter: brightness(.96); transform: translateY(-1px); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn.primary { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; }
+  .btn.ghost { background: transparent; border: 1.5px solid #cdd2e4; }
+
+  /* 状态栏 */
+  .status { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; padding: 10px 16px; }
+  .status .item { font-size: 13px; color: #7a7f8e; }
+  .status b { color: #2b2f3a; font-size: 15px; margin-left: 4px; }
+  .status .target b { color: #d64545; }
+
+  /* 对角线 */
+  .diag-row { display: flex; justify-content: space-between; margin: 0 2px 8px; }
+  .diag {
+    font-size: 12.5px; color: rgba(255,255,255,.85);
+    background: rgba(255,255,255,.12); border-radius: 999px; padding: 4px 14px;
+  }
+  .diag b { color: #ffd23f; margin-left: 4px; }
+  .diag.ok { background: rgba(60,200,120,.35); }
+
+  /* 棋盘: n+1 列,最后一列为行和;n+1 行,最后一行为列和 */
+  .board {
+    display: grid;
+    gap: 4px;
+    margin: 0 auto;
+    width: max-content;
+  }
+  .cell {
+    width: var(--cell); height: var(--cell);
+    border: 1.5px solid #cdd2e4; border-radius: 8px;
+    background: #f8f9fc; color: #2b2f3a;
+    text-align: center; font-size: calc(var(--cell) * .42);
+    font-weight: 600; outline: none; caret-color: #667eea;
+    transition: border-color .12s, background .12s;
+  }
+  .cell:focus { border-color: #667eea; background: #fff; box-shadow: 0 0 0 3px rgba(102,126,234,.2); }
+  .cell.invalid { border-color: #e05656; background: #ffecec; color: #a83232; }
+  .cell.dup { border-color: #e6a700; background: #fff6dd; }
+  .cell.hint { border-color: #d6a117; background: #fff3c4; color: #9a6b00; font-style: italic; }
+  .cell.demo { animation: pop .3s ease; border-color: #35c26e; background: #e4fbee; }
+  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .sum {
+    display: flex; align-items: center; justify-content: center;
+    width: var(--cell); height: var(--cell);
+    border-radius: 8px; font-size: calc(var(--cell) * .36); font-weight: 700;
+    background: rgba(255,255,255,.14); color: rgba(255,255,255,.62);
+  }
+  .sum.full { color: #fff; background: rgba(255,255,255,.22); }
+  .sum.full.ok { background: #2f9e5e; color: #fff; }
+  .sum.full.bad { background: #c04040; color: #fff; }
+  .sum.target {
+    background: rgba(255,210,63,.2); color: #ffd23f; font-size: calc(var(--cell) * .34);
+  }
+
+  /* 数字调色板 */
+  .palette-head { font-size: 13px; color: #7a7f8e; margin-bottom: 8px; }
+  .palette { display: flex; flex-wrap: wrap; gap: 5px; max-height: 96px; overflow: auto; }
+  .chip {
+    min-width: 30px; height: 30px; padding: 0 6px;
+    border: 1.5px solid #d8d6ee; border-radius: 8px;
+    background: #f7f6ff; color: #5a4fcf;
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: all .12s;
+  }
+  .chip:hover:not(:disabled) { background: #5a4fcf; color: #fff; }
+  .chip:disabled { opacity: .28; cursor: default; text-decoration: line-through; }
+
+  /* 通关 */
+  .overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(16, 12, 45, .62);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+  .result {
+    background: #fff; border-radius: 18px; padding: 30px 34px;
+    text-align: center; min-width: 280px;
+    transform: scale(.85); transition: transform .3s;
+  }
+  .overlay.show .result { transform: scale(1); }
+  .result h2 { color: #5a4fcf; font-size: 22px; margin-bottom: 8px; }
+  .result .big { font-size: 40px; font-weight: 800; color: #2b2f3a; margin: 8px 0; }
+  .result .meta { color: #7a7f8e; font-size: 13.5px; line-height: 1.9; }
+  .record { color: #d64545; font-weight: 700; }
+  .result .row { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+
+  /* 彩带 */
+  .confetti {
+    position: absolute; top: -14px; width: 9px; height: 14px;
+    border-radius: 2px; animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); opacity: .6; }
+  }
+
+  @media (max-width: 530px) {
+    h1 { font-size: 21px; letter-spacing: 4px; }
+    .toolbar { justify-content: center; }
+  }
 </style>
-
+</head>
 <body>
-	<h2>填数字</h2>
-	<p style="text-align:center">在下面表格中,填入从1-n<sup>2</sup> 的数,使表格的每行,每列和每条对角线的上数的和都相等!</p>
-	<p>注意:该题为小学题, 别说小学没毕业哦!!!<br>
-		<i class="purple">提示下吧, 口诀: </i>
-	</p>
-	<p class="red">
-		一居上行正中央,依次斜填切莫忘；<br>
-		上出框时向下放,右出框时向左放；<br>
-		排重便在下格填,右上排重一个样.
-	</p>
-	<table id="table1" contentEditable>
-		<tbody id="table1Body">
-			<tr>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-			<tr>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-			<tr>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-			<tr>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-			<tr>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-				<td></td>
-			</tr>
-		</tbody>
-	</table>
-	<form name="numbercheck" style="margin:10px auto; text-align:center">
-		<!-- 请输入奇数行的表格:
-		<input type="text" name="col">
-		<button type="button" name="modifyCol">修改行列数</button>
-		<br><br> -->
-		<button id="ttt" name="ok" type="button" onClick="check()">确定</button>
-	</form>
-</body>
+<div class="wrap">
+  <h1>幻方挑战</h1>
+  <p class="sub">在方格中填入 1 ~ n²,让每行、每列和两条对角线的和都相等</p>
+
+  <div class="card">
+    <div class="help-head">
+      <span>游戏说明</span>
+      <button class="help-toggle" id="helpToggle" type="button">收起</button>
+    </div>
+    <div class="help-body" id="helpBody">
+      <ul>
+        <li>选择阶数(3/5/7/9/11,口诀斜填法只适用于<b>奇数阶</b>)。</li>
+        <li>在格子里输入数字,方向键可在格子间移动,回车跳到下一个空格。</li>
+        <li>右侧和下侧实时显示每行每列的和;等于目标幻和变<b style="color:#2f9e5e">绿</b>,填满却不等变<b style="color:#c04040">红</b>。</li>
+        <li>重复的数字会自动标黄;下方调色板点一下,可直接把数字填入当前格子。</li>
+        <li>卡住了可以「提示一格」;想看解法,「口诀演示」会动画演示斜填口诀。</li>
+        <li>不用提示完成挑战,每阶的最佳用时会被记录!</li>
+      </ul>
+      <div class="rhyme">
+        <b>幻方口诀(斜填法)</b>
+        一居上行正中央,依次斜填切莫忘;<br>
+        上出框时向下放,右出框时向左放;<br>
+        排重便在下格填,右上排重一个样。
+      </div>
+    </div>
+  </div>
+
+  <div class="card toolbar">
+    <div class="n-picker">
+      <span class="n-label">阶数</span>
+      <button class="n-btn" data-n="3" type="button">3×3</button>
+      <button class="n-btn" data-n="5" type="button">5×5</button>
+      <button class="n-btn" data-n="7" type="button">7×7</button>
+      <button class="n-btn" data-n="9" type="button">9×9</button>
+      <button class="n-btn" data-n="11" type="button">11×11</button>
+    </div>
+    <div class="btns">
+      <button class="btn ghost" id="hintBtn" type="button">提示一格</button>
+      <button class="btn ghost" id="demoBtn" type="button">口诀演示</button>
+      <button class="btn primary" id="resetBtn" type="button">重置</button>
+    </div>
+  </div>
+
+  <div class="card status">
+    <span class="item target">目标幻和<b id="stTarget">65</b></span>
+    <span class="item">已填<b id="stFilled">0/25</b></span>
+    <span class="item">用时<b id="stTime">0:00</b></span>
+    <span class="item">最佳<b id="stBest">--</b></span>
+  </div>
+
+  <div class="diag-row">
+    <span class="diag" id="diagA">↘ 对角线和<b>--</b></span>
+    <span class="diag" id="diagB">↙ 对角线和<b>--</b></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <div class="card" style="margin-top: 14px">
+    <div class="palette-head">数字调色板——点击数字填入当前选中的格子</div>
+    <div class="palette" id="palette"></div>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="result">
+    <div id="confettiBox"></div>
+    <h2 id="winTitle">✨ 太棒了!</h2>
+    <div class="big" id="winTime">0:00</div>
+    <div class="meta" id="winMeta"></div>
+    <div class="row">
+      <button class="btn primary" id="againBtn" type="button">再来一局</button>
+      <button class="btn" id="closeWinBtn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/demo-header.js" data-demo-header data-title="幻方挑战" data-desc="自定义阶数填幻方,实时行列和、口诀演示与最佳用时" data-tags="game|数学"></script>
 <script>
-/*document.forms[0].modifyCol.addEventListener("click", function() {
-	var tmp = +document.numbercheck.col.value;
-	if (isNaN(tmp) || tmp < 1 || tmp % 2 == 0) {
-		alert("请输入大于1的奇数!");
-		return false
-	}
-	while (table1Body.rows.length > 0) {
-		table1Body.removeChild(table1Body.rows[0]);
-	}
-	for (var i = 0; i < tmp; i++) {
-		table1Body.insertRow(i);
-		for (var j = 0; j < tmp; j++) {
-			table1Body.rows[i].insertCell(j); //.innerHTML = ""
-		}
-	}
-});*/
-document.getElementById("table1").addEventListener("keyup", function(e) {
-	var tar = e.target,
-		val = tar.innerText,
-		keyCode = e.keyCode,
-		key = e.keyCode - 38,
-		len = e.target.getElementsByTagName("td").length;
-	if (!((keyCode === 37 || keyCode === 38 || keyCode === 39 || keyCode === 40 || keyCode === 8) || (keyCode <= 57 && keyCode >= 48) || (keyCode <= 105 && keyCode >= 96))) {
-		alert("请输入数字! 从1-" + len);
-		return false;
-	}
-}, true)
+/*
+ * 幻方挑战(重制版)
+ * 原版问题:5×5 写死、contentEditable 表格交互差、校验漏掉副对角线且不查重复数字,
+ *          行列数修改代码整段被注释,提示口诀只是纯文字
+ * 重制:
+ *  - 自定义奇数阶(3~11),CSS Grid + 输入框,方向键导航、回车跳空格
+ *  - 实时行列和/对角线和:凑满目标幻和变绿,填满不等变红;重复数字自动标黄
+ *  - 数字调色板一键填数;提示一格(金色标记并计数)
+ *  - 口诀演示:用斜填法(Siamese 法)动画演示解法,把口诀可视化
+ *  - 计时 + 每阶最佳用时(未用提示才计入纪录),通关彩带庆祝
+ */
+(function () {
+  'use strict';
 
-function check() {
-	var cols = table1Body.rows[0].cells.length,
-		total = 0,
-		tmp1, tmp2, tmp3 = 0;
-	for (var i = 0; i < cols; i++) {
-		total += +(table1Body.rows[0].cells[i].innerText);
-	}
-	for (i = 0; i < cols; i++) {
-		tmp1 = tmp2 = 0;
-		for (var j = 0; j < cols; j++) {
-			tmp1 += +(table1Body.rows[i].cells[j].innerText);
-			tmp2 += +(table1Body.rows[j].cells[i].innerText);
-			if (i == j) {
-				tmp3 += +(table1Body.rows[j].cells[i].innerText);
-			}
-		}
-		if (tmp1 != total || tmp2 != total) {
-			alert("输入错误,请重新输入!");
-			return false;
-		}
-	}
-	alert("恭喜你答对了,你真聪明!");
-	return true;
-}
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = [3, 5, 7, 9, 11];
+  var LS_PREFIX = 'lf.magicsquare.';
+
+  var state = {
+    n: 5,
+    values: [],        // 玩家填入的数字
+    solution: [],      // 斜填法解,用于提示与演示
+    inputs: [],        // 输入框引用
+    rowSums: [], colSums: [],
+    filled: 0,
+    hints: 0,
+    demoUsed: false,
+    started: false,
+    won: false,
+    startAt: 0,
+    timerId: null,
+    lastFocus: null,
+    demoTimer: null
+  };
+
+  function magicConst(n) { return n * (n * n + 1) / 2; }
+
+  /* 斜填法(Siamese 法)生成放置路径:[行, 列, 数字] 序列 */
+  function siamesePath(n) {
+    var used = [];
+    for (var i = 0; i < n; i++) { used.push(new Array(n).fill(false)); }
+    var path = [];
+    var r = 0, c = (n - 1) / 2;   // 一居上行正中央
+    for (var k = 1; k <= n * n; k++) {
+      path.push([r, c, k]);
+      used[r][c] = true;
+      var nr = (r - 1 + n) % n;   // 上出框时向下放
+      var nc = (c + 1) % n;       // 右出框时向左放
+      if (used[nr][nc]) { nr = (r + 1) % n; nc = c; }   // 排重便在下格填
+      r = nr; c = nc;
+    }
+    return path;
+  }
+
+  function siamese(n) {
+    var g = [];
+    for (var i = 0; i < n; i++) { g.push(new Array(n).fill(0)); }
+    siamesePath(n).forEach(function (p) { g[p[0]][p[1]] = p[2]; });
+    return g;
+  }
+
+  function fmtTime(ms) {
+    var s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
+  }
+
+  function stopTimer() {
+    clearInterval(state.timerId);
+    state.timerId = null;
+  }
+
+  function tick() {
+    $('stTime').textContent = fmtTime(performance.now() - state.startAt);
+  }
+
+  function startTimer() {
+    if (state.timerId || state.won) return;
+    state.startAt = performance.now();
+    state.timerId = setInterval(tick, 500);
+  }
+
+  /* ---------------- 构建棋盘 ---------------- */
+  function build(n) {
+    if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+    stopTimer();
+    state.n = n;
+    state.values = [];
+    state.inputs = [];
+    state.rowSums = [];
+    state.colSums = [];
+    state.filled = 0;
+    state.hints = 0;
+    state.demoUsed = false;
+    state.started = false;
+    state.won = false;
+    state.lastFocus = null;
+    state.solution = siamese(n);
+
+    var total = n * n;
+    var maxLen = String(total).length;
+    var cell = Math.max(30, Math.min(50, Math.floor(480 / (n + 1))));
+
+    var board = $('board');
+    board.innerHTML = '';
+    board.style.setProperty('--cell', cell + 'px');
+    board.style.gridTemplateColumns = 'repeat(' + (n + 1) + ', auto)';
+
+    for (var r = 0; r < n; r++) {
+      state.values.push(new Array(n).fill(0));
+      state.inputs.push([]);
+      for (var c = 0; c < n; c++) {
+        board.appendChild(makeCell(r, c, maxLen, total));
+      }
+      var rs = document.createElement('div');
+      rs.className = 'sum';
+      board.appendChild(rs);
+      state.rowSums.push(rs);
+    }
+    for (var c2 = 0; c2 < n; c2++) {
+      var cs = document.createElement('div');
+      cs.className = 'sum';
+      board.appendChild(cs);
+      state.colSums.push(cs);
+    }
+    var tg = document.createElement('div');
+    tg.className = 'sum target';
+    tg.textContent = magicConst(n);
+    board.appendChild(tg);
+
+    document.querySelectorAll('.n-btn').forEach(function (b) {
+      b.classList.toggle('active', Number(b.dataset.n) === n);
+    });
+    localStorage.setItem(LS_PREFIX + 'n', String(n));
+
+    $('stTarget').textContent = magicConst(n);
+    $('stTime').textContent = '0:00';
+    $('winOverlay').classList.remove('show');
+    $('demoBtn').disabled = false;
+    $('hintBtn').disabled = false;
+    renderBest();
+    buildPalette();
+    updateLive();
+  }
+
+  function makeCell(r, c, maxLen, total) {
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.className = 'cell';
+    input.maxLength = maxLen;
+    input.dataset.r = r;
+    input.dataset.c = c;
+    input.addEventListener('input', function () {
+      var v = input.value.replace(/\D/g, '');
+      if (v.length > 1 && Number(v) === 0) v = v.slice(0, 1);
+      input.value = v;
+      state.values[r][c] = Number(v) || 0;
+      if (v && !state.started) { state.started = true; startTimer(); }
+      updateLive();
+    });
+    input.addEventListener('focus', function () { state.lastFocus = input; input.select(); });
+    input.addEventListener('keydown', function (e) { onKey(e, r, c); });
+    state.inputs[r].push(input);
+    return input;
+  }
+
+  function onKey(e, r, c) {
+    var n = state.n;
+    var move = function (rr, cc) {
+      if (rr < 0) rr = n - 1; if (rr >= n) rr = 0;
+      if (cc < 0) cc = n - 1; if (cc >= n) cc = 0;
+      state.inputs[rr][cc].focus();
+      e.preventDefault();
+    };
+    if (e.key === 'ArrowUp') move(r - 1, c);
+    else if (e.key === 'ArrowDown') move(r + 1, c);
+    else if (e.key === 'ArrowLeft') move(r, c - 1);
+    else if (e.key === 'ArrowRight') move(r, c + 1);
+    else if (e.key === 'Enter') {
+      // 跳到下一个空格
+      for (var i = 0; i < n * n; i++) {
+        var rr = Math.floor(i / n), cc = i % n;
+        if (!state.values[rr][cc]) { state.inputs[rr][cc].focus(); break; }
+      }
+      e.preventDefault();
+    }
+  }
+
+  /* ---------------- 实时校验与边和 ---------------- */
+  function updateLive() {
+    var n = state.n, M = magicConst(n);
+    var count = {};
+    var filled = 0;
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        var v = state.values[r][c];
+        if (v) { filled++; count[v] = (count[v] || 0) + 1; }
+      }
+    }
+    state.filled = filled;
+    $('stFilled').textContent = filled + '/' + n * n;
+
+    // 标记非法与重复
+    for (var r2 = 0; r2 < n; r2++) {
+      for (var c2 = 0; c2 < n; c2++) {
+        var el = state.inputs[r2][c2];
+        var v2 = state.values[r2][c2];
+        el.classList.toggle('invalid', !!v2 && (v2 < 1 || v2 > n * n));
+        el.classList.toggle('dup', !!v2 && count[v2] > 1);
+      }
+    }
+
+    // 行和 / 列和
+    for (var r3 = 0; r3 < n; r3++) {
+      var s = 0, complete = true;
+      for (var c3 = 0; c3 < n; c3++) {
+        var v3 = state.values[r3][c3];
+        if (v3 >= 1 && v3 <= n * n) s += v3; else complete = false;
+      }
+      setSum(state.rowSums[r3], s, complete, M);
+    }
+    for (var c4 = 0; c4 < n; c4++) {
+      var s2 = 0, complete2 = true;
+      for (var r4 = 0; r4 < n; r4++) {
+        var v4 = state.values[r4][c4];
+        if (v4 >= 1 && v4 <= n * n) s2 += v4; else complete2 = false;
+      }
+      setSum(state.colSums[c4], s2, complete2, M);
+    }
+
+    // 对角线
+    var da = 0, db = 0, ca = true, cb = true;
+    for (var i = 0; i < n; i++) {
+      var va = state.values[i][i], vb = state.values[i][n - 1 - i];
+      if (va >= 1 && va <= n * n) da += va; else ca = false;
+      if (vb >= 1 && vb <= n * n) db += vb; else cb = false;
+    }
+    setDiag($('diagA'), da, ca, M);
+    setDiag($('diagB'), db, cb, M);
+
+    updatePalette(count);
+    if (!state.won && filled === n * n && allUnique(count, n) && allLinesOk(M)) {
+      onWin();
+    }
+  }
+
+  function setSum(el, s, complete, M) {
+    el.textContent = s;
+    el.className = 'sum' + (complete ? ' full' : '') +
+      (complete ? (s === M ? ' ok' : ' bad') : '');
+  }
+
+  function setDiag(el, s, complete, M) {
+    el.querySelector('b').textContent = s;
+    el.classList.toggle('ok', complete && s === M);
+  }
+
+  function allUnique(count, n) {
+    for (var k in count) {
+      if (count[k] !== 1) return false;
+    }
+    var keys = Object.keys(count).length;
+    return keys === n * n;
+  }
+
+  function allLinesOk(M) {
+    var n = state.n;
+    var da = 0, db = 0;
+    for (var i = 0; i < n; i++) {
+      var rs = 0, cs = 0;
+      for (var j = 0; j < n; j++) { rs += state.values[i][j]; cs += state.values[j][i]; }
+      if (rs !== M || cs !== M) return false;
+      da += state.values[i][i];
+      db += state.values[i][n - 1 - i];
+    }
+    return da === M && db === M;   // 两条对角线都校验(原版漏了副对角线)
+  }
+
+  /* ---------------- 数字调色板 ---------------- */
+  function buildPalette() {
+    var box = $('palette');
+    box.innerHTML = '';
+    for (var k = 1; k <= state.n * state.n; k++) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = k;
+      chip.dataset.k = k;
+      chip.addEventListener('click', function () {
+        var k2 = Number(this.dataset.k);
+        var target = state.lastFocus && !state.lastFocus.value
+          ? state.lastFocus
+          : firstEmptyInput();
+        if (!target) { return; }
+        target.value = k2;
+        var r = Number(target.dataset.r), c = Number(target.dataset.c);
+        state.values[r][c] = k2;
+        if (!state.started) { state.started = true; startTimer(); }
+        updateLive();
+        var next = firstEmptyInput();
+        if (next) next.focus(); else target.blur();
+      });
+      box.appendChild(chip);
+    }
+  }
+
+  function firstEmptyInput() {
+    var n = state.n;
+    for (var i = 0; i < n * n; i++) {
+      var r = Math.floor(i / n), c = i % n;
+      if (!state.values[r][c]) return state.inputs[r][c];
+    }
+    return null;
+  }
+
+  function updatePalette(count) {
+    document.querySelectorAll('.chip').forEach(function (chip) {
+      chip.disabled = !!count[chip.dataset.k];
+    });
+  }
+
+  /* ---------------- 提示 ---------------- */
+  $('hintBtn').addEventListener('click', function () {
+    if (state.won) return;
+    var n = state.n;
+    // 优先纠正填错的格子,否则填第一个空格
+    var target = null, r = 0, c = 0;
+    outer:
+    for (r = 0; r < n; r++) {
+      for (c = 0; c < n; c++) {
+        var v = state.values[r][c];
+        if (v && v !== state.solution[r][c]) { target = state.inputs[r][c]; break outer; }
+      }
+    }
+    if (!target) target = firstEmptyInput();
+    if (!target) return;
+    r = Number(target.dataset.r); c = Number(target.dataset.c);
+    state.hints++;
+    state.values[r][c] = state.solution[r][c];
+    target.value = state.solution[r][c];
+    target.classList.add('hint');
+    if (!state.started) { state.started = true; startTimer(); }
+    updateLive();
+  });
+
+  /* ---------------- 口诀演示 ---------------- */
+  $('demoBtn').addEventListener('click', function () {
+    if (state.demoTimer) return;
+    var n = state.n;
+    state.demoUsed = true;
+    stopTimer();
+    $('winOverlay').classList.remove('show');
+    // 清空并按斜填法顺序动画放置
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        state.values[r][c] = 0;
+        state.inputs[r][c].value = '';
+        state.inputs[r][c].className = 'cell';
+        state.inputs[r][c].readOnly = true;
+      }
+    }
+    updateLive();
+
+    // 重放斜填法路径
+    var path = siamesePath(n);
+
+    var idx = 0;
+    var interval = Math.max(50, Math.floor(6000 / (n * n)));
+    this.disabled = true;
+    var self = this;
+    state.demoTimer = setInterval(function () {
+      if (idx >= path.length) {
+        clearInterval(state.demoTimer);
+        state.demoTimer = null;
+        self.disabled = false;
+        for (var a = 0; a < n; a++) {
+          for (var b = 0; b < n; b++) {
+            state.inputs[a][b].readOnly = false;
+            state.inputs[a][b].classList.remove('demo');
+          }
+        }
+        return;
+      }
+      var p = path[idx++];
+      var el = state.inputs[p[0]][p[1]];
+      el.value = p[2];
+      el.classList.add('demo');
+      state.values[p[0]][p[1]] = p[2];
+      updateLive();
+    }, interval);
+  });
+
+  /* ---------------- 通关 ---------------- */
+  function onWin() {
+    state.won = true;
+    var ms = state.timerId ? performance.now() - state.startAt : 0;
+    stopTimer();
+    var canRecord = state.hints === 0 && !state.demoUsed;
+    var bestKey = LS_PREFIX + 'best.' + state.n;
+    var prev = Number(localStorage.getItem(bestKey) || 0);
+    var isRecord = canRecord && (prev === 0 || ms < prev);
+    if (isRecord) localStorage.setItem(bestKey, String(Math.round(ms)));
+
+    $('winTime').textContent = fmtTime(ms);
+    $('winTitle').textContent = state.n + ' 阶幻方完成!';
+    $('winMeta').innerHTML =
+      (isRecord ? '<span class="record">🏆 新纪录!</span><br>' : '') +
+      '用时 ' + fmtTime(ms) + ' · 提示 ' + state.hints + ' 次' +
+      (canRecord ? '' : '<br>(使用了提示/演示,不计入最佳纪录)');
+    $('winOverlay').classList.add('show');
+    confetti();
+    renderBest();
+  }
+
+  function confetti() {
+    var box = $('confettiBox');
+    box.innerHTML = '';
+    var colors = ['#ffd23f', '#ff6b6b', '#7dffb0', '#667eea', '#ffa94d', '#f783ac'];
+    for (var i = 0; i < 40; i++) {
+      var p = document.createElement('div');
+      p.className = 'confetti';
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+      p.style.animationDelay = Math.random() * 0.8 + 's';
+      box.appendChild(p);
+    }
+  }
+
+  function renderBest() {
+    var v = localStorage.getItem(LS_PREFIX + 'best.' + state.n);
+    $('stBest').textContent = v ? fmtTime(Number(v)) : '--';
+  }
+
+  /* ---------------- 其他交互 ---------------- */
+  document.querySelectorAll('.n-btn').forEach(function (b) {
+    b.addEventListener('click', function () { build(Number(b.dataset.n)); });
+  });
+  $('resetBtn').addEventListener('click', function () { build(state.n); });
+  $('againBtn').addEventListener('click', function () { build(state.n); });
+  $('closeWinBtn').addEventListener('click', function () {
+    $('winOverlay').classList.remove('show');
+  });
+  $('helpToggle').addEventListener('click', function () {
+    var hide = $('helpBody').style.display !== 'none';
+    $('helpBody').style.display = hide ? 'none' : '';
+    this.textContent = hide ? '展开' : '收起';
+  });
+
+  var savedN = Number(localStorage.getItem(LS_PREFIX + 'n'));
+  if (NS.indexOf(savedN) === -1) savedN = 5;
+  build(savedN);
+})();
 </script>
-
+</body>
 </html>

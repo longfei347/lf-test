@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>麻将接龙 · Mahjong Solitaire</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='14' y='10' width='64' height='80' rx='8' fill='%23f7f0e0' stroke='%23c4a882' stroke-width='4'/><text x='46' y='62' font-size='36' text-anchor='middle' fill='%23b91c1c'>萬</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🀄 麻将接龙</h1>
+    <div class="toolbar">
+      <div class="level-switch" id="level-switch">
+        <button type="button" class="level-btn" data-level="easy">简单</button>
+        <button type="button" class="level-btn" data-level="medium">中等</button>
+        <button type="button" class="level-btn" data-level="hard">困难</button>
+      </div>
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="hud">
+      <span>剩余 <b id="hud-tiles">0</b> 张</span>
+      <span>消除 <b id="hud-pairs">0</b> 对</span>
+      <span id="hud-time-wrap"><b id="hud-time">0:00</b></span>
+    </div>
+    <div class="stats" id="hud-best">最佳 —</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" id="btn-hint">💡 提示</button>
+    <button type="button" class="btn" id="btn-undo">↩ 撤销</button>
+    <button type="button" class="btn" id="btn-reshuffle">🔀 洗牌</button>
+    <button type="button" class="btn ghost" id="btn-new">🔄 新一局</button>
+  </div>
+
+  <p id="warn-text" class="warn-text" hidden></p>
+
+  <div class="board-scroll">
+    <div id="board" class="board" aria-label="麻将牌局"></div>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>🀄 玩法说明</h2>
+        <p class="explain">
+          · 点击<b>两张相同且都"自由"的牌</b>即可配对消除,清空全部牌即获胜<br>
+          · <b>自由牌</b>:上方没有牌压住,且<b>左侧或右侧</b>至少一边没有同层相邻牌<br>
+          · 被压住或两侧被夹的牌会显示为暗色,暂时不可选<br>
+          · 💡 <b>提示</b>:高亮一对当前可消的牌<br>
+          · ↩ <b>撤销</b>:恢复上一对被消除的牌<br>
+          · 🔀 <b>洗牌</b>:把剩余的牌在原位置重新排列(会清空撤销记录)<br>
+          · 本游戏采用<b>反向发牌</b>,每局至少保证存在一种通关顺序<br>
+          · 简单:72 张 · 提示不限(5 秒冷却) · 撤销不限 · 洗牌 ×2 · 不限时<br>
+          · 中等:144 张 · 提示 ×3 · 撤销 ×5 · 洗牌 ×1 · 12 分钟提醒<br>
+          · 困难:144 张 · 无道具 · 8 分钟限时
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <p class="over-msg" id="over-msg"></p>
+        <div class="result">
+          <div><span>用时</span><b id="over-time">—</b></div>
+          <div><span>本难度最佳</span><b id="over-best">—</b></div>
+          <div><span>消除</span><b id="over-pairs">0</b></div>
+        </div>
+        <div class="over-actions">
+          <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+          <button type="button" class="btn" id="btn-reshuffle-again" hidden>🔀 洗牌续命</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">优先拆高层 · 别把同种牌压在底下 · 反向发牌保证可解</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="麻将接龙" data-desc="成对消除·反向发牌保证可解" data-tags="game"></script>
+</body>
+</html>

@@ -1,85 +1,347 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <script src="https://unpkg.com/vue@3"></script>
-    <script src="https://unpkg.com/vue-router@4"></script>
-
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue Router 4 路由手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
 </head>
-<body>
-    <div id="app">
-      <h1>Hello App!</h1>
-      <p>
-        <!--使用 router-link 组件进行导航 -->
-        <!--通过传递 `to` 来指定链接 -->
-        <!--`<router-link>` 将呈现一个带有正确 `href` 属性的 `<a>` 标签-->
-        <router-link to="/">Go to Home</router-link>
-        <router-link to="/about">Go to About</router-link>
-      </p>
-      <!-- 路由出口 -->
-      <!-- 路由匹配到的组件将渲染在这里 -->
-      <router-view></router-view>
 
-      <!-- 字符串 -->
-        <router-link to="home">Home</router-link>
-        <!-- 渲染结果 -->
-        <a href="home">Home</a>
+<body class="theme-router">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · VUE ROUTER 4</p>
+				<h1>Vue Router 4 路由手册</h1>
+				<p class="sub">从最小路由表到动态路由、嵌套路由、导航守卫与 404，全部使用本地 <code>vue-router.global.prod.js</code>，hash 模式保证 file:// 离线可用。</p>
+				<div class="hero-tags"><span>createRouter</span><span>动态路由</span><span>嵌套路由</span><span>导航守卫</span><span>404</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-        <!-- 使用 v-bind 的 JS 表达式 -->
-        <router-link v-bind:to="'home'">Home</router-link>
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 最小可运行路由</h3>
+			<pre class="syntax">// 本页使用本地全局构建
+&lt;script src="../assets/lib/vue.global.pro.js"&gt;&lt;/script&gt;
+&lt;script src="../assets/lib/vue-router.global.prod.js"&gt;&lt;/script&gt;
 
-        <!-- 不写 v-bind 也可以，就像绑定别的属性一样 -->
-        <router-link :to="'home'">Home</router-link>
-
-        <!-- 同上 -->
-        <router-link :to="{ path: 'home' }">Home</router-link>
-
-        <!-- 命名的路由 -->
-        <router-link :to="{ name: 'user', params: { userId: 123 }}">User</router-link>
-
-        <!-- 带查询参数，下面的结果为 /register?plan=private -->
-        <router-link :to="{ path: 'register', query: { plan: 'private' }}">Register</router-link>
-        <!-- 设置 replace 属性的话，当点击时，会调用 router.replace() 而不是 router.push()，导航后不会留下 history 记录。 -->
-        <router-link :to="{ path: '/abc'}" replace></router-link>
-
-        <!-- 设置 append 属性后，则在当前 (相对) 路径前添加其路径。例如，我们从 /a 导航到一个相对路径 b，如果没有配置 append，则路径为 /b，如果配了，则为 /a/b -->
-        <router-link :to="{ path: 'relative/path'}" append></router-link>
-    </div>
-
-</body>
-<script>
-// 1. 定义路由组件.
-// 也可以从其他文件导入
-const Home = { template: '<div>Home</div>' }
-const About = { template: '<div>About</div>' }
-
-// 2. 定义一些路由
-// 每个路由都需要映射到一个组件。
-// 我们后面再讨论嵌套路由。
-const routes = [
-  { path: '/', component: Home },
-  { path: '/about', component: About },
-]
-
-// 3. 创建路由实例并传递 `routes` 配置
-// 你可以在这里输入更多的配置，但我们在这里
-// 暂时保持简单
 const router = VueRouter.createRouter({
-  // 4. 内部提供了 history 模式的实现。为了简单起见，我们在这里使用 hash 模式。
-  history: VueRouter.createWebHashHistory(),
-  routes, // `routes: routes` 的缩写
+  history: VueRouter.createWebHashHistory(), // file:// 下必须用 hash
+  routes: [
+    { path: '/', component: { template: '&lt;p&gt;Home&lt;/p&gt;' } },
+    { path: '/about', component: { template: '&lt;p&gt;About&lt;/p&gt;' } }
+  ]
 })
 
-// 5. 创建并挂载根实例
-const app = Vue.createApp({})
-//确保 _use_ 路由实例使
-//整个应用支持路由。
-app.use(router)
+Vue.createApp({}).use(router).mount('#app')</pre>
 
-app.mount('#app')
+			<h3>2. 常用 API 速查</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>createRouter({ history, routes })</code></td><td>创建路由实例</td><td>hash 模式兼容 file://；history 模式需要服务器配合</td></tr>
+					<tr><td><code>router-link</code></td><td>声明式导航</td><td><code>to</code> 可以是字符串或 <code>{ path, query, params }</code></td></tr>
+					<tr><td><code>router-view</code></td><td>路由出口</td><td>嵌套路由时，子路由渲染在父组件的 router-view 里</td></tr>
+					<tr><td><code>useRoute()</code></td><td>获取当前路由</td><td>组合式 API 中读取 params、query、hash</td></tr>
+					<tr><td><code>useRouter()</code></td><td>获取路由实例</td><td>编程式导航 <code>router.push()</code> / <code>router.replace()</code></td></tr>
+					<tr><td><code>router.beforeEach</code></td><td>全局前置守卫</td><td>返回 false 取消，返回路径重定向，不返回则继续</td></tr>
+					<tr><td><code>router.afterEach</code></td><td>全局后置钩子</td><td>常用于改标题、埋点、页面滚动</td></tr>
+					<tr><td><code>/:pathMatch(.*)*</code></td><td>404 兜底</td><td>放在路由表最后，匹配所有未命中路径</td></tr>
+				</table>
+			</div>
 
-// 现在，应用已经启动了！
-</script>
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>file:// 协议下必须用 <code>createWebHashHistory()</code>，否则刷新或手动改地址会 404。</li>
+				<li>动态路由 <code>/user/:id</code> 中，<code>params</code> 变化时组件会复用，用 <code>watch</code> 监听 <code>route.params</code> 而不是重新创建组件。</li>
+				<li>懒加载 <code>() =&gt; import('./Page.vue')</code> 需要构建工具（Vite/Webpack），纯浏览器 file:// 下不可用，本页用同步组件代替。</li>
+				<li>导航守卫里不要直接修改路由，用返回值或 <code>next()</code> 控制；Vue Router 4 推荐返回值的写法。</li>
+				<li>嵌套路由的 path 如果以 <code>/</code> 开头是绝对路径，否则是相对于父路由的拼接。</li>
+				<li>本页所有示例都在同一个页面里，各自有独立的路由实例，互不影响。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的 <code>../assets/lib/vue.global.pro.js</code> 与 <code>../assets/lib/vue-router.global.prod.js</code>，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">五张卡片各自是一个独立的路由实例，从最小路由到守卫与 404 逐步展开。</p>
+
+		<section class="demo" id="vr1">
+			<h4>1. 最小可运行路由<span class="jd-tag lib">Router 4</span></h4>
+			<p class="desc">两个路由 + <code>router-link</code> + <code>router-view</code>，hash 模式保证 file:// 直接打开可用。</p>
+			<template class="demo-src">
+				<div class="vr-box">
+					<div id="vr1-app">
+						<nav class="vr-nav">
+							<router-link to="/">Home</router-link>
+							<router-link to="/about">About</router-link>
+						</nav>
+						<router-view></router-view>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vr2">
+			<h4>2. 动态路由与 query</h4>
+			<p class="desc"><code>/user/:id</code> 读取 params，输入框改 id 后跳转；同时展示 <code>query</code> 的读写。</p>
+			<template class="demo-src">
+				<div class="vr-box">
+					<div id="vr2-app">
+						<nav class="vr-nav">
+							<router-link :to="{ path: '/user/1' }">用户 1</router-link>
+							<router-link :to="{ path: '/user/2', query: { tab: 'profile' } }">用户 2（带 query）</router-link>
+						</nav>
+						<div class="vr-panel">
+							<label>跳转 id：</label>
+							<input class="jd-input" style="width:80px" v-model="uid" @keyup.enter="go">
+							<button class="jd-btn" @click="go">跳转</button>
+						</div>
+						<router-view></router-view>
+						<pre class="jd-output">{{ routeInfo }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vr3">
+			<h4>3. 嵌套路由</h4>
+			<p class="desc">Layout 组件内含子 <code>router-view</code>，children 配置 <code>/docs/guide</code> 与 <code>/docs/api</code>，侧边导航高亮。</p>
+			<template class="demo-src">
+				<div class="vr-box">
+					<div id="vr3-app">
+						<router-view></router-view>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vr4">
+			<h4>4. 导航守卫</h4>
+			<p class="desc"><code>router.beforeEach</code> 模拟登录校验，未登录访问 <code>/admin</code> 时重定向并写日志；提供登录/退出按钮。</p>
+			<template class="demo-src">
+				<div class="vr-box">
+					<div id="vr4-app">
+						<nav class="vr-nav">
+							<router-link to="/">首页</router-link>
+							<router-link to="/admin">管理页</router-link>
+							<router-link to="/login">登录页</router-link>
+						</nav>
+						<div class="vr-panel">
+							<button class="jd-btn" v-if="!logged" @click="login">模拟登录</button>
+							<button class="jd-btn" v-else @click="logout">退出登录</button>
+							<span class="vr-status">{{ logged ? '已登录' : '未登录' }}</span>
+						</div>
+						<router-view></router-view>
+						<pre class="jd-output">{{ guardLog }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vr5">
+			<h4>5. 404 与路由元信息</h4>
+			<p class="desc"><code>/:pathMatch(.*)*</code> 兜底组件、<code>meta.title</code> 在 <code>afterEach</code> 更新页面标题、<code>scrollBehavior</code> 说明。</p>
+			<template class="demo-src">
+				<div class="vr-box">
+					<div id="vr5-app">
+						<nav class="vr-nav">
+							<router-link to="/">首页</router-link>
+							<router-link to="/news">新闻</router-link>
+							<router-link to="/not-exist">不存在的路径</router-link>
+						</nav>
+						<router-view></router-view>
+						<pre class="jd-output">当前标题：{{ title }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="vr1">
+		.vr-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vr-nav { display: flex; gap: 10px; margin-bottom: 12px; }
+		.vr-nav a { padding: 6px 12px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 13px; }
+		.vr-nav a:hover, .vr-nav a.router-link-active { background: #fef3c7; color: #b45309; }
+		.vr-panel { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+		.vr-status { color: #667085; font-size: 12px; }
+	</style>
+
+	<style data-for="vr2">
+		.vr-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vr-nav { display: flex; gap: 10px; margin-bottom: 12px; }
+		.vr-nav a { padding: 6px 12px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 13px; }
+		.vr-nav a:hover, .vr-nav a.router-link-active { background: #fef3c7; color: #b45309; }
+		.vr-panel { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+		.vr-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="vr3">
+		.vr-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="vr4">
+		.vr-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vr-nav { display: flex; gap: 10px; margin-bottom: 12px; }
+		.vr-nav a { padding: 6px 12px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 13px; }
+		.vr-nav a:hover, .vr-nav a.router-link-active { background: #fef3c7; color: #b45309; }
+		.vr-panel { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+		.vr-status { color: #667085; font-size: 12px; }
+		.vr-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="vr5">
+		.vr-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vr-nav { display: flex; gap: 10px; margin-bottom: 12px; }
+		.vr-nav a { padding: 6px 12px; border-radius: 6px; color: #475467; text-decoration: none; font-size: 13px; }
+		.vr-nav a:hover, .vr-nav a.router-link-active { background: #fef3c7; color: #b45309; }
+	</style>
+
+	<script type="text/js-demo" data-for="vr1" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/vue-router.global.prod.js">
+		const { createApp } = Vue;
+		const { createRouter, createWebHashHistory } = VueRouter;
+		const router1 = createRouter({
+		  history: createWebHashHistory(),
+		  routes: [
+		    { path: '/', component: { template: '<p style="margin:0;padding:12px;background:#f0fdf4;border-radius:8px">这是 Home 页面</p>' } },
+		    { path: '/about', component: { template: '<p style="margin:0;padding:12px;background:#eff6ff;border-radius:8px">这是 About 页面</p>' } }
+		  ]
+		});
+		createApp({}).use(router1).mount('#vr1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vr2" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/vue-router.global.prod.js">
+		const { createApp, useRoute } = Vue;
+		const { createRouter, createWebHashHistory } = VueRouter;
+		const UserComp = {
+		  template: `
+		    <div style="margin-top:12px;padding:12px;border:1px solid #e4e9f1;border-radius:8px">
+		      <p style="margin:0">用户 ID：{{ $route.params.id }}</p>
+		      <p style="margin:6px 0 0">query.tab：{{ $route.query.tab || '无' }}</p>
+		    </div>`
+		};
+		const router2 = createRouter({
+		  history: createWebHashHistory(),
+		  routes: [
+		    { path: '/', redirect: '/user/1' },
+		    { path: '/user/:id', component: UserComp }
+		  ]
+		});
+		createApp({
+		  data() { return { uid: '1' }; },
+		  computed: {
+		    routeInfo() {
+		      const r = this.$route;
+		      return 'path: ' + r.path + '\nparams: ' + JSON.stringify(r.params) + '\nquery: ' + JSON.stringify(r.query);
+		    }
+		  },
+		  methods: {
+		    go() { this.$router.push({ path: '/user/' + this.uid }); }
+		  }
+		}).use(router2).mount('#vr2-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vr3" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/vue-router.global.prod.js">
+		const { createApp } = Vue;
+		const { createRouter, createWebHashHistory } = VueRouter;
+		const Guide = { template: '<p style="margin:0">这是 Guide 子页面</p>' };
+		const Api = { template: '<p style="margin:0">这是 API 子页面</p>' };
+		const Layout = {
+		  template: `
+		    <div style="display:grid;grid-template-columns:140px 1fr;gap:12px;margin-top:12px">
+		      <div style="border-right:1px dashed #e4e9f1;padding-right:12px">
+		        <router-link to="/docs/guide" style="display:block;margin-bottom:8px;padding:6px 10px;border-radius:6px;color:#475467;text-decoration:none;font-size:13px">Guide</router-link>
+		        <router-link to="/docs/api" style="display:block;padding:6px 10px;border-radius:6px;color:#475467;text-decoration:none;font-size:13px">API</router-link>
+		      </div>
+		      <div style="padding:12px;background:#f8fafc;border-radius:8px">
+		        <router-view></router-view>
+		      </div>
+		    </div>`
+		};
+		const router3 = createRouter({
+		  history: createWebHashHistory(),
+		  routes: [
+		    { path: '/', redirect: '/docs/guide' },
+		    { path: '/docs', component: Layout, children: [
+		      { path: 'guide', component: Guide },
+		      { path: 'api', component: Api }
+		    ] }
+		  ]
+		});
+		createApp({}).use(router3).mount('#vr3-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vr4" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/vue-router.global.prod.js">
+		const { createApp } = Vue;
+		const { createRouter, createWebHashHistory } = VueRouter;
+		const router4 = createRouter({
+		  history: createWebHashHistory(),
+		  routes: [
+		    { path: '/', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#f0fdf4;border-radius:8px">首页，无需登录</p>' } },
+		    { path: '/login', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#eff6ff;border-radius:8px">登录页，点击上方「模拟登录」按钮</p>' } },
+		    { path: '/admin', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#fef3c7;border-radius:8px">管理页，需要登录</p>' }, meta: { requiresAuth: true } }
+		  ]
+		});
+		router4.beforeEach((to, from) => {
+		  const app = document.querySelector('#vr4-app').__vue_app__;
+		  const logged = app._instance.proxy.logged;
+		  if (to.meta.requiresAuth && !logged) {
+		    app._instance.proxy.guardLog += '拦截：未登录访问 ' + to.path + '，重定向到 /login\n';
+		    return '/login';
+		  }
+		  app._instance.proxy.guardLog += '放行：' + from.path + ' → ' + to.path + '\n';
+		});
+		createApp({
+		  data() { return { logged: false, guardLog: '' }; },
+		  methods: {
+		    login() { this.logged = true; this.$router.push('/admin'); },
+		    logout() { this.logged = false; this.$router.push('/'); }
+		  }
+		}).use(router4).mount('#vr4-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vr5" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/vue-router.global.prod.js">
+		const { createApp } = Vue;
+		const { createRouter, createWebHashHistory } = VueRouter;
+		const router5 = createRouter({
+		  history: createWebHashHistory(),
+		  routes: [
+		    { path: '/', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#f0fdf4;border-radius:8px">首页</p>' }, meta: { title: '首页' } },
+		    { path: '/news', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#eff6ff;border-radius:8px">新闻页</p>' }, meta: { title: '新闻' } },
+		    { path: '/:pathMatch(.*)*', component: { template: '<p style="margin:12px 0 0;padding:12px;background:#fef2f2;border-radius:8px;color:#b91c1c">404：页面不存在</p>' }, meta: { title: '404' } }
+		  ],
+		  scrollBehavior(to, from, savedPosition) {
+		    return savedPosition || { top: 0 };
+		  }
+		});
+		router5.afterEach((to) => {
+		  document.title = (to.meta.title || '页面') + ' - Vue Router 示例';
+		});
+		createApp({
+		  data() { return { title: document.title }; },
+		  watch: {
+		    '$route'(to) { this.title = to.meta.title || '页面'; }
+		  }
+		}).use(router5).mount('#vr5-app');
+	</script>
+
+	<script src="../assets/lib/vue.global.pro.js"></script>
+	<script src="../assets/lib/vue-router.global.prod.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
 </html>

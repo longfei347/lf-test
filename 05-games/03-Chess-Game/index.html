@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>国际象棋 · Chess</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='85'>♞</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>♞ 国际象棋</h1>
+    <div class="toolbar">
+      <div class="seg" id="mode-switch">
+        <button type="button" class="seg-btn active" data-mode="ai">人机</button>
+        <button type="button" class="seg-btn" data-mode="friend">双人</button>
+      </div>
+      <div class="seg" id="level-switch" title="电脑等级">
+        <button type="button" class="seg-btn active" data-level="easy">简单</button>
+        <button type="button" class="seg-btn" data-level="medium">中等</button>
+        <button type="button" class="seg-btn" data-level="hard">困难</button>
+        <button type="button" class="seg-btn" data-level="master">大师</button>
+      </div>
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="turn" id="turn-label"><span class="dot white" id="turn-dot"></span><span id="turn-text">白方走棋</span></div>
+    <div class="stats" id="record">战绩 0 胜 · 0 和 · 0 负</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" id="btn-undo" disabled>↩ 悔棋</button>
+    <button type="button" class="btn ghost" id="btn-hint">💡 提示 ×3</button>
+    <button type="button" class="btn" id="btn-new">🔄 新一局</button>
+  </div>
+
+  <div class="main">
+    <div class="board-area">
+      <div class="cap-tray top" id="tray-black" title="被黑方吃掉的白子"></div>
+      <div class="board-wrap">
+        <div id="board" class="board" aria-label="棋盘"></div>
+
+        <div class="overlay" id="overlay-promo" hidden>
+          <div class="promo-panel">
+            <p>兵升变为:</p>
+            <div class="promo-pieces" id="promo-pieces"></div>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-help" hidden>
+          <div class="panel">
+            <h2>♞ 玩法说明</h2>
+            <p class="explain">
+              · 白先黑后,目标<b>将死</b>对方的王<br>
+              · ♚ <b>王</b>:八方向走一格;♜ <b>车</b>:横竖直线;♝ <b>象</b>:斜线<br>
+              · ♛ <b>后</b>:车+象;♞ <b>马</b>:走「日」字,可越子<br>
+              · ♙ <b>兵</b>:前进一格(起步可两格),<b>斜前吃子</b><br>
+              · <b>王车易位</b>:王与车都未动且之间无子、不经过被攻击格时,王横移两格<br>
+              · <b>吃过路兵</b>:对方兵刚走两格路过你兵的旁边,下一步可斜进吃掉它<br>
+              · <b>兵升变</b>:兵到达底线可升变为后/车/象/马<br>
+              · 无子可动且被将军 = <b>将死</b>;无子可动且未被将军 = <b>逼和</b>(和棋)<br>
+              · 电脑等级:<b>简单</b>(偶尔走昏招)·<b>中等</b>·<b>困难</b>·<b>大师</b>(看四步)<br>
+              · ↩ 悔棋(人机模式一次退一回合)· 💡 提示由引擎给出最佳一步
+            </p>
+            <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+          </div>
+        </div>
+
+        <div class="overlay" id="overlay-over" hidden>
+          <div class="panel">
+            <h2 id="over-title">本局结束</h2>
+            <p class="over-msg" id="over-msg"></p>
+            <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+          </div>
+        </div>
+      </div>
+      <div class="cap-tray bottom" id="tray-white" title="被白方吃掉的黑子"></div>
+    </div>
+
+    <aside class="side">
+      <div class="side-head">棋谱</div>
+      <div class="movelist" id="movelist"><div class="mv-empty">尚无着法 · 白先行</div></div>
+    </aside>
+  </div>
+
+  <p class="foot">人机模式你执白 · 等级可随时切换 · 大师会看四步</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="国际象棋" data-desc="完整规则·四级电脑对弈" data-tags="game|棋类"></script>
+</body>
+</html>

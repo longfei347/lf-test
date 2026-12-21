@@ -1,0 +1,221 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", "Microsoft YaHei", sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #312e81 100%);
+  color: #e2e8f0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 40px 16px 24px;
+}
+
+h1 {
+  color: white;
+  font-size: 26px;
+  padding: 6px 40px;
+  background-color: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50px;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  letter-spacing: 4px;
+}
+
+/* ---------- 设置区 ---------- */
+
+.settings {
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.setting-row .label {
+  width: 42px;
+  font-size: 13px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.seg {
+  flex: 1;
+  display: flex;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .18s;
+}
+
+.seg button:hover { color: #e2e8f0; }
+
+.seg button.active {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgba(59, 130, 246, 0.4);
+}
+
+/* ---------- 状态栏 ---------- */
+
+.status {
+  margin: 0 0 12px;
+  padding: 7px 28px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+
+.status.thinking { color: #a5b4fc; }
+
+.mark-x { color: #60a5fa; }
+.mark-o { color: #f472b6; }
+
+/* ---------- 棋盘 ---------- */
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(3, 104px);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.box {
+  width: 104px;
+  height: 104px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+
+.box:hover { background: rgba(255, 255, 255, 0.13); }
+.box:active { transform: scale(0.96); }
+
+.box img {
+  width: 68px;
+  animation: pop .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* ---------- 计分板 ---------- */
+
+.scoreboard {
+  width: min(400px, 100%);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.score {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-num { font-size: 20px; font-weight: 700; color: #60a5fa; }
+.score.draw .score-num { color: #cbd5e1; }
+.score:last-child .score-num { color: #f472b6; }
+.score-label { font-size: 12px; color: #94a3b8; }
+
+/* ---------- 按钮 ---------- */
+
+.actions {
+  width: min(400px, 100%);
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all .18s;
+}
+
+.btn:hover { background: rgba(255, 255, 255, 0.14); }
+.btn:active { transform: scale(0.97); }
+
+.btn.primary {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  border: none;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+}
+
+.btn.primary:hover { filter: brightness(1.12); }
+
+/* ---------- 获胜连线 ---------- */
+
+.win {
+  animation: winAnim ease-in-out 1s infinite;
+}
+
+@keyframes winAnim {
+  0% {
+    background-color: #16a34a;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+  }
+  100% {
+    background-color: #22c55e;
+    box-shadow: 0 0 22px rgba(74, 222, 128, 0.6);
+  }
+}
+
+@media (max-width: 380px) {
+  .container { grid-template-columns: repeat(3, 92px); }
+  .box { width: 92px; height: 92px; }
+  .box img { width: 58px; }
+}

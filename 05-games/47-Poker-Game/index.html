@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>扑克 · 五张抽牌</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<link rel="stylesheet" href="style.css?v=2026-10-25">
+</head>
+<body>
+<div class="wrapper">
+  <div id="levelScreen" class="level-screen">
+    <div class="level-header">
+      <h1>🃏 扑克</h1>
+      <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">❓</button>
+    </div>
+    <p>五张抽牌 · 选择难度</p>
+    <div class="level-buttons">
+      <button type="button" data-level="easy" class="level-btn">
+        <span class="level-name">简单</span>
+        <span class="level-desc">1000 筹码 · 底注 10 · 有提示</span>
+        <span class="level-best" data-best="easy">尚无纪录</span>
+      </button>
+      <button type="button" data-level="medium" class="level-btn">
+        <span class="level-name">中等</span>
+        <span class="level-desc">500 筹码 · 底注 25 · AI 更稳</span>
+        <span class="level-best" data-best="medium">尚无纪录</span>
+      </button>
+      <button type="button" data-level="hard" class="level-btn">
+        <span class="level-name">困难</span>
+        <span class="level-desc">250 筹码 · 底注 50 · AI 老练</span>
+        <span class="level-best" data-best="hard">尚无纪录</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="game-screen hidden">
+    <header class="header">
+      <h1>🃏 扑克</h1>
+      <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">❓</button>
+      <span class="level-badge" id="levelBadge">简单</span>
+      <div class="header-actions">
+        <span id="chipCount" class="chips"></span>
+        <button type="button" id="soundBtn" class="help-btn" aria-label="音效开关">🔊</button>
+        <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+        <button type="button" id="newGameBtn" class="btn">新游戏</button>
+      </div>
+    </header>
+
+    <main class="table">
+      <p id="potDisplay" class="pot"></p>
+      <section class="hand-area">
+        <h2>AI <span id="aiRank" class="total"></span></h2>
+        <div id="aiHand" class="hand"></div>
+      </section>
+      <section class="hand-area">
+        <h2>你 <span id="playerRank" class="total"></span></h2>
+        <div id="playerHand" class="hand"></div>
+      </section>
+
+      <div id="betPanel" class="bet-panel">
+        <p>底注:<strong id="anteDisplay">10</strong></p>
+        <button type="button" id="anteBtn" class="btn btn-large">下注发牌</button>
+      </div>
+
+      <div id="actionPanel" class="action-panel hidden">
+        <p class="discard-hint">点击选择要弃掉的牌(最多 3 张),再换牌</p>
+        <button type="button" id="drawBtn" class="btn btn-large">换牌</button>
+        <button type="button" id="hintBtn" class="btn btn-ghost hidden">提示</button>
+      </div>
+      <p id="hintText" class="hint-text hidden"></p>
+      <p id="statusText" class="status-text"></p>
+    </main>
+
+    <div id="resultOverlay" class="result-overlay hidden">
+      <div class="result-box">
+        <h2 id="resultTitle"></h2>
+        <p id="resultMsg"></p>
+        <div class="result-actions">
+          <button type="button" id="nextHandBtn" class="btn btn-large"></button>
+          <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+  <div class="help-modal" role="dialog" aria-modal="true">
+    <div class="help-header">
+      <h2>玩法说明</h2>
+      <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+    </div>
+    <div class="help-body">
+      <p>五张抽牌扑克,与一个 AI 对手单挑:双方各下底注,发 5 张牌,你最多弃 3 张换新牌,AI 也会换牌,然后摊牌比大小。</p>
+      <ul>
+        <li><strong>下注</strong> — 双方各把底注放入底池(底池 = 2 × 底注)。</li>
+        <li><strong>换牌</strong> — 点牌标记要弃的(最多 3 张),点「换牌」补齐;仅简单难度有提示按钮。</li>
+        <li><strong>摊牌</strong> — 牌型大者赢走底池,完全相同则各自收回底注。</li>
+        <li>牌型从大到小:皇家同花顺 &gt; 同花顺 &gt; 四条 &gt; 葫芦 &gt; 同花 &gt; 顺子 &gt; 三条 &gt; 两对 &gt; 一对 &gt; 高牌。</li>
+        <li>简单模式:AI 打算弃掉的牌会亮出(金色标记),方便读牌。</li>
+        <li>筹码不够下底注即破产;各难度单场最高筹码分别记录,累计战绩(胜/平/负)也会保存。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="script.js?v=2026-10-25-2"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="扑克牌局" data-desc="五张抽牌对 AI,牌型判定与弃牌策略,三档难度、战绩与最高筹码纪录" data-tags="game|card"></script>
+</body>
+</html>

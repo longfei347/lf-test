@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue UI 组件库手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+	<link rel="stylesheet" href="../assets/lib/element-plus/index.css">
+</head>
+
+<body class="theme-ui">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">LIBRARY · UI 组件库</p>
+				<h1>Vue UI 组件库手册</h1>
+				<p class="sub">Element Plus 表单、表格、弹层与 Layui layer 弹窗，全部使用本地资源离线运行；附组件库选型对照表。</p>
+				<div class="hero-tags"><span>Element Plus</span><span>Layui</span><span>表单</span><span>表格</span><span>弹层</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 引入方式</h3>
+			<pre class="syntax">// Element Plus 需要全局 Vue，必须先引入 Vue
+&lt;link rel="stylesheet" href="../assets/lib/element-plus/index.css"&gt;
+&lt;script src="../assets/lib/vue.global.pro.js"&gt;&lt;/script&gt;
+&lt;script src="../assets/lib/element-plus/index.full.min.js"&gt;&lt;/script&gt;
+
+// Layui 独立使用，与 Vue 无依赖关系
+&lt;link rel="stylesheet" href="../assets/lib/layui/layui.css"&gt;
+&lt;script src="../assets/lib/layui/layui.js"&gt;&lt;/script&gt;</pre>
+
+			<h3>2. 组件库选型对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>维度</th><th>Element Plus</th><th>Layui</th><th>原生 CSS</th></tr>
+					<tr><td>体积</td><td>~1.2MB（全量）</td><td>~500KB</td><td>0</td></tr>
+					<tr><td>样式风格</td><td>现代中后台</td><td>经典后台</td><td>完全自定义</td></tr>
+					<tr><td>是否依赖 Vue</td><td>是</td><td>否</td><td>否</td></tr>
+					<tr><td>按需引入</td><td>支持（构建工具）</td><td>支持</td><td>—</td></tr>
+					<tr><td>适用场景</td><td>Vue 3 中后台项目</td><td>传统多页后台</td><td>轻量页面、高定制需求</td></tr>
+					<tr><td>学习成本</td><td>中（组件 API 较多）</td><td>低</td><td>高（需自己写样式）</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>Element Plus 的 UMD 构建会注册全局组件 <code>ElButton</code>、<code>ElTable</code> 等，模板里直接用 <code>&lt;el-button&gt;</code>。</li>
+				<li>全量引入体积大，生产环境建议用 Vite + unplugin-vue-components 按需引入。</li>
+				<li>Layui 不是 Vue 生态，它的 CSS 与 Vue 的 scoped 样式可能冲突，同页使用时注意命名空间。</li>
+				<li>弹层组件（ElMessageBox、layer.open）都会向 body 追加节点，不受父组件样式隔离限制。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的本地库，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">四张卡片覆盖 Element Plus 表单、表格、弹层与 Layui layer。</p>
+
+		<section class="demo" id="ui1">
+			<h4>1. Element Plus 表单<span class="jd-tag lib">Element Plus</span></h4>
+			<p class="desc"><code>el-form</code> + <code>el-form-item</code> + <code>el-input</code> + <code>el-select</code>，提交后用 <code>ElMessage</code> 提示并展示表单 JSON。</p>
+			<template class="demo-src">
+				<div class="ui-box">
+					<div id="ui1-app">
+						<el-form :model="form" label-width="80px" style="max-width:480px">
+							<el-form-item label="姓名">
+								<el-input v-model="form.name" placeholder="请输入姓名"></el-input>
+							</el-form-item>
+							<el-form-item label="邮箱">
+								<el-input v-model="form.email" placeholder="请输入邮箱"></el-input>
+							</el-form-item>
+							<el-form-item label="角色">
+								<el-select v-model="form.role" placeholder="请选择">
+									<el-option label="管理员" value="admin"></el-option>
+									<el-option label="编辑" value="editor"></el-option>
+									<el-option label="访客" value="guest"></el-option>
+								</el-select>
+							</el-form-item>
+							<el-form-item label="备注">
+								<el-input v-model="form.remark" type="textarea" :rows="3"></el-input>
+							</el-form-item>
+							<el-form-item>
+								<el-button type="primary" @click="submit">提交</el-button>
+								<el-button @click="reset">重置</el-button>
+							</el-form-item>
+						</el-form>
+						<pre class="jd-output" v-if="result">{{ result }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ui2">
+			<h4>2. Element Plus 表格</h4>
+			<p class="desc"><code>el-table</code> + <code>el-table-column</code> + <code>el-tag</code>，带删除操作与空状态。</p>
+			<template class="demo-src">
+				<div class="ui-box">
+					<div id="ui2-app">
+						<el-table :data="tableData" style="width:100%" border>
+							<el-table-column prop="id" label="ID" width="60"></el-table-column>
+							<el-table-column prop="name" label="名称"></el-table-column>
+							<el-table-column prop="status" label="状态" width="100">
+								<template #default="{ row }">
+									<el-tag :type="row.status === '启用' ? 'success' : 'danger'">{{ row.status }}</el-tag>
+								</template>
+							</el-table-column>
+							<el-table-column label="操作" width="80">
+								<template #default="{ $index }">
+									<el-button size="small" type="danger" @click="remove($index)">删除</el-button>
+								</template>
+							</el-table-column>
+							<template #empty>
+								<p style="color:#98a2b3">暂无数据</p>
+							</template>
+						</el-table>
+						<div class="jd-row" style="margin-top:12px;justify-content:flex-start">
+							<el-button size="small" @click="add">新增一行</el-button>
+							<el-button size="small" @click="clear">清空</el-button>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ui3">
+			<h4>3. Element Plus 弹层</h4>
+			<p class="desc"><code>ElMessageBox.confirm</code> 二次确认、<code>ElMessage.success</code> 轻提示、<code>ElNotification</code> 通知。</p>
+			<template class="demo-src">
+				<div class="ui-box">
+					<div id="ui3-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<el-button @click="showConfirm">ElMessageBox.confirm</el-button>
+							<el-button type="success" @click="showMessage">ElMessage.success</el-button>
+							<el-button type="warning" @click="showNotify">ElNotification</el-button>
+						</div>
+						<pre class="jd-output">{{ log }}</pre>
+						<p class="jd-note">全量引入约 1.2MB；生产环境建议用 Vite + unplugin-vue-components 按需引入，只打包用到的组件。</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ui4">
+			<h4>4. Layui layer 弹窗</h4>
+			<p class="desc"><code>layui.use</code> 加载 layer 模块，演示 <code>layer.msg</code>、<code>layer.open</code>、<code>layer.confirm</code>。</p>
+			<template class="demo-src">
+				<div class="ui-box">
+					<div id="ui4-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" onclick="layerMsg()">layer.msg</button>
+							<button class="jd-btn primary" onclick="layerOpen()">layer.open</button>
+							<button class="jd-btn" onclick="layerConfirm()">layer.confirm</button>
+						</div>
+						<pre class="jd-output" id="ui4-log">点击上方按钮触发 Layui layer 弹窗</pre>
+						<p class="jd-note">Layui 是经典后台 UI 框架，与 Vue 无依赖关系，适合传统多页项目；Vue 3 项目优先选 Element Plus。</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="ui1">
+		.ui-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.ui-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="ui2">
+		.ui-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="ui3">
+		.ui-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.ui-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="ui4">
+		.ui-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.ui-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<script type="text/js-demo" data-for="ui1" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/element-plus/index.full.min.js">
+		const { createApp } = Vue;
+		const app1 = createApp({
+		  data() {
+		    return {
+		      form: { name: '', email: '', role: '', remark: '' },
+		      result: ''
+		    };
+		  },
+		  methods: {
+		    submit() {
+		      this.result = JSON.stringify(this.form, null, 2);
+		      ElementPlus.ElMessage.success('提交成功');
+		    },
+		    reset() {
+		      this.form = { name: '', email: '', role: '', remark: '' };
+		      this.result = '';
+		    }
+		  }
+		});
+		app1.use(ElementPlus);
+		app1.mount('#ui1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="ui2" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/element-plus/index.full.min.js">
+		const { createApp } = Vue;
+		const app2 = createApp({
+		  data() {
+		    return {
+		      tableData: [
+		        { id: 1, name: 'Vue 3 实战', status: '启用' },
+		        { id: 2, name: 'React 源码解读', status: '禁用' },
+		        { id: 3, name: 'TypeScript 入门', status: '启用' }
+		      ]
+		    };
+		  },
+		  methods: {
+		    remove(index) { this.tableData.splice(index, 1); },
+		    add() {
+		      const id = Math.max(...this.tableData.map(i => i.id), 0) + 1;
+		      this.tableData.push({ id, name: '新课程 ' + id, status: '启用' });
+		    },
+		    clear() { this.tableData = []; }
+		  }
+		});
+		app2.use(ElementPlus);
+		app2.mount('#ui2-app');
+	</script>
+
+	<script type="text/js-demo" data-for="ui3" data-libs="../assets/lib/vue.global.pro.js,../assets/lib/element-plus/index.full.min.js">
+		const { createApp } = Vue;
+		const app3 = createApp({
+		  data() { return { log: '' }; },
+		  methods: {
+		    showConfirm() {
+		      ElementPlus.ElMessageBox.confirm('确定要执行此操作吗？', '提示', {
+		        confirmButtonText: '确定',
+		        cancelButtonText: '取消',
+		        type: 'warning'
+		      }).then(() => {
+		        this.log += '用户点击了确定\n';
+		      }).catch(() => {
+		        this.log += '用户点击了取消\n';
+		      });
+		    },
+		    showMessage() {
+		      ElementPlus.ElMessage.success('操作成功');
+		      this.log += 'ElMessage.success 已触发\n';
+		    },
+		    showNotify() {
+		      ElementPlus.ElNotification({ title: '通知', message: '这是一条 ElNotification', type: 'warning' });
+		      this.log += 'ElNotification 已触发\n';
+		    }
+		  }
+		});
+		app3.use(ElementPlus);
+		app3.mount('#ui3-app');
+	</script>
+
+	<script type="text/js-demo" data-for="ui4" data-libs="../assets/lib/layui/layui.js">
+		layui.use(function () {
+		  var layer = layui.layer;
+		  var $log = document.getElementById('ui4-log');
+
+		  window.layerMsg = function () {
+		    layer.msg('这是 layer.msg 提示');
+		    $log.textContent = 'layer.msg 已触发';
+		  };
+
+		  window.layerOpen = function () {
+		    layer.open({
+		      title: 'layer.open 弹层',
+		      content: '这是一个 layer.open 弹层，支持 iframe、图片、DOM 等多种内容类型。',
+		      area: ['400px', '200px']
+		    });
+		    $log.textContent = 'layer.open 已触发';
+		  };
+
+		  window.layerConfirm = function () {
+		    layer.confirm('确定要删除吗？', { icon: 3, title: '确认' }, function (index) {
+		      layer.close(index);
+		      $log.textContent = 'layer.confirm：用户点击了确定';
+		    }, function () {
+		      $log.textContent = 'layer.confirm：用户点击了取消';
+		    });
+		  };
+		});
+	</script>
+
+	<script src="../assets/lib/vue.global.pro.js"></script>
+	<script src="../assets/lib/element-plus/index.full.min.js"></script>
+	<script src="../assets/lib/layui/layui.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

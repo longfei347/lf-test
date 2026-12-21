@@ -1,164 +1,784 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>v-charts</title>
-    <style>
-      html,
-      body,
-      #app {
-        height: 100%;
-        overflow: hidden;
-      }
-      * {
-        padding: 0;
-        margin: 0;
-      }
-      .v-charts-component-loading {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: hsla(0, 0%, 100%, 0.9);
-      }
-      .v-charts-mask-status {
-        -webkit-filter: blur(1px);
-        filter: blur(1px);
-      }
-      .v-charts-component-loading .circular {
-        width: 42px;
-        height: 42px;
-        -webkit-animation: a 2s linear infinite;
-        animation: a 2s linear infinite;
-      }
-      .v-charts-component-loading .path {
-        -webkit-animation: b 1.5s ease-in-out infinite;
-        animation: b 1.5s ease-in-out infinite;
-        stroke-dasharray: 90, 150;
-        stroke-dashoffset: 0;
-        stroke-width: 2;
-        stroke: #20a0ff;
-        stroke-linecap: round;
-      }
-      @-webkit-keyframes a {
-        to {
-          -webkit-transform: rotate(1turn);
-          transform: rotate(1turn);
-        }
-      }
-      @keyframes a {
-        to {
-          -webkit-transform: rotate(1turn);
-          transform: rotate(1turn);
-        }
-      }
-      @-webkit-keyframes b {
-        0% {
-          stroke-dasharray: 1, 200;
-          stroke-dashoffset: 0;
-        }
-        50% {
-          stroke-dasharray: 90, 150;
-          stroke-dashoffset: -40px;
-        }
-        to {
-          stroke-dasharray: 90, 150;
-          stroke-dashoffset: -120px;
-        }
-      }
-      @keyframes b {
-        0% {
-          stroke-dasharray: 1, 200;
-          stroke-dashoffset: 0;
-        }
-        50% {
-          stroke-dasharray: 90, 150;
-          stroke-dashoffset: -40px;
-        }
-        to {
-          stroke-dasharray: 90, 150;
-          stroke-dashoffset: -120px;
-        }
-      }
-      .v-charts-data-empty {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background-color: hsla(0, 0%, 100%, 0.9);
-        color: #888;
-        font-size: 14px;
-      }
-    </style>
-  </head>
-  <body>
-    <div id="app">
-      <ve-line :data="chartData"></ve-line>
-      <ve-scatter :data="chartData2" :settings="chartSettings"></ve-scatter>
-    </div>
-    <script src="https://cdn.jsdelivr.net/npm/vue/dist/vue.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/v-charts/lib/index.min.js"></script>
-    <script>
-      new Vue({
-        el: '#app',
-        data: function () {
-          this.chartSettings = {
-            dimension: '日期',
-            metrics: ['年龄', '下单用户']
-          }
-          return {
-            chartData: {
-              columns: ['日期', '销售额'],
-              rows: [
-                { 日期: '1月1日', 销售额: 123 },
-                { 日期: '1月2日', 销售额: 1223 },
-                { 日期: '1月3日', 销售额: 2123 },
-                { 日期: '1月4日', 销售额: 4123 },
-                { 日期: '1月5日', 销售额: 3123 },
-                { 日期: '1月6日', 销售额: 7123 }
-              ]
-            },
-            chartData2: {
-              columns: ['日期', '访问用户', '下单用户', '年龄'],
-              rows: {
-                上海: [
-                  { 日期: '1/1', 访问用户: 123, 年龄: 3, 下单用户: 1244 },
-                  { 日期: '1/2', 访问用户: 1223, 年龄: 6, 下单用户: 2344 },
-                  { 日期: '1/3', 访问用户: 7123, 年龄: 9, 下单用户: 3245 },
-                  { 日期: '1/4', 访问用户: 4123, 年龄: 12, 下单用户: 4355 },
-                  { 日期: '1/5', 访问用户: 3123, 年龄: 15, 下单用户: 4564 },
-                  { 日期: '1/6', 访问用户: 2323, 年龄: 20, 下单用户: 6537 }
-                ],
-                北京: [
-                  { 日期: '1/1', 访问用户: 123, 年龄: 3, 下单用户: 1244 },
-                  { 日期: '1/2', 访问用户: 1273, 年龄: 6, 下单用户: 2344 },
-                  { 日期: '1/3', 访问用户: 3123, 年龄: 15, 下单用户: 4564 },
-                  { 日期: '1/4', 访问用户: 2123, 年龄: 9, 下单用户: 3245 },
-                  { 日期: '1/5', 访问用户: 4103, 年龄: 12, 下单用户: 4355 },
-                  { 日期: '1/6', 访问用户: 7123, 年龄: 10, 下单用户: 3567 }
-                ],
-                广州: [
-                  { 日期: '1/1', 访问用户: 123, 年龄: 3, 下单用户: 1244 },
-                  { 日期: '1/2', 访问用户: 1223, 年龄: 6, 下单用户: 2344 },
-                  { 日期: '1/3', 访问用户: 2123, 年龄: 30, 下单用户: 3245 },
-                  { 日期: '1/5', 访问用户: 4123, 年龄: 12, 下单用户: 4355 },
-                  { 日期: '1/4', 访问用户: 5123, 年龄: 18, 下单用户: 4564 },
-                  { 日期: '1/6', 访问用户: 3843, 年龄: 30, 下单用户: 4850 }
-                ]
-              }
-            }
-          }
-        }
-      })
-    </script>
-  </body>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>数据可视化手册：Canvas / SVG / ECharts</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-chart">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">VISUALIZATION · CANVAS / SVG</p>
+				<h1>数据可视化手册</h1>
+				<p class="sub">用 <code>Canvas 2D</code> 手绘折线、柱状与环形图，用内联 <code>SVG polyline</code> 画轻量趋势线，再按需加载 ECharts。6 个实例覆盖坐标映射、角度累加、高清屏适配与自适应重绘。</p>
+				<div class="hero-tags"><span>Canvas 2D</span><span>SVG</span><span>ECharts</span><span>devicePixelRatio</span><span>ResizeObserver</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 绘制流程与语法</h3>
+			<pre class="syntax">// 1. 取 2D 上下文
+const ctx = canvas.getContext('2d');
+
+// 2. 坐标映射：数据值 → 像素位置
+const x = padL + i * step;
+const y = padT + plotH - (v - min) / (max - min) * plotH;
+
+// 3. 折线：moveTo 起步，lineTo 连续画
+ctx.beginPath();
+points.forEach((p, i) =&gt; i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+ctx.strokeStyle = '#f43f5e';
+ctx.stroke();
+
+// 4. 柱状：fillRect 每根柱子
+ctx.fillRect(x, y, barWidth, plotH - (y - padT));
+
+// 5. 环形：角度累加 + 两次 arc
+ctx.beginPath();
+ctx.arc(cx, cy, R, start, start + span);
+ctx.arc(cx, cy, r, start + span, start, true);
+ctx.fill();
+
+// 6. 高清屏：位图尺寸 × dpr，再缩放坐标
+const dpr = window.devicePixelRatio || 1;
+canvas.width = cssW * dpr;
+canvas.height = cssH * dpr;
+ctx.scale(dpr, dpr);
+
+// 7. 自适应：容器尺寸变化后重绘
+new ResizeObserver(() =&gt; draw()).observe(canvas.parentElement);</pre>
+
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>getContext('2d')</code></td><td>获取 2D 绘图上下文</td><td>同一 canvas 重复获取返回同一对象</td></tr>
+					<tr><td><code>beginPath / moveTo / lineTo</code></td><td>定义路径</td><td>每次新图形前都要 <code>beginPath()</code></td></tr>
+					<tr><td><code>createLinearGradient</code></td><td>线性渐变</td><td>坐标相对画布，渐变对象可复用</td></tr>
+					<tr><td><code>arc(cx, cy, r, start, end)</code></td><td>画圆弧</td><td>角度用弧度；饼图从 <code>-PI/2</code> 开始更自然</td></tr>
+					<tr><td><code>devicePixelRatio</code></td><td>物理像素比</td><td>位图尺寸乘 dpr，CSS 尺寸保持不变</td></tr>
+					<tr><td><code>ResizeObserver</code></td><td>监听容器尺寸</td><td>回调里重设 canvas 尺寸并重绘</td></tr>
+					<tr><td><code>SVG polyline points</code></td><td>轻量趋势线</td><td>配合 <code>viewBox</code> 自适应，描边可用 <code>non-scaling-stroke</code></td></tr>
+					<tr><td><code>echarts.init(dom)</code></td><td>初始化图表实例</td><td>容器必须有宽高，切换尺寸调用 <code>resize()</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li><code>canvas.width / height</code> 是位图尺寸，CSS 的 <code>width / height</code> 是显示尺寸，两者不要混用。</li>
+				<li>每次改变 <code>canvas.width</code> 都会清空画布并重置上下文状态，因此重绘前要重新设置样式。</li>
+				<li>坐标轴要预留 padding，文字用 <code>textAlign</code> 与 <code>textBaseline</code> 对齐，避免贴边裁切。</li>
+				<li>高清屏适配：位图放大 dpr 倍，再 <code>ctx.scale(dpr, dpr)</code>，之后仍按 CSS 坐标绘制。</li>
+				<li>ECharts 体积较大，示例只在点击后动态加载 CDN，失败时显示降级文案，不影响本页其他图表。</li>
+				<li>轻量趋势线优先用 SVG：无需处理像素比，缩放清晰，适合表格内联的小图。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">1–4 与 6 完全离线可用，ECharts 示例仅在点击后访问 CDN。</p>
+
+		<section class="demo" id="ch1">
+			<h4>1. Canvas 折线图</h4>
+			<p class="desc">先画网格与坐标轴，再做坐标映射；折线下方用 <code>createLinearGradient</code> 渐变填充，数据点加白色描边提升可读性。</p>
+			<div class="demo-body is-block">
+				<div class="ch1-box">
+					<canvas class="ch1-canvas" id="ch1-canvas" width="640" height="300"></canvas>
+					<div class="ch1-legend"><span class="ch1-key"></span>周访问量（千次）</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ch2">
+			<h4>2. Canvas 柱状图</h4>
+			<p class="desc">每根柱子由 <code>fillRect</code> 绘制，数值标签放在柱顶。鼠标移动时换算画布坐标，命中柱子后重绘为高亮色。</p>
+			<div class="demo-body is-block">
+				<div class="ch2-box">
+					<canvas class="ch2-canvas" id="ch2-canvas" width="640" height="300"></canvas>
+					<p class="ch2-info" id="ch2-info">鼠标移到柱子上查看数值</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ch3">
+			<h4>3. Canvas 饼图 / 环形图</h4>
+			<p class="desc">用角度累加得到每块扇区，外弧与内弧反向闭合形成环。百分比画在环带中间，右侧 legend 由数据动态生成。</p>
+			<div class="demo-body is-block">
+				<div class="ch3-box">
+					<canvas class="ch3-canvas" id="ch3-canvas" width="260" height="260"></canvas>
+					<div class="ch3-legend" id="ch3-legend"></div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ch4">
+			<h4>4. SVG sparkline 趋势线</h4>
+			<p class="desc">内联 <code>viewBox</code> + <code>polyline</code> 生成轻量趋势线，面积用 <code>polygon</code> 闭合。点击按钮重新生成数据，验证动态更新。</p>
+			<div class="demo-body is-block">
+				<div class="ch4-box">
+					<div class="ch4-head">
+						<b>近 12 期活跃用户</b>
+						<span class="jd-tag lib">纯 SVG</span>
+					</div>
+					<svg class="ch4-spark" id="ch4-svg" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="活跃用户趋势">
+						<defs>
+							<linearGradient id="ch4-grad" x1="0" y1="0" x2="0" y2="1">
+								<stop offset="0" stop-color="#e11d48" stop-opacity="0.35"></stop>
+								<stop offset="1" stop-color="#e11d48" stop-opacity="0"></stop>
+							</linearGradient>
+						</defs>
+					</svg>
+					<div class="ch4-foot">
+						<span id="ch4-range">—</span>
+						<button class="ch4-btn" id="ch4-refresh" type="button">换一组数据</button>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ch5">
+			<h4>5. ECharts 动态加载<span class="jd-tag warn">需联网</span></h4>
+			<p class="desc">点击按钮后才创建 <code>script</code> 标签从 CDN 加载 echarts@5，加载失败触发 <code>onerror</code> 并显示降级文案，不阻塞页面其他示例。</p>
+			<div class="demo-body is-block">
+				<div class="ch5-box">
+					<div class="ch5-bar">
+						<button class="ch5-btn" id="ch5-load" type="button">加载并渲染 ECharts</button>
+						<span class="ch5-state" id="ch5-state">未加载，不产生网络请求</span>
+					</div>
+					<div class="ch5-stage" id="ch5-stage">
+						<div class="ch5-placeholder" id="ch5-placeholder">点击上方按钮，从 cdn.jsdelivr.net 动态加载 echarts@5</div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ch6">
+			<h4>6. 高清屏与自适应</h4>
+			<p class="desc">左侧画布按 1x 位图直接拉伸，右侧按 <code>devicePixelRatio</code> 放大位图再缩放绘制。下方容器宽度变化由 <code>ResizeObserver</code> 触发重绘。</p>
+			<div class="demo-body is-block">
+				<div class="ch6-box">
+					<div class="ch6-compare">
+						<figure class="ch6-figure">
+							<canvas class="ch6-canvas" id="ch6-raw" width="260" height="120"></canvas>
+							<figcaption>1x：位图未适配 DPR，高分屏发虚</figcaption>
+						</figure>
+						<figure class="ch6-figure">
+							<canvas class="ch6-canvas" id="ch6-dpr" width="260" height="120"></canvas>
+							<figcaption>DPR 适配：位图放大后再绘制</figcaption>
+						</figure>
+					</div>
+					<div class="ch6-row">
+						<label class="ch6-label">容器宽度 <input class="ch6-range" id="ch6-range" type="range" min="260" max="720" step="10" value="480"></label>
+						<span class="ch6-info" id="ch6-info">—</span>
+					</div>
+					<div class="ch6-stage" id="ch6-stage">
+						<canvas class="ch6-main" id="ch6-main"></canvas>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="ch1">
+		.ch1-box { width: 100%; }
+		.ch1-canvas { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; border-radius: 10px; background: #0f172a; }
+		.ch1-legend { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; color: #64748b; font-size: 12px; }
+		.ch1-key { width: 18px; height: 3px; border-radius: 2px; background: #f43f5e; }
+	</style>
+	<style data-for="ch2">
+		.ch2-box { width: 100%; }
+		.ch2-canvas { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; border-radius: 10px; background: #0f172a; cursor: crosshair; }
+		.ch2-info { margin: 8px 0 0; color: #64748b; font-size: 12.5px; text-align: center; }
+	</style>
+	<style data-for="ch3">
+		.ch3-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px; width: 100%; }
+		.ch3-canvas { display: block; width: 260px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.ch3-legend { display: flex; flex-direction: column; gap: 8px; min-width: 160px; }
+		.ch3-item { display: flex; align-items: center; gap: 8px; color: #334155; font-size: 12.5px; }
+		.ch3-dot { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+		.ch3-item b { margin-left: auto; color: #0f172a; }
+	</style>
+	<style data-for="ch4">
+		.ch4-box { width: 100%; max-width: 620px; margin: 0 auto; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+		.ch4-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+		.ch4-head b { color: #334155; font-size: 13.5px; }
+		.ch4-spark { display: block; width: 100%; height: 90px; overflow: visible; }
+		.ch4-line { fill: none; stroke: #e11d48; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+		.ch4-area { fill: url(#ch4-grad); }
+		.ch4-dot { fill: #e11d48; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+		.ch4-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; color: #64748b; font-size: 12px; }
+		.ch4-btn { padding: 5px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #475569; font: 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+		.ch4-btn:hover { border-color: #e11d48; color: #e11d48; }
+	</style>
+	<style data-for="ch5">
+		.ch5-box { display: flex; flex-direction: column; gap: 10px; }
+		.ch5-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ch5-btn { padding: 7px 16px; border: 1px solid #e11d48; border-radius: 8px; background: #e11d48; color: #fff; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+		.ch5-btn:disabled { opacity: .55; cursor: wait; }
+		.ch5-state { color: #64748b; font-size: 12.5px; }
+		.ch5-stage { position: relative; width: 100%; height: 300px; border: 1px solid #e2e8f0; border-radius: 10px; background: #0f172a; }
+		.ch5-placeholder, .ch5-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; color: #94a3b8; font-size: 12.5px; text-align: center; }
+		.ch5-fallback b { color: #fecdd3; font-size: 13.5px; }
+		.ch5-fallback span { max-width: 420px; line-height: 1.7; }
+	</style>
+	<style data-for="ch6">
+		.ch6-box { display: flex; flex-direction: column; gap: 12px; }
+		.ch6-compare { display: flex; flex-wrap: wrap; gap: 14px; }
+		.ch6-figure { margin: 0; padding: 10px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+		.ch6-figure figcaption { margin-top: 6px; color: #64748b; font-size: 11.5px; text-align: center; }
+		.ch6-canvas { display: block; width: 260px; max-width: 100%; height: auto; border-radius: 6px; background: #0f172a; }
+		.ch6-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: #475569; font-size: 12.5px; }
+		.ch6-range { width: 220px; vertical-align: middle; accent-color: #e11d48; }
+		.ch6-info { color: #64748b; font: 12px/1.6 Consolas, monospace; }
+		.ch6-stage { width: 480px; max-width: 100%; padding: 6px; border: 1px dashed #cbd5e1; border-radius: 10px; }
+		.ch6-main { display: block; width: 100%; height: 170px; border-radius: 6px; background: #0f172a; }
+	</style>
+
+	<script type="text/js-demo" data-for="ch1">
+		(function () {
+			var canvas = document.getElementById('ch1-canvas');
+			var ctx = canvas.getContext('2d');
+			var W = canvas.width;
+			var H = canvas.height;
+			var data = [12, 18, 9, 24, 20, 30, 26];
+			var labels = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+			var padL = 52;
+			var padR = 24;
+			var padT = 30;
+			var padB = 42;
+			var plotW = W - padL - padR;
+			var plotH = H - padT - padB;
+			var max = 36;
+
+			function X(i) {
+				return padL + plotW / (data.length - 1) * i;
+			}
+			function Y(v) {
+				return padT + plotH - v / max * plotH;
+			}
+
+			ctx.clearRect(0, 0, W, H);
+			ctx.strokeStyle = 'rgba(148, 163, 184, .22)';
+			ctx.fillStyle = '#94a3b8';
+			ctx.font = '12px "Segoe UI", sans-serif';
+			ctx.textAlign = 'right';
+			ctx.textBaseline = 'middle';
+			for (var g = 0; g <= 4; g++) {
+				var val = max / 4 * g;
+				var y = Y(val);
+				ctx.beginPath();
+				ctx.moveTo(padL, y);
+				ctx.lineTo(W - padR, y);
+				ctx.stroke();
+				ctx.fillText(val, padL - 10, y);
+			}
+
+			var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+			grad.addColorStop(0, 'rgba(244, 63, 94, .42)');
+			grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+			ctx.beginPath();
+			ctx.moveTo(X(0), Y(data[0]));
+			for (var i = 1; i < data.length; i++) ctx.lineTo(X(i), Y(data[i]));
+			ctx.lineTo(X(data.length - 1), padT + plotH);
+			ctx.lineTo(X(0), padT + plotH);
+			ctx.closePath();
+			ctx.fillStyle = grad;
+			ctx.fill();
+
+			ctx.beginPath();
+			ctx.moveTo(X(0), Y(data[0]));
+			for (var j = 1; j < data.length; j++) ctx.lineTo(X(j), Y(data[j]));
+			ctx.strokeStyle = '#f43f5e';
+			ctx.lineWidth = 2.5;
+			ctx.lineJoin = 'round';
+			ctx.lineCap = 'round';
+			ctx.stroke();
+
+			for (var k = 0; k < data.length; k++) {
+				var px = X(k);
+				var py = Y(data[k]);
+				ctx.beginPath();
+				ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+				ctx.fillStyle = '#fff';
+				ctx.fill();
+				ctx.strokeStyle = '#f43f5e';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+			}
+
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'top';
+			ctx.fillStyle = '#94a3b8';
+			ctx.font = '12px "Segoe UI", sans-serif';
+			labels.forEach(function (text, i) {
+				ctx.fillText(text, X(i), padT + plotH + 14);
+			});
+			ctx.strokeStyle = 'rgba(148, 163, 184, .5)';
+			ctx.lineWidth = 1;
+			ctx.beginPath();
+			ctx.moveTo(padL, padT + plotH);
+			ctx.lineTo(W - padR, padT + plotH);
+			ctx.stroke();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ch2">
+		(function () {
+			var canvas = document.getElementById('ch2-canvas');
+			var ctx = canvas.getContext('2d');
+			var info = document.getElementById('ch2-info');
+			var W = canvas.width;
+			var H = canvas.height;
+			var labels = ['一月', '二月', '三月', '四月', '五月', '六月'];
+			var data = [42, 58, 36, 71, 63, 88];
+			var padL = 48;
+			var padR = 20;
+			var padT = 32;
+			var padB = 42;
+			var plotW = W - padL - padR;
+			var plotH = H - padT - padB;
+			var max = 100;
+			var hover = -1;
+
+			function barRect(i) {
+				var step = plotW / data.length;
+				var bw = Math.min(48, step * 0.5);
+				var h = data[i] / max * plotH;
+				return {
+					x: padL + step * i + (step - bw) / 2,
+					y: padT + plotH - h,
+					w: bw,
+					h: h
+				};
+			}
+			function draw() {
+				ctx.clearRect(0, 0, W, H);
+				ctx.font = '12px "Segoe UI", sans-serif';
+				ctx.textBaseline = 'middle';
+				ctx.textAlign = 'right';
+				ctx.strokeStyle = 'rgba(148, 163, 184, .2)';
+				ctx.fillStyle = '#94a3b8';
+				for (var g = 0; g <= 4; g++) {
+					var val = max / 4 * g;
+					var y = padT + plotH - val / max * plotH;
+					ctx.beginPath();
+					ctx.moveTo(padL, y);
+					ctx.lineTo(W - padR, y);
+					ctx.stroke();
+					ctx.fillText(val, padL - 10, y);
+				}
+				for (var i = 0; i < data.length; i++) {
+					var b = barRect(i);
+					var grad = ctx.createLinearGradient(0, b.y, 0, padT + plotH);
+					if (i === hover) {
+						grad.addColorStop(0, '#fbbf24');
+						grad.addColorStop(1, '#f59e0b');
+					} else {
+						grad.addColorStop(0, '#fb7185');
+						grad.addColorStop(1, '#be123c');
+					}
+					ctx.fillStyle = grad;
+					ctx.fillRect(b.x, b.y, b.w, b.h);
+					if (i === hover) {
+						ctx.strokeStyle = '#fff';
+						ctx.lineWidth = 2;
+						ctx.strokeRect(b.x, b.y, b.w, b.h);
+					}
+					ctx.fillStyle = '#e2e8f0';
+					ctx.font = 'bold 12px "Segoe UI", sans-serif';
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'bottom';
+					ctx.fillText(data[i], b.x + b.w / 2, b.y - 6);
+					ctx.fillStyle = '#94a3b8';
+					ctx.font = '12px "Segoe UI", sans-serif';
+					ctx.textBaseline = 'top';
+					ctx.fillText(labels[i], b.x + b.w / 2, padT + plotH + 12);
+				}
+				ctx.fillStyle = '#cbd5e1';
+				ctx.font = '12px "Segoe UI", sans-serif';
+				ctx.textAlign = 'left';
+				ctx.textBaseline = 'top';
+				ctx.fillText('月度订单量', padL, 12);
+			}
+			canvas.addEventListener('mousemove', function (e) {
+				var rect = canvas.getBoundingClientRect();
+				var x = (e.clientX - rect.left) * W / rect.width;
+				var y = (e.clientY - rect.top) * H / rect.height;
+				var found = -1;
+				for (var i = 0; i < data.length; i++) {
+					var b = barRect(i);
+					if (x >= b.x - 4 && x <= b.x + b.w + 4 && y >= b.y && y <= padT + plotH) {
+						found = i;
+						break;
+					}
+				}
+				if (found !== hover) {
+					hover = found;
+					draw();
+				}
+				info.textContent = found >= 0
+					? labels[found] + '：' + data[found] + ' 单'
+					: '鼠标移到柱子上查看数值';
+			});
+			canvas.addEventListener('mouseleave', function () {
+				if (hover !== -1) {
+					hover = -1;
+					draw();
+				}
+				info.textContent = '鼠标移到柱子上查看数值';
+			});
+			draw();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ch3">
+		(function () {
+			var canvas = document.getElementById('ch3-canvas');
+			var legend = document.getElementById('ch3-legend');
+			var ctx = canvas.getContext('2d');
+			var data = [
+				{ label: '直接访问', value: 46, color: '#f43f5e' },
+				{ label: '搜索引擎', value: 32, color: '#fb923c' },
+				{ label: '社交媒体', value: 14, color: '#38bdf8' },
+				{ label: '邮件推广', value: 8, color: '#a78bfa' }
+			];
+			var total = data.reduce(function (sum, item) { return sum + item.value; }, 0);
+			var W = canvas.width;
+			var H = canvas.height;
+			var cx = W / 2;
+			var cy = H / 2;
+			var R = 96;
+			var r = 58;
+			var angle = -Math.PI / 2;
+
+			ctx.clearRect(0, 0, W, H);
+			data.forEach(function (item) {
+				var span = item.value / total * Math.PI * 2;
+				ctx.beginPath();
+				ctx.arc(cx, cy, R, angle, angle + span);
+				ctx.arc(cx, cy, r, angle + span, angle, true);
+				ctx.closePath();
+				ctx.fillStyle = item.color;
+				ctx.fill();
+				ctx.strokeStyle = '#0f172a';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+
+				var mid = angle + span / 2;
+				ctx.fillStyle = '#fff';
+				ctx.font = 'bold 12px "Segoe UI", sans-serif';
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				ctx.fillText(
+					Math.round(item.value / total * 100) + '%',
+					cx + Math.cos(mid) * (R + r) / 2,
+					cy + Math.sin(mid) * (R + r) / 2
+				);
+				angle += span;
+			});
+
+			ctx.beginPath();
+			ctx.arc(cx, cy, r - 2, 0, Math.PI * 2);
+			ctx.fillStyle = '#0f172a';
+			ctx.fill();
+			ctx.fillStyle = '#e2e8f0';
+			ctx.font = 'bold 20px "Segoe UI", sans-serif';
+			ctx.textAlign = 'center';
+			ctx.textBaseline = 'middle';
+			ctx.fillText(total, cx, cy - 8);
+			ctx.fillStyle = '#94a3b8';
+			ctx.font = '11px "Segoe UI", sans-serif';
+			ctx.fillText('总访问', cx, cy + 14);
+
+			legend.innerHTML = data.map(function (item) {
+				return '<div class="ch3-item"><span class="ch3-dot" style="background:' + item.color + '"></span>' +
+					item.label + '<b>' + Math.round(item.value / total * 100) + '%</b></div>';
+			}).join('');
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ch4">
+		(function () {
+			var svg = document.getElementById('ch4-svg');
+			var range = document.getElementById('ch4-range');
+			var btn = document.getElementById('ch4-refresh');
+			var NS = 'http://www.w3.org/2000/svg';
+			var W = 300;
+			var H = 80;
+			var PAD = 6;
+
+			function draw(values) {
+				Array.prototype.forEach.call(
+					svg.querySelectorAll('.ch4-area, .ch4-line, .ch4-dot'),
+					function (el) { el.remove(); }
+				);
+				var min = Math.min.apply(null, values);
+				var max = Math.max.apply(null, values);
+				var span = (max - min) || 1;
+				var pts = values.map(function (v, i) {
+					return [
+						PAD + (W - PAD * 2) * i / (values.length - 1),
+						H - PAD - (v - min) / span * (H - PAD * 2)
+					];
+				});
+				var line = pts.map(function (p) {
+					return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+				}).join(' ');
+
+				var area = document.createElementNS(NS, 'polygon');
+				area.setAttribute('class', 'ch4-area');
+				area.setAttribute('points', line + ' ' + (W - PAD) + ',' + (H - PAD) + ' ' + PAD + ',' + (H - PAD));
+				svg.appendChild(area);
+
+				var poly = document.createElementNS(NS, 'polyline');
+				poly.setAttribute('class', 'ch4-line');
+				poly.setAttribute('points', line);
+				svg.appendChild(poly);
+
+				var dot = document.createElementNS(NS, 'circle');
+				dot.setAttribute('class', 'ch4-dot');
+				dot.setAttribute('cx', pts[pts.length - 1][0]);
+				dot.setAttribute('cy', pts[pts.length - 1][1]);
+				dot.setAttribute('r', 3);
+				svg.appendChild(dot);
+
+				range.textContent = '最低 ' + min + ' · 最高 ' + max + ' · 最新 ' + values[values.length - 1];
+			}
+			function randomSet() {
+				var arr = [];
+				var v = 20 + Math.random() * 20;
+				for (var i = 0; i < 12; i++) {
+					v += (Math.random() - 0.45) * 12;
+					v = Math.max(8, Math.min(60, v));
+					arr.push(Math.round(v));
+				}
+				return arr;
+			}
+			btn.addEventListener('click', function () {
+				draw(randomSet());
+			});
+			draw([18, 22, 19, 26, 24, 31, 28, 35, 33, 41, 38, 46]);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ch5">
+		(function () {
+			var btn = document.getElementById('ch5-load');
+			var state = document.getElementById('ch5-state');
+			var stage = document.getElementById('ch5-stage');
+			var chart = null;
+			var loading = false;
+			var CDN = 'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js';
+
+			function render() {
+				stage.innerHTML = '';
+				if (chart) chart.dispose();
+				chart = window.echarts.init(stage);
+				chart.setOption({
+					backgroundColor: 'transparent',
+					color: ['#f43f5e', '#38bdf8'],
+					tooltip: { trigger: 'axis' },
+					legend: {
+						data: ['访问量', '转化数'],
+						top: 8,
+						textStyle: { color: '#cbd5e1' }
+					},
+					grid: { left: 46, right: 22, top: 52, bottom: 34 },
+					xAxis: {
+						type: 'category',
+						data: ['一月', '二月', '三月', '四月', '五月', '六月'],
+						axisLabel: { color: '#94a3b8' },
+						axisLine: { lineStyle: { color: '#334155' } }
+					},
+					yAxis: {
+						type: 'value',
+						axisLabel: { color: '#94a3b8' },
+						splitLine: { lineStyle: { color: 'rgba(148, 163, 184, .18)' } }
+					},
+					series: [
+						{
+							name: '访问量',
+							type: 'line',
+							smooth: true,
+							areaStyle: { opacity: .22 },
+							data: [120, 168, 142, 210, 190, 246]
+						},
+						{
+							name: '转化数',
+							type: 'bar',
+							barWidth: 14,
+							data: [28, 36, 30, 48, 42, 58]
+						}
+					]
+				});
+				state.textContent = '已渲染 · echarts ' + window.echarts.version;
+				window.addEventListener('resize', function () {
+					if (chart) chart.resize();
+				});
+			}
+			function fail() {
+				stage.innerHTML = '<div class="ch5-fallback"><b>CDN 加载失败</b><span>当前环境无网络或被拦截。可改用本页 1–4 的 Canvas / SVG 方案，它们完全离线可用。</span></div>';
+				state.textContent = '加载失败：未获取到 echarts.min.js';
+			}
+			btn.addEventListener('click', function () {
+				if (window.echarts) {
+					render();
+					return;
+				}
+				if (loading) return;
+				loading = true;
+				btn.disabled = true;
+				state.textContent = '正在从 cdn.jsdelivr.net 加载…';
+				var s = document.createElement('script');
+				s.src = CDN;
+				s.onload = function () {
+					loading = false;
+					btn.disabled = false;
+					if (window.echarts) render();
+					else fail();
+				};
+				s.onerror = function () {
+					loading = false;
+					btn.disabled = false;
+					fail();
+				};
+				document.head.appendChild(s);
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ch6">
+		(function () {
+			var dpr = window.devicePixelRatio || 1;
+			var raw = document.getElementById('ch6-raw');
+			var crisp = document.getElementById('ch6-dpr');
+			var stage = document.getElementById('ch6-stage');
+			var main = document.getElementById('ch6-main');
+			var range = document.getElementById('ch6-range');
+			var info = document.getElementById('ch6-info');
+
+			function drawMini(ctx, W, H, text) {
+				ctx.clearRect(0, 0, W, H);
+				ctx.fillStyle = '#0f172a';
+				ctx.fillRect(0, 0, W, H);
+				ctx.strokeStyle = 'rgba(148, 163, 184, .25)';
+				ctx.lineWidth = 1;
+				for (var g = 1; g < 4; g++) {
+					ctx.beginPath();
+					ctx.moveTo(10, 10 + g * (H - 20) / 4);
+					ctx.lineTo(W - 10, 10 + g * (H - 20) / 4);
+					ctx.stroke();
+				}
+				var pts = [
+					[12, H * 0.72], [50, H * 0.55], [88, H * 0.62], [126, H * 0.38],
+					[164, H * 0.47], [202, H * 0.26], [W - 10, H * 0.34]
+				];
+				ctx.beginPath();
+				pts.forEach(function (p, i) {
+					if (i) ctx.lineTo(p[0], p[1]);
+					else ctx.moveTo(p[0], p[1]);
+				});
+				ctx.strokeStyle = '#f43f5e';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+				ctx.fillStyle = '#e2e8f0';
+				ctx.font = '11px "Segoe UI", sans-serif';
+				ctx.textAlign = 'left';
+				ctx.textBaseline = 'top';
+				ctx.fillText(text, 12, 12);
+			}
+
+			function setup(canvas, cssW, cssH, ratio) {
+				canvas.width = Math.round(cssW * ratio);
+				canvas.height = Math.round(cssH * ratio);
+				var ctx = canvas.getContext('2d');
+				ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+				return ctx;
+			}
+
+			drawMini(setup(raw, 260, 120, 1), 260, 120, '1x 位图');
+			drawMini(setup(crisp, 260, 120, dpr), 260, 120, 'DPR ' + dpr + ' 位图');
+
+			function drawMain() {
+				var cssW = Math.max(200, stage.clientWidth - 12);
+				var cssH = 170;
+				main.width = Math.round(cssW * dpr);
+				main.height = Math.round(cssH * dpr);
+				var ctx = main.getContext('2d');
+				ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+				ctx.clearRect(0, 0, cssW, cssH);
+				ctx.fillStyle = '#0f172a';
+				ctx.fillRect(0, 0, cssW, cssH);
+
+				var padL = 30;
+				var padT = 28;
+				var plotH = cssH - 52;
+				ctx.strokeStyle = 'rgba(148, 163, 184, .2)';
+				ctx.lineWidth = 1;
+				for (var g = 0; g <= 3; g++) {
+					var y = padT + plotH / 3 * g;
+					ctx.beginPath();
+					ctx.moveTo(padL, y);
+					ctx.lineTo(cssW - 16, y);
+					ctx.stroke();
+				}
+
+				var data = [34, 52, 41, 68, 57, 80];
+				var step = (cssW - padL - 20) / data.length;
+				var bw = Math.min(28, step * 0.55);
+				for (var i = 0; i < data.length; i++) {
+					var h = data[i] / 90 * plotH;
+					var x = padL + step * i + (step - bw) / 2;
+					var y2 = padT + plotH - h;
+					var grad = ctx.createLinearGradient(0, y2, 0, padT + plotH);
+					grad.addColorStop(0, '#fb7185');
+					grad.addColorStop(1, '#9f1239');
+					ctx.fillStyle = grad;
+					ctx.fillRect(x, y2, bw, h);
+					ctx.fillStyle = '#94a3b8';
+					ctx.font = '10px "Segoe UI", sans-serif';
+					ctx.textAlign = 'center';
+					ctx.textBaseline = 'top';
+					ctx.fillText(['一', '二', '三', '四', '五', '六'][i], x + bw / 2, cssH - 14);
+				}
+				ctx.fillStyle = '#cbd5e1';
+				ctx.font = '12px "Segoe UI", sans-serif';
+				ctx.textAlign = 'left';
+				ctx.textBaseline = 'top';
+				ctx.fillText('自适应柱状图', 12, 8);
+				info.textContent = '容器 ' + Math.round(cssW) + 'px · 位图 ' + main.width + ' × ' + main.height + ' · dpr ' + dpr;
+			}
+
+			range.addEventListener('input', function () {
+				stage.style.width = range.value + 'px';
+			});
+			if (window.ResizeObserver) {
+				new ResizeObserver(drawMain).observe(stage);
+			} else {
+				window.addEventListener('resize', drawMain);
+			}
+			stage.style.width = range.value + 'px';
+			drawMain();
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="数据可视化手册" data-desc="Canvas / SVG / ECharts，6 个实例" data-tags="canvas|svg|echarts"></script>
+</body>
+
 </html>

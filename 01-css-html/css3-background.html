@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 背景手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 线性渐变 ===== */
+	.bg1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+	.bg1-box { display: grid; place-items: end center; width: 140px; height: 100px; padding-bottom: 10px; border-radius: 12px; color: #fff; font-size: 11px; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+	.bg1-a { background: linear-gradient(135deg, #10b981, #06b6d4); }
+	.bg1-b { background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6); }
+	.bg1-c { background: linear-gradient(to top, #0f172a, #334155); }
+	/* ===== 2. 径向光斑 ===== */
+	.bg2-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 160px; border-radius: 12px; color: #e2e8f0; font-size: 13px; background: radial-gradient(circle at 25% 30%, rgba(16, 185, 129, .55), transparent 45%), radial-gradient(circle at 75% 70%, rgba(99, 102, 241, .55), transparent 45%), #0f172a; }
+	/* ===== 3. 多层背景 ===== */
+	.bg3-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 150px; border-radius: 12px; background-color: #ecfdf5; background-image: radial-gradient(#10b981 1px, transparent 1px), linear-gradient(135deg, #d1fae5, #e0e7ff); background-size: 16px 16px, 100% 100%; }
+	.bg3-card { padding: 14px 20px; border-radius: 10px; background: rgba(255, 255, 255, .9); color: #047857; font-size: 13px; box-shadow: 0 4px 12px rgba(16, 185, 129, .18); }
+	/* ===== 4. 文字渐变 ===== */
+	.bg4-title { margin: 0; background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font: 800 34px/1.2 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: 1px; }
+	/* ===== 5. 网格 ===== */
+	.bg5-stage { width: 100%; max-width: 400px; height: 150px; border-radius: 12px; background-color: #f8fafc; background-image: linear-gradient(#dbeafe 1px, transparent 1px), linear-gradient(90deg, #dbeafe 1px, transparent 1px); background-size: 24px 24px; }
+	/* ===== 6. 斜条纹 ===== */
+	.bg6-stage { display: grid; place-items: center; width: 100%; max-width: 400px; height: 130px; border-radius: 12px; background: repeating-linear-gradient(45deg, #ecfdf5 0 14px, #d1fae5 14px 28px); }
+	.bg6-badge { padding: 10px 18px; border-radius: 8px; background: #047857; color: #fff; font-size: 12px; }
+	/* ===== 7. 流动渐变 ===== */
+	.bg7-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 160px; border-radius: 12px; color: #fff; font-size: 14px; background: linear-gradient(120deg, #10b981, #06b6d4, #6366f1, #a855f7, #10b981); background-size: 300% 300%; animation: bg7flow 8s ease infinite; }
+	@keyframes bg7flow { 0% { background-position: 0 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+	/* ===== 8. 毛玻璃 ===== */
+	.bg8-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 180px; overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 20% 30%, #34d399, transparent 45%), radial-gradient(circle at 80% 70%, #818cf8, transparent 45%), linear-gradient(135deg, #0f766e, #1e1b4b); }
+	.bg8-glass { width: 240px; padding: 18px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 14px; background: rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; text-align: center; font-size: 13px; }
+	/* ===== 9. 混合模式 ===== */
+	.bg9-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+	.bg9-item { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+	.bg9-box { width: 108px; height: 78px; border-radius: 10px; background-image: radial-gradient(circle at 30% 30%, #f59e0b, transparent 55%), linear-gradient(135deg, #10b981, #6366f1); }
+	.bg9-a { background-blend-mode: normal; }
+	.bg9-b { background-blend-mode: multiply; }
+	.bg9-c { background-blend-mode: overlay; }
+	.bg9-cap { color: #64748b; font-size: 11.5px; }
+	</style>
+</head>
+
+<body class="theme-background">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · BACKGROUND</p>
+				<h1>CSS3 背景手册</h1>
+				<p class="sub">渐变、光斑、多层背景、文字渐变、网格、斜条纹、流动背景与毛玻璃，9 个纯 CSS 实例。点击代码块复制完整 HTML。</p>
+				<div class="hero-tags"><span>gradient</span><span>background-size</span><span>clip</span><span>毛玻璃</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">background: 颜色 图片 位置 / 尺寸 重复 原点 裁剪 附着;
+background-image: linear-gradient(...), radial-gradient(...);
+background-size: cover;                 /* 或 contain / 100% 100% */
+background-clip: text;                  /* 让背景只显示在文字里 */
+background-blend-mode: multiply;        /* 多层背景的混合方式 */</pre>
+			<p>多层背景用逗号分隔，<b>先写的在上层</b>。渐变本质上就是一张图片，可以放在 <code>background-image</code> 里。</p>
+
+			<h3>2. 属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性</th><th>作用</th><th>常见值</th></tr>
+					<tr><td><code>background-color</code></td><td>背景色，位于所有背景图下方</td><td><code>#fff</code> / <code>transparent</code></td></tr>
+					<tr><td><code>background-image</code></td><td>背景图或渐变，可多层</td><td><code>linear-gradient()</code> / <code>url()</code></td></tr>
+					<tr><td><code>background-repeat</code></td><td>是否平铺</td><td><code>no-repeat</code> / <code>repeat-x</code></td></tr>
+					<tr><td><code>background-position</code></td><td>背景图位置</td><td><code>center</code> / <code>0 50%</code></td></tr>
+					<tr><td><code>background-size</code></td><td>背景图尺寸</td><td><code>cover</code> / <code>contain</code> / <code>100% 100%</code></td></tr>
+					<tr><td><code>background-clip</code></td><td>背景裁剪区域</td><td><code>padding-box</code> / <code>content-box</code> / <code>text</code></td></tr>
+					<tr><td><code>background-origin</code></td><td>背景定位起点</td><td><code>border-box</code> / <code>padding-box</code></td></tr>
+					<tr><td><code>background-attachment</code></td><td>滚动时背景是否固定</td><td><code>scroll</code> / <code>fixed</code></td></tr>
+					<tr><td><code>background-blend-mode</code></td><td>多层背景之间的混合模式</td><td><code>multiply</code> / <code>overlay</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>多层顺序：</b>逗号分隔的多个背景，先写的在最上层，后写的在下层；背景色永远在最底部。</li>
+				<li><b>cover 与 contain：</b><code>cover</code> 铺满容器可能裁切，<code>contain</code> 完整显示可能留白。</li>
+				<li><b>百分比定位：</b><code>background-position: 50% 50%</code> 表示图片中心对齐容器中心，不是偏移 50%。</li>
+				<li><b>文字渐变三件套：</b><code>background-clip: text</code> + <code>-webkit-background-clip: text</code> + <code>color: transparent</code>。</li>
+				<li><b>渐变也能动画：</b>渐变本身不能插值，但把 <code>background-size</code> 放大后动画 <code>background-position</code> 就能流动。</li>
+				<li><b>attachment: fixed 慎用：</b>移动端兼容与性能较差，视差效果优先用固定定位或 transform 实现。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">全部使用 CSS 渐变，不需要任何图片资源。</p>
+
+		<div class="demo">
+			<h4>1. 线性渐变</h4>
+			<p class="desc">第一个参数是角度或方向，后面跟任意多个色标。<code>135deg</code> 是常用的对角线方向。</p>
+			<div class="demo-body"><style>
+.bg1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.bg1-box { display: grid; place-items: end center; width: 140px; height: 100px; padding-bottom: 10px; border-radius: 12px; color: #fff; font-size: 11px; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.bg1-a { background: linear-gradient(135deg, #10b981, #06b6d4); }
+.bg1-b { background: linear-gradient(90deg, #f59e0b, #ef4444, #8b5cf6); }
+.bg1-c { background: linear-gradient(to top, #0f172a, #334155); }
+</style>
+<div class="bg1-stage">
+	<div class="bg1-box bg1-a">135deg 双色</div>
+	<div class="bg1-box bg1-b">90deg 三色</div>
+	<div class="bg1-box bg1-c">to top 深色</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 径向渐变光斑</h4>
+			<p class="desc">两层 <code>radial-gradient</code> 叠加在深色底上，<code>transparent</code> 让光斑边缘自然消失。</p>
+			<div class="demo-body"><style>
+.bg2-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 160px; border-radius: 12px; color: #e2e8f0; font-size: 13px; background: radial-gradient(circle at 25% 30%, rgba(16, 185, 129, .55), transparent 45%), radial-gradient(circle at 75% 70%, rgba(99, 102, 241, .55), transparent 45%), #0f172a; }
+</style>
+<div class="bg2-stage">两层径向光斑</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 多层背景（渐变 + 点阵）</h4>
+			<p class="desc">点阵用 <code>radial-gradient</code> 平铺，渐变作为底图。注意 <code>background-size</code> 要按层分别写。</p>
+			<div class="demo-body"><style>
+.bg3-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 150px; border-radius: 12px; background-color: #ecfdf5; background-image: radial-gradient(#10b981 1px, transparent 1px), linear-gradient(135deg, #d1fae5, #e0e7ff); background-size: 16px 16px, 100% 100%; }
+.bg3-card { padding: 14px 20px; border-radius: 10px; background: rgba(255, 255, 255, .9); color: #047857; font-size: 13px; box-shadow: 0 4px 12px rgba(16, 185, 129, .18); }
+</style>
+<div class="bg3-stage"><div class="bg3-card">点阵 + 渐变双层背景</div></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 文字渐变（background-clip: text）</h4>
+			<p class="desc">把渐变裁剪到文字形状内，再把文字颜色设为透明。记得同时写 <code>-webkit-</code> 前缀。</p>
+			<div class="demo-body"><style>
+.bg4-title { margin: 0; background: linear-gradient(90deg, #10b981, #06b6d4, #6366f1); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font: 800 34px/1.2 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: 1px; }
+</style>
+<h2 class="bg4-title">GRADIENT TEXT</h2></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 网格背景</h4>
+			<p class="desc">两条 1px 的线性渐变分别画横线和竖线，再用 <code>background-size</code> 控制格子大小。</p>
+			<div class="demo-body"><style>
+.bg5-stage { width: 100%; max-width: 400px; height: 150px; border-radius: 12px; background-color: #f8fafc; background-image: linear-gradient(#dbeafe 1px, transparent 1px), linear-gradient(90deg, #dbeafe 1px, transparent 1px); background-size: 24px 24px; }
+</style>
+<div class="bg5-stage"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 斜条纹背景</h4>
+			<p class="desc"><code>repeating-linear-gradient</code> 会让色标自动重复，45° 斜条纹只需一行。</p>
+			<div class="demo-body"><style>
+.bg6-stage { display: grid; place-items: center; width: 100%; max-width: 400px; height: 130px; border-radius: 12px; background: repeating-linear-gradient(45deg, #ecfdf5 0 14px, #d1fae5 14px 28px); }
+.bg6-badge { padding: 10px 18px; border-radius: 8px; background: #047857; color: #fff; font-size: 12px; }
+</style>
+<div class="bg6-stage"><span class="bg6-badge">45° repeating</span></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 流动渐变背景</h4>
+			<p class="desc">把渐变放大到 300%，再动画 <code>background-position</code>，颜色就会缓慢流动。</p>
+			<div class="demo-body"><style>
+.bg7-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 160px; border-radius: 12px; color: #fff; font-size: 14px; background: linear-gradient(120deg, #10b981, #06b6d4, #6366f1, #a855f7, #10b981); background-size: 300% 300%; animation: bg7flow 8s ease infinite; }
+@keyframes bg7flow { 0% { background-position: 0 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+</style>
+<div class="bg7-stage">流入 / 流出的渐变</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 毛玻璃卡片（backdrop-filter）</h4>
+			<p class="desc">半透明白底 + <code>backdrop-filter: blur()</code>，让卡片后方的彩色背景被虚化。</p>
+			<div class="demo-body"><style>
+.bg8-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 180px; overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 20% 30%, #34d399, transparent 45%), radial-gradient(circle at 80% 70%, #818cf8, transparent 45%), linear-gradient(135deg, #0f766e, #1e1b4b); }
+.bg8-glass { width: 240px; padding: 18px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 14px; background: rgba(255, 255, 255, .18); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; text-align: center; font-size: 13px; }
+</style>
+<div class="bg8-stage"><div class="bg8-glass">backdrop-filter: blur(12px)</div></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>9. 背景混合模式</h4>
+			<p class="desc">同一组渐变，分别用 <code>normal</code>、<code>multiply</code>、<code>overlay</code> 混合，颜色气质完全不同。</p>
+			<div class="demo-body"><style>
+.bg9-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.bg9-item { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.bg9-box { width: 108px; height: 78px; border-radius: 10px; background-image: radial-gradient(circle at 30% 30%, #f59e0b, transparent 55%), linear-gradient(135deg, #10b981, #6366f1); }
+.bg9-a { background-blend-mode: normal; }
+.bg9-b { background-blend-mode: multiply; }
+.bg9-c { background-blend-mode: overlay; }
+.bg9-cap { color: #64748b; font-size: 11.5px; }
+</style>
+<div class="bg9-stage">
+	<div class="bg9-item"><div class="bg9-box bg9-a"></div><span class="bg9-cap">normal</span></div>
+	<div class="bg9-item"><div class="bg9-box bg9-b"></div><span class="bg9-cap">multiply</span></div>
+	<div class="bg9-item"><div class="bg9-box bg9-c"></div><span class="bg9-cap">overlay</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 背景手册" data-desc="渐变、多层背景、文字渐变、流动背景与毛玻璃，点击复制完整代码" data-tags="css3|background|渐变"></script>
+</body>
+
+</html>

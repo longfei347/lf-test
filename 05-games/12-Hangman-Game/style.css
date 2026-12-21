@@ -1,0 +1,219 @@
+:root {
+  --primary-color: #1f2f61;
+  --secondary-color: #224ca4;
+  --light-color: #a7c2da;
+  --good: #4ade80;
+  --bad: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--primary-color);
+  color: var(--light-color);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 18px 12px;
+  margin: 0;
+}
+
+h1 {
+  margin: 6px 0 4px;
+  letter-spacing: 0.4rem;
+}
+
+.subtitle {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #7f97bd;
+  text-align: center;
+}
+
+.game-container {
+  padding: 20px 30px;
+  position: relative;
+  margin: auto;
+  height: 300px;
+  width: min(480px, 94vw);
+}
+
+.figure-container {
+  fill: transparent;
+  stroke: var(--light-color);
+  stroke-width: 4px;
+  stroke-linecap: round;
+}
+
+.figure-part {
+  display: none;
+}
+
+.wrong-letters-container {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.wrong-letters-container p {
+  margin: 0 0 5px;
+  font-size: 13px;
+  color: #7f97bd;
+}
+
+.wrong-letters-container span {
+  font-size: 22px;
+  margin-left: 4px;
+  color: var(--bad);
+}
+
+.lives {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.word {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.letter {
+  border-bottom: 3px solid var(--secondary-color);
+  display: inline-flex;
+  font-size: 28px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 3px;
+  height: 46px;
+  width: 22px;
+}
+
+/* ===== 屏幕字母键盘 ===== */
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  width: min(480px, 94vw);
+  margin: 4px auto 10px;
+}
+
+.keyboard button {
+  padding: 10px 0;
+  border: 1px solid rgba(167, 194, 218, 0.35);
+  border-radius: 8px;
+  background: rgba(34, 76, 164, 0.35);
+  color: var(--light-color);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, transform 0.08s;
+}
+
+.keyboard button:hover {
+  background: rgba(167, 194, 218, 0.22);
+}
+
+.keyboard button:active {
+  transform: scale(0.92);
+}
+
+/* 字母状态:绿 = 在单词里,灰 = 猜错 */
+.keyboard button.hit {
+  background: var(--good);
+  border-color: var(--good);
+  color: #10331f;
+}
+
+.keyboard button.miss {
+  background: rgba(120, 130, 150, 0.25);
+  border-color: transparent;
+  color: rgba(167, 194, 218, 0.35);
+  cursor: default;
+}
+
+.stats {
+  margin: 0;
+  font-size: 12.5px;
+  color: #7f97bd;
+}
+
+/* ===== 结算弹窗 ===== */
+.popup-container {
+  background-color: rgba(10, 16, 36, 0.6);
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.popup {
+  background-color: var(--secondary-color);
+  border-radius: 10px;
+  box-shadow: 0 15px 10px 3px rgba(0, 0, 0, 0.25);
+  padding: 28px 34px;
+  text-align: center;
+}
+
+.popup button {
+  cursor: pointer;
+  background-color: var(--light-color);
+  color: var(--secondary-color);
+  border: 0;
+  margin-top: 20px;
+  padding: 12px 26px;
+  font-size: 16px;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 4px;
+  border-radius: 6px;
+}
+
+.popup button:active {
+  transform: scale(0.98);
+}
+
+.popup button:focus {
+  outline: none;
+}
+
+/* ===== 提示条 ===== */
+.notification-container {
+  background-color: rgba(10, 16, 36, 0.85);
+  border-radius: 10px 10px 0 0;
+  padding: 12px 20px;
+  position: fixed;
+  bottom: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  transition: transform 0.3s ease-in-out;
+  z-index: 20;
+}
+
+.notification-container.show {
+  transform: translateX(-50%) translateY(-60px);
+}
+
+.notification-container p {
+  margin: 0;
+  font-size: 14px;
+}

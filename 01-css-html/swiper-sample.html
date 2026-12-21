@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Swiper 示例合集</title>
+  <link rel="stylesheet" href="../assets/css/swiper-bundle.min.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 60px;
+      background: #f4f6f9;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px;
+      color: #2c3e50;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .ver { color: #888; font-size: 13px; margin-bottom: 20px; }
+    h2 { font-size: 17px; margin: 28px 0 10px; border-left: 4px solid #409eff; padding-left: 8px; }
+    h3 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; }
+
+    /* ---- 使用说明 ---- */
+    .guide {
+      background: #fff; border-radius: 8px; padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06); line-height: 1.9;
+    }
+    .guide code, .hint code {
+      background: #eef2f7; border-radius: 3px; padding: 1px 5px;
+      font-family: Consolas, monospace; font-size: 13px; color: #c0392b;
+    }
+    .guide pre {
+      background: #1e293b; color: #e2e8f0; border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.6;
+      font-family: Consolas, monospace;
+    }
+    table.params { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px; }
+    table.params th, table.params td { border: 1px solid #dde4ec; padding: 5px 9px; text-align: left; }
+    table.params th { background: #f0f4f9; }
+    table.params code { color: #2563eb; }
+
+    /* ---- 实例区 ---- */
+    .ex {
+      background: #fff; border-radius: 8px; padding: 14px 16px; margin-top: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .hint { color: #7f8c9b; font-size: 13px; margin: 0 0 10px; }
+    button.copy {
+      border: 1px solid #409eff; color: #409eff; background: #fff;
+      border-radius: 4px; padding: 2px 10px; font-size: 12px; cursor: pointer;
+    }
+    button.copy:hover { background: #409eff; color: #fff; }
+    button.copy.ok { border-color: #67c23a; color: #67c23a; }
+
+    .demo {
+      width: 100%; max-width: 640px; height: 240px; margin: 0 auto;
+      border-radius: 6px; overflow: hidden; position: relative;
+    }
+    .swiper { width: 100%; height: 100%; }
+    .swiper-slide {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 600; color: #fff;
+    }
+    .swiper-slide:nth-child(5n+1) { background: linear-gradient(135deg,#ff6b6b,#ee5a24); }
+    .swiper-slide:nth-child(5n+2) { background: linear-gradient(135deg,#4834d4,#686de0); }
+    .swiper-slide:nth-child(5n+3) { background: linear-gradient(135deg,#00b894,#00cec9); }
+    .swiper-slide:nth-child(5n+4) { background: linear-gradient(135deg,#e17055,#fab1a0); }
+    .swiper-slide:nth-child(5n)   { background: linear-gradient(135deg,#0984e3,#74b9ff); }
+
+    .demo.tall { height: 260px; }
+    .demo .thumb { height: 70px; font-size: 14px; }
+    .demo .gallery-top { height: 170px; border-radius: 6px 6px 0 0; }
+    .demo .gallery-thumbs { height: 70px; border-radius: 0 0 6px 6px; }
+    .demo .gallery-thumbs .swiper-slide { opacity: .4; }
+    .demo .gallery-thumbs .swiper-slide-thumb-active { opacity: 1; outline: 2px solid #fff; }
+
+    pre.code {
+      background: #1e293b; color: #e2e8f0; border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto; max-height: 320px;
+      font-size: 12.5px; line-height: 1.6; font-family: Consolas, monospace;
+      margin: 10px 0 0; display: none; white-space: pre;
+    }
+    pre.code.show { display: block; }
+    .ex-foot { margin-top: 8px; display: flex; gap: 8px; }
+    .ex-foot button {
+      border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px;
+      padding: 3px 12px; font-size: 12px; cursor: pointer; color: #475569;
+    }
+    .ex-foot button:hover { border-color: #409eff; color: #409eff; }
+  </style>
+</head>
+
+<body>
+  <h1>Swiper 轮播示例合集</h1>
+  <div class="ver">本地库已更新：Swiper 8.0.7 → <b>14.3.0</b>（assets/css + assets/lib，其余页面引用处零改动）</div>
+
+  <!-- ================= 使用说明 ================= -->
+  <h2>使用说明</h2>
+  <div class="guide">
+    <p><b>① 引入两个文件</b>（缺 CSS 会完全乱掉）：</p>
+    <pre>&lt;link rel="stylesheet" href="assets/css/swiper-bundle.min.css"&gt;
+&lt;script src="assets/lib/swiper-bundle.min.js"&gt;&lt;/script&gt;</pre>
+    <p><b>② HTML 三层骨架</b>（结构固定，类名不能改）：</p>
+    <pre>&lt;div class="swiper"&gt;
+  &lt;div class="swiper-wrapper"&gt;
+    &lt;div class="swiper-slide"&gt;Slide 1&lt;/div&gt;
+    &lt;div class="swiper-slide"&gt;Slide 2&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="swiper-pagination"&gt;&lt;/div&gt;       &lt;!-- 分页器（可选）--&gt;
+  &lt;div class="swiper-button-prev"&gt;&lt;/div&gt;   &lt;!-- 左按钮（可选）--&gt;
+  &lt;div class="swiper-button-next"&gt;&lt;/div&gt;   &lt;!-- 右按钮（可选）--&gt;
+  &lt;div class="swiper-scrollbar"&gt;&lt;/div&gt;     &lt;!-- 滚动条（可选）--&gt;
+&lt;/div&gt;</pre>
+    <p><b>③ 初始化</b>（放在 DOM 之后，或包在 <code>DOMContentLoaded</code> 里）：</p>
+    <pre>const swiper = new Swiper('.swiper', {
+  loop: true,                    // 无缝循环
+  autoplay: { delay: 3000, disableOnInteraction: false },
+  pagination: { el: '.swiper-pagination', clickable: true },
+  navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+  on: {
+    slideChange(swi) { console.log('当前索引', swi.activeIndex); }
+  }
+});</pre>
+    <table class="params">
+      <tr><th>参数</th><th>作用</th><th>常用值</th></tr>
+      <tr><td><code>direction</code></td><td>方向</td><td><code>horizontal</code>（默认）/ <code>vertical</code>（容器需给高度）</td></tr>
+      <tr><td><code>loop</code></td><td>无缝循环</td><td><code>true</code>（slide 太少会告警）</td></tr>
+      <tr><td><code>autoplay</code></td><td>自动播放</td><td><code>{ delay: 3000, disableOnInteraction: false }</code></td></tr>
+      <tr><td><code>effect</code></td><td>切换效果</td><td><code>fade / cube / coverflow / flip / cards</code></td></tr>
+      <tr><td><code>slidesPerView</code></td><td>一屏几页</td><td>数字 / <code>'auto'</code>（配合 slide 定宽）</td></tr>
+      <tr><td><code>centeredSlides</code></td><td>当前页居中</td><td><code>true</code></td></tr>
+      <tr><td><code>spaceBetween</code></td><td>页间距(px)</td><td>数字</td></tr>
+      <tr><td><code>breakpoints</code></td><td>响应式</td><td>按窗口宽度分段覆盖参数</td></tr>
+      <tr><td><code>keyboard / mousewheel</code></td><td>键盘 / 滚轮控制</td><td><code>true</code></td></tr>
+      <tr><td><code>thumbs</code></td><td>缩略图联动</td><td><code>{ swiper: thumbsInstance }</code>，双向控制</td></tr>
+    </table>
+    <p><b>常见坑</b>：容器必须给<b>高度</b>（vertical 和全屏轮播尤甚）；<code>loop: true</code> 时 slide 数量最好 ≥ slidesPerView×2；<code>autoplay</code> 想在手动滑动后继续播，必须 <code>disableOnInteraction: false</code>；v14 要求 Chrome/Edge 110+、Safari 16.4+，更老的浏览器请留在 v12。</p>
+  </div>
+
+  <!-- ================= 实例 ================= -->
+  <h2>实例（每例可查看代码 / 一键复制）</h2>
+
+  <!-- 1 基础 -->
+  <section class="ex" id="ex1">
+    <h3>1. 基础横向轮播 + 分页圆点 <button class="copy" data-code="c1">复制代码</button></h3>
+    <p class="hint">最简可用结构：分页圆点可点击跳转。</p>
+    <div class="demo">
+      <div class="swiper s1">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">Slide 1</div>
+          <div class="swiper-slide">Slide 2</div>
+          <div class="swiper-slide">Slide 3</div>
+          <div class="swiper-slide">Slide 4</div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <pre class="code" id="c1"></pre>
+    <div class="ex-foot"><button data-toggle="c1">查看代码</button></div>
+  </section>
+
+  <!-- 2 自动播放 -->
+  <section class="ex" id="ex2">
+    <h3>2. 自动播放 + 循环 + 左右按钮 <button class="copy" data-code="c2">复制代码</button></h3>
+    <p class="hint">3 秒切一页，手动拖动后继续自动播放；无缝循环。</p>
+    <div class="demo">
+      <div class="swiper s2">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">1</div><div class="swiper-slide">2</div>
+          <div class="swiper-slide">3</div><div class="swiper-slide">4</div>
+          <div class="swiper-slide">5</div>
+        </div>
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+      </div>
+    </div>
+    <pre class="code" id="c2"></pre>
+    <div class="ex-foot"><button data-toggle="c2">查看代码</button></div>
+  </section>
+
+  <!-- 3 垂直 -->
+  <section class="ex" id="ex3">
+    <h3>3. 垂直方向 <button class="copy" data-code="c3">复制代码</button></h3>
+    <p class="hint">上下滑动切换；垂直模式容器必须有固定高度。</p>
+    <div class="demo">
+      <div class="swiper s3">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">上滑切换 ↓</div>
+          <div class="swiper-slide">Slide 2</div>
+          <div class="swiper-slide">Slide 3</div>
+          <div class="swiper-slide">Slide 4</div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <pre class="code" id="c3"></pre>
+    <div class="ex-foot"><button data-toggle="c3">查看代码</button></div>
+  </section>
+
+  <!-- 4 一屏多列 -->
+  <section class="ex" id="ex4">
+    <h3>4. 一屏多列 + 居中显示 <button class="copy" data-code="c4">复制代码</button></h3>
+    <p class="hint">一屏 3 页、当前页居中放大，常用于首页 Banner 两侧露边。</p>
+    <div class="demo">
+      <div class="swiper s4">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">1</div><div class="swiper-slide">2</div>
+          <div class="swiper-slide">3</div><div class="swiper-slide">4</div>
+          <div class="swiper-slide">5</div><div class="swiper-slide">6</div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <pre class="code" id="c4"></pre>
+    <div class="ex-foot"><button data-toggle="c4">查看代码</button></div>
+  </section>
+
+  <!-- 5 fade -->
+  <section class="ex" id="ex5">
+    <h3>5. 淡入淡出效果（fade）<button class="copy" data-code="c5">复制代码</button></h3>
+    <p class="hint"><code>effect: 'fade'</code> 交叉淡化，无位移感，适合文字海报。</p>
+    <div class="demo">
+      <div class="swiper s5">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">Fade 1</div>
+          <div class="swiper-slide">Fade 2</div>
+          <div class="swiper-slide">Fade 3</div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <pre class="code" id="c5"></pre>
+    <div class="ex-foot"><button data-toggle="c5">查看代码</button></div>
+  </section>
+
+  <!-- 6 coverflow -->
+  <section class="ex" id="ex6">
+    <h3>6. 3D 流效果（coverflow）<button class="copy" data-code="c6">复制代码</button></h3>
+    <p class="hint">iTunes 风格 3D 卡片流：旋转 + 景深 + 居中。</p>
+    <div class="demo">
+      <div class="swiper s6">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">1</div><div class="swiper-slide">2</div>
+          <div class="swiper-slide">3</div><div class="swiper-slide">4</div>
+          <div class="swiper-slide">5</div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <pre class="code" id="c6"></pre>
+    <div class="ex-foot"><button data-toggle="c6">查看代码</button></div>
+  </section>
+
+  <!-- 7 响应式 + 滚动条 -->
+  <section class="ex" id="ex7">
+    <h3>7. 响应式断点 + 滚动条 + 鼠标滚轮 <button class="copy" data-code="c7">复制代码</button></h3>
+    <p class="hint">拖窗口宽度试试：≥1024 显示 4 页、≥768 显示 3 页、更小 2 页。</p>
+    <div class="demo">
+      <div class="swiper s7">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">1</div><div class="swiper-slide">2</div>
+          <div class="swiper-slide">3</div><div class="swiper-slide">4</div>
+          <div class="swiper-slide">5</div><div class="swiper-slide">6</div>
+          <div class="swiper-slide">7</div><div class="swiper-slide">8</div>
+        </div>
+        <div class="swiper-scrollbar"></div>
+      </div>
+    </div>
+    <pre class="code" id="c7"></pre>
+    <div class="ex-foot"><button data-toggle="c7">查看代码</button></div>
+  </section>
+
+  <!-- 8 缩略图 -->
+  <section class="ex" id="ex8">
+    <h3>8. 双向缩略图联动（thumbs）<button class="copy" data-code="c8">复制代码</button></h3>
+    <p class="hint">点下面缩略图切换上面大图；拖大图时缩略图高亮同步（相册标配）。</p>
+    <div class="demo" style="height:250px">
+      <div class="swiper gallery-top s8top">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">图 1</div><div class="swiper-slide">图 2</div>
+          <div class="swiper-slide">图 3</div><div class="swiper-slide">图 4</div>
+          <div class="swiper-slide">图 5</div>
+        </div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+      </div>
+      <div class="swiper gallery-thumbs s8thumbs">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide thumb">缩略 1</div><div class="swiper-slide thumb">缩略 2</div>
+          <div class="swiper-slide thumb">缩略 3</div><div class="swiper-slide thumb">缩略 4</div>
+          <div class="swiper-slide thumb">缩略 5</div>
+        </div>
+      </div>
+    </div>
+    <pre class="code" id="c8"></pre>
+    <div class="ex-foot"><button data-toggle="c8">查看代码</button></div>
+  </section>
+
+  <script src="../assets/lib/swiper-bundle.min.js"></script>
+  <script src="../assets/demo-header.js" data-demo-header data-title="Swiper 示例合集" data-desc="使用说明 + 8 个实例：基础/自动播放/垂直/多列/fade/coverflow/响应式/缩略图，代码可复制" data-tags="swiper|组件|轮播"></script>
+  <script>
+    // ---------- 代码片段（展示 + 复制用） ----------
+    const SNIPPETS = {
+      c1: `<!-- HTML -->
+<div class="swiper s1">
+  <div class="swiper-wrapper">
+    <div class="swiper-slide">Slide 1</div>
+    <div class="swiper-slide">Slide 2</div>
+    <div class="swiper-slide">Slide 3</div>
+    <div class="swiper-slide">Slide 4</div>
+  </div>
+  <div class="swiper-pagination"></div>
+</div>
+
+<script src="swiper-bundle.min.js"><\/script>
+<script>
+new Swiper('.s1', {
+  pagination: { el: '.s1 .swiper-pagination', clickable: true }
+});
+<\/script>
+
+/* 必要的 CSS：容器要有高度 */
+.s1 { width: 640px; height: 240px; }`,
+
+      c2: `<div class="swiper s2">
+  <div class="swiper-wrapper">…5 个 slide…</div>
+  <div class="swiper-pagination"></div>
+  <div class="swiper-button-prev"></div>
+  <div class="swiper-button-next"></div>
+</div>
+
+new Swiper('.s2', {
+  loop: true,                                  // 无缝循环
+  autoplay: {                                  // 自动播放
+    delay: 3000,
+    disableOnInteraction: false                // 手动滑后继续播
+  },
+  pagination: { el: '.s2 .swiper-pagination', clickable: true },
+  navigation: {                                // 左右按钮
+    nextEl: '.s2 .swiper-button-next',
+    prevEl: '.s2 .swiper-button-prev'
+  }
+});`,
+
+      c3: `new Swiper('.s3', {
+  direction: 'vertical',       // 垂直方向
+  pagination: { el: '.s3 .swiper-pagination', clickable: true }
+});
+
+/* 垂直模式必须给容器高度 */
+.s3 { height: 240px; }`,
+
+      c4: `new Swiper('.s4', {
+  slidesPerView: 3,            // 一屏 3 页
+  centeredSlides: true,        // 当前页居中
+  spaceBetween: 12,            // 页间距
+  loop: true,
+  pagination: { el: '.s4 .swiper-pagination', clickable: true }
+});`,
+
+      c5: `new Swiper('.s5', {
+  effect: 'fade',              // 淡入淡出
+  fadeEffect: { crossFade: true },  // 交叉淡化（推荐开启）
+  loop: true,
+  autoplay: { delay: 2500, disableOnInteraction: false },
+  pagination: { el: '.s5 .swiper-pagination', clickable: true }
+});`,
+
+      c6: `new Swiper('.s6', {
+  effect: 'coverflow',         // 3D 流
+  centeredSlides: true,
+  slidesPerView: 'auto',       // slide 需自己定宽
+  loop: true,
+  coverflowEffect: {
+    rotate: 30,                // 旋转角度
+    stretch: 0,                // 拉伸间距
+    depth: 120,                // 景深
+    modifier: 1,               // 效果强度倍率
+    slideShadows: true
+  },
+  pagination: { el: '.s6 .swiper-pagination', clickable: true }
+});
+
+/* slidesPerView:'auto' 时给 slide 定宽 */
+.s6 .swiper-slide { width: 180px; }`,
+
+      c7: `new Swiper('.s7', {
+  slidesPerView: 2,            // 兜底：小屏 2 页
+  spaceBetween: 10,
+  scrollbar: { el: '.s7 .swiper-scrollbar', draggable: true },
+  mousewheel: true,            // 鼠标滚轮翻页
+  keyboard: true,              // 方向键翻页
+  breakpoints: {               // 响应式断点（窗口宽度）
+    768:  { slidesPerView: 3, spaceBetween: 14 },
+    1024: { slidesPerView: 4, spaceBetween: 18 }
+  }
+});`,
+
+      c8: `<!-- 两个 swiper 叠放：上面大图 gallery-top，下面缩略图 gallery-thumbs -->
+<div class="swiper gallery-top">
+  <div class="swiper-wrapper">…大图…</div>
+  <div class="swiper-button-next"></div>
+  <div class="swiper-button-prev"></div>
+</div>
+<div class="swiper gallery-thumbs">
+  <div class="swiper-wrapper">…缩略图…</div>
+</div>
+
+const thumbs = new Swiper('.gallery-thumbs', {
+  slidesPerView: 5,
+  spaceBetween: 6,
+  watchSlidesProgress: true,   // 必开，用于高亮同步
+  slideToClickedSlide: true    // 点击缩略图切换
+});
+new Swiper('.gallery-top', {
+  loop: true,
+  navigation: { nextEl: '.gallery-top .swiper-button-next',
+                prevEl: '.gallery-top .swiper-button-prev' },
+  thumbs: { swiper: thumbs }   // 双向联动
+});
+
+/* 缩略图高亮态 */
+.gallery-thumbs .swiper-slide { opacity: .4; }
+.gallery-thumbs .swiper-slide-thumb-active { opacity: 1; }`
+    };
+
+    // 填充代码块（textContent 自动转义）
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+      pre.textContent = SNIPPETS[pre.id] || '';
+    });
+
+    // 查看代码 / 复制
+    document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = document.getElementById(btn.getAttribute('data-toggle'));
+        var open = pre.classList.toggle('show');
+        btn.textContent = open ? '收起代码' : '查看代码';
+      });
+    });
+    document.querySelectorAll('button.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = SNIPPETS[btn.getAttribute('data-code')] || '';
+        function done() {
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('ok');
+          setTimeout(function () { btn.textContent = '复制代码'; btn.classList.remove('ok'); }, 1500);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;left:-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { alert('复制失败，请手动选择代码'); }
+          document.body.removeChild(ta);
+        }
+      });
+    });
+
+    // ---------- 初始化 8 个实例 ----------
+    new Swiper('.s1', {
+      pagination: { el: '.s1 .swiper-pagination', clickable: true }
+    });
+
+    new Swiper('.s2', {
+      loop: true,
+      autoplay: { delay: 3000, disableOnInteraction: false },
+      pagination: { el: '.s2 .swiper-pagination', clickable: true },
+      navigation: { nextEl: '.s2 .swiper-button-next', prevEl: '.s2 .swiper-button-prev' }
+    });
+
+    new Swiper('.s3', {
+      direction: 'vertical',
+      pagination: { el: '.s3 .swiper-pagination', clickable: true }
+    });
+
+    new Swiper('.s4', {
+      slidesPerView: 3,
+      centeredSlides: true,
+      spaceBetween: 12,
+      loop: true,
+      pagination: { el: '.s4 .swiper-pagination', clickable: true }
+    });
+
+    new Swiper('.s5', {
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
+      loop: true,
+      autoplay: { delay: 2500, disableOnInteraction: false },
+      pagination: { el: '.s5 .swiper-pagination', clickable: true }
+    });
+
+    new Swiper('.s6', {
+      effect: 'coverflow',
+      centeredSlides: true,
+      slidesPerView: 'auto',
+      loop: true,
+      coverflowEffect: { rotate: 30, stretch: 0, depth: 120, modifier: 1, slideShadows: true },
+      pagination: { el: '.s6 .swiper-pagination', clickable: true }
+    });
+    document.querySelectorAll('.s6 .swiper-slide').forEach(function (el) { el.style.width = '180px'; });
+
+    new Swiper('.s7', {
+      slidesPerView: 2,
+      spaceBetween: 10,
+      scrollbar: { el: '.s7 .swiper-scrollbar', draggable: true },
+      mousewheel: true,
+      keyboard: true,
+      breakpoints: {
+        768: { slidesPerView: 3, spaceBetween: 14 },
+        1024: { slidesPerView: 4, spaceBetween: 18 }
+      }
+    });
+
+    var thumbs = new Swiper('.s8thumbs', {
+      slidesPerView: 5,
+      spaceBetween: 6,
+      watchSlidesProgress: true,
+      slideToClickedSlide: true
+    });
+    new Swiper('.s8top', {
+      loop: true,
+      navigation: { nextEl: '.s8top .swiper-button-next', prevEl: '.s8top .swiper-button-prev' },
+      thumbs: { swiper: thumbs }
+    });
+  </script>
+</body>
+
+</html>

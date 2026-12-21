@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>海战棋 - Battleship</title>
+
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>海战棋</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">AI 随机开火 · 不追踪</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">命中后向四周追踪</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">沿线延伸 + 棋盘格搜索</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>海战棋</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span id="hud" class="hud">布置你的舰队</span>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">换难度</button>
+            <button type="button" id="newGameBtn" class="btn">新开一局</button>
+          </div>
+        </header>
+
+        <div id="placementBar" class="placement-bar">
+          <div id="shipTray" class="ship-tray" aria-label="战舰托盘"></div>
+          <div class="placement-controls">
+            <button type="button" id="rotateBtn" class="btn btn-rotate">旋转</button>
+            <button type="button" id="autoBtn" class="btn">一键布置</button>
+            <button type="button" id="readyBtn" class="btn" disabled>开战</button>
+          </div>
+        </div>
+
+        <main class="boards">
+          <section class="board-panel">
+            <h2 class="board-title">你的舰队</h2>
+            <div id="playerBoard" class="board" role="grid" aria-label="你的海域"></div>
+          </section>
+          <section class="board-panel">
+            <h2 class="board-title">敌方海域</h2>
+            <div id="enemyBoard" class="board" role="grid" aria-label="敌方海域"></div>
+          </section>
+        </main>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <div class="help-header">
+          <h2 id="helpTitle">玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>经典海战棋:双方各有一片 10×10 网格海域。先布置自己的舰队,然后轮流开炮,每回合一发炮弹。</p>
+          <ul>
+            <li><strong>舰队:</strong>航空母舰(5 格)、战列舰(4)、巡洋舰(3)、潜艇(3)、驱逐舰(2),舰船之间允许相邻。</li>
+            <li><strong>布置:</strong>在托盘选择战舰,点「旋转」或按 <b>R</b> 键转向,再点击你的海域放置;悬停可预览位置(绿色可放/红色不可)。<b>双击</b>已放置的舰可以拿起重摆;点「一键布置」自动随机摆好。</li>
+            <li><strong>对战:</strong>你先开火,点击敌方海域的格子。未命中标记水花,命中标记舰体;击沉时会公布舰名并整舰显示。</li>
+            <li><strong>胜负:</strong>先击沉对方全部五艘战舰者获胜。</li>
+            <li><strong>AI:</strong>简单=纯随机开火;中等=命中后向四周追踪;困难=沿同一方向延伸命中点,并用棋盘格间隔搜索,最难对付。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="海战棋" data-desc="网格布雷与命中判定,一键布置与三档AI" data-tags="game"></script>
+</body>
+</html>

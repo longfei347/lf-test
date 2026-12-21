@@ -1,0 +1,1674 @@
+{
+    "updatedAt": "2026-10-25",
+    "note": "demo-catalog: 每个页面的知识点元数据。title=打开页面应看到的知识点; tags=知识主题; desc=一句话说明; rename=建议改名; draft=true 表示标题为推测，待人工确认。生成器 readname2index.html.js 与 inject-headers.js 都读取本文件。",
+    "demos": [
+      {
+        "path": "01-css-html/baiduEx.html",
+        "title": "百度搜索联想下拉",
+        "tags": [
+          "交互组件",
+          "fetch"
+        ],
+        "desc": "输入框 keyup 联想 + 键盘上下键选择"
+      },
+      {
+        "path": "01-css-html/box-shadow.html",
+        "title": "box-shadow 阴影手册",
+        "tags": [
+          "css",
+          "阴影"
+        ],
+        "desc": "参数详解 + 10 个阴影实例，点击代码块复制完整源码"
+      },
+      {
+        "path": "01-css-html/css-background-3d.html",
+        "title": "CSS 背景与 3D 手册",
+        "tags": [
+          "css",
+          "background",
+          "3d"
+        ],
+        "desc": "多层背景 + perspective 3D 场景 8 个实例，点击复制"
+      },
+      {
+        "path": "01-css-html/css-border.html",
+        "title": "CSS 花式边框手册",
+        "tags": [
+          "css",
+          "border",
+          "边框"
+        ],
+        "desc": "邮票齿孔、双线框、渐变边、流光边等 8 个实例，点击复制"
+      },
+      {
+        "path": "01-css-html/css-filter.html",
+        "title": "CSS 滤镜手册",
+        "tags": [
+          "css",
+          "filter",
+          "滤镜"
+        ],
+        "desc": "filter / backdrop-filter 8 个实例，点击复制"
+      },
+      {
+        "path": "01-css-html/css-layout.html",
+        "title": "CSS 布局手册",
+        "tags": [
+          "css",
+          "flex",
+          "grid",
+          "布局"
+        ],
+        "desc": "Flex / Grid 8 个布局实例，点击复制"
+      },
+      {
+        "path": "01-css-html/css-pseudo.html",
+        "title": "CSS 伪元素手册",
+        "tags": [
+          "css",
+          "伪元素"
+        ],
+        "desc": "::before/::after 8 个实用实例，点击复制"
+      },
+      {
+        "path": "01-css-html/css3-animation.html",
+        "title": "CSS3 动画手册",
+        "tags": [
+          "css3",
+          "animation"
+        ],
+        "desc": "8 个纯 CSS 动画实例，点击复制完整代码"
+      },
+      {
+        "path": "01-css-html/css-animation-sample.html",
+        "title": "CSS 创意动画手册",
+        "tags": [
+          "css",
+          "animation",
+          "创意"
+        ],
+        "desc": "10 个复杂动画实例：蒸汽波场景、steps 打字机、路径动画、扫光文字等，点击复制"
+      },
+      {
+        "path": "01-css-html/css-3d.html",
+        "title": "CSS 3D 变换手册",
+        "tags": [
+          "css",
+          "transform3d",
+          "3d"
+        ],
+        "desc": "10 个 3D 实例：翻转卡、开门、翻书页、旋转木马、折叠展开等，点击复制"
+      },
+      {
+        "path": "01-css-html/css3-background.html",
+        "title": "CSS3 背景手册",
+        "tags": [
+          "css3",
+          "background",
+          "渐变"
+        ],
+        "desc": "渐变、多层背景、文字渐变、流动背景与毛玻璃，点击复制"
+      },
+      {
+        "path": "01-css-html/css3-border.html",
+        "title": "CSS3 边框手册",
+        "tags": [
+          "css3",
+          "边框"
+        ],
+        "desc": "圆角、渐变边框、border-image 与流光边框，点击复制"
+      },
+      {
+        "path": "01-css-html/css3-dingdang.html",
+        "title": "CSS3 画哆啦A梦",
+        "tags": [
+          "css",
+          "transform3d"
+        ],
+        "desc": "纯 CSS 定位拼出卡通形象"
+      },
+      {
+        "path": "01-css-html/css3-hover.html",
+        "title": "CSS3 悬停交互手册",
+        "tags": [
+          "css3",
+          "hover",
+          "交互"
+        ],
+        "desc": "8 个纯 CSS hover 效果，点击复制完整代码"
+      },
+      {
+        "path": "01-css-html/css3-new-features.html",
+        "title": "CSS3+ 新特性速查与实例",
+        "tags": [
+          "css",
+          "css3",
+          "新特性"
+        ],
+        "desc": "CSS3 及之后的新特性分类整理：语法 + 简要说明 + 可运行演示"
+      },
+      {
+        "path": "01-css-html/css3-test.html",
+        "title": "CSS3 动画基础",
+        "tags": [
+          "css",
+          "animation"
+        ],
+        "desc": "keyframes / transition 入门练习"
+      },
+      {
+        "path": "01-css-html/css3-transform.html",
+        "title": "CSS3 变换手册",
+        "tags": [
+          "css3",
+          "transform",
+          "3d"
+        ],
+        "desc": "scale / rotate / skew / 3D 翻转与立方体，点击复制"
+      },
+      {
+        "path": "01-css-html/css3-translate.html",
+        "title": "CSS3 平移手册",
+        "tags": [
+          "css3",
+          "transform",
+          "动画"
+        ],
+        "desc": "translate 位移、百分比居中、3D 景深与无缝滚动，点击复制"
+      },
+      {
+        "path": "01-css-html/cssClock.html",
+        "title": "CSS 时钟合集",
+        "tags": [
+          "css",
+          "transform3d",
+          "conic-gradient"
+        ],
+        "desc": "横排四种时钟：立体钟、纯CSS表盘钟、扇形秒针钟、数字翻牌钟"
+      },
+      {
+        "path": "01-css-html/swiper-sample.html",
+        "title": "Swiper 示例合集",
+        "tags": [
+          "swiper",
+          "组件",
+          "轮播"
+        ],
+        "desc": "使用说明 + 8 个实例（基础/自动播放/垂直/多列/fade/coverflow/响应式/缩略图），代码一键复制"
+      },
+      {
+        "path": "01-css-html/emoji.html",
+        "title": "Emoji 字符速查",
+        "tags": [
+          "html"
+        ],
+        "desc": "emoji 与 HTML 实体对照"
+      },
+      {
+        "path": "01-css-html/fengche.html",
+        "title": "CSS 风车动画",
+        "tags": [
+          "css",
+          "animation"
+        ],
+        "desc": "keyframes 旋转 + 多元素组合"
+      },
+      {
+        "path": "01-css-html/flex-detail.html",
+        "title": "Flex 弹性盒模型详解",
+        "tags": [
+          "css",
+          "flex"
+        ],
+        "desc": "一文搞懂 flex 属性对布局的影响"
+      },
+      {
+        "path": "01-css-html/grid-layout-tutorial.html",
+        "title": "CSS Grid 网格布局教程",
+        "tags": [
+          "css",
+          "grid"
+        ],
+        "desc": "grid 模板、区域、对齐全套示例"
+      },
+      {
+        "path": "01-css-html/harker.html",
+        "title": "Canvas 基础绘制",
+        "tags": [
+          "canvas"
+        ],
+        "desc": "2D 上下文基本图形绘制",
+        "draft": true
+      },
+      {
+        "path": "01-css-html/hover.html",
+        "title": "hover 滑出效果",
+        "tags": [
+          "css",
+          "animation"
+        ],
+        "desc": "hover 触发的滑出面板"
+      },
+      {
+        "path": "01-css-html/icon.html",
+        "title": "HTML 特殊字符大全",
+        "tags": [
+          "html"
+        ],
+        "desc": "编码速查 + 19 类分类符号，点击复制"
+      },
+      {
+        "path": "01-css-html/month.html",
+        "title": "月份卡片（SVG+CSS）",
+        "tags": [
+          "svg",
+          "css",
+          "animation"
+        ],
+        "desc": "clip-path + 动画的月份展示",
+        "draft": true
+      },
+      {
+        "path": "01-css-html/nav.html",
+        "title": "创意导航实例集",
+        "tags": [
+          "css",
+          "组件",
+          "导航"
+        ],
+        "desc": "10 种导航写法：毛玻璃吸顶栏、滑动下划线、3D 页签、放射菜单、抽屉、Dock、Tab 栏等，点击复制"
+      },
+      {
+        "path": "01-css-html/rotate3d.html",
+        "title": "transform rotate3d",
+        "tags": [
+          "css",
+          "transform3d"
+        ],
+        "desc": "3D 旋转与透视基础"
+      },
+      {
+        "path": "01-css-html/simple-slide.html",
+        "title": "幻灯片（轮播）实例集",
+        "tags": [
+          "js",
+          "组件",
+          "轮播"
+        ],
+        "desc": "5 种轮播实现：无缝滑动、淡入淡出、纯 CSS、scroll-snap、jQuery 版，点击复制"
+      },
+      {
+        "path": "01-css-html/SVG_use.html",
+        "title": "SVG use 复用",
+        "tags": [
+          "svg"
+        ],
+        "desc": "<defs>/<use> 复用图形"
+      },
+      {
+        "path": "01-css-html/swiper-vertical.html",
+        "title": "Swiper 纵向轮播",
+        "tags": [
+          "swiper",
+          "组件"
+        ],
+        "desc": "垂直方向的全屏轮播"
+      },
+      {
+        "path": "02-canvas/amplify.html",
+        "title": "图层橡皮筋拉伸",
+        "tags": [
+          "canvas",
+          "交互"
+        ],
+        "desc": "拖拽边角拉伸图层的物理效果"
+      },
+      {
+        "path": "02-canvas/canvas3.html",
+        "title": "Canvas 草绘板",
+        "tags": [
+          "canvas",
+          "交互"
+        ],
+        "desc": "鼠标自由绘线（涂鸦板）"
+      },
+      {
+        "path": "02-canvas/canvasClock.html",
+        "title": "Canvas 时钟",
+        "tags": [
+          "canvas",
+          "raf"
+        ],
+        "desc": "2D 绘表盘 + 秒针刷新"
+      },
+      {
+        "path": "02-canvas/canvasClock2.html",
+        "title": "Canvas 时钟 v2",
+        "tags": [
+          "canvas",
+          "raf"
+        ],
+        "desc": "更精细的 canvas 时钟实现"
+      },
+      {
+        "path": "02-canvas/canvasSave.html",
+        "title": "Canvas 画布保存",
+        "tags": [
+          "canvas",
+          "file-api"
+        ],
+        "desc": "toDataURL 导出画布内容",
+        "draft": true
+      },
+      {
+        "path": "02-canvas/canvasStudy.html",
+        "title": "Canvas 绘图学习页",
+        "tags": [
+          "canvas",
+          "绘图",
+          "学习"
+        ],
+        "desc": "使用说明 + 13 个绘图实例，支持一键重绘与复制代码"
+      },
+      {
+        "path": "02-canvas/drawparticle.html",
+        "title": "Canvas 粒子入门",
+        "tags": [
+          "canvas",
+          "raf"
+        ],
+        "desc": "最小粒子系统：画圆 + 移动"
+      },
+      {
+        "path": "02-canvas/flower.html",
+        "title": "Canvas 画花朵",
+        "tags": [
+          "canvas"
+        ],
+        "desc": "极坐标/贝塞尔绘制图案",
+        "draft": true
+      },
+      {
+        "path": "02-canvas/heart.html",
+        "title": "为你封心合集",
+        "tags": [
+          "canvas",
+          "animation",
+          "爱心"
+        ],
+        "desc": "粒子封心 / 反弹粒子 / CSS 波点环 / 心形火焰四个版本合一，页签切换"
+      },
+      {
+        "path": "02-canvas/lovecanvas.html",
+        "title": "爱心与音乐画布",
+        "tags": [
+          "canvas",
+          "audio"
+        ],
+        "desc": "canvas + audio 联动效果",
+        "draft": true
+      },
+      {
+        "path": "02-canvas/monkey.html",
+        "title": "Canvas 孙悟空绘制合集",
+        "tags": [
+          "canvas"
+        ],
+        "desc": "京剧风 / 龙珠两版孙悟空贝塞尔曲线手绘，页签切换"
+      },
+      {
+        "path": "02-canvas/snow.html",
+        "title": "Canvas 飘雪动画",
+        "tags": [
+          "canvas",
+          "raf",
+          "粒子"
+        ],
+        "desc": "粒子模拟雪花下落"
+      },
+      {
+        "path": "02-canvas/svg_inhtml.html",
+        "title": "SVG 内联用法",
+        "tags": [
+          "svg"
+        ],
+        "desc": "HTML 内直接写 SVG 的最小示例"
+      },
+      {
+        "path": "02-canvas/tearable_cloth.html",
+        "title": "可撕裂布料模拟",
+        "tags": [
+          "canvas",
+          "物理",
+          "raf"
+        ],
+        "desc": "Verlet 积分布料，鼠标可撕开"
+      },
+      {
+        "path": "02-canvas/loveyou/loveyou.html",
+        "title": "那年我喜欢你（花園动画）",
+        "tags": [
+          "canvas",
+          "粒子",
+          "audio"
+        ],
+        "desc": "浪漫表白页：花丛生长+烟花+音乐（单文件，去jQuery，CSS星空背景）"
+      },
+      {
+        "path": "03-js-api/file-api.html",
+        "title": "文件与二进制处理手册",
+        "tags": [
+          "file-api",
+          "Blob",
+          "canvas"
+        ],
+        "desc": "FileReader / 分片合并 / objectURL / 拖放 / 裁剪 / 二维码，8 个实例，点击复制"
+      },
+      {
+        "path": "03-js-api/web-speech.html",
+        "title": "Web Speech 语音交互手册",
+        "tags": [
+          "speech",
+          "audio",
+          "api"
+        ],
+        "desc": "识别状态机 / TTS / 语音指令 / 麦克风可视化，6 个实例，点击复制"
+      },
+      {
+        "path": "03-js-api/camera.html",
+        "title": "摄像头与屏幕录制手册",
+        "tags": [
+          "media",
+          "camera",
+          "api"
+        ],
+        "desc": "getUserMedia 预览 / 设备切换 / 拍照 / MediaRecorder / 录屏，5 个实例"
+      },
+      {
+        "path": "03-js-api/audio.html",
+        "title": "音频播放与歌词手册",
+        "tags": [
+          "audio",
+          "media",
+          "canvas"
+        ],
+        "desc": "播放控制 / 模式 / 快捷键 / LRC 歌词 / 歌单 / 频谱，6 个实例"
+      },
+      {
+        "path": "03-js-api/drag.html",
+        "title": "拖拽交互手册",
+        "tags": [
+          "交互",
+          "pointer",
+          "drag"
+        ],
+        "desc": "HTML5 DnD 排序 / 跨列表 / 文件拖入 / Pointer 拖拽 / 吸附 / 缩放，6 个实例"
+      },
+      {
+        "path": "03-js-api/calendar.html",
+        "title": "日历组件手册",
+        "tags": [
+          "组件",
+          "日期",
+          "js"
+        ],
+        "desc": "原生月历 / 年月切换 / 范围选择 / 禁用日期，4 个实例，点击复制"
+      },
+      {
+        "path": "03-js-api/chart.html",
+        "title": "数据可视化手册",
+        "tags": [
+          "图表",
+          "canvas",
+          "svg"
+        ],
+        "desc": "Canvas 折线/柱状/饼图 + SVG sparkline + ECharts + DPR 适配，6 个实例"
+      },
+      {
+        "path": "03-js-api/webgl.html",
+        "title": "WebGL 与 Three.js 渲染手册",
+        "tags": [
+          "webgl",
+          "three",
+          "canvas"
+        ],
+        "desc": "原生着色器 / uniform 动画 / 点阵 + Three 场景与立方体，6 个实例"
+      },
+      {
+        "path": "03-js-api/sse.html",
+        "title": "SSE 服务端推送手册",
+        "tags": [
+          "network",
+          "sse",
+          "websocket"
+        ],
+        "desc": "SSE 格式 / EventSource / 流式 fetch / WebSocket 对照 / 断线重连，5 个实例"
+      },
+      {
+        "path": "03-js-api/baidumap.html",
+        "title": "地图选点与 Key 接入手册",
+        "tags": [
+          "地图",
+          "api",
+          "network"
+        ],
+        "desc": "AMap 选点与 POI / BMap 独立加载 / Key 申请与降级，需联网"
+      },
+      {
+        "path": "03-js-api/markdown.html",
+        "title": "Markdown 渲染与导出手册",
+        "tags": [
+          "markdown",
+          "marked",
+          "xss"
+        ],
+        "desc": "marked 实时预览 / 语法速查 / 导出 md 与 html / XSS 过滤，4 个实例"
+      },
+      {
+        "path": "03-js-api/regexp.html",
+        "title": "正则表达式练习手册",
+        "tags": [
+          "regexp",
+          "js",
+          "工具"
+        ],
+        "desc": "实时高亮 / 捕获组 / 替换预览 / 常用正则库，4 个实例，点击复制"
+      },
+      {
+        "path": "03-js-api/scroll-fullpage.html",
+        "title": "全屏滚动与滚动监听手册",
+        "tags": [
+          "scroll",
+          "fullpage",
+          "IntersectionObserver"
+        ],
+        "desc": "fullpage.js / scroll-snap / 进场动画 / 滚动进度，4 个实例"
+      },
+      {
+        "path": "03-js-api/note.html",
+        "title": "本地笔记应用",
+        "tags": [
+          "localstorage",
+          "笔记",
+          "工具"
+        ],
+        "desc": "纯前端笔记：localStorage 持久化 + 搜索 / 导出 / 导入"
+      },
+      {
+        "path": "03-js-api/resume.html",
+        "title": "个人简历页",
+        "tags": [
+          "综合",
+          "简历",
+          "打印"
+        ],
+        "desc": "A4 打印排版简历，Ctrl/Cmd + P 可直接导出 PDF"
+      },
+      {
+        "path": "03-js-api/chrome-snippets.html",
+        "title": "DevTools Snippets 片段合集",
+        "tags": [
+          "devtools",
+          "console",
+          "工具"
+        ],
+        "desc": "24 个控制台实用片段：表单/样式/网络/DOM/SEO 工具，代码库在 snippet.js，一键复制"
+      },
+      {
+        "path": "04-vue-other/jquery.html",
+        "title": "jQuery 常用操作手册",
+        "tags": [
+          "jquery",
+          "dom",
+          "ajax"
+        ],
+        "desc": "选择器、DOM、事件委托、动画、Deferred 与 Ajax 六个主题，点击复制完整源码"
+      },
+      {
+        "path": "04-vue-other/micro-framework.html",
+        "title": "微框架与轻量方案手册",
+        "tags": [
+          "petite-vue",
+          "alpine",
+          "omi",
+          "preact",
+          "框架"
+        ],
+        "desc": "petite-vue、Alpine、Omi、Preact、Vue Vapor 五套轻量方案对比"
+      },
+      {
+        "path": "04-vue-other/react-basics.html",
+        "title": "React 基础与免构建 JSX 手册",
+        "tags": [
+          "react",
+          "htm",
+          "jsx"
+        ],
+        "desc": "createRoot、useState、useEffect、列表与表单，用 htm 免构建写类 JSX"
+      },
+      {
+        "path": "04-vue-other/vue-app.html",
+        "title": "Vue 应用实战手册",
+        "tags": [
+          "vue",
+          "indexeddb",
+          "dexie",
+          "fetch"
+        ],
+        "desc": "IndexedDB Todo、天气查询（自填 Key + 演示数据降级）、Dexie 极简笔记"
+      },
+      {
+        "path": "04-vue-other/vue-awesome.html",
+        "title": "Vue 生态项目导航",
+        "tags": [
+          "vue",
+          "生态",
+          "导航"
+        ],
+        "desc": "组件库、后台模板、学习项目与设计资源分类索引"
+      },
+      {
+        "path": "04-vue-other/vue-basics.html",
+        "title": "Vue 3 基础与模板语法手册",
+        "tags": [
+          "vue",
+          "模板语法",
+          "指令"
+        ],
+        "desc": "插值、v-model、条件/列表、计算属性、自定义指令、购物车实战"
+      },
+      {
+        "path": "04-vue-other/vue-component.html",
+        "title": "Vue 组件与插槽手册",
+        "tags": [
+          "vue",
+          "组件",
+          "插槽"
+        ],
+        "desc": "props/emit、v-model、插槽三件套、动态组件、HOC、手动挂载"
+      },
+      {
+        "path": "04-vue-other/vue-router.html",
+        "title": "Vue Router 4 路由手册",
+        "tags": [
+          "vue",
+          "router"
+        ],
+        "desc": "最小路由、动态路由、嵌套路由、导航守卫、404 与元信息"
+      },
+      {
+        "path": "04-vue-other/vue-ui.html",
+        "title": "Vue UI 组件库手册",
+        "tags": [
+          "vue",
+          "element-plus",
+          "layui",
+          "组件库"
+        ],
+        "desc": "Element Plus 表单/表格/弹层、Layui layer，附选型对照表"
+      },
+      {
+        "path": "05-games/game-ballbounce.html",
+        "title": "弹跳球物理",
+        "tags": [
+          "game",
+          "物理"
+        ],
+        "desc": "重力 + 反弹的最小物理引擎"
+      },
+      {
+        "path": "05-games/game-bird.html",
+        "title": "像素鸟 重制版",
+        "tags": [
+          "game",
+          "canvas",
+          "raf",
+          "物理"
+        ],
+        "desc": "Flappy Bird：固定步长物理 + 道具 + 主题皮肤 + 本地存档"
+      },
+      {
+      "path": "05-games/game-blackwhite.html",
+      "title": "黑白棋",
+      "tags": [
+        "game",
+        "算法"
+      ],
+      "desc": "8×8 夹击翻转,角优先 AI 对战与落子提示"
+      },
+      {
+        "path": "05-games/game-blackwhite2.html",
+        "title": "别踩白块 v2",
+        "tags": [
+          "game",
+          "vue"
+        ],
+        "desc": "Vue 重构版本"
+      },
+      {
+        "path": "05-games/game-blindness.html",
+        "title": "看你有多色盲",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "色块色差辨色游戏"
+      },
+      {
+        "path": "05-games/game-culculate.html",
+        "title": "速算挑战",
+        "tags": [
+          "game"
+        ],
+        "desc": "四则运算限时答题",
+        "draft": true
+      },
+      {
+        "path": "05-games/game-eatbean.html",
+        "title": "吃豆人",
+        "tags": [
+          "game"
+        ],
+        "desc": "Pac-Man 迷宫移动"
+      },
+      {
+        "path": "05-games/game-grid.html",
+        "title": "别踩白块",
+        "tags": [
+          "game"
+        ],
+        "desc": "四轨节奏黑块:键盘 DFJK 或点按,连点奏响旋律,双块行挑战与最高分"
+      },
+      {
+        "path": "05-games/game-maze.html",
+        "title": "迷宫游戏",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "迷宫生成与寻路"
+      },
+      {
+        "path": "05-games/game-Russia-Tetris.html",
+        "title": "俄罗斯方块",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "方块旋转/消行/计分"
+      },
+      {
+        "path": "05-games/game-shotplane.html",
+        "title": "飞机大战 v1",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "星空突围:关卡递进(敌机提速加密/弹幕/蛇形机动),道具与连击,粒子爆炸"
+      },
+      {
+        "path": "05-games/game-shotplane2.html",
+        "title": "飞机大战 v2",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "重构版：精灵图与碰撞"
+      },
+      {
+        "path": "05-games/game-shutlamp.html",
+        "title": "关灯游戏",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "点灯翻格（异或规律）"
+      },
+      {
+        "path": "05-games/game-snake.html",
+        "title": "贪吃蛇",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "霓虹花园:食物/道具/连击系统,障碍关卡递进(v2 已合并删除)"
+      },
+      {
+        "path": "05-games/game-xiaoxiaokan.html",
+        "title": "消消看",
+        "tags": [
+          "game",
+          "touch"
+        ],
+        "desc": "同色连通消除·连击与全清挑战"
+      },
+      {
+        "path": "05-games/game-xiaoxiaokan2.html",
+        "title": "消消看 v2",
+        "tags": [
+          "game"
+        ],
+        "desc": "消除逻辑重构版"
+      },
+      {
+        "path": "05-games/game-xiaoyixiao.html",
+        "title": "消一消",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "同类消除玩法变体"
+      },
+      {
+        "path": "05-games/game_jinhua.html",
+        "title": "炸金花",
+        "tags": [
+          "game",
+          "扑克"
+        ],
+        "desc": "人机对战三张牌:看牌跟注加注开牌弃牌,正确牌型判定与AI博弈,战绩记录",
+        "draft": true,
+        "rename": "game-poker-jinhua.html"
+      },
+      {
+        "path": "05-games/game_number.html",
+        "title": "数字游戏 v1",
+        "tags": [
+          "game"
+        ],
+        "desc": "数字类玩法练习",
+        "draft": true
+      },
+      {
+        "path": "05-games/game_number2.html",
+        "title": "幻方挑战",
+        "tags": [
+          "game",
+          "数学"
+        ],
+        "desc": "自定义奇数阶填幻方,实时行列和、数字调色板、口诀演示与最佳用时",
+        "draft": true
+      },
+      {
+        "path": "05-games/game_number3.html",
+        "title": "数字游戏 v3",
+        "tags": [
+          "game"
+        ],
+        "desc": "数字类玩法练习",
+        "draft": true
+      },
+      {
+        "path": "05-games/game_sudoku.html",
+        "title": "数独大合集",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "变换式数独:宫内行列洗牌出题,五档难度与九种特殊形状关卡"
+      },
+      {
+        "path": "05-games/game_sudoku2.html",
+        "title": "数独 v2",
+        "tags": [
+          "game",
+          "vue"
+        ],
+        "desc": "唯一解数独:回溯生成、五档难度、计时与各难度最快纪录"
+      },
+      {
+        "path": "05-games/game_wuziqi.html",
+        "title": "五子棋",
+        "tags": [
+          "game",
+          "canvas",
+          "算法"
+        ],
+        "desc": "落子判定 + 胜负连线检测"
+      },
+      {
+        "path": "05-games/game_xinxin.html",
+        "title": "消星星",
+        "tags": [
+          "game"
+        ],
+        "desc": "Star Clearing：连通消除"
+      },
+      {
+        "path": "05-games/game-landmine.html",
+        "title": "扫雷",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "Canvas 扫雷单文件版：图标 canvas 绘制，去水印与无用库，首击安全布雷，旗/问号标记，数字快速展开"
+      },
+      {
+        "path": "05-games/pingtu.html",
+        "title": "纯 CSS 拼图",
+        "tags": [
+          "game",
+          "grid",
+          "css"
+        ],
+        "desc": "CodePen 网格拼图复刻"
+      },
+      {
+        "path": "05-games/yang.html",
+        "title": "羊了个羊",
+        "tags": [
+          "game"
+        ],
+        "desc": "三消叠层玩法复刻",
+        "draft": true
+      },
+      {
+        "path": "05-games/2048/2048.html",
+        "title": "2048",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "滑动合并+分数与动画（单文件版：js/css 已内联，去除 polyfill 与原站推广死链）"
+      },
+      {
+        "path": "99-playground/blog.html",
+        "title": "博客页原型",
+        "tags": [
+          "综合",
+          "svg"
+        ],
+        "desc": "个人博客版式练习"
+      },
+      {
+        "path": "99-playground/bookmarks_2024_5_5.html",
+        "title": "浏览器书签备份",
+        "tags": [
+          "资料"
+        ],
+        "desc": "书签导出文件，非练习页",
+        "rename": "bookmarks-backup-2024-05-05.html"
+      },
+      {
+        "path": "99-playground/test1.html",
+        "title": "test1（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "待人工确认后改标题",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test2.html",
+        "title": "test2（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含剪贴板/语音/Proxy 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test3.html",
+        "title": "test3（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 canvas/裁剪/Observer 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test4.html",
+        "title": "test4（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 WebSocket/Vue 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test5.html",
+        "title": "404 页面",
+        "tags": [
+          "css",
+          "svg"
+        ],
+        "desc": "404 创意页实现",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test6.html",
+        "title": "20 个现代 Web API 快速体验",
+        "tags": [
+          "api",
+          "综合"
+        ],
+        "desc": "剪贴板/Observer/fetch 等一页演示"
+      },
+      {
+        "path": "99-playground/test7.html",
+        "title": "test7（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 audio/Vue 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test8.html",
+        "title": "test8（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 svg/Proxy/video 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test9.html",
+        "title": "test9（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 echarts/pptxgen 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test10.html",
+        "title": "test10（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "含 3D/clip-path 等杂烩",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test11.html",
+        "title": "test11（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "SVG 相关练习",
+        "draft": true
+      },
+      {
+        "path": "99-playground/test12.html",
+        "title": "test12（内容待标注）",
+        "tags": [
+          "待整理"
+        ],
+        "desc": "基础语法练习",
+        "draft": true
+      },
+      {
+        "path": "05-games/01-Candy-Crush-Game/index.html",
+        "title": "糖果传奇",
+        "tags": [
+          "game",
+          "消除"
+        ],
+        "desc": "三消交换匹配 + 连锁消除"
+      },
+      {
+        "path": "05-games/02-Pac-Man-Game/index.html",
+        "title": "吃豆人（英文版）",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "迷宫移动与幽灵 AI"
+      },
+      {
+        "path": "05-games/03-Chess-Game/index.html",
+        "title": "国际象棋",
+        "tags": [
+          "game",
+          "棋类"
+        ],
+        "desc": "完整规则·四级电脑对弈·棋谱与悔棋"
+      },
+      {
+        "path": "05-games/04-Doodle-Jump-Game/index.html",
+        "title": "涂鸦跳跃",
+        "tags": [
+          "game"
+        ],
+        "desc": "垂直跳跃 + 平台生成"
+      },
+      {
+        "path": "05-games/05-Solitaire-Game/index.html",
+        "title": "纸牌接龙",
+        "tags": [
+          "game",
+          "card"
+        ],
+        "desc": "牌堆规则与拖拽移动"
+      },
+      {
+        "path": "05-games/06-Sudoku-Game/index.html",
+        "title": "数独（英文版）",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "数独生成与唯一解校验"
+      },
+      {
+        "path": "05-games/07-Crossy-Road-Game/index.html",
+        "title": "天天过马路",
+        "tags": [
+          "game"
+        ],
+        "desc": "网格跳跃 + 障碍物滚动生成"
+      },
+      {
+        "path": "05-games/08-Rock-Paper-Scissors/index.html",
+        "title": "石头剪刀布",
+        "tags": [
+          "game"
+        ],
+        "desc": "胜负判定与计分"
+      },
+      {
+        "path": "05-games/09-Flappy-Bird-Game/index.html",
+        "title": "像素鸟 · Flappy Bird 重制",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "去掉失效外链图片,程序化绘制 + 昼夜切换 + 难度递增 + 奖牌"
+      },
+      {
+        "path": "05-games/10-2048-Game/index.html",
+        "title": "2048 重制版",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "修复跨行合并 bug + 滑动/合并动画 + 12 步撤销 + 触屏滑动"
+      },
+      {
+        "path": "05-games/11-Wordle-Game/index.html",
+        "title": "单词猜猜乐 Wordle",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "中文界面 + 首次玩法引导 + 4 档难度 + 英文近义词提示"
+      },
+      {
+        "path": "05-games/12-Hangman-Game/index.html",
+        "title": "猜单词 吊小人",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "修复输入法下键盘失灵 + 屏幕字母键盘 + 中文界面 + 战绩统计"
+      },
+      {
+        "path": "05-games/13-Tower-Blocks/index.html",
+        "title": "叠方块 Tower Blocks",
+        "tags": [
+          "game",
+          "3D"
+        ],
+        "desc": "中文说明 + 修复小窗口塔底被裁 + 移动端可玩 + 最高分/完美提示/音效"
+      },
+      {
+        "path": "05-games/14-Archery-Game/index.html",
+        "title": "射箭 Archery",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "零依赖重写(移除失效付费插件)+ 弹弓拉弓 + 风力 + 环带计分 + 中文说明"
+      },
+      {
+        "path": "05-games/15-Tic-Tac-Toe/index.html",
+        "title": "井字棋",
+        "tags": [
+          "game",
+          "棋类"
+        ],
+        "desc": "胜负线检测，经典入门"
+      },
+      {
+        "path": "05-games/16-Minesweeper-Game/index.html",
+        "title": "扫雷 重制版",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "首击安全 + 三档难度 + 双击快翻 + 每难度最佳时间"
+      },
+      {
+        "path": "05-games/17-Speed-Typing-Game/index.html",
+        "title": "限时打字测试",
+        "tags": [
+          "game",
+          "输入"
+        ],
+        "desc": "WPM 计算与倒计时"
+      },
+      {
+        "path": "05-games/18-Breakout-Game/index.html",
+        "title": "打砖块",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "球板反弹 + 砖块碰撞消除"
+      },
+      {
+        "path": "05-games/19-Ping-Pong-Game/index.html",
+        "title": "乒乓球",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "双人 Pong 与球速递增"
+      },
+      {
+        "path": "05-games/20-Tetris-Game/index.html",
+        "title": "俄罗斯方块 重制版",
+        "tags": [
+          "game",
+          "canvas",
+          "算法"
+        ],
+        "desc": "SRS 踢墙 + 幽灵块 + Hold 暂存 + 7-bag + 连击计分"
+      },
+      {
+        "path": "05-games/21-Tilting-Maze-Game/index.html",
+        "title": "倾斜迷宫",
+        "tags": [
+          "game",
+          "物理"
+        ],
+        "desc": "重力感应控制小球滚洞"
+      },
+      {
+        "path": "05-games/22-Memory-Card-Game/index.html",
+        "title": "翻牌记忆配对",
+        "tags": [
+          "game"
+        ],
+        "desc": "三档难度翻牌配对,计时挑战,用时最少为各难度最佳纪录"
+      },
+      {
+        "path": "05-games/23-Type-Number-Guessing-Game/index.html",
+        "title": "数字猜猜看",
+        "tags": [
+          "game"
+        ],
+        "desc": "二分思路猜数提示"
+      },
+      {
+        "path": "05-games/24-Snake-Game/index.html",
+        "title": "贪吃蛇 重制版",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "Canvas 插值渲染 + 方向队列 + 金色限时奖励 + 穿墙模式 + 音效"
+      },
+      {
+        "path": "05-games/25-Connect-Four-Game/index.html",
+        "title": "四子连线",
+        "tags": [
+          "game",
+          "棋类"
+        ],
+        "desc": "落子下坠与四连判定"
+      },
+      {
+        "path": "05-games/26-Insect-Catch-Game/index.html",
+        "title": "捕虫大作战",
+        "tags": [
+          "game"
+        ],
+        "desc": "限时60秒捕虫挑战,连击加分、蜜蜂陷阱与金虫奖励,三档难度最高分纪录"
+      },
+      {
+        "path": "05-games/27-Typing-Game/index.html",
+        "title": "打字测速 v1",
+        "tags": [
+          "game",
+          "输入"
+        ],
+        "desc": "逐词输入校验与错误高亮"
+      },
+      {
+        "path": "05-games/28-Dice-Roll-Simulator/index.html",
+        "title": "骰子模拟器",
+        "tags": [
+          "game",
+          "css"
+        ],
+        "desc": "3D 翻转骰子动画"
+      },
+      {
+        "path": "05-games/29-Shape-Clicker-Game/index.html",
+        "title": "图形点击",
+        "tags": [
+          "game"
+        ],
+        "desc": "随机生成目标与反应速度"
+      },
+      {
+        "path": "05-games/30-Typing-Game/index.html",
+        "title": "打字测速 v2",
+        "tags": [
+          "game",
+          "输入"
+        ],
+        "desc": "打字测速的另一版实现"
+      },
+      {
+        "path": "05-games/31-Speak-Number-Guessing-Game/index.html",
+        "title": "语音猜数字",
+        "tags": [
+          "game",
+          "speech"
+        ],
+        "desc": "SpeechRecognition 语音输入"
+      },
+      {
+        "path": "05-games/32-Fruit-Slicer-Game/index.html",
+        "title": "切水果",
+        "tags": [
+          "game",
+          "touch"
+        ],
+        "desc": "鼠标轨迹切割与计分"
+      },
+      {
+        "path": "05-games/33-Quiz-Game/index.html",
+        "title": "知识问答",
+        "tags": [
+          "game"
+        ],
+        "desc": "内置60题中文题库随机出题,支持自定义题库管理、导入导出与Open Trivia DB在线抓题"
+      },
+      {
+        "path": "05-games/34-Emoji-Catcher-Game/index.html",
+        "title": "接表情",
+        "tags": [
+          "game"
+        ],
+        "desc": "下落目标接取与计时"
+      },
+      {
+        "path": "05-games/35-Whack-A-Mole-Game/index.html",
+        "title": "打地鼠",
+        "tags": [
+          "game"
+        ],
+        "desc": "随机冒头与限时点击"
+      },
+      {
+        "path": "05-games/36-Simon-Says-Game/index.html",
+        "title": "西蒙记忆游戏",
+        "tags": [
+          "game",
+          "audio"
+        ],
+        "desc": "序列记忆与音效反馈"
+      },
+      {
+        "path": "05-games/37-Sliding-Puzzle-Game/index.html",
+        "title": "数字华容道",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "滑块移动与可解性"
+      },
+      {
+        "path": "05-games/38-Mastermind-Game/index.html",
+        "title": "猜颜色密码",
+        "tags": [
+          "game"
+        ],
+        "desc": "位置/颜色双提示推断"
+      },
+      {
+        "path": "05-games/39-Blackjack-Game/index.html",
+        "title": "21 点",
+        "tags": [
+          "game",
+          "card"
+        ],
+        "desc": "要牌规则与爆牌判定"
+      },
+      {
+        "path": "05-games/40-Bubble-Shooter-Game/index.html",
+        "title": "泡泡龙",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "发射吸附 + 同色连通消除"
+      },
+      {
+        "path": "05-games/41-Checkers-Game/index.html",
+        "title": "西洋跳棋",
+        "tags": [
+          "game",
+          "棋类"
+        ],
+        "desc": "中文玩法说明,斜跳吃子与连跳规则,AI 三档难度对战"
+      },
+      {
+        "path": "05-games/42-Space-Invaders-Game/index.html",
+        "title": "太空侵略者",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "编队移动与弹幕碰撞,三档难度、掩体、多波次与各难度最高分纪录"
+      },
+      {
+        "path": "05-games/43-Asteroids-Game/index.html",
+        "title": "小行星射击",
+        "tags": [
+          "game",
+          "canvas"
+        ],
+        "desc": "矢量绘制与惯性运动"
+      },
+      {
+        "path": "05-games/44-Reversi-Game/index.html",
+        "title": "黑白棋",
+        "tags": [
+          "game",
+          "棋类"
+        ],
+        "desc": "中文玩法说明,夹击翻转与翻子动画,三档AI与撤销提示"
+      },
+      {
+        "path": "05-games/45-Mahjong-Solitaire-Game/index.html",
+        "title": "麻将接龙",
+        "tags": [
+          "game"
+        ],
+        "desc": "成对消除与层级遮挡"
+      },
+      {
+        "path": "05-games/46-Frogger-Game/index.html",
+        "title": "青蛙过河",
+        "tags": [
+          "game"
+        ],
+        "desc": "车道躲避 + 浮木承载"
+      },
+      {
+        "path": "05-games/47-Poker-Game/index.html",
+        "title": "扑克牌局",
+        "tags": [
+          "game",
+          "card"
+        ],
+        "desc": "五张抽牌对 AI,牌型判定与弃牌策略,三档难度、战绩与最高筹码纪录"
+      },
+      {
+        "path": "05-games/48-Battleship-Game/index.html",
+        "title": "海战棋",
+        "tags": [
+          "game"
+        ],
+        "desc": "中文玩法说明,网格布雷与一键布置,三档AI追踪对战"
+      },
+      {
+        "path": "05-games/49-Nonogram-Game/index.html",
+        "title": "数织",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "行列数字提示填格推理"
+      },
+      {
+        "path": "05-games/50-Lights-Out-Game/index.html",
+        "title": "关灯游戏（英文版）",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "翻格联动（异或规律）"
+      },
+      {
+        "path": "readmd.html",
+        "title": "Markdown 笔记阅读器",
+        "tags": [
+          "工具",
+          "markdown"
+        ],
+        "desc": "读取 docs 下的 md，选中即渲染成 HTML"
+      },
+      {
+        "path": "main.html",
+        "title": "链接面板（备用索引）",
+        "tags": [
+          "工具"
+        ],
+        "desc": "由 readname2main.html.js 生成的链接合集页"
+      },
+      {
+        "path": "99-playground/homework.html",
+        "title": "作业闯关平台（番茄专注打卡）",
+        "tags": [
+          "综合",
+          "工具"
+        ],
+        "desc": "任务闯关 + 番茄钟打卡"
+      },
+      {
+        "path": "99-playground/quiz.html",
+        "title": "中级经济师每日答题",
+        "tags": [
+          "综合",
+          "答题"
+        ],
+        "desc": "题库答题与成绩统计"
+      },
+      {
+        "path": "02-canvas/bamboo-cicada.html",
+        "title": "竹知了 · 摇响发声",
+        "tags": [
+          "css",
+          "动画",
+          "audio"
+        ],
+        "desc": "CSS 关键帧动画 + WebAudio 合成竹蝉鸣叫"
+      },
+      {
+        "path": "02-canvas/bamboo-copter-toy.html",
+        "title": "竹知了 · 搓搓飞",
+        "tags": [
+          "css",
+          "动画",
+          "raf"
+        ],
+        "desc": "搓杆升空的空气阻力与旋转动画模拟"
+      },
+      {
+        "path": "99-playground/agibot-roadshow.html",
+        "title": "机器人路演（可编辑版）",
+        "tags": [
+          "综合",
+          "演示"
+        ],
+        "desc": "分页路演稿，元素可拖拽编辑与导出"
+      },
+      {
+        "path": "99-playground/agibot-roadshow-final.html",
+        "title": "机器人路演（放映版）",
+        "tags": [
+          "综合",
+          "演示"
+        ],
+        "desc": "轻量放映版路演稿，键盘翻页"
+      },
+      {
+        "path": "02-canvas/loveyou2/loveyou.html",
+        "title": "爱情树",
+        "tags": [
+          "canvas",
+          "动画"
+        ],
+        "desc": "点击种子生长爱情树：开花飘落+打字机表白+相识计时（已去jQuery/jscex，仅依赖love.min.js）"
+      },
+      {
+        "path": "05-games/51-Sokoban-Game/index.html",
+        "title": "推箱子 Sokoban",
+        "tags": [
+          "game",
+          "算法"
+        ],
+        "desc": "经典关卡 + 无限撤销 + 步数/推数统计 + 最佳纪录"
+      },
+      {
+        "path": "05-games/52-Gold-Miner-Game/index.html",
+        "title": "黄金矿工",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "摆钩物理 + 关卡目标金额 + 炸药道具"
+      },
+      {
+        "path": "05-games/53-Suika-Merge-Game/index.html",
+        "title": "合成大西瓜",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "圆形碰撞物理 + 同级合并升级 + 危险线判定"
+      },
+      {
+        "path": "05-games/54-Jump-Jump-Game/index.html",
+        "title": "跳一跳",
+        "tags": [
+          "game",
+          "canvas",
+          "物理"
+        ],
+        "desc": "伪等轴测 + 蓄力跳跃 + 完美落点连击"
+      },
+      {
+        "path": "05-games/xiangqi/index.html",
+        "title": "中国象棋",
+        "tags": [
+          "game",
+          "canvas",
+          "算法",
+          "AI"
+        ],
+        "desc": "人机对弈：AI搜索+开局库，canvas绘制棋子棋盘（无图片单文件版）"
+      }
+    ]
+}

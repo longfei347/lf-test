@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>21 点 · Blackjack</title>
+
+    <!-- 原版来自 https://www.github.com/he-is-talha ，中文化并加入发牌动画、庄家揭牌节奏、连胜战绩与音效 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>🃏 21 点</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度开局</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">🍺 简单</span>
+            <span class="level-desc">1000 筹码 · 最低注 $10 · 有提示</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">🎴 中等</span>
+            <span class="level-desc">500 筹码 · 最低注 $25</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">🔥 困难</span>
+            <span class="level-desc">200 筹码 · 最低注 $50</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>🃏 21 点</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span id="chipCount" class="chips">筹码:1000</span>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+            <button type="button" id="newGameBtn" class="btn">重新开局</button>
+          </div>
+        </header>
+
+        <div class="stats-bar">
+          <span>🔥 连胜 <strong id="streakCount">0</strong></span>
+          <span>🏅 最佳 <strong id="bestStreak">0</strong></span>
+          <span>📊 战绩 <strong id="recordText">0胜 0负 0平</strong></span>
+        </div>
+
+        <main class="table">
+          <section class="hand-area">
+            <h2>庄家 <span id="dealerTotal" class="total"></span></h2>
+            <div id="dealerHand" class="hand"></div>
+          </section>
+          <section class="hand-area">
+            <h2>你 <span id="playerTotal" class="total"></span></h2>
+            <div id="playerHand" class="hand"></div>
+          </section>
+
+          <div id="betPanel" class="bet-panel">
+            <p>下注:<strong id="betDisplay">10</strong></p>
+            <div class="bet-controls">
+              <button type="button" id="betMinus" class="btn btn-ghost">−</button>
+              <button type="button" id="betPlus" class="btn btn-ghost">+</button>
+              <button type="button" id="dealBtn" class="btn btn-large">🃏 发牌</button>
+            </div>
+          </div>
+
+          <div id="actionPanel" class="action-panel hidden">
+            <button type="button" id="hitBtn" class="btn btn-large">要牌</button>
+            <button type="button" id="standBtn" class="btn btn-large">停牌</button>
+            <button type="button" id="doubleBtn" class="btn">加倍</button>
+            <button type="button" id="hintBtn" class="btn btn-ghost hidden">💡 提示</button>
+          </div>
+          <p id="hintText" class="hint-text hidden"></p>
+          <p id="statusText" class="status-text"></p>
+        </main>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="nextRoundBtn" class="btn btn-large">下一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-modal="true">
+        <div class="help-header">
+          <h2>怎么玩?</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p><strong>目标:</strong>让手牌点数尽量接近 21 但<strong>不超过</strong>,并大于庄家即赢。</p>
+          <p><strong>牌值:</strong>2~10 按面值;J / Q / K 算 10;<strong>A 可算 1 或 11</strong>(自动按对你有利的方式计)。</p>
+          <p><strong>流程:</strong></p>
+          <ul>
+            <li>先选下注额,点「发牌」——你和庄家各两张,庄家一张暗牌。</li>
+            <li>轮到你:<strong>要牌</strong>再拿一张 / <strong>停牌</strong>不再拿 / <strong>加倍</strong>(仅前两张时可用)注翻倍且只再拿一张。</li>
+            <li>你停牌后庄家翻开暗牌,<strong>不足 17 必须继续补牌</strong>,到 17 及以上停。</li>
+            <li>谁的点数更接近 21(不爆)谁赢;超过 21 即「爆牌」直接输。</li>
+          </ul>
+          <p><strong>赔率:</strong>普通赢 1:1;开局两张恰好 21(Blackjack)赔 <strong>3:2</strong>;点数相同为平局,退还赌注。</p>
+          <p><strong>小提示:</strong>简单难度有「提示」按钮(基本策略建议);连胜会持续累计,破了纪录会被记入最佳连胜!</p>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="21 点" data-desc="发牌动画与庄家揭牌节奏、连胜战绩" data-tags="game|card"></script>
+</body>
+</html>

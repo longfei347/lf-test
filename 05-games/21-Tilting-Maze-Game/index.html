@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Talha - Tilting Maze game</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- Also uploaded the demo of this code in a gif : https://c.tenor.com/x8v1oNUOmg4AAAAd/tenor.gif-->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+
+    <!-- 👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻👇🏻-->
+    <!-- More html-css-js Games Calculators Games Cards Elements Projects on https://www.github.com/he-is-talha -->
+    <!-- 👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻👆🏻-->
+  </head>
+  <body>
+    <div id="center">
+      <div id="game">
+        <div id="maze">
+          <div id="end"></div>
+        </div>
+        <div id="joystick">
+          <div class="joystick-arrow"></div>
+          <div class="joystick-arrow"></div>
+          <div class="joystick-arrow"></div>
+          <div class="joystick-arrow"></div>
+          <div id="joystick-head"></div>
+        </div>
+        <div id="note">
+          Click the joystick to start!
+          <p>Move every ball to the center. Ready for hard mode? Press H</p>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="howToPlayBtn" title="玩法说明" aria-label="玩法说明">?</button>
+
+    <!-- 玩法说明弹窗 -->
+    <div id="howToPlayOverlay" class="how-to-play-overlay hidden" aria-hidden="true">
+      <div class="how-to-play-modal" role="dialog" aria-labelledby="howToPlayTitle" aria-modal="true">
+        <div class="how-to-play-header">
+          <h2 id="howToPlayTitle">怎么玩?</h2>
+          <button type="button" id="howToPlayClose" class="how-to-play-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="how-to-play-body">
+          <p><strong>目标:</strong>把四个角落的红色小球,全部滚进迷宫<strong>中央的虚线圆圈</strong>里,四颗球同时到位才算获胜。</p>
+          <p><strong>操作:</strong>点击右侧摇杆中心的红色圆点开始游戏。之后<strong>移动鼠标</strong>(无需按住),迷宫平面会随之 3D 倾斜,小球在重力下滚向低处。</p>
+          <ul>
+            <li>鼠标离起点越远,倾斜越大,球滚得越快 —— 注意惯性,球撞墙会反弹。</li>
+            <li>把鼠标移回点击摇杆时的位置,迷宫恢复水平,球会慢慢停下。</li>
+          </ul>
+          <p><strong>快捷键:</strong></p>
+          <ul>
+            <li><kbd>空格</kbd> —— 重置游戏</li>
+            <li><kbd>H</kbd> —— 困难模式:迷宫中出现 8 个黑洞,任何一颗球掉进黑洞即失败。</li>
+            <li><kbd>E</kbd> —— 返回简单模式(没有黑洞)。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="倾斜迷宫" data-desc="重力感应控制小球滚洞" data-tags="game|物理"></script>
+</body>
+</html>

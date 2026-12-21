@@ -1,218 +1,363 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 
 <head>
 	<meta charset="utf-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<title>css立体时钟</title>
-	<style type="text/css">
-	body {
-		font-family: Arial;
-		font-size: 14px;
-		color: #4b4b4b;
-		text-align: center;
-	}
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>CSS 时钟合集</title>
+	<style>
+		* { padding: 0; margin: 0; box-sizing: border-box; }
+		body {
+			font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+			font-size: 14px;
+			color: #cbd5e1;
+			background: #0f172a;
+			min-height: 100vh;
+			padding: 24px 16px 60px;
+		}
+		h1 { text-align: center; font-size: 20px; color: #e2e8f0; margin-bottom: 20px; }
+		.row {
+			display: flex;
+			flex-wrap: wrap;
+			justify-content: center;
+			align-items: flex-start;
+			gap: 32px;
+		}
+		.cell { text-align: center; }
+		.cell .label { margin-top: 14px; font-size: 13px; color: #94a3b8; }
+		.cell .label b { color: #7dd3fc; font-weight: 600; }
 
-	* {
-		padding: 0px;
-		margin: 0px;
-	}
+		/* ---------- ① 立体时钟（原 cssClock，200px） ---------- */
+		#container {
+			position: relative;
+			width: 200px;
+			height: 200px;
+			margin: 0 auto;
+			overflow: hidden;
+			border-radius: 100px;
+			box-shadow: inset 0 0 2px #fff, 0 8px 24px rgba(0, 0, 0, .5);
+			background: -webkit-gradient(radial, 100 100, 40, 100 100, 120, from(rgba(168, 168, 168, .9)), to(rgba(8, 8, 8, 1))),
+				radial-gradient(circle farthest-corner at 50% 50%, rgba(168, 168, 168, .9) 0%, rgba(8, 8, 8, 1) 95%);
+		}
+		#wq { list-style: none; }
+		#wq li {
+			display: inline-block;
+			font-size: 18px;
+			font-weight: bold;
+			font-family: "Segoe UI";
+			color: #333;
+			text-shadow: #e8e8e8 2px 2px 1px;
+		}
+		#wq li:nth-child(1)  { transform: translate(68px, 23px); }
+		#wq li:nth-child(2)  { transform: rotate(30deg) translate(96px, -22px); }
+		#wq li:nth-child(3)  { transform: rotate(60deg) translate(104px, -65px); }
+		#wq li:nth-child(4)  { transform: translate(108px, 90px); }
+		#wq li:nth-child(5)  { transform: translate(85px, 126px); }
+		#wq li:nth-child(6)  { transform: translate(46px, 150px); }
+		#wq li:nth-child(7)  { transform: translate(-100px, 100px) translate(97px, 59px); }
+		#wq li:nth-child(8)  { transform: rotate(30deg) translate(31px, 154px); }
+		#wq li:nth-child(9)  { transform: rotate(-30deg) translate(-141px, 63px); }
+		#wq li:nth-child(10) { transform: translate(-108px, 90px); }
+		#wq li:nth-child(11) { transform: rotate(-60deg) translate(-105px, -70px); }
+		#wq li:nth-child(12) { transform: rotate(-30deg) translate(-110px, -28px); }
+		#c {
+			width: 160px;
+			height: 160px;
+			background: seashell;
+			border-radius: 80px;
+			margin-left: 20px;
+			box-shadow: 0 0 6px #fff;
+		}
+		#author { padding-top: 100px; color: #4b4b4b; text-shadow: #c9c9c9 3px 3px 3px; }
+		#s {
+			position: relative; z-index: 20;
+			width: 70px; height: 3px;
+			background: #555555;
+			top: -92px; left: 46px;
+			border-radius: 1px;
+			box-shadow: -3px 3px 3px rgba(0, 0, 0, .5);
+			transform-origin: 77% 50%;
+		}
+		#m {
+			position: relative; z-index: 19;
+			width: 60px; height: 4px;
+			background: #5d5aa5;
+			top: -88px; left: 54px;
+			border-radius: 2px;
+			box-shadow: -3px 3px 3px rgba(0, 0, 0, .5);
+			transform-origin: 75% 50%;
+		}
+		#h {
+			position: relative; z-index: 18;
+			width: 40px; height: 6px;
+			background: #ad561d;
+			top: -83px; left: 69px;
+			border-radius: 2px;
+			box-shadow: -3px 3px 3px rgba(0, 0, 0, .5);
+			transform-origin: 75% 50%;
+		}
+		#point {
+			position: relative; z-index: 21;
+			width: 16px; height: 16px;
+			top: -101px; left: 92px;
+			border-radius: 8px;
+			box-shadow: -3px 3px 3px rgba(0, 0, 0, .5);
+			background: linear-gradient(top, rgba(200, 200, 200, 1), rgba(113, 113, 113, .9) 49%, rgba(80, 80, 80, 1) 50%, rgba(116, 116, 116, 1));
+			background: -webkit-gradient(linear, center top, center bottom, from(rgba(200, 200, 200, 1)), color-stop(49%, rgba(113, 113, 113, .9)), color-stop(50%, rgba(80, 80, 80, 1)), to(rgba(116, 116, 116, 1)));
+		}
 
-	#container {
-		position: relative;
-		margin-left: auto;
-		margin-right: auto;
-		width: 200px;
-		height: 200px;
-		margin-top: 50px;
-		overflow: hidden;
-		background: pink;
-		border-radius: 100px;
-		box-shadow: inset 0 0 2px #fff;
-		background: radial-gradient(center, circle farthest-corner, rgba(168, 168, 168, 0.9) 0%, rgba(8, 8, 8, 1) 95%);
-		background: -o-radial-gradient(center, circle farthest-corner, rgba(168, 168, 168, 0.9) 0%, rgba(8, 8, 8, 1) 95%);
-		background: -webkit-gradient(radial, 100 100, 40, 100 100, 120, from(rgba(168, 168, 168, 0.9)), to(rgba(8, 8, 8, 1)));
-	}
+		/* ---------- ② 指针时钟（原 cssClock2，背景图换成纯 CSS 表盘） ---------- */
+		.clock {
+			width: 300px;
+			height: 300px;
+			position: relative;
+			margin: 0 auto;
+			border-radius: 50%;
+			background: radial-gradient(circle at 35% 30%, #ffffff, #eceff3 65%, #d7dce3);
+			border: 10px solid #2b2f36;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, .55), inset 0 0 18px rgba(0, 0, 0, .12);
+		}
+		/* 时刻度环：repeating-conic-gradient + mask 挖环，替代原 base64 背景图 */
+		.clock::before {
+			content: '';
+			position: absolute;
+			z-index: 10;
+			inset: 0;
+			border-radius: 50%;
+			background: repeating-conic-gradient(#333a45 0 2deg, transparent 2deg 30deg);
+			-webkit-mask: radial-gradient(circle, transparent 0 124px, #000 125px 137px, transparent 138px);
+			        mask: radial-gradient(circle, transparent 0 124px, #000 125px 137px, transparent 138px);
+		}
+		/* 分刻度环 */
+		.clock::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border-radius: 50%;
+			background: repeating-conic-gradient(#aab2be 0 1deg, transparent 1deg 6deg);
+			-webkit-mask: radial-gradient(circle, transparent 0 130px, #000 131px 138px, transparent 139px);
+			        mask: radial-gradient(circle, transparent 0 130px, #000 131px 138px, transparent 139px);
+		}
+		.clock .hours {
+			background-color: #222;
+			width: 8px; height: 70px;
+			position: absolute;
+			left: 146px; top: 115px;
+			border-radius: 4px;
+		}
+		.clock .minute {
+			background-color: #5b7cfa;
+			width: 4px; height: 90px;
+			position: absolute;
+			left: 148px; top: 105px;
+			border-radius: 2px;
+		}
+		.clock .seconds {
+			background-color: #ef4444;
+			width: 2px; height: 110px;
+			position: absolute;
+			left: 149px; top: 95px;
+		}
+		.clock .pin {
+			position: absolute;
+			width: 14px; height: 14px;
+			left: 143px; top: 143px;
+			background: #222;
+			border: 2px solid #fff;
+			border-radius: 50%;
+		}
 
-	#wq {
-		line-style: none;
-	}
+		/* ---------- ③ conic 扇形秒针钟 ---------- */
+		.pie {
+			width: 300px;
+			height: 300px;
+			position: relative;
+			margin: 0 auto;
+			border-radius: 50%;
+			background: conic-gradient(#38bdf8 0 calc(var(--p, 0) * 1deg), #1e293b calc(var(--p, 0) * 1deg));
+			box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+			transition: background .2s linear;
+		}
+		.pie-center {
+			position: absolute;
+			inset: 46px;
+			border-radius: 50%;
+			background: #16203a;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			gap: 4px;
+		}
+		.pie-time {
+			font: 600 34px/1 Consolas, monospace;
+			color: #e2e8f0;
+			font-variant-numeric: tabular-nums;
+		}
+		.pie-sec {
+			font: 12px/1 Consolas, monospace;
+			color: #38bdf8;
+			letter-spacing: 2px;
+		}
 
-	#wq li {
-		display: inline-block;
-		font-size: 18px;
-		font-weight: bold;
-		font-family: "Segoe UI";
-		text-shadow: #e8e8e8 2px 2px 1px;
-	}
-
-	#wq li:nth-child(1) {
-		transform: translate(87px, 23px);
-	}
-
-	#wq li:nth-child(2) {
-		transform: rotate(30deg) translate(104px, -22px);
-	}
-
-	#wq li:nth-child(3) {
-		transform: rotate(60deg) translate(104px, -65px);
-	}
-
-	#wq li:nth-child(4) {
-		transform: translate(108px, 90px);
-	}
-
-	#wq li:nth-child(5) {
-		transform: translate(85px, 126px);
-	}
-
-	#wq li:nth-child(6) {
-		transform: translate(46px, 150px);
-	}
-
-	#wq li:nth-child(7) {
-		transform: translate(-100px, 100px) translate(97px, 59px);
-	}
-
-	#wq li:nth-child(8) {
-		transform: rotate(30deg) translate(31px, 154px);
-	}
-
-	#wq li:nth-child(9) {
-		transform: rotate(-30deg) translate(-143px, 63px);
-	}
-
-	#wq li:nth-child(10) {
-		transform: translate(-114px, 90px);
-	}
-
-	#wq li:nth-child(11) {
-		transform: rotate(-60deg) translate(-110px, -74px);
-	}
-
-	#wq li:nth-child(12) {
-		transform: rotate(-30deg) translate(-120px, -32px);
-	}
-	#c {
-		width: 160px;
-		height: 160px;
-		background: seashell;
-		border-radius: 80px;
-		margin-top: -24px;
-		margin-left: 20px;
-		box-shadow: 0 0 6px #fff;
-	}
-
-	#author {
-		padding-top: 100px;
-		text-shadow: #c9c9c9 3px 3px 3px;
-	}
-
-	#s {
-		position: relative;
-		z-index: 20;
-		width: 70px;
-		height: 3px;
-		background: #555555;
-		top: -92px;
-		left: 46px;
-		border-radius: 1px;
-		box-shadow: -3px 3px 3px rgba(0, 0, 0, 0.5);
-		transform-origin: 77% 50%;
-	}
-
-	#m {
-		position: relative;
-		z-index: 19;
-		width: 60px;
-		height: 4px;
-		background: #5d5aa5;
-		top: -88px;
-		left: 54px;
-		border-radius: 2px;
-		box-shadow: -3px 3px 3px rgba(0, 0, 0, 0.5);
-		transform-origin: 75% 50%;
-	}
-
-	#h {
-		position: relative;
-		z-index: 18;
-		width: 40px;
-		height: 6px;
-		background: #ad561d;
-		top: -83px;
-		left: 69px;
-		border-radius: 2px;
-		box-shadow: -3px 3px 3px rgba(0, 0, 0, 0.5);
-		transform-origin: 75% 50%;
-	}
-
-	#point {
-		position: relative;
-		z-index: 21;
-		width: 16px;
-		height: 16px;
-		top: -101px;
-		left: 92px;
-		background: green;
-		border-radius: 8px;
-		box-shadow: -3px 3px 3px rgba(0, 0, 0, 0.5);
-		background: linear-gradient(top, rgba(200, 200, 200, 1), rgba(113, 113, 113, 0.9) 49%, rgba(80, 80, 80, 1) 50%, rgba(116, 116, 116, 1));
-		background: -webkit-gradient(linear, center top, center bottom, from(rgba(200, 200, 200, 1)), color-stop(49%, rgba(113, 113, 113, 0.9)), color-stop(50%, rgba(80, 80, 80, 1)), to(rgba(116, 116, 116, 1)));
-	}
+		/* ---------- ④ 数字翻牌秒钟 ---------- */
+		.digital {
+			width: 300px;
+			height: 300px;
+			margin: 0 auto;
+			border-radius: 20px;
+			background: linear-gradient(160deg, #1f2937, #111827);
+			border: 1px solid #334155;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 2px;
+			perspective: 400px;
+		}
+		.digital .grp { display: flex; }
+		.digital .colon {
+			font: 600 24px/1 Consolas, monospace;
+			color: #7dd3fc;
+			padding: 0 6px;
+			align-self: center;
+			animation: blink 1s steps(1) infinite;
+		}
+		@keyframes blink { 50% { opacity: .25; } }
+		.digit {
+			display: inline-block;
+			width: 28px;
+			padding: 16px 0;
+			margin: 0 3px;
+			text-align: center;
+			font: 600 24px/1 Consolas, monospace;
+			color: #f8fafc;
+			background: linear-gradient(#273549, #1b2536);
+			border-radius: 8px;
+			box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .4), 0 2px 4px rgba(0, 0, 0, .4);
+			font-variant-numeric: tabular-nums;
+		}
+		.digit.flip { animation: flip .3s ease-out; }
+		@keyframes flip {
+			from { transform: rotateX(-90deg); opacity: .3; }
+			to   { transform: rotateX(0);      opacity: 1; }
+		}
+		.dsec { font-size: 26px; width: 36px; padding: 8px 0; color: #fbbf24; }
 	</style>
 </head>
 
 <body>
-	<div id="container">
-		<ul id="wq">
-			<li>12</li>
-			<li>1</li>
-			<li>2</li>
-			<li>3</li>
-			<li>4</li>
-			<li>5</li>
-			<li>6</li>
-			<li>7</li>
-			<li>8</li>
-			<li>9</li>
-			<li>10</li>
-			<li>11</li>
-			<li>12</li>
-		</ul>
-		<div id="c">
-			<div id="author">Dragonfly</div>
+	<h1>CSS 时钟合集 · 四种风格</h1>
+	<div class="row">
+		<div class="cell">
+			<div id="container">
+				<ul id="wq">
+					<li>12</li><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li>
+					<li>6</li><li>7</li><li>8</li><li>9</li><li>10</li><li>11</li>
+				</ul>
+				<div id="c"><div id="author">Dragonfly</div></div>
+				<div id="h"></div><div id="m"></div><div id="s"></div><div id="point"></div>
+			</div>
+			<div class="label"><b>① 立体时钟</b> ｜ 原版指针钟</div>
 		</div>
-		<div id="h"></div>
-		<div id="m"></div>
-		<div id="s"></div>
-		<div id="point"></div>
+
+		<div class="cell">
+			<div class="clock">
+				<div class="hours"></div>
+				<div class="minute"></div>
+				<div class="seconds"></div>
+				<div class="pin"></div>
+			</div>
+			<div class="label"><b>② 指针时钟</b> ｜ 背景图已换成纯 CSS 表盘（渐变 + 刻度环），零图片</div>
+		</div>
+
+		<div class="cell">
+			<div class="pie" id="pie">
+				<div class="pie-center">
+					<span class="pie-time" id="pieTime">--:--</span>
+					<span class="pie-sec" id="pieSec">SEC 00</span>
+				</div>
+			</div>
+			<div class="label"><b>③ 扇形秒针钟</b> ｜ conic-gradient 填充一圈 = 60 秒</div>
+		</div>
+
+		<div class="cell">
+			<div class="digital">
+				<span class="grp" id="dh"></span>
+				<span class="colon">:</span>
+				<span class="grp" id="dm"></span>
+				<span class="colon">:</span>
+				<span class="grp" id="ds"></span>
+			</div>
+			<div class="label"><b>④ 数字翻牌钟</b> ｜ 秒位翻牌动画，冒号呼吸闪烁</div>
+		</div>
 	</div>
+
+<script src="../assets/demo-header.js" data-demo-header data-title="CSS 时钟合集" data-desc="立体钟 + 纯CSS表盘钟 + conic扇形钟 + 数字翻牌钟，横排对比" data-tags="css|transform3d|conic-gradient"></script>
 </body>
+
 <script type="text/javascript">
-var da = new Date();
-var hours = (da.getHours() - 12) * 360 / 12 + 90 + "deg";
-var mins = da.getMinutes() * 360 / 60 + 90 + "deg";
-var seconds = da.getSeconds() * 360 / 60 + 90 + "deg";
-var hh = document.getElementById('h');
-var mm = document.getElementById('m');
-var ss = document.getElementById('s');
-var t;
-hh.style.cssText = "transform:rotate(" + hours + ");";
-mm.style.cssText = "transform:rotate(" + mins + ");";
-ss.style.cssText = "transform:rotate(" + seconds + ");";
-t = setInterval(function() {
-	da = new Date();
-	seconds = da.getSeconds() * 360 / 60 + 90;
-	mins = da.getMinutes() * 360 / 60 + 90;
-	ss.style.cssText = "transform:rotate(" + seconds + "deg);";
-	if (seconds == 90) {
-		mm.style.cssText = "transform:rotate(" + mins + "deg);";
+	// ---------- ① 立体时钟（原 cssClock 逻辑） ----------
+	(function () {
+		var da = new Date();
+		var hours = (da.getHours() - 12) * 360 / 12 + 90 + "deg";
+		var mins = da.getMinutes() * 360 / 60 + 90 + "deg";
+		var seconds = da.getSeconds() * 360 / 60 + 90 + "deg";
+		var hh = document.getElementById('h');
+		var mm = document.getElementById('m');
+		var ss = document.getElementById('s');
+		hh.style.cssText += "transform:rotate(" + hours + ");";
+		mm.style.cssText += "transform:rotate(" + mins + ");";
+		ss.style.cssText += "transform:rotate(" + seconds + ");";
+		setInterval(function () {
+			da = new Date();
+			seconds = da.getSeconds() * 360 / 60 + 90;
+			mins = da.getMinutes() * 360 / 60 + 90;
+			hours = (da.getHours() - 12) * 360 / 12 + 90;
+			ss.style.cssText += "transform:rotate(" + seconds + "deg);";
+			if (seconds == 90) mm.style.cssText += "transform:rotate(" + mins + "deg);";
+			if (mins == 90) hh.style.cssText += "transform:rotate(" + hours + "deg);";
+		}, 1000);
+	})();
+
+	// ---------- ②③④ 统一驱动 ----------
+	function pad(n) { return String(n).padStart(2, '0'); }
+	var lastSec = -1;
+	function tick() {
+		var d = new Date();
+		var s = d.getSeconds(), m = d.getMinutes(), hr = d.getHours() % 12;
+
+		// ② 指针钟
+		document.querySelector('.clock .hours').style.transform = 'rotate(' + (hr + m / 60) * 30 + 'deg) translateY(-35px)';
+		document.querySelector('.clock .minute').style.transform = 'rotate(' + (m + s / 60) * 6 + 'deg) translateY(-35px)';
+		document.querySelector('.clock .seconds').style.transform = 'rotate(' + s * 6 + 'deg) translateY(-35px)';
+
+		// ③ 扇形钟：6deg/秒
+		var pie = document.getElementById('pie');
+		pie.style.setProperty('--p', s * 6);
+		document.getElementById('pieTime').textContent = pad(d.getHours()) + ':' + pad(m);
+		document.getElementById('pieSec').textContent = 'SEC ' + pad(s);
+
+		// ④ 数字翻牌钟
+		if (s !== lastSec) {
+			setDigits('dh', pad(d.getHours()), s === 0);
+			setDigits('dm', pad(m), s === 0);
+			setDigits('ds', pad(s), true, true);
+			lastSec = s;
+		}
 	}
-	if (mins == 90) {
-		hh.style.cssText = "transform:rotate(" + hours + ");";
+	function setDigits(id, str, animate, small) {
+		var box = document.getElementById(id);
+		box.innerHTML = '';
+		str.split('').forEach(function (ch) {
+			var sp = document.createElement('span');
+			sp.className = 'digit' + (small ? ' dsec' : '') + (animate ? ' flip' : '');
+			sp.textContent = ch;
+			box.appendChild(sp);
+		});
 	}
-}, 1000);
+	tick();
+	setInterval(tick, 250);
 </script>
 
 </html>

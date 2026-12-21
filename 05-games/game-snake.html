@@ -1,177 +1,617 @@
-<html>
-
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-	<title> 贪吃蛇 </title>
-	<style>
-		#mapbox {
-			font-family: 宋体;
-			font-size: 17px;
-			line-height: 100%;
-			height: 360px;
-			width: 430px;
-		}
-	</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>贪吃蛇 · 霓虹花园</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    padding: 22px 12px 36px;
+    display: flex; flex-direction: column; align-items: center;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(circle at 50% 12%, #123430 0%, #0a1f24 55%, #060f14 100%);
+    background-attachment: fixed;
+    color: #e6f4ef;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1 { font-size: 22px; letter-spacing: 5px; color: #7dffc0; margin-bottom: 4px; text-shadow: 0 3px 12px rgba(60,255,160,.3); }
+  .sub { font-size: 12px; color: rgba(230,244,239,.55); margin-bottom: 12px; }
+
+  .hudbar {
+    display: flex; gap: 8px 20px; justify-content: center; flex-wrap: wrap;
+    font-size: 13px; color: rgba(230,244,239,.85); margin-bottom: 12px;
+  }
+  .hudbar b { color: #7dffc0; margin-left: 4px; }
+  .hudbar .combo-on b { color: #ffd23f; }
+
+  .stage { position: relative; }
+  canvas {
+    display: block; border-radius: 14px;
+    box-shadow: 0 16px 44px rgba(0,0,0,.5), 0 0 0 2px rgba(90,255,180,.15);
+    max-width: 94vw; height: auto; touch-action: none;
+  }
+
+  /* 悬浮说明/按钮 */
+  .fabs { position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 5; }
+  .fab {
+    width: 34px; height: 34px; border-radius: 10px; border: none;
+    background: rgba(6,15,20,.6); color: #bfe8d8; font-size: 15px; cursor: pointer;
+  }
+  .fab:hover { background: rgba(30,80,60,.8); }
+
+  .overlay {
+    position: absolute; inset: 0; z-index: 10; border-radius: 14px;
+    background: rgba(5,14,18,.85);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .overlay.hidden { display: none; }
+  .panel { text-align: center; max-width: 330px; width: 100%; }
+  .panel h2 { font-size: 24px; letter-spacing: 5px; color: #7dffc0; margin-bottom: 8px; }
+  .panel .rules { text-align: left; font-size: 12.5px; line-height: 1.95; color: rgba(230,244,239,.88); margin: 8px 0 14px; padding-left: 16px; }
+  .panel .stat { font-size: 14px; line-height: 2; color: #ffd23f; }
+  .panel .meta { font-size: 12px; color: rgba(230,244,239,.6); margin-top: 6px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 22px; margin-top: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #1fa06b, #17825a); color: #fff;
+    box-shadow: 0 6px 16px rgba(30,160,105,.4);
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .kbd { display: inline-block; padding: 0 6px; border: 1px solid rgba(125,255,192,.4); border-radius: 5px; font-size: 11px; }
+  .newbest { color: #ffd23f; font-weight: 700; }
+</style>
 </head>
-
 <body>
-	<center>
-		<h2>贪吃蛇</h2>
-		<hr>
-		<div id="mapbox"></div>
-		<input type="button" value="开始" onclick="play()"> 得分：<span id="fan"></span>
-		<hr> 程序作者:dragonfly
-	</center>
-</body>
+  <h1>贪吃蛇 · 霓虹花园</h1>
+  <p class="sub">方向键 / WASD / 滑动操控 · P 暂停</p>
+
+  <div class="hudbar">
+    <span>分数<b id="stScore">0</b></span>
+    <span>等级<b id="stLevel">1</b></span>
+    <span>长度<b id="stLen">4</b></span>
+    <span id="stComboWrap" class="combo-on" style="display:none">连击<b id="stCombo">x2</b></span>
+    <span>最高<b id="stBest">0</b></span>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="624" height="520"></canvas>
+    <div class="fabs">
+      <button class="fab" id="pauseBtn" type="button" title="暂停">⏸</button>
+      <button class="fab" id="soundBtn" type="button" title="音效">🔊</button>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <div class="panel">
+        <h2>霓虹花园</h2>
+        <ul class="rules">
+          <li><b>食物</b>:🍎 +10;⭐ 金星限时出现 +50;🌶️ 辣椒 +30 但会<b>加速 3 秒</b>。</li>
+          <li><b>道具</b>:进食有几率掉落——💎 双倍分 8 秒、✂️ 蛇身缩短 3 节、👻 幽灵 6 秒(可穿过自己)。</li>
+          <li><b>连击</b>:4.5 秒内连续进食叠加连击,最高 2 倍基础分。</li>
+          <li><b>升级</b>:每 80 分升一级,速度加快,并出现<b>障碍墙</b>(撞上即终)。</li>
+          <li>撞墙、撞障碍、咬到自己都会结束;幽灵状态可以穿过蛇身。</li>
+        </ul>
+        <button class="btn" id="startBtn" type="button">开始游戏</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="panel">
+        <h2>暂停</h2>
+        <button class="btn" id="resumeBtn" type="button">继续</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="overOverlay">
+      <div class="panel">
+        <h2>游戏结束</h2>
+        <div class="stat" id="overStat"></div>
+        <div class="stat" id="overBest"></div>
+        <div class="meta" id="overMeta"></div>
+        <button class="btn" id="againBtn" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+<script src="../assets/demo-header.js" data-demo-header data-title="贪吃蛇" data-desc="食物道具与连击系统,障碍关卡递进" data-tags="game"></script>
 <script>
-	////////////////////////// 
-	//        贪吃蛇        //  
-	//       OO+TextBox     //  
-	//  程序作者:dragonfly  //  
-	//////////////////////////  
+/*
+ * 贪吃蛇 · 霓虹花园(重制版)
+ * 原版(game-snake.html)问题:用 ■●◎ 字符拼地图、每帧重建 innerHTML、
+ *   setInterval 传字符串执行、alert 结束、无样式无特效;game-snake2.html 已删除合并
+ * 重制:
+ *  - Canvas 渲染:渐变霓虹蛇身(带头部眼睛)、emoji 食物、粒子特效、死亡碎裂
+ *  - 创意玩法:三星食物体系(🍎/⭐限时/🌶️加速挑战)+ 三种道具(💎双倍/✂️缩短/👻幽灵穿身)
+ *  - 连击倍率(4.5s 窗口)、等级递进(提速 + 随机障碍墙)
+ *  - 方向输入队列防 180° 回头、触屏滑动、暂停、音效(可静音)、最高分记录
+ */
+(function () {
+  'use strict';
+  var COLS = 24, ROWS = 20, CELL = 26;
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
 
-	var map;
-	var gott;
+  /* ---------------- 音效 ---------------- */
+  var audio = null, muted = localStorage.getItem('lf.gsnake.muted') === '1';
+  function beep(freq, dur, type, vol, delay) {
+    if (muted) return;
+    try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    var t = audio.currentTime + (delay || 0);
+    var o = audio.createOscillator(), g = audio.createGain();
+    o.type = type || 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(audio.destination);
+    o.start(t); o.stop(t + dur);
+  }
+  var sfx = {
+    eat: function () { beep(660, 0.07, 'square', 0.045); beep(880, 0.07, 'square', 0.045, 0.06); },
+    gold: function () { beep(760, 0.07, 'triangle', 0.06); beep(1020, 0.07, 'triangle', 0.06, 0.07); beep(1360, 0.1, 'triangle', 0.06, 0.14); },
+    hot: function () { beep(300, 0.1, 'sawtooth', 0.05); beep(420, 0.1, 'sawtooth', 0.05, 0.09); },
+    power: function () { beep(520, 0.08, 'triangle', 0.06); beep(780, 0.12, 'triangle', 0.06, 0.09); },
+    level: function () { beep(440, 0.1, 'triangle', 0.055); beep(660, 0.14, 'triangle', 0.055, 0.11); },
+    die: function () { beep(220, 0.18, 'sawtooth', 0.07); beep(150, 0.25, 'sawtooth', 0.07, 0.15); beep(90, 0.35, 'sawtooth', 0.07, 0.32); }
+  };
 
-	function play() {
-		clearInterval(gott);
-		map = new mapClass(25, 20);
-		document.onkeydown = keydown;
-		gott = setInterval("map.snake.go()", 150);
-	}
+  /* ---------------- 状态 ---------------- */
+  var S = null;
+  function freshState() {
+    var midY = Math.floor(ROWS / 2);
+    var body = [];
+    for (var i = 0; i < 4; i++) body.push({ x: 8 - i, y: midY });
+    return {
+      phase: 'ready',              // ready | playing | paused | over
+      body: body, dir: { x: 1, y: 0 }, queue: [],
+      tickGap: 150, tickT: 0,
+      score: 0, level: 1, maxCombo: 0,
+      combo: 0, comboT: 0,
+      food: null,                  // {x,y,kind,expire?}
+      starT: 9 + Math.random() * 6, chiliT: 6 + Math.random() * 5,
+      item: null,                  // {x,y,kind,expire}
+      doubleT: 0, ghostT: 0, boostT: 0,
+      obstacles: [],               // [{x,y}]
+      parts: [], texts: [],
+      time: 0, shake: 0
+    };
+  }
 
-	function keydown(e) {
-		e = e || event;
-		switch (e.keyCode) {
-			case 38:
-				map.snake.refx(0);
-				break;
-			case 39:
-				map.snake.refx(1);
-				break;
-			case 40:
-				map.snake.refx(2);
-				break;
-			case 37:
-				map.snake.refx(3);
-				break;
-			case 17:
-				map.snake.stoporrun();
-				break;
-		}
-	}
-	function mapClass(x, y) {
-		this.x = x;
-		this.y = y;
-		this.sq = "■";
-		this.sk = "　";
-		this.marr = [];
-		for (var iy = 0; iy < this.y; iy++) {
-			this.marr[iy] = [];
-			for (var ix = 0; ix < this.x; ix++) {
-				this.marr[iy][ix] = (ix == 0 || iy == 0 || ix == this.x - 1 || iy == this.y - 1) ? this.sq : this.sk;
-			}
-		}
-		this.snake = new snakeClass(this);
-		this.bean = new beanClass(this);
-		this.bean.newbean();
-		this.bean.addn();
-	}
+  var best = Number(localStorage.getItem('lf.gsnake.best') || 0);
+  var bestLv = Number(localStorage.getItem('lf.gsnake.bestlv') || 0);
 
-	mapClass.prototype.write = function () {
-		var str = "";
-		for (var ii = 0; ii < this.y; ii++) {
-			str += this.marr[ii].join("") + "<br />";
-		}
-		document.getElementById("mapbox").innerHTML = str;
-	}
+  /* ---------------- 工具 ---------------- */
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function cellFree(x, y) {
+    if (S.food && S.food.x === x && S.food.y === y) return false;
+    if (S.item && S.item.x === x && S.item.y === y) return false;
+    for (var i = 0; i < S.body.length; i++) if (S.body[i].x === x && S.body[i].y === y) return false;
+    for (var o = 0; o < S.obstacles.length; o++) if (S.obstacles[o].x === x && S.obstacles[o].y === y) return false;
+    return true;
+  }
+  function freeCell() {
+    for (var t = 0; t < 500; t++) {
+      var x = rand(COLS), y = rand(ROWS);
+      if (cellFree(x, y)) return { x: x, y: y };
+    }
+    return { x: 0, y: 0 };
+  }
+  function addParts(x, y, n, color) {
+    for (var i = 0; i < n; i++) {
+      S.parts.push({
+        x: x * CELL + CELL / 2, y: y * CELL + CELL / 2,
+        vx: (Math.random() - 0.5) * 220, vy: (Math.random() - 0.5) * 220,
+        r: 2 + Math.random() * 4, life: 0.35 + Math.random() * 0.4, t: 0, color: color
+      });
+    }
+  }
+  function addText(x, y, txt, color) {
+    S.texts.push({ x: x * CELL + CELL / 2, y: y * CELL + 6, txt: txt, color: color, t: 0 });
+  }
 
-	mapClass.prototype.rexy = function (x, y, s) {
-		var str = s || this.sk;
-		this.marr[y][x] = str;
-	}
+  /* ---------------- 关卡 ---------------- */
+  function tickGapOf(lv) { return Math.max(150 - (lv - 1) * 8, 70); }
+  function levelUpTo(lv) {
+    S.level = lv;
+    S.tickGap = tickGapOf(lv);
+    // 每级加 2 块障碍(上限 12)
+    var want = Math.min((lv - 1) * 2, 12);
+    for (var t = 0; t < 200 && S.obstacles.length < want; t++) {
+      var c = freeCell();
+      if (c.x > 1 && c.x < COLS - 2 && c.y > 0 && c.y < ROWS - 1) S.obstacles.push(c);
+    }
+    sfx.level();
+    addText(S.body[0].x, S.body[0].y - 0.6, '第 ' + lv + ' 级!', '#7dffc0');
+  }
 
-	mapClass.prototype.jcxy = function (x, y, s) {
-		var str = s || this.sk;
-		return this.marr[y][x] == str;
-	}
+  /* ---------------- 更新 ---------------- */
+  function update(dt) {
+    S.time += dt;
+    S.tickT += dt * 1000;
+    S.shake = Math.max(0, S.shake - dt * 3);
 
-	////////////////////////////////////////////  
+    // 计时状态
+    S.doubleT = Math.max(0, S.doubleT - dt);
+    S.ghostT = Math.max(0, S.ghostT - dt);
+    S.boostT = Math.max(0, S.boostT - dt);
+    if (S.combo > 0) { S.comboT -= dt; if (S.comboT <= 0) S.combo = 0; }
 
-	function snakeClass(po) {
-		this.parent = po;
-		this.mt = "●";
-		this.boarr = [];
-		this.bolength = 4;
-		this.fang = 1;
-		this.fangtt = 1;
-		this.stop = false;
-		this.boarr[0] = this.addbody(3, 5);
-		this.parent.rexy(this.boarr[0].x, this.boarr[0].y, this.mt);
-	}
+    // 等级始终与分数同步
+    var lv = 1 + Math.floor(S.score / 80);
+    if (lv > S.level) levelUpTo(lv);
 
-	snakeClass.prototype.go = function () {
-		if (this.stop) return;
-		this.fang = this.fangtt;
-		var x = this.boarr[0].x + [0, 1, 0, -1][this.fang];
-		var y = this.boarr[0].y + [-1, 0, 1, 0][this.fang];
-		var chi = this.parent.jcxy(x, y, this.parent.bean.mt);
-		if (!this.parent.jcxy(x, y) && !chi) {
-			clearInterval(gott);
-			alert("Game Over!");
-			return;
-		}
-		if (chi) {
-			this.bolength++;
-			this.parent.bean.addn();
-			this.parent.bean.newbean();
-		}
-		this.parent.rexy(x, y, this.mt);
-		this.boarr = [].concat(this.addbody(x, y), this.boarr);
-		if (this.boarr.length > this.bolength) {
-			var tb = this.boarr.pop();
-			this.parent.rexy(tb.x, tb.y);
-		}
-		this.parent.write();
-	}
+    // 金星/辣椒/道具过期
+    if (S.food && S.food.kind !== 'apple' && S.time > S.food.expire) {
+      addParts(S.food.x, S.food.y, 8, '#888');
+      S.food = spawnFood('apple');
+    }
+    if (S.item && S.time > S.item.expire) S.item = null;
 
-	snakeClass.prototype.addbody = function (x, y) {
-		return {
-			x: x,
-			y: y
-		};
-	}
+    // 定时生成金星/辣椒
+    S.starT -= dt;
+    if (S.starT <= 0 && !hasFood('star')) {
+      S.starT = 16 + Math.random() * 8;
+      S.food = spawnFood('star', 8);
+      addText(COLS / 2 - 2, 1, '⭐ 金星出现!', '#ffd23f');
+    }
+    S.chiliT -= dt;
+    if (S.chiliT <= 0 && !hasFood('chili')) {
+      S.chiliT = 14 + Math.random() * 8;
+      S.food = spawnFood('chili', 6);
+      addText(COLS / 2 - 2, 1, '🌶️ 辣椒出现!', '#ff8a5c');
+    }
 
-	snakeClass.prototype.refx = function (n) {
-		if (Math.abs(this.fang - n) != 2)
-			this.fangtt = n;
-	}
+    // 蛇步进
+    var gap = S.boostT > 0 ? S.tickGap * 0.55 : S.tickGap;
+    if (S.tickT >= gap) {
+      S.tickT = 0;
+      step();
+    }
 
-	snakeClass.prototype.stoporrun = function () {
-		this.stop = !this.stop;
-	}
+    // 粒子/飘字
+    for (var q = S.parts.length - 1; q >= 0; q--) {
+      var p = S.parts[q];
+      p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.95; p.vy *= 0.95;
+      if (p.t >= p.life) S.parts.splice(q, 1);
+    }
+    for (var t = S.texts.length - 1; t >= 0; t--) {
+      var tx = S.texts[t];
+      tx.t += dt; tx.y -= 22 * dt;
+      if (tx.t > 1.1) S.texts.splice(t, 1);
+    }
+  }
 
-	////////////////////////////////////////////  
+  function hasFood(kind) { return S.food && S.food.kind === kind; }
+  function spawnFood(kind, ttl) {
+    var c = freeCell();
+    var f = { x: c.x, y: c.y, kind: kind };
+    if (ttl) f.expire = S.time + ttl;
+    return f;
+  }
 
-	function beanClass(po) {
-		this.parent = po;
-		this.mt = "◎";
-		this.sne = -100;
-	}
+  function step() {
+    // 应用输入队列(跳过无效方向)
+    while (S.queue.length) {
+      var nd = S.queue.shift();
+      if (nd.x !== -S.dir.x || nd.y !== -S.dir.y) { S.dir = nd; break; }
+    }
+    var head = S.body[0];
+    var nx = head.x + S.dir.x, ny = head.y + S.dir.y;
 
-	beanClass.prototype.addn = function () {
-		this.sne += 100;
-		document.getElementById("fan").innerHTML = this.sne;
-	}
+    // 撞墙/障碍
+    if (nx < 0 || ny < 0 || nx >= COLS || ny >= ROWS) return die();
+    for (var o = 0; o < S.obstacles.length; o++) {
+      if (S.obstacles[o].x === nx && S.obstacles[o].y === ny) return die();
+    }
+    // 咬到自己(幽灵豁免;尾巴将移走的格子不算)
+    if (S.ghostT <= 0) {
+      var last = S.body[S.body.length - 1];
+      for (var b = 0; b < S.body.length - 1; b++) {
+        if (S.body[b].x === nx && S.body[b].y === ny) return die();
+      }
+    }
 
-	beanClass.prototype.newbean = function () {
-		var x = Math.floor(Math.random() * (this.parent.x - 2)) + 1;
-		var y = Math.floor(Math.random() * (this.parent.y - 2)) + 1;
-		if (this.parent.jcxy(x, y))
-			this.parent.rexy(x, y, this.mt);
-		else
-			this.newbean();
-	}
+    var grew = false;
+    // 吃食物
+    if (S.food && S.food.x === nx && S.food.y === ny) {
+      grew = true;
+      var base = S.food.kind === 'star' ? 50 : S.food.kind === 'chili' ? 30 : 10;
+      S.combo++; S.comboT = 4.5;
+      S.maxCombo = Math.max(S.maxCombo, S.combo);
+      var mult = Math.min(1 + (S.combo - 1) * 0.1, 2);
+      if (S.doubleT > 0) mult *= 2;
+      var gain = Math.round(base * mult);
+      S.score += gain;
+      var col = S.food.kind === 'star' ? '#ffd23f' : S.food.kind === 'chili' ? '#ff8a5c' : '#7dffc0';
+      addParts(nx, ny, S.food.kind === 'apple' ? 10 : 18, col);
+      addText(nx, ny, '+' + gain + (S.combo > 1 ? ' 连x' + S.combo : ''), col);
+      if (S.food.kind === 'star') sfx.gold();
+      else if (S.food.kind === 'chili') { sfx.hot(); S.boostT = 3; addText(nx, ny - 0.7, '加速!', '#ff8a5c'); }
+      else sfx.eat();
+      S.food = spawnFood('apple');
+      // 概率掉落道具
+      if (!S.item && Math.random() < 0.16) {
+        var kinds = ['double', 'cut', 'ghost'];
+        var c = freeCell();
+        S.item = { x: c.x, y: c.y, kind: kinds[rand(kinds.length)], expire: S.time + 10 };
+      }
+    }
+
+    // 移动
+    S.body.unshift({ x: nx, y: ny });
+    if (!grew) S.body.pop();
+    else if (S.body.length > 60) { /* 上限保护 */ }
+
+    // 撞道具(与吃食物分开判定)
+    if (S.item && S.item.x === nx && S.item.y === ny) {
+      var k = S.item.kind;
+      S.item = null;
+      sfx.power();
+      addParts(nx, ny, 14, '#8ecbff');
+      if (k === 'double') { S.doubleT = 8; addText(nx, ny, '双倍分 8s!', '#8ecbff'); }
+      else if (k === 'cut') {
+        for (var cc = 0; cc < 3 && S.body.length > 4; cc++) {
+          var tail = S.body.pop();
+          addParts(tail.x, tail.y, 5, '#9aa0b0');
+        }
+        addText(nx, ny, '缩短!', '#b8c4d8');
+      } else { S.ghostT = 6; addText(nx, ny, '幽灵 6s!', '#c9b8ff'); }
+    }
+    updateHUD();
+  }
+
+  function die() {
+    S.phase = 'over';
+    S.shake = 1;
+    sfx.die();
+    for (var i = 0; i < S.body.length; i++) {
+      addParts(S.body[i].x, S.body[i].y, 4, i === 0 ? '#ff6b6b' : '#3ecf8e');
+    }
+    var isNew = S.score > best;
+    if (isNew) { best = S.score; localStorage.setItem('lf.gsnake.best', String(best)); }
+    var newLv = S.level > bestLv;
+    if (newLv) { bestLv = S.level; localStorage.setItem('lf.gsnake.bestlv', String(bestLv)); }
+    document.getElementById('overStat').innerHTML =
+      '得分 <b>' + S.score + '</b> · 等级 ' + S.level + ' · 最大连击 x' + S.maxCombo;
+    document.getElementById('overBest').innerHTML =
+      isNew ? '<span class="newbest">🏆 新纪录!</span>' : '最高分 ' + best;
+    document.getElementById('overMeta').textContent =
+      '长度 ' + S.body.length + ' 节' + (newLv ? ' · 等级新纪录!' : '');
+    document.getElementById('overOverlay').classList.remove('hidden');
+    updateHUD();
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function render() {
+    ctx.save();
+    if (S && S.shake > 0) ctx.translate((Math.random() - 0.5) * S.shake * 6, (Math.random() - 0.5) * S.shake * 6);
+
+    // 背景
+    var g = ctx.createLinearGradient(0, 0, 0, ROWS * CELL);
+    g.addColorStop(0, '#0b232b');
+    g.addColorStop(1, '#081820');
+    ctx.fillStyle = g;
+    ctx.fillRect(-8, -8, COLS * CELL + 16, ROWS * CELL + 16);
+    // 网格
+    ctx.strokeStyle = 'rgba(125,255,192,.05)';
+    ctx.lineWidth = 1;
+    for (var gx = 1; gx < COLS; gx++) {
+      ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, ROWS * CELL); ctx.stroke();
+    }
+    for (var gy = 1; gy < ROWS; gy++) {
+      ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(COLS * CELL, gy * CELL); ctx.stroke();
+    }
+
+    if (S) {
+      // 障碍
+      for (var o = 0; o < S.obstacles.length; o++) {
+        var ob = S.obstacles[o];
+        ctx.fillStyle = '#2e4a56';
+        roundRect(ob.x * CELL + 2, ob.y * CELL + 2, CELL - 4, CELL - 4, 5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(140,190,210,.35)';
+        ctx.stroke();
+      }
+
+      // 食物
+      if (S.food) {
+        var pulse = 1 + 0.12 * Math.sin(S.time * 6);
+        drawEmoji(foodEmoji(S.food.kind), S.food.x, S.food.y, pulse,
+          S.food.kind !== 'apple' && S.food.expire - S.time < 2.5 && Math.floor(S.time * 6) % 2 === 0);
+      }
+      // 道具
+      if (S.item) {
+        var bob = Math.sin(S.time * 4) * 2;
+        ctx.save();
+        ctx.globalAlpha = 0.92;
+        drawEmoji(itemEmoji(S.item.kind), S.item.x, S.item.y, 1 + 0.08 * Math.sin(S.time * 5), false, bob);
+        ctx.restore();
+      }
+
+      // 蛇身
+      var ghost = S.ghostT > 0;
+      for (var b = S.body.length - 1; b >= 0; b--) {
+        var seg = S.body[b];
+        var hue = 150 - (b / Math.max(S.body.length, 1)) * 60;   // 绿→青渐变
+        ctx.fillStyle = ghost
+          ? 'rgba(180,160,255,' + (b === 0 ? 0.85 : 0.45) + ')'
+          : (b === 0 ? '#7dffc0' : 'hsl(' + hue + ',70%,' + (52 - b * 0.5) + '%)');
+        if (ghost && b === 0) ctx.fillStyle = '#c9b8ff';
+        roundRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, b === 0 ? 9 : 7);
+        ctx.fill();
+      }
+      // 蛇头眼睛
+      if (S.body.length) {
+        var h = S.body[0];
+        var ex = S.dir.x, ey = S.dir.y;
+        var cx = h.x * CELL + CELL / 2, cy = h.y * CELL + CELL / 2;
+        var ox = ey !== 0 ? 5 : ex * 5, oy = ex !== 0 ? 5 : ey * 4;
+        ctx.fillStyle = '#0a2018';
+        ctx.beginPath(); ctx.arc(cx + ox - ex * 3 + (ey !== 0 ? -3 : 0), cy + oy - ey * 3 + (ex !== 0 ? -3 : 0), 2.4, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + ox - ex * 3 + (ey !== 0 ? 3 : 0), cy + oy - ey * 3 + (ex !== 0 ? 3 : 0), 2.4, 0, 7); ctx.fill();
+      }
+
+      // 粒子
+      for (var q = 0; q < S.parts.length; q++) {
+        var p = S.parts[q];
+        ctx.globalAlpha = Math.max(0, 1 - p.t / p.life);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, 7);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 飘字
+      ctx.textAlign = 'center';
+      for (var t = 0; t < S.texts.length; t++) {
+        var tx = S.texts[t];
+        ctx.globalAlpha = Math.max(0, 1 - tx.t / 1.1);
+        ctx.fillStyle = tx.color;
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(tx.txt, tx.x, tx.y);
+      }
+      ctx.globalAlpha = 1;
+
+      // 状态角标
+      var tags = [];
+      if (S.doubleT > 0) tags.push('💎×2 ' + S.doubleT.toFixed(0) + 's');
+      if (S.ghostT > 0) tags.push('👻 ' + S.ghostT.toFixed(0) + 's');
+      if (S.boostT > 0) tags.push('🌶️加速');
+      if (tags.length) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#8ecbff';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(tags.join('  '), 10, ROWS * CELL - 12);
+      }
+    }
+    ctx.restore();
+  }
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function foodEmoji(kind) { return kind === 'star' ? '⭐' : kind === 'chili' ? '🌶️' : '🍎'; }
+  function itemEmoji(kind) { return kind === 'double' ? '💎' : kind === 'cut' ? '✂️' : '👻'; }
+  function drawEmoji(emoji, cx, cy, scale, blink, bobY) {
+    if (blink) return;   // 快过期时闪烁
+    ctx.font = Math.round(CELL * 0.85 * scale) + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, cx * CELL + CELL / 2, cy * CELL + CELL / 2 + (bobY || 0));
+  }
+
+  /* ---------------- HUD ---------------- */
+  function updateHUD() {
+    if (!S) return;
+    document.getElementById('stScore').textContent = S.score;
+    document.getElementById('stLevel').textContent = S.level;
+    document.getElementById('stLen').textContent = S.body.length;
+    document.getElementById('stBest').textContent = best;
+    var cw = document.getElementById('stComboWrap');
+    if (S.combo > 1) {
+      cw.style.display = '';
+      document.getElementById('stCombo').textContent = 'x' + S.combo;
+    } else cw.style.display = 'none';
+  }
+
+  /* ---------------- 输入 ---------------- */
+  var DIRS = {
+    ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 }, KeyS: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 }, KeyA: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 }, KeyD: { x: 1, y: 0 }
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'KeyP' || e.code === 'Space') {
+      if (S && (S.phase === 'playing' || S.phase === 'paused')) { togglePause(); e.preventDefault(); }
+      return;
+    }
+    var d = DIRS[e.code];
+    if (d && S && S.phase === 'playing') {
+      if (S.queue.length < 3) S.queue.push(d);
+      e.preventDefault();
+    }
+  });
+  // 触屏滑动
+  var touchStart = null;
+  cv.addEventListener('touchstart', function (e) {
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  cv.addEventListener('touchmove', function (e) {
+    if (!touchStart || !S || S.phase !== 'playing') return;
+    var dx = e.touches[0].clientX - touchStart.x;
+    var dy = e.touches[0].clientY - touchStart.y;
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    var d = Math.abs(dx) > Math.abs(dy)
+      ? { x: dx > 0 ? 1 : -1, y: 0 }
+      : { x: 0, y: dy > 0 ? 1 : -1 };
+    if (S.queue.length < 3) S.queue.push(d);
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    e.preventDefault();
+  }, { passive: false });
+
+  /* ---------------- 主循环 ---------------- */
+  var last = 0;
+  function loop(ts) {
+    requestAnimationFrame(loop);
+    var dt = Math.min((ts - last) / 1000, 0.05);
+    last = ts;
+    if (S && S.phase === 'playing') update(dt);
+    render();
+  }
+  requestAnimationFrame(function (ts) { last = ts; requestAnimationFrame(loop); });
+
+  /* ---------------- 界面 ---------------- */
+  function startGame() {
+    S = freshState();
+    S.phase = 'playing';
+    S.food = spawnFood('apple');
+    document.getElementById('startOverlay').classList.add('hidden');
+    document.getElementById('overOverlay').classList.add('hidden');
+    document.getElementById('pauseOverlay').classList.add('hidden');
+    updateHUD();
+  }
+  function togglePause() {
+    if (!S) return;
+    if (S.phase === 'playing') {
+      S.phase = 'paused';
+      document.getElementById('pauseOverlay').classList.remove('hidden');
+    } else if (S.phase === 'paused') {
+      S.phase = 'playing';
+      document.getElementById('pauseOverlay').classList.add('hidden');
+    }
+  }
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  document.getElementById('resumeBtn').addEventListener('click', togglePause);
+  document.getElementById('pauseBtn').addEventListener('click', function () {
+    if (S && S.phase === 'playing') togglePause();
+  });
+  document.getElementById('soundBtn').addEventListener('click', function () {
+    muted = !muted;
+    localStorage.setItem('lf.gsnake.muted', muted ? '1' : '0');
+    this.textContent = muted ? '🔇' : '🔊';
+  });
+  document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+  window.addEventListener('blur', function () {
+    if (S && S.phase === 'playing') togglePause();
+  });
+
+  updateHUD();
+
+  /* 测试接口 */
+  window.__snake = {
+    get state() { return S; },
+    start: startGame, update: update, render: render, step: step,
+    spawnFood: spawnFood, die: die
+  };
+})();
 </script>
-
+</body>
 </html>

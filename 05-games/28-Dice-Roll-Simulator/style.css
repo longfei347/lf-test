@@ -1,0 +1,315 @@
+:root {
+  --bg-1: #1c1633;
+  --bg-2: #2b2153;
+  --panel: rgba(255, 255, 255, 0.07);
+  --panel-border: rgba(255, 255, 255, 0.14);
+  --text: #f1eeff;
+  --text-dim: #a9a3c9;
+  --accent: #7c6cf0;
+  --gold: #ffd166;
+  --small-color: #4cc9f0;
+  --big-color: #ff6b6b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background: radial-gradient(1200px 700px at 50% -10%, var(--bg-2), var(--bg-1));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 40px;
+  overflow-x: hidden;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2rem;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 3D 骰子场景 ---------- */
+.stage {
+  perspective: 1000px;
+  margin: 30px 0 34px;
+}
+
+.scene {
+  display: flex;
+  gap: 60px;
+  min-height: 110px;
+  align-items: center;
+  justify-content: center;
+}
+
+.dice {
+  width: 92px;
+  height: 92px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1.5s cubic-bezier(0.16, 0.72, 0.19, 1);
+  cursor: pointer;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 12px;
+  background: linear-gradient(135deg, #fffef7, #e8e2d0);
+  border-radius: 16px;
+  box-shadow: inset 0 0 10px rgba(120, 100, 60, 0.25);
+  backface-visibility: hidden;
+}
+
+.pip {
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #4a4a52, #141419);
+  place-self: center;
+  width: 74%;
+  height: 74%;
+  box-shadow: inset 0 -1px 2px rgba(255, 255, 255, 0.35);
+}
+
+/* 中式骰子:1 点和 4 点是红色 */
+.face.red .pip {
+  background: radial-gradient(circle at 32% 30%, #ff7a6b, #b31f14);
+}
+
+.f1 { transform: translateZ(46px); }
+.f2 { transform: rotateY(90deg) translateZ(46px); }
+.f3 { transform: rotateX(90deg) translateZ(46px); }
+.f4 { transform: rotateX(-90deg) translateZ(46px); }
+.f5 { transform: rotateY(-90deg) translateZ(46px); }
+.f6 { transform: rotateY(180deg) translateZ(46px); }
+
+/* ---------- 控制区 ---------- */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 6px;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-label {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.seg {
+  display: flex;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.seg button {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  padding: 8px 16px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.seg button:hover {
+  color: var(--text);
+}
+
+.seg button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+#betSeg button[data-bet="small"].active {
+  background: var(--small-color);
+}
+
+#betSeg button[data-bet="big"].active {
+  background: var(--big-color);
+}
+
+.roll-btn {
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8a7bff, #5f4bd8);
+  color: #fff;
+  font-size: 1.05rem;
+  font-family: inherit;
+  font-weight: 700;
+  padding: 12px 34px;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(124, 108, 240, 0.45);
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.roll-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 22px rgba(124, 108, 240, 0.55);
+}
+
+.roll-btn:active {
+  transform: scale(0.97);
+}
+
+.roll-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.tip {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin: 10px 0 22px;
+}
+
+/* ---------- 统计 ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(90px, 1fr));
+  gap: 10px;
+  max-width: 520px;
+  width: 100%;
+  margin-bottom: 18px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.stat-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.stat-value.bump {
+  animation: bump 0.3s;
+}
+
+@keyframes bump {
+  50% { transform: scale(1.25); color: var(--gold); }
+}
+
+/* ---------- 结果横幅 ---------- */
+.banner {
+  min-height: 34px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.banner.show {
+  opacity: 1;
+  animation: banner-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes banner-in {
+  from { transform: scale(0.6); }
+}
+
+.banner.win { color: var(--gold); }
+.banner.lose { color: var(--big-color); }
+.banner.draw { color: var(--text-dim); }
+
+/* ---------- 历史记录 ---------- */
+.history-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  width: 100%;
+}
+
+.history-label {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  flex: none;
+}
+
+.history {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  flex: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 96%, transparent);
+}
+
+.chip {
+  flex: none;
+  min-width: 34px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0 6px;
+  animation: chip-in 0.25s;
+}
+
+@keyframes chip-in {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+.chip.small { background: rgba(76, 201, 240, 0.22); color: var(--small-color); }
+.chip.big { background: rgba(255, 107, 107, 0.22); color: var(--big-color); }
+.chip.draw { background: rgba(255, 255, 255, 0.12); color: var(--text-dim); }
+
+.rule-note {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+/* ---------- 彩带 ---------- */
+.confetti {
+  position: fixed;
+  top: -14px;
+  width: 9px;
+  height: 14px;
+  z-index: 50;
+  pointer-events: none;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+    opacity: 0.7;
+  }
+}

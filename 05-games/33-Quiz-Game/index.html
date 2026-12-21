@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>知识问答 - Quiz Game</title>
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- ============ 首页 ============ -->
+      <section id="viewHome" class="view active">
+        <h1 class="app-title">知识问答</h1>
+
+        <div class="help card">
+          <div class="help-head">
+            <span>游戏说明</span>
+            <button class="help-toggle" id="helpToggle" type="button">收起</button>
+          </div>
+          <ul class="help-body" id="helpBody">
+            <li>选择题目来源与题数,每局从题库中<b>随机抽题</b>,选项顺序也会打乱。</li>
+            <li>点击选项立即判分:答对得分并显示绿色,答错显示红色并给出正确答案。</li>
+            <li>结算页面可回顾错题;每个配置的最佳成绩会被记录。</li>
+            <li>「题库管理」可添加自己的题目(参与本地抽题),支持导入/导出 JSON。</li>
+            <li>「在线题库」使用 Open Trivia DB(英文题),需要联网;获取失败会自动改用本地题库。</li>
+          </ul>
+        </div>
+
+        <div class="card setup">
+          <div class="field">
+            <span class="field-label">题目来源</span>
+            <div class="seg" id="segSource">
+              <button class="seg-btn active" data-v="local" type="button">本地题库</button>
+              <button class="seg-btn" data-v="online" type="button">在线题库</button>
+            </div>
+          </div>
+          <div class="field" id="rowCategory">
+            <span class="field-label">分类</span>
+            <select id="selCategory" class="select"></select>
+          </div>
+          <div class="field" id="rowDifficulty" hidden>
+            <span class="field-label">难度</span>
+            <select id="selDifficulty" class="select">
+              <option value="any">任意</option>
+              <option value="easy">简单</option>
+              <option value="medium">中等</option>
+              <option value="hard">困难</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">题数</span>
+            <div class="seg" id="segCount">
+              <button class="seg-btn" data-v="5" type="button">5 题</button>
+              <button class="seg-btn active" data-v="10" type="button">10 题</button>
+              <button class="seg-btn" data-v="20" type="button">20 题</button>
+            </div>
+          </div>
+          <button class="btn primary block" id="btnStart" type="button">开始答题</button>
+          <button class="btn block" id="btnManage" type="button">题库管理</button>
+          <div class="best-line" id="bestLine"></div>
+        </div>
+      </section>
+
+      <!-- ============ 答题 ============ -->
+      <section id="viewQuiz" class="view">
+        <div class="quiz-top">
+          <span id="quizPos">第 1/10 题</span>
+          <span id="quizScore">得分 0</span>
+        </div>
+        <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="card question-card">
+          <div class="q-meta"><span class="q-category" id="qCategory">科学</span></div>
+          <div class="q-text" id="qText">题目加载中…</div>
+          <div class="options" id="optBox"></div>
+          <div class="feedback" id="feedback" hidden></div>
+          <button class="btn primary block" id="btnNext" type="button" hidden>下一题</button>
+        </div>
+      </section>
+
+      <!-- ============ 结算 ============ -->
+      <section id="viewResult" class="view">
+        <div class="card result-card">
+          <h2 class="res-title">答题结束!</h2>
+          <div class="res-score" id="resScore">0/0</div>
+          <div class="res-sub" id="resSub"></div>
+          <div class="new-record" id="resRecord" hidden>🏆 新纪录!</div>
+          <h3 class="review-title" id="reviewTitle" hidden>错题回顾</h3>
+          <div class="review" id="reviewBox"></div>
+          <div class="row-btns">
+            <button class="btn primary" id="btnAgain" type="button">再来一局</button>
+            <button class="btn" id="btnHome" type="button">返回首页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 题库管理 ============ -->
+      <section id="viewManage" class="view">
+        <div class="card manage-card">
+          <h2 class="manage-title">题库管理</h2>
+          <div class="manage-stats" id="manageStats"></div>
+
+          <form id="qForm" class="q-form">
+            <div class="form-title" id="formTitle">添加我的题目</div>
+            <textarea id="fQuestion" class="input" rows="2" placeholder="题干,如:中国的首都是哪里?" required></textarea>
+            <div class="opt-row">
+              <input type="radio" name="fAnswer" value="0" checked />
+              <input type="text" class="input" id="fOpt0" placeholder="选项 1(设为正确答案)" required />
+            </div>
+            <div class="opt-row">
+              <input type="radio" name="fAnswer" value="1" />
+              <input type="text" class="input" id="fOpt1" placeholder="选项 2" required />
+            </div>
+            <div class="opt-row">
+              <input type="radio" name="fAnswer" value="2" />
+              <input type="text" class="input" id="fOpt2" placeholder="选项 3" required />
+            </div>
+            <div class="opt-row">
+              <input type="radio" name="fAnswer" value="3" />
+              <input type="text" class="input" id="fOpt3" placeholder="选项 4" required />
+            </div>
+            <div class="opt-row">
+              <span class="radio-fake"></span>
+              <input type="text" class="input" id="fCategory" list="catList" placeholder="分类,如:综合" value="综合" required />
+              <datalist id="catList"></datalist>
+            </div>
+            <div class="row-btns">
+              <button class="btn primary" id="btnSaveQ" type="submit">保存题目</button>
+              <button class="btn" id="btnCancelEdit" type="button" hidden>取消编辑</button>
+            </div>
+            <div class="form-hint">单选按钮标记正确答案;自定义题目会参与「本地题库」随机抽题。</div>
+          </form>
+
+          <div class="manage-list-head">
+            <span>我的题目 <span id="customCount"></span></span>
+            <span class="manage-tools">
+              <button class="btn small" id="btnExport" type="button">导出</button>
+              <label class="btn small file-btn">导入<input type="file" id="fileImport" accept=".json,application/json" hidden /></label>
+              <button class="btn small danger" id="btnClearCustom" type="button">清空</button>
+            </span>
+          </div>
+          <ul class="custom-list" id="customList"></ul>
+          <div class="empty-tip" id="emptyTip" hidden>还没有自定义题目,用上面的表单添加一道吧。</div>
+
+          <button class="btn block" id="btnManageBack" type="button">返回首页</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script src="script.js"></script>
+    <script src="../../assets/demo-header.js" data-demo-header data-title="知识问答" data-desc="中英文题库随机出题、题库管理与在线抓题" data-tags="game"></script>
+  </body>
+</html>

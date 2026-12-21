@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 布局手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. Flex 导航 ===== */
+	.lt1-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 440px; padding: 12px 16px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(249, 115, 22, .12); }
+	.lt1-logo { color: #9a3412; font-size: 14px; font-weight: 800; }
+	.lt1-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; }
+	.lt1-links a { color: #78716c; text-decoration: none; }
+	.lt1-links a:hover { color: #ea580c; }
+	.lt1-btn { padding: 6px 12px; border: 0; border-radius: 8px; background: #f97316; color: #fff; font: 600 11px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	/* ===== 2. Flex 居中 ===== */
+	.lt2-stage { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 400px; height: 170px; border: 1px dashed #fdba74; border-radius: 12px; background: #fff7ed; }
+	.lt2-center { padding: 14px 22px; border-radius: 10px; background: #fff; color: #9a3412; font-size: 13px; text-align: center; box-shadow: 0 6px 18px rgba(249, 115, 22, .18); }
+	/* ===== 3. 12 列杂志墙 ===== */
+	.lt3-grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 44px; gap: 8px; width: 100%; max-width: 460px; }
+	.lt3-tile { display: grid; place-items: end start; padding: 8px; border-radius: 8px; color: #431407; font: 700 12px Georgia, serif; }
+	.lt3-grid > :nth-child(1) { grid-column: span 4; background: #fdba74; }
+	.lt3-grid > :nth-child(2) { grid-column: span 5; grid-row: span 2; background: #fb923c; }
+	.lt3-grid > :nth-child(3) { grid-column: span 3; grid-row: span 3; background: #5eead4; }
+	.lt3-grid > :nth-child(4) { grid-column: span 3; background: #fcd34d; }
+	.lt3-grid > :nth-child(5) { grid-column: span 5; background: #fdba74; }
+	.lt3-grid > :nth-child(6) { grid-column: span 4; background: #93c5fd; }
+	/* ===== 4. 自适应卡片 ===== */
+	.lt4-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; width: 100%; max-width: 440px; }
+	.lt4-card { padding: 14px; border: 1px solid #ffedd5; border-radius: 10px; background: #fff; color: #9a3412; font-size: 12px; text-align: center; box-shadow: 0 2px 6px rgba(249, 115, 22, .08); }
+	/* ===== 5. Grid 区域 ===== */
+	.lt5-layout { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "side head" "side main" "side foot"; gap: 8px; width: 100%; max-width: 400px; height: 210px; font-size: 11px; }
+	.lt5-layout > * { display: grid; place-items: center; border-radius: 8px; }
+	.lt5-side { grid-area: side; background: #ffedd5; color: #9a3412; font-weight: 700; }
+	.lt5-head { grid-area: head; background: #fed7aa; color: #9a3412; }
+	.lt5-main { grid-area: main; border: 1px dashed #fdba74; background: #fff; color: #78716c; }
+	.lt5-foot { grid-area: foot; background: #fed7aa; color: #9a3412; }
+	/* ===== 6. 粘性页脚 ===== */
+	.lt6-shell { display: flex; flex-direction: column; min-height: 210px; width: 100%; max-width: 380px; overflow: hidden; border: 1px solid #ffedd5; border-radius: 10px; background: #fff; font-size: 11px; }
+	.lt6-head,
+	.lt6-foot { padding: 10px; background: #ffedd5; color: #9a3412; text-align: center; }
+	.lt6-main { flex: 1; display: grid; place-items: center; padding: 14px; text-align: center; color: #78716c; }
+	/* ===== 7. 多列瀑布流 ===== */
+	.lt7-cols { columns: 2; column-gap: 12px; width: 100%; max-width: 400px; color: #57534e; font-size: 11.5px; }
+	.lt7-cols p { margin: 0 0 10px; padding: 10px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); break-inside: avoid; }
+	/* ===== 8. 网格层叠 ===== */
+	.lt8-stack { display: grid; width: 250px; height: 150px; }
+	.lt8-stack > * { grid-area: 1 / 1; }
+	.lt8-bg { border-radius: 14px; background: linear-gradient(135deg, #fb923c, #f43f5e); }
+	.lt8-card { place-self: end start; margin: 14px; padding: 10px 14px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #9a3412; font-size: 12px; }
+	</style>
+</head>
+
+<body class="theme-layout">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · LAYOUT</p>
+				<h1>CSS 布局手册</h1>
+				<p class="sub">Flexbox 与 Grid 的分工：一维排列交给 Flex，二维版面交给 Grid。导航、居中、杂志墙、响应式卡片、粘性页脚等 8 个实例。</p>
+				<div class="hero-tags"><span>flex</span><span>grid</span><span>auto-fit</span><span>grid-areas</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">display: flex;  justify-content: space-between;  align-items: center;  gap: 12px;
+display: grid;  grid-template-columns: repeat(12, 1fr);  gap: 8px;
+grid-column: span 5;                 /* 跨 5 列 */
+grid-template-areas: "side main";    /* 命名区域 */
+grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));</pre>
+			<p>选择原则：只在一个方向排队用 <code>flex</code>；需要同时控制行和列、或做复杂版面时用 <code>grid</code>。</p>
+
+			<h3>2. 常用属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性</th><th>作用</th><th>常见值</th></tr>
+					<tr><td><code>display: flex</code></td><td>一维弹性布局</td><td>导航、工具栏、按钮组</td></tr>
+					<tr><td><code>display: grid</code></td><td>二维网格布局</td><td>页面骨架、卡片墙</td></tr>
+					<tr><td><code>justify-content</code></td><td>主轴对齐</td><td><code>center</code> / <code>space-between</code></td></tr>
+					<tr><td><code>align-items</code></td><td>交叉轴对齐</td><td><code>center</code> / <code>stretch</code></td></tr>
+					<tr><td><code>flex-wrap</code></td><td>是否换行</td><td><code>wrap</code></td></tr>
+					<tr><td><code>gap</code></td><td>行列间距，替代 margin</td><td><code>8px</code> / <code>12px 16px</code></td></tr>
+					<tr><td><code>grid-template-columns</code></td><td>列宽定义</td><td><code>repeat(12, 1fr)</code></td></tr>
+					<tr><td><code>grid-column / grid-row</code></td><td>跨列 / 跨行</td><td><code>span 5</code></td></tr>
+					<tr><td><code>grid-template-areas</code></td><td>用名字描述版面</td><td><code>"side main"</code></td></tr>
+					<tr><td><code>minmax() / auto-fit</code></td><td>自适应卡片网格</td><td><code>minmax(110px, 1fr)</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>一维用 Flex，二维用 Grid：</b>不要用 Flex 硬拼二维版面，也不要用 Grid 处理单行按钮组。</li>
+				<li><b>fr 分配剩余空间：</b><code>1fr</code> 表示占一份剩余空间，<code>2fr</code> 是它的两倍，不是固定宽度。</li>
+				<li><b>用 gap 代替 margin：</b>gap 不会在容器首尾产生多余间距，也不会被负 margin 干扰。</li>
+				<li><b>auto-fit + minmax：</b>不写媒体查询也能让卡片自动换行，是最实用的响应式卡片方案。</li>
+				<li><b>Grid 区域可读性最好：</b>复杂页面先用 <code>grid-template-areas</code> 画出结构，再填内容。</li>
+				<li><b>粘性页脚用 Flex：</b>外层 <code>flex-direction: column</code>，主体 <code>flex: 1</code>，页脚自然贴底。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">调整浏览器宽度，观察布局如何自适应。</p>
+
+		<div class="demo">
+			<h4>1. Flex 导航栏</h4>
+			<p class="desc"><code>justify-content: space-between</code> 把 logo、链接和按钮分到两端，<code>flex-wrap</code> 保证窄屏不溢出。</p>
+			<div class="demo-body"><style>
+.lt1-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; width: 100%; max-width: 440px; padding: 12px 16px; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px rgba(249, 115, 22, .12); }
+.lt1-logo { color: #9a3412; font-size: 14px; font-weight: 800; }
+.lt1-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; }
+.lt1-links a { color: #78716c; text-decoration: none; }
+.lt1-links a:hover { color: #ea580c; }
+.lt1-btn { padding: 6px 12px; border: 0; border-radius: 8px; background: #f97316; color: #fff; font: 600 11px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+</style>
+<nav class="lt1-nav">
+	<span class="lt1-logo">ACME</span>
+	<div class="lt1-links"><a href="#">产品</a><a href="#">文档</a><a href="#">价格</a></div>
+	<button class="lt1-btn" type="button">登录</button>
+</nav></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. Flex 水平垂直居中</h4>
+			<p class="desc">父级 <code>display:flex</code> + <code>justify-content:center</code> + <code>align-items:center</code>，三行代码搞定居中。</p>
+			<div class="demo-body"><style>
+.lt2-stage { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 400px; height: 170px; border: 1px dashed #fdba74; border-radius: 12px; background: #fff7ed; }
+.lt2-center { padding: 14px 22px; border-radius: 10px; background: #fff; color: #9a3412; font-size: 13px; text-align: center; box-shadow: 0 6px 18px rgba(249, 115, 22, .18); }
+</style>
+<div class="lt2-stage"><div class="lt2-center">水平 + 垂直居中</div></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 12 列杂志墙</h4>
+			<p class="desc">12 列网格提供最大自由度，用 <code>span</code> 组合出不同大小的板块，形成有节奏的展览墙。</p>
+			<div class="demo-body"><style>
+.lt3-grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 44px; gap: 8px; width: 100%; max-width: 460px; }
+.lt3-tile { display: grid; place-items: end start; padding: 8px; border-radius: 8px; color: #431407; font: 700 12px Georgia, serif; }
+.lt3-grid > :nth-child(1) { grid-column: span 4; background: #fdba74; }
+.lt3-grid > :nth-child(2) { grid-column: span 5; grid-row: span 2; background: #fb923c; }
+.lt3-grid > :nth-child(3) { grid-column: span 3; grid-row: span 3; background: #5eead4; }
+.lt3-grid > :nth-child(4) { grid-column: span 3; background: #fcd34d; }
+.lt3-grid > :nth-child(5) { grid-column: span 5; background: #fdba74; }
+.lt3-grid > :nth-child(6) { grid-column: span 4; background: #93c5fd; }
+</style>
+<div class="lt3-grid">
+	<div class="lt3-tile">01</div>
+	<div class="lt3-tile">02</div>
+	<div class="lt3-tile">03</div>
+	<div class="lt3-tile">04</div>
+	<div class="lt3-tile">05</div>
+	<div class="lt3-tile">06</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 自适应卡片网格</h4>
+			<p class="desc"><code>repeat(auto-fit, minmax(110px, 1fr))</code> 让卡片按容器宽度自动决定每行数量，无需媒体查询。</p>
+			<div class="demo-body"><style>
+.lt4-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; width: 100%; max-width: 440px; }
+.lt4-card { padding: 14px; border: 1px solid #ffedd5; border-radius: 10px; background: #fff; color: #9a3412; font-size: 12px; text-align: center; box-shadow: 0 2px 6px rgba(249, 115, 22, .08); }
+</style>
+<div class="lt4-grid">
+	<div class="lt4-card">卡片 A</div>
+	<div class="lt4-card">卡片 B</div>
+	<div class="lt4-card">卡片 C</div>
+	<div class="lt4-card">卡片 D</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. Grid 命名区域</h4>
+			<p class="desc">用 <code>grid-template-areas</code> 画出「侧栏 + 头 + 主内容 + 页脚」，可读性比数字行列更好。</p>
+			<div class="demo-body"><style>
+.lt5-layout { display: grid; grid-template-columns: 96px 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "side head" "side main" "side foot"; gap: 8px; width: 100%; max-width: 400px; height: 210px; font-size: 11px; }
+.lt5-layout > * { display: grid; place-items: center; border-radius: 8px; }
+.lt5-side { grid-area: side; background: #ffedd5; color: #9a3412; font-weight: 700; }
+.lt5-head { grid-area: head; background: #fed7aa; color: #9a3412; }
+.lt5-main { grid-area: main; border: 1px dashed #fdba74; background: #fff; color: #78716c; }
+.lt5-foot { grid-area: foot; background: #fed7aa; color: #9a3412; }
+</style>
+<div class="lt5-layout">
+	<div class="lt5-side">SIDE</div>
+	<div class="lt5-head">HEADER</div>
+	<div class="lt5-main">MAIN CONTENT</div>
+	<div class="lt5-foot">FOOTER</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 粘性页脚</h4>
+			<p class="desc">外层纵向 Flex 且 <code>min-height</code> 固定，主体 <code>flex: 1</code> 吸收剩余空间，页脚自然贴底。</p>
+			<div class="demo-body"><style>
+.lt6-shell { display: flex; flex-direction: column; min-height: 210px; width: 100%; max-width: 380px; overflow: hidden; border: 1px solid #ffedd5; border-radius: 10px; background: #fff; font-size: 11px; }
+.lt6-head,
+.lt6-foot { padding: 10px; background: #ffedd5; color: #9a3412; text-align: center; }
+.lt6-main { flex: 1; display: grid; place-items: center; padding: 14px; text-align: center; color: #78716c; }
+</style>
+<div class="lt6-shell">
+	<div class="lt6-head">HEADER</div>
+	<div class="lt6-main">内容不足时，页脚依然贴在底部</div>
+	<div class="lt6-foot">FOOTER</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. CSS 多列瀑布流</h4>
+			<p class="desc"><code>columns: 2</code> 让内容自动分栏，<code>break-inside: avoid</code> 防止卡片被从中间截断。</p>
+			<div class="demo-body"><style>
+.lt7-cols { columns: 2; column-gap: 12px; width: 100%; max-width: 400px; color: #57534e; font-size: 11.5px; }
+.lt7-cols p { margin: 0 0 10px; padding: 10px; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .06); break-inside: avoid; }
+</style>
+<div class="lt7-cols">
+	<p>多列布局适合文字流和轻量瀑布流，不需要 JavaScript。</p>
+	<p>浏览器会自动根据列宽分配内容高度。</p>
+	<p>给子项加 break-inside: avoid，避免卡片被切开。</p>
+	<p>列间距用 column-gap 控制。</p>
+	<p>窄屏时可以用媒体查询把列数改成 1。</p>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. Grid 层叠（同一格）</h4>
+			<p class="desc">多个子元素都设置 <code>grid-area: 1 / 1</code>，就会叠在同一格，再用 <code>place-self</code> 对齐。</p>
+			<div class="demo-body"><style>
+.lt8-stack { display: grid; width: 250px; height: 150px; }
+.lt8-stack > * { grid-area: 1 / 1; }
+.lt8-bg { border-radius: 14px; background: linear-gradient(135deg, #fb923c, #f43f5e); }
+.lt8-card { place-self: end start; margin: 14px; padding: 10px 14px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #9a3412; font-size: 12px; }
+</style>
+<div class="lt8-stack">
+	<div class="lt8-bg"></div>
+	<div class="lt8-card">叠在图片上的文字</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 布局手册" data-desc="Flex / Grid 8 个实用布局实例，点击复制完整代码" data-tags="css|flex|grid|布局"></script>
+</body>
+
+</html>

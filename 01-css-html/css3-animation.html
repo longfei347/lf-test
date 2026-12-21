@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 动画手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 淡入上浮 ===== */
+	.an1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+	.an1-card { display: grid; place-items: center; width: 104px; height: 78px; border-radius: 12px; background: #fff; color: #92400e; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); animation: an1up .9s cubic-bezier(.2, .8, .2, 1) both; }
+	.an1-card:nth-child(2) { animation-delay: .15s; }
+	.an1-card:nth-child(3) { animation-delay: .3s; }
+	@keyframes an1up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+	/* ===== 2. 旋转 loading ===== */
+	.an2-spinner { width: 56px; height: 56px; border: 6px solid #fde68a; border-top-color: #f59e0b; border-radius: 50%; animation: an2spin .8s linear infinite; }
+	@keyframes an2spin { to { transform: rotate(1turn); } }
+	/* ===== 3. 弹跳 ===== */
+	.an3-ball { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 12px 20px rgba(249, 115, 22, .25); animation: an3bounce 1s infinite; }
+	@keyframes an3bounce {
+		0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.8, 0, 1, 1); }
+		50% { transform: translateY(-40px); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+	}
+	/* ===== 4. 脉冲 ===== */
+	.an4-dot { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 12px; }
+	.an4-dot::before,
+	.an4-dot::after { content: ''; position: absolute; inset: 0; border: 2px solid #f59e0b; border-radius: 50%; animation: an4pulse 1.8s ease-out infinite; }
+	.an4-dot::after { animation-delay: .9s; }
+	@keyframes an4pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2); opacity: 0; } }
+	/* ===== 5. 打字机 ===== */
+	.an5-type { box-sizing: content-box; width: 0; overflow: hidden; border-right: 2px solid #f59e0b; color: #92400e; font: 15px/1.5 Consolas, monospace; white-space: nowrap; animation: an5type 2.6s steps(14) forwards, an5caret .7s step-end infinite; }
+	@keyframes an5type { to { width: 14ch; } }
+	@keyframes an5caret { 50% { border-color: transparent; } }
+	/* ===== 6. 漂浮 ===== */
+	.an6-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+	.an6-item { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 26px; background: #fff; color: #92400e; font-size: 12px; box-shadow: 0 6px 16px rgba(245, 158, 11, .16); animation: an6float 3s ease-in-out infinite alternate; }
+	.an6-item:nth-child(2) { animation-delay: -1s; }
+	.an6-item:nth-child(3) { animation-delay: -2s; }
+	@keyframes an6float { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+	/* ===== 7. 骨架屏 ===== */
+	.an7-card { width: 250px; padding: 16px; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+	.an7-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+	.an7-avatar { width: 38px; height: 38px; border-radius: 50%; background: #eef2f7; }
+	.an7-line { height: 11px; margin-bottom: 9px; border-radius: 6px; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: an7shimmer 1.4s ease infinite; }
+	.an7-line.short { width: 62%; }
+	.an7-line.tiny { width: 38%; margin-bottom: 0; }
+	@keyframes an7shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+	/* ===== 8. 抖动 ===== */
+	.an8-box { width: 230px; padding: 14px; border: 2px solid #fca5a5; border-radius: 10px; background: #fef2f2; color: #b91c1c; text-align: center; font-size: 13px; animation: an8shake .5s ease-in-out 3; }
+	@keyframes an8shake {
+		0%, 100% { transform: translateX(0); }
+		20%, 60% { transform: translateX(-8px); }
+		40%, 80% { transform: translateX(8px); }
+	}
+	</style>
+</head>
+
+<body class="theme-animation">
+	<div class="wrap">
+		<header class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · ANIMATION</p>
+				<h1>CSS3 动画手册</h1>
+				<p class="sub">从 @keyframes 语法到淡入、旋转、弹跳、打字机、骨架屏与抖动，8 个纯 CSS 动画实例。点击代码块即可复制完整 HTML。</p>
+				<div class="hero-tags"><span>@keyframes</span><span>timing-function</span><span>性能优化</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</header>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">@keyframes 名称 {
+  from { opacity: 0; }          /* 等同 0% */
+  to   { opacity: 1; }          /* 等同 100% */
+}
+animation: 名称 时长 缓动 延迟 次数 方向 填充 播放状态;
+animation: fadeUp .6s ease-out .1s 1 both;</pre>
+			<p>最常用的入场动画：<code>animation: fadeUp .6s ease-out both;</code>，其中 <code>both</code> 让动画结束后保持最终状态。</p>
+
+			<h3>2. 子属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>子属性</th><th>作用</th><th>常见值</th></tr>
+					<tr><td><code>animation-name</code></td><td>引用 @keyframes 名称</td><td><code>fadeUp</code></td></tr>
+					<tr><td><code>animation-duration</code></td><td>一次动画时长</td><td><code>.3s</code> / <code>1.2s</code></td></tr>
+					<tr><td><code>animation-timing-function</code></td><td>速度曲线</td><td><code>ease</code> / <code>linear</code> / <code>cubic-bezier()</code></td></tr>
+					<tr><td><code>animation-delay</code></td><td>开始前等待时间，负值可从中途开始</td><td><code>.2s</code> / <code>-1s</code></td></tr>
+					<tr><td><code>animation-iteration-count</code></td><td>播放次数</td><td><code>1</code> / <code>infinite</code> / <code>3</code></td></tr>
+					<tr><td><code>animation-direction</code></td><td>是否反向播放</td><td><code>normal</code> / <code>alternate</code></td></tr>
+					<tr><td><code>animation-fill-mode</code></td><td>动画外的状态</td><td><code>both</code> / <code>forwards</code> / <code>backwards</code></td></tr>
+					<tr><td><code>animation-play-state</code></td><td>运行或暂停</td><td><code>running</code> / <code>paused</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>优先动画 transform 与 opacity：</b>这两者不触发重排，通常能走合成层，性能最好。</li>
+				<li><b>关键帧用 from / to 或百分比：</b>多阶段动画用 <code>0% 50% 100%</code>，每一步都要写清楚属性。</li>
+				<li><b>fill-mode 决定结束状态：</b>入场动画通常加 <code>both</code> 或 <code>forwards</code>，否则结束后会跳回初始状态。</li>
+				<li><b>呼吸感用 alternate：</b><code>infinite alternate</code> 让动画来回播放，适合漂浮、脉冲等循环效果。</li>
+				<li><b>负延迟可错开相位：</b><code>animation-delay: -1s</code> 会让动画从 1 秒处开始，多个元素瞬间错开。</li>
+				<li><b>尊重减少动态：</b>在 <code>@media (prefers-reduced-motion: reduce)</code> 中关闭或简化动画。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">所有动画均为纯 CSS，无需 JavaScript。</p>
+
+		<div class="demo">
+			<h4>1. 淡入上浮（交错延迟）</h4>
+			<p class="desc">最通用的入场效果：透明 + 位移，配合 <code>animation-delay</code> 让多个卡片依次出现。</p>
+			<div class="demo-body"><style>
+.an1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.an1-card { display: grid; place-items: center; width: 104px; height: 78px; border-radius: 12px; background: #fff; color: #92400e; font-size: 13px; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); animation: an1up .9s cubic-bezier(.2, .8, .2, 1) both; }
+.an1-card:nth-child(2) { animation-delay: .15s; }
+.an1-card:nth-child(3) { animation-delay: .3s; }
+@keyframes an1up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+</style>
+<div class="an1-stage">
+	<div class="an1-card">卡片 1</div>
+	<div class="an1-card">卡片 2</div>
+	<div class="an1-card">卡片 3</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 无限旋转 loading</h4>
+			<p class="desc">用四条边不同颜色 + <code>linear infinite</code> 旋转，是最轻量的加载指示器。</p>
+			<div class="demo-body"><style>
+.an2-spinner { width: 56px; height: 56px; border: 6px solid #fde68a; border-top-color: #f59e0b; border-radius: 50%; animation: an2spin .8s linear infinite; }
+@keyframes an2spin { to { transform: rotate(1turn); } }
+</style>
+<div class="an2-spinner"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 弹跳（分段缓动）</h4>
+			<p class="desc">在关键帧内部单独指定 <code>animation-timing-function</code>，下落加速、上升减速，弹跳才自然。</p>
+			<div class="demo-body"><style>
+.an3-ball { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #fbbf24, #f97316); box-shadow: 0 12px 20px rgba(249, 115, 22, .25); animation: an3bounce 1s infinite; }
+@keyframes an3bounce {
+	0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(.8, 0, 1, 1); }
+	50% { transform: translateY(-40px); animation-timing-function: cubic-bezier(0, 0, .2, 1); }
+}
+</style>
+<div class="an3-ball"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 脉冲呼吸光圈</h4>
+			<p class="desc">伪元素放大并淡出，两个伪元素错开半个周期，就得到连续扩散的呼吸效果。</p>
+			<div class="demo-body"><style>
+.an4-dot { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #f59e0b; color: #fff; font-size: 12px; }
+.an4-dot::before,
+.an4-dot::after { content: ''; position: absolute; inset: 0; border: 2px solid #f59e0b; border-radius: 50%; animation: an4pulse 1.8s ease-out infinite; }
+.an4-dot::after { animation-delay: .9s; }
+@keyframes an4pulse { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2); opacity: 0; } }
+</style>
+<div class="an4-dot">LIVE</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 打字机效果</h4>
+			<p class="desc">用 <code>steps()</code> 让宽度逐字增长，同时让右边框闪烁，模拟光标。</p>
+			<div class="demo-body"><style>
+.an5-type { width: 0; overflow: hidden; border-right: 2px solid #f59e0b; color: #92400e; font: 15px/1.5 Consolas, monospace; white-space: nowrap; animation: an5type 2.6s steps(14) forwards, an5caret .7s step-end infinite; }
+@keyframes an5type { to { width: 14ch; } }
+@keyframes an5caret { 50% { border-color: transparent; } }
+</style>
+<div class="an5-type">CSS3 Animation</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 漂浮（alternate 往返）</h4>
+			<p class="desc">用 <code>infinite alternate</code> 让位移动画往返播放，负延迟错开三个元素的相位。</p>
+			<div class="demo-body"><style>
+.an6-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+.an6-item { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 26px; background: #fff; color: #92400e; font-size: 12px; box-shadow: 0 6px 16px rgba(245, 158, 11, .16); animation: an6float 3s ease-in-out infinite alternate; }
+.an6-item:nth-child(2) { animation-delay: -1s; }
+.an6-item:nth-child(3) { animation-delay: -2s; }
+@keyframes an6float { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+</style>
+<div class="an6-stage">
+	<div class="an6-item">A</div>
+	<div class="an6-item">B</div>
+	<div class="an6-item">C</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 骨架屏 shimmer</h4>
+			<p class="desc">渐变背景 + 背景位置平移，做出扫光效果。比旋转 loading 更适合内容加载占位。</p>
+			<div class="demo-body"><style>
+.an7-card { width: 250px; padding: 16px; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .06); }
+.an7-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.an7-avatar { width: 38px; height: 38px; border-radius: 50%; background: #eef2f7; }
+.an7-line { height: 11px; margin-bottom: 9px; border-radius: 6px; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 37%, #eef2f7 63%); background-size: 400% 100%; animation: an7shimmer 1.4s ease infinite; }
+.an7-line.short { width: 62%; }
+.an7-line.tiny { width: 38%; margin-bottom: 0; }
+@keyframes an7shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+</style>
+<div class="an7-card">
+	<div class="an7-head">
+		<div class="an7-avatar"></div>
+		<div class="an7-line short" style="flex:1;margin:0"></div>
+	</div>
+	<div class="an7-line"></div>
+	<div class="an7-line short"></div>
+	<div class="an7-line tiny"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 抖动提示（shake）</h4>
+			<p class="desc">表单校验失败时的经典反馈：左右快速位移三次，用 <code>animation-iteration-count</code> 控制次数。</p>
+			<div class="demo-body"><style>
+.an8-box { width: 230px; padding: 14px; border: 2px solid #fca5a5; border-radius: 10px; background: #fef2f2; color: #b91c1c; text-align: center; font-size: 13px; animation: an8shake .5s ease-in-out 3; }
+@keyframes an8shake {
+	0%, 100% { transform: translateX(0); }
+	20%, 60% { transform: translateX(-8px); }
+	40%, 80% { transform: translateX(8px); }
+}
+</style>
+<div class="an8-box">请输入正确的邮箱地址</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 动画手册" data-desc="8 个纯 CSS 动画实例，点击复制完整代码" data-tags="css3|animation|特效"></script>
+</body>
+
+</html>

@@ -1,194 +1,459 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <style>
-    .demo2 {
-      margin-top: 20px;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-    .dm2 {
-      position: relative;
-      display: flex;
-      justify-content: center;
-    }
-    .dm2 .area {
-      position: absolute;
-      width: 225px;
-      height: 225px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      z-index: 0;
-    }
-    .dm2 .line {
-      grid-area: 2/1/3/4;
-      background-color: rgba(0, 0, 0, 0.2);
-      border-top: 2px solid #f90;
-      border-bottom: 2px solid #f90;
-    }
-    .dm2 .line2 {
-      grid-area: 1/2/4/3;
-      background-color: rgba(0, 0, 0, 0.2);
-      border-left: 2px solid #f90;
-      border-right: 2px solid #f90;
-    }
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>数独 · 九宫格</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔢</text></svg>">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --text: #e2e8f0;
+    --accent: #22c55e;
+    --danger: #ef4444;
+    --line: rgba(255, 255, 255, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px 12px;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at top, #1e293b, var(--bg));
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { width: 100%; max-width: 420px; }
 
-    .wrap2 {
-      display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      width: calc(25px * 9);
-      z-index: 10;
-      background: transparent;
-    }
-    .wrap2 .item2:nth-child(3n):not(:nth-child(9n)) {
-      border-right: 2px solid red;
-    }
-    .wrap2 .item2 {
-      box-sizing: border-box;
-      width: 25px;
-      height: 25px;
-      border: 1px solid #000;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: transparent;
-    }
-    .wrap2 .fill {
-      background-color: rgba(173, 216, 230, 0.7);
-    }
-    .random {
-      transition: all 1s;
-    }
-  </style>
-  <body>
-    <div class="demo2">
-      <h3 style="">数独游戏,九宫格,会玩的可以测试一下反应速度,不会玩的百度去吧!</h3>
-      <!-- <el-button @click="doShuffle">shuffle</el-button> -->
-      <p>
-        请选择模式
-        <select v-model="difficulty">
-          <option :value="1" label="容易"></option>
-          <option :value="2" label="一般"></option>
-          <option :value="3" label="中等"></option>
-          <option :value="4" label="较难"></option>
-          <option :value="5" label="很难"></option>
-        </select>
-        需要填 {{ difficulty * 10 + 10 }}个数
-        <button @click="doCheck">检查</button>
-      </p>
-      <div class="dm2">
-        <div class="wrap2" contenteditable>
-          <input v-for="item in list2" :key="item.id" class="item2" :class="item.disable ? 'fill' : ''" maxlength="1" pattern="[1-9]" v-model="item.number" :readonly="!item.disable" />
-        </div>
-        <div class="area">
-          <div class="line"></div>
-          <div class="line2"></div>
-        </div>
-      </div>
+  .top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .top h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.5rem); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.08);
+    color: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: 8px; margin-bottom: 10px; font-size: 0.88rem;
+  }
+  .controls select {
+    padding: 8px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: var(--panel); color: var(--text);
+    font-family: inherit; cursor: pointer;
+  }
+  .badge {
+    padding: 5px 10px; border-radius: 16px;
+    background: rgba(255,255,255,0.08); font-weight: 700;
+  }
+  .badge.gold { color: #facc15; }
+  .btn {
+    padding: 9px 16px; min-height: 40px;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 8px; background: rgba(255,255,255,0.1);
+    color: inherit; font-family: inherit; font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
+  .btn:hover { filter: brightness(1.15); }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    grid-template-rows: repeat(9, 1fr);
+    width: min(378px, 100%);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  .board.shake { animation: shake 0.3s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-3px); }
+  }
+  .cell {
+    width: 100%; height: 100%;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit; font-size: clamp(16px, 4.4vw, 21px);
+    font-weight: 600; text-align: center;
+    outline: none; padding: 0;
+    -moz-appearance: textfield;
+  }
+  .cell::-webkit-outer-spin-button, .cell::-webkit-inner-spin-button { -webkit-appearance: none; }
+  /* 3×3 宫界加粗 */
+  .cell:nth-child(3n):not(:nth-child(9n)) { border-right: 2px solid var(--line); }
+  .cell:nth-child(n+19):nth-child(-n+27),
+  .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--line); }
+  .cell.given {
+    background: rgba(255,255,255,0.09);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .cell:focus { background: rgba(34,197,94,0.18); }
+  .cell.error { background: rgba(239,68,68,0.32); color: #fecaca; }
+
+  .status {
+    text-align: center; min-height: 1.5em;
+    margin: 10px 0 0; font-size: 0.9rem; opacity: 0.9;
+  }
+  .status.err { color: #fca5a5; }
+
+  .overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.75); padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .panel {
+    background: var(--panel);
+    border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    max-width: 360px; width: 100%;
+    padding: 24px; text-align: center;
+  }
+  .panel.left { text-align: left; }
+  .panel h2 { color: var(--accent); margin: 0 0 8px; }
+  .panel p { margin: 0 0 4px; }
+  .panel ul { margin: 8px 0 14px; padding-left: 20px; line-height: 1.6; }
+  .record { color: #facc15; font-weight: 700; }
+  .panel .btn { margin-top: 12px; width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <h1>🔢 数独</h1>
+    <button type="button" id="helpBtn" class="icon-btn" aria-label="玩法说明">❓</button>
+  </header>
+
+  <div class="controls">
+    <select v-model.number="difficulty" aria-label="难度">
+      <option :value="1">容易 · 挖 20 空</option>
+      <option :value="2">简单 · 挖 30 空</option>
+      <option :value="3">中等 · 挖 40 空</option>
+      <option :value="4">较难 · 挖 50 空</option>
+      <option :value="5">很难 · 挖 60 空</option>
+    </select>
+    <span class="badge">⏱ {{ timeText }}</span>
+    <span class="badge gold">{{ bestText }}</span>
+    <button type="button" class="btn" @click="newGame">新一局</button>
+    <button type="button" class="btn primary" @click="doCheck">检查答案</button>
+  </div>
+
+  <div class="board" :class="{ shake: shaking }">
+    <input
+      v-for="itm in cells"
+      :key="itm.id"
+      class="cell"
+      :class="{ given: itm.given, error: itm.error }"
+      type="text"
+      inputmode="numeric"
+      maxlength="1"
+      :readonly="itm.given"
+      :value="itm.number"
+      @input="onCellInput(itm, $event)"
+    >
+  </div>
+  <p class="status" :class="{ err: statusIsErr }">{{ statusText || defaultStatus }}</p>
+
+  <div class="overlay" :class="{ hidden: !showResult }">
+    <div class="panel">
+      <h2>🎉 完成!</h2>
+      <p>{{ resultMsg }}</p>
+      <p class="record" v-if="recordShown">🎉 最快纪录!</p>
+      <button type="button" class="btn primary" @click="newGame">再来一局</button>
     </div>
-  </body>
-  <script src="../assets/lib/vue.global.prod.js"></script>
-  <script src="../assets/lib/vue.global.pro.js"></script>
-  <script src="../assets/lib/lodash-min.js"></script>
-  <script>
-    let { ref, reactive, watch } = Vue;
-    let { shuffle } = _;
-    Vue.createApp({
-      setup() {
-        let difficulty = ref(1);
-        let list2 = reactive(
-          new Array(81).fill(0).map((_, index) => {
-            let tmp = (index % 9) + 1 + Math.floor(index / 9);
-            return {
-              id: index,
-              disable: false,
-              fill: tmp <= 9 ? tmp : tmp - 9,
-              number: tmp <= 9 ? tmp : tmp - 9
-            };
-          })
-        );
-        /**
-         *
-         * @param a 交换前的行或列, 从0-8
-         * @param b 交换后的行或列, 从0-8
-         * @param type 默认为行, 有非false的值为列
-         */
-        const swap = (a, b, type = false) => {
-          // type默认交换行,有值时交换列
-          let tmp;
-          if (!type) {
-            for (let i = 0; i < 9; i++) {
-              tmp = list2[a * 9 + i];
-              list2[a * 9 + i] = list2[b * 9 + i];
-              list2[b * 9 + i] = tmp;
-            }
-          } else {
-            for (let i = 0; i < 9; i++) {
-              tmp = list2[i * 9 + a];
-              list2[i * 9 + a] = list2[i * 9 + b];
-              list2[i * 9 + b] = tmp;
-            }
-          }
-        };
-        // 打乱数组
-        const shuffleList = num => {
-          for (let i = 0; i < num; i++) {
-            let n = Math.floor(Math.random() * 9);
-            let type = Math.random() > 0.5; // 为真时交换列
-            swap(n, (n + 1) % 3 === 0 ? n - 2 : n + 1, type);
-          }
-        };
-        let answer = '';
-        const init = () => {
-          swap(1, 3);
-          swap(2, 6);
-          swap(5, 7);
-          // swap(0, 1, 'column');
-          shuffleList(12);
-          answer = list2.map(itm => itm.number).join('');
-        };
-        init();
-        watch(
-          difficulty,
-          (n, o) => {
-            let num = n * 10 + 10;
-            list2.forEach(itm => ((itm.disable = false), (itm.number = itm.fill)));
-            shuffle(list2)
-              .slice(0, num)
-              .forEach(itm => ((itm.disable = true), (itm.number = '')));
-          },
-          { immediate: true }
-        );
+  </div>
 
-        const doCheck = () => {
-          let wrong = list2.some(itm => +itm.number !== itm.fill);
-          // console.log('wrong: ', wrong);
-          // console.log('answer:', answer);
-          if (wrong) {
-            alert('答案错误,请重新输入!');
-            console.error('答案错误,请重新输入!');
-          } else {
-            alert('答案正常,你真聪明!');
-            console.log('答案正常,你真聪明!');
-          }
-          return wrong;
-        };
+  <div class="overlay hidden" id="helpOverlay">
+    <div class="panel left">
+      <h2>玩法说明</h2>
+      <ul>
+        <li>目标:每行、每列、每个 3×3 宫内,数字 1-9 各恰好出现一次。</li>
+        <li>亮底色的格子是预置数字,不可修改;其余格子点击后用键盘输入 1-9,退格清除。</li>
+        <li>五档难度按挖空数量区分(20~60 空),每局谜题由回溯算法生成,<b>保证唯一解</b>。</li>
+        <li>计时从第一次填数开始;「检查答案」全对时结算,错误格子会红色标记并抖动提示。</li>
+        <li>各难度最快用时分别保存在本地,打破纪录会有 🎉 提示。</li>
+      </ul>
+      <button type="button" class="btn" id="helpClose">知道了</button>
+    </div>
+  </div>
+</div>
 
-        const doShuffle = () => {
-          list2 = shuffle(list2);
-        };
-        return {
-          list2,
-          difficulty,
-          doCheck
-        };
+<script src="../assets/demo-header.js" data-demo-header data-title="数独 v2" data-desc="唯一解数独:回溯生成、五档难度、计时与各难度最快纪录" data-tags="game|vue"></script>
+<script src="../assets/lib/vue.global.pro.js"></script>
+<script>
+/*
+ * 数独 v2(增强版,Vue 3)
+ * 原版问题:
+ *  - 底盘是"每行/列 1-9"的拉丁方,3×3 宫内数字大量重复,根本不是合法数独;
+ *    init 里 swap(1,3)、swap(2,6) 等还跨宫交换行列,进一步破坏宫约束;
+ *  - 同时加载 vue.global.prod.js 与 vue.global.pro.js(重复引入),整个 lodash 只为用 shuffle;
+ *  - alert 弹窗结算;doShuffle 重赋局部变量破坏响应式(死代码),answer 变量从未使用;
+ *  - 无玩法说明、无计时、无纪录、无新一局按钮,标题为 Document。
+ * 增强:
+ *  - 回溯生成合法终盘,挖洞时用"解数计数(上限 2)"保证谜题唯一解;
+ *  - 五档难度(挖 20~60 空),选择记忆在 localStorage;
+ *  - 首次填数开始计时,检查通过弹结算面板,各难度最快用时纪录 + 破纪录 🎉;
+ *  - 检查错误时红格标记 + 棋盘抖动;新一局按钮;❓ 玩法说明面板;
+ *  - 依赖瘦身:仅保留 vue.global.prod.js,自写洗牌函数替代 lodash。
+ */
+(() => {
+  "use strict";
+
+  const LS = "lf.sudoku2";
+  const LEVELS = {
+    1: { blanks: 20, label: "容易" },
+    2: { blanks: 30, label: "简单" },
+    3: { blanks: 40, label: "中等" },
+    4: { blanks: 50, label: "较难" },
+    5: { blanks: 60, label: "很难" },
+  };
+
+  /* ---------- 数独引擎(与 UI 无关的纯函数) ---------- */
+  const shuffleArr = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  // 在 pos 处放 n 是否与同行/同列/同宫冲突
+  function okAt(grid, pos, n) {
+    const r = (pos / 9) | 0;
+    const c = pos % 9;
+    for (let i = 0; i < 9; i++) {
+      if (grid[r * 9 + i] === n || grid[i * 9 + c] === n) return false;
+    }
+    const br = ((r / 3) | 0) * 3;
+    const bc = ((c / 3) | 0) * 3;
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        if (grid[(br + i) * 9 + bc + j] === n) return false;
       }
-    }).mount('.demo2');
-  </script>
+    }
+    return true;
+  }
+
+  // 随机回溯生成一张完整合法终盘
+  function genSolution() {
+    const g = new Array(81).fill(0);
+    (function solve(pos) {
+      if (pos === 81) return true;
+      for (const n of shuffleArr([1, 2, 3, 4, 5, 6, 7, 8, 9])) {
+        if (okAt(g, pos, n)) {
+          g[pos] = n;
+          if (solve(pos + 1)) return true;
+          g[pos] = 0;
+        }
+      }
+      return false;
+    })(0);
+    return g;
+  }
+
+  // 数解个数(达到 limit 提前返回),MRV 启发式选最 constrained 空位
+  function countSolutions(puzzle, limit) {
+    const g = puzzle.slice();
+    let count = 0;
+    (function solve() {
+      let best = -1;
+      let cands = null;
+      for (let p = 0; p < 81; p++) {
+        if (g[p] !== 0) continue;
+        const cc = [];
+        for (let n = 1; n <= 9; n++) if (okAt(g, p, n)) cc.push(n);
+        if (cc.length === 0) return false; // 死局剪枝
+        if (!cands || cc.length < cands.length) {
+          best = p;
+          cands = cc;
+          if (cc.length === 1) break;
+        }
+      }
+      if (best === -1) {
+        count++;
+        return count >= limit;
+      }
+      for (const n of cands) {
+        g[best] = n;
+        if (solve()) { g[best] = 0; return true; }
+        g[best] = 0;
+        if (count >= limit) return true;
+      }
+      return false;
+    })();
+    return count;
+  }
+
+  // 生成谜题:随机顺序挖洞,只有保持唯一解的洞才保留
+  function makePuzzle(blankTarget) {
+    const solution = genSolution();
+    const puzzle = solution.slice();
+    let removed = 0;
+    for (const pos of shuffleArr([...Array(81).keys()])) {
+      if (removed >= blankTarget) break;
+      const bak = puzzle[pos];
+      puzzle[pos] = 0;
+      if (countSolutions(puzzle, 2) !== 1) puzzle[pos] = bak;
+      else removed++;
+    }
+    return { solution, puzzle };
+  }
+
+  /* ---------- Vue 应用 ---------- */
+  const { createApp, ref, reactive, watch, computed } = Vue;
+
+  createApp({
+    setup() {
+      const saved = Number(localStorage.getItem(LS + ".diff"));
+      const difficulty = ref(LEVELS[saved] ? saved : 1);
+
+      const cells = reactive([]); // { id, given, number, ans, error }
+      const elapsed = ref(0);
+      const finished = ref(false);
+      const shaking = ref(false);
+      const statusText = ref("");
+      const statusIsErr = ref(false);
+      const showResult = ref(false);
+      const resultMsg = ref("");
+      const recordShown = ref(false);
+      const bestText = ref("🏆 无纪录");
+      let timerId = null;
+      let started = false;
+
+      const bestKey = () => LS + ".best." + difficulty.value;
+      const fmt = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      const timeText = computed(() => fmt(elapsed.value));
+
+      const blankTotal = computed(() => cells.filter((c) => !c.given).length);
+      const filled = computed(() => cells.filter((c) => !c.given && c.number !== "").length);
+      const defaultStatus = computed(
+        () => "已填 " + filled.value + " / " + blankTotal.value + " 空"
+      );
+
+      const refreshBest = () => {
+        const v = Number(localStorage.getItem(bestKey())) || 0;
+        bestText.value = v ? "🏆 最快 " + fmt(v) : "🏆 无纪录";
+      };
+
+      const stopTimer = () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      };
+
+      const newGame = () => {
+        stopTimer();
+        started = false;
+        elapsed.value = 0;
+        finished.value = false;
+        showResult.value = false;
+        statusIsErr.value = false;
+        statusText.value = "";
+        const { solution, puzzle } = makePuzzle(LEVELS[difficulty.value].blanks);
+        cells.splice(0, cells.length);
+        for (let i = 0; i < 81; i++) {
+          cells.push({
+            id: i,
+            given: puzzle[i] !== 0,
+            number: puzzle[i] ? String(puzzle[i]) : "",
+            ans: solution[i],
+            error: false,
+          });
+        }
+        refreshBest();
+      };
+
+      const onCellInput = (itm, ev) => {
+        const v = ev.target.value.replace(/[^1-9]/g, "");
+        ev.target.value = v;
+        itm.number = v;
+        itm.error = false;
+        statusIsErr.value = false;
+        if (!started && v !== "") {
+          started = true;
+          timerId = setInterval(() => {
+            elapsed.value++;
+          }, 1000);
+        }
+      };
+
+      const doCheck = () => {
+        if (finished.value || cells.length === 0) return;
+        const wrongs = cells.filter((c) => +c.number !== c.ans);
+        if (wrongs.length) {
+          wrongs.forEach((c) => (c.error = true));
+          statusIsErr.value = true;
+          statusText.value = "还有 " + wrongs.length + " 格未完成或不正确(红色标记)";
+          shaking.value = true;
+          setTimeout(() => (shaking.value = false), 350);
+          return;
+        }
+        stopTimer();
+        finished.value = true;
+        const prev = Number(localStorage.getItem(bestKey())) || 0;
+        const isRecord = elapsed.value > 0 && (prev === 0 || elapsed.value < prev);
+        if (isRecord) localStorage.setItem(bestKey(), elapsed.value);
+        resultMsg.value =
+          "用时 " + fmt(elapsed.value) + " · 难度 " + LEVELS[difficulty.value].label;
+        recordShown.value = isRecord;
+        showResult.value = true;
+        refreshBest();
+      };
+
+      watch(
+        difficulty,
+        (n) => {
+          localStorage.setItem(LS + ".diff", n);
+          newGame();
+        },
+        { immediate: true }
+      );
+
+      return {
+        cells,
+        difficulty,
+        timeText,
+        bestText,
+        statusText,
+        statusIsErr,
+        defaultStatus,
+        showResult,
+        resultMsg,
+        recordShown,
+        shaking,
+        newGame,
+        onCellInput,
+        doCheck,
+      };
+    },
+  }).mount("#app");
+
+  /* ---------- 帮助面板(纯 DOM,与 Vue 解耦) ---------- */
+  document.getElementById("helpBtn").addEventListener("click", () => {
+    document.getElementById("helpOverlay").classList.remove("hidden");
+  });
+  document.getElementById("helpClose").addEventListener("click", () => {
+    document.getElementById("helpOverlay").classList.add("hidden");
+  });
+  document.getElementById("helpOverlay").addEventListener("click", (e) => {
+    if (e.target.id === "helpOverlay") e.target.classList.add("hidden");
+  });
+})();
+</script>
+</body>
 </html>

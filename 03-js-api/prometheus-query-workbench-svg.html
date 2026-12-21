@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometheus 查询规则工作台 · SVG 版（上一版）</title>
+<style>
+:root{
+  --bg:#0e1320; --panel:#151c2c; --panel-2:#1b2437; --line:#26314a;
+  --text:#e7ecf6; --text-2:#a9b5cc; --text-3:#7b88a3;
+  --accent:#6d8bff; --accent-2:#22d3ee;
+  --ok:#2ecc8f; --warn:#f5a524; --crit:#f2555a;
+  --radius:12px; --shadow:0 8px 24px rgba(0,0,0,.35);
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#2c3956;border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* topbar */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(16,22,36,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tb-row{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.tb-row + .tb-row{border-top:1px solid rgba(255,255,255,.04);padding-top:8px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#e6522c,#f9a825);display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff}
+.brand b{font-size:14px;letter-spacing:.2px}
+.brand span{color:var(--text-3);font-size:11.5px;display:block;line-height:1.2;font-weight:400}
+.grow{flex:1 1 auto}
+.field{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:0 8px;height:32px}
+.field label{color:var(--text-3);font-size:11.5px;white-space:nowrap}
+.field input,.field select{background:transparent;border:0;outline:0;height:100%;min-width:0}
+.field input{width:100%}
+.field.url{flex:1 1 240px;min-width:200px}
+.field.url input{font-family:var(--mono);font-size:12.5px}
+.field select{cursor:pointer}
+.field select option{background:var(--panel);color:var(--text)}
+.btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.16s}
+.btn:hover{border-color:#3a4b70;background:#202b42}
+.btn.primary{background:linear-gradient(135deg,#4f6df5,#6d8bff);border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent}
+.btn.sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+.btn.icon{width:30px;padding:0;justify-content:center}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text-2);cursor:pointer;font-size:12px;transition:.16s}
+.chip:hover{color:var(--text);border-color:#3a4b70}
+.chip.on{background:rgba(109,139,255,.16);border-color:rgba(109,139,255,.5);color:#c7d4ff}
+.sep{width:1px;height:20px;background:var(--line)}
+.hint{color:var(--text-3);font-size:11.5px}
+
+/* layout */
+.wrap{display:grid;grid-template-columns:390px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
+.panel-head h2{margin:0;font-size:13.5px;font-weight:650;letter-spacing:.2px}
+.panel-head .count{font-size:11.5px;color:var(--text-3)}
+.panel-body{padding:12px}
+.panel-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.015)}
+
+/* rules */
+.rule{border:1px solid var(--line);border-radius:10px;background:var(--panel-2);margin-bottom:10px;overflow:hidden}
+.rule.active{border-color:rgba(109,139,255,.55);box-shadow:0 0 0 1px rgba(109,139,255,.25)}
+.rule-hd{display:flex;align-items:center;gap:6px;padding:7px 9px;background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.04)}
+.rule-hd .idx{width:19px;height:19px;border-radius:5px;background:rgba(109,139,255,.18);color:#a9bcff;font-size:10.5px;display:grid;place-items:center;font-weight:700;flex:0 0 auto}
+.rule-hd input.name{flex:1;background:transparent;border:0;outline:0;font-weight:600;font-size:13px;min-width:0}
+.rule-body{padding:9px}
+.rule-body textarea{width:100%;min-height:62px;resize:vertical;background:#101827;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font-family:var(--mono);font-size:12.2px;line-height:1.55;color:#dbe6ff;outline:0}
+.rule-body textarea:focus{border-color:rgba(109,139,255,.55)}
+.rule-row{display:flex;gap:6px;margin-top:7px;align-items:center;flex-wrap:wrap}
+.mini{display:flex;align-items:center;gap:4px;background:#101827;border:1px solid var(--line);border-radius:7px;padding:0 6px;height:26px}
+.mini span{font-size:10.5px;color:var(--text-3);white-space:nowrap}
+.mini input{width:52px;background:transparent;border:0;outline:0;font-size:12px;font-family:var(--mono)}
+.spacer{flex:1}
+
+/* charts */
+#charts{display:grid;gap:14px}
+.empty{border:1px dashed #2c3956;border-radius:var(--radius);padding:44px 20px;text-align:center;color:var(--text-3)}
+.empty b{display:block;color:var(--text-2);margin-bottom:6px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.card-hd{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-bottom:1px solid var(--line)}
+.card-hd .t{flex:1;min-width:0}
+.card-hd h3{margin:0 0 2px;font-size:13.5px;font-weight:650}
+.card-hd .q{font-family:var(--mono);font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--text-3);white-space:nowrap}
+.tag.ok{color:var(--ok);border-color:rgba(46,204,143,.4);background:rgba(46,204,143,.1)}
+.tag.err{color:var(--crit);border-color:rgba(242,85,90,.4);background:rgba(242,85,90,.1)}
+.chart-box{position:relative;padding:4px 8px 0}
+.chart-box svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:2px 14px 12px;font-size:11.5px;color:var(--text-2)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.legend .v{color:var(--text-3);font-family:var(--mono);font-size:11px;margin-left:5px}
+.err-box{margin:0 12px 12px;padding:9px 11px;border-radius:8px;background:rgba(242,85,90,.08);border:1px solid rgba(242,85,90,.3);color:#ffb3b6;font-family:var(--mono);font-size:11.8px;white-space:pre-wrap;word-break:break-all}
+.tip{position:fixed;z-index:90;pointer-events:none;background:#0b1220;border:1px solid #33415c;border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--text);box-shadow:var(--shadow);opacity:0;transition:opacity .1s;max-width:280px}
+.tip .h{color:var(--text-3);margin-bottom:4px;font-size:10.5px}
+.tip .r{display:flex;align-items:center;gap:6px;line-height:1.7;font-family:var(--mono);font-size:11px}
+.tip .r i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.tip .r b{margin-left:auto;font-weight:600}
+
+/* modal */
+.mask{position:fixed;inset:0;background:rgba(5,9,17,.7);backdrop-filter:blur(3px);z-index:80;display:none;align-items:center;justify-content:center;padding:20px}
+.mask.on{display:flex}
+.modal{width:min(920px,100%);max-height:86vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.modal-hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.modal-hd h3{margin:0;font-size:14px}
+.modal-bd{padding:14px 16px;overflow:auto}
+.modal-ft{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.015)}
+.modal textarea{width:100%;min-height:340px;background:#0d1421;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:var(--mono);font-size:12px;line-height:1.6;color:#dbe6ff;outline:0;resize:vertical}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0b1220;border:1px solid #33415c;color:var(--text);padding:9px 16px;border-radius:999px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.22s;z-index:100}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.kv div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.kv span{display:block;color:var(--text-3);font-size:10.5px}
+.kv b{font-size:12px;font-family:var(--mono);font-weight:500;word-break:break-all}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="tb-row">
+    <div class="brand">
+      <div class="dot">P</div>
+      <div><b>Prometheus 查询规则工作台</b><span>本地运行 · 无外部依赖 · 数据不出浏览器</span></div>
+    </div>
+
+    <div class="field url">
+      <label>地址</label>
+      <input id="baseUrl" value="http://localhost:9090" spellcheck="false" placeholder="http://192.168.1.10:9090">
+    </div>
+    <div class="field">
+      <label>路径</label>
+      <select id="pathSel">
+        <option value="/api/v1/query_range">/api/v1/query_range</option>
+        <option value="/query_range">/query_range</option>
+        <option value="/prometheus/api/v1/query_range">/prometheus/api/v1/query_range</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>方法</label>
+      <select id="methodSel"><option>GET</option><option>POST</option></select>
+    </div>
+    <button class="btn primary" id="runAllBtn">运行全部</button>
+    <span id="dsStatus" class="hint">未查询</span>
+  </div>
+
+  <div class="tb-row">
+    <span class="hint">时间范围</span>
+    <div id="rangeChips" style="display:flex;gap:6px">
+      <button class="chip on" data-range="15m">15m</button>
+      <button class="chip" data-range="30m">30m</button>
+      <button class="chip" data-range="1h">1h</button>
+      <button class="chip" data-range="1d">1d</button>
+      <button class="chip" data-range="7d">7d</button>
+      <button class="chip" data-range="30d">30d</button>
+    </div>
+    <div class="sep"></div>
+    <span class="hint">Step</span>
+    <div class="field" style="height:28px">
+      <select id="stepSel">
+        <option value="auto">自动（约 300 点）</option>
+        <option value="15s">15s</option>
+        <option value="30s">30s</option>
+        <option value="1m">1m</option>
+        <option value="5m">5m</option>
+        <option value="15m">15m</option>
+        <option value="1h">1h</option>
+        <option value="1d">1d</option>
+      </select>
+    </div>
+    <div class="sep"></div>
+    <span class="hint">自定义区间</span>
+    <div class="field" style="height:28px"><input type="datetime-local" id="startInput" style="font-size:12px"></div>
+    <span class="hint">→</span>
+    <div class="field" style="height:28px"><input type="datetime-local" id="endInput" style="font-size:12px"></div>
+    <button class="btn sm" id="applyTimeBtn">应用</button>
+    <button class="btn sm ghost" id="resetTimeBtn">回到当前</button>
+    <div class="grow"></div>
+    <span class="hint" id="timeHint">—</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>查询规则</h2>
+      <span class="count" id="ruleCount">0 条</span>
+      <div class="grow"></div>
+      <button class="btn sm" id="addBtn">+ 添加</button>
+    </div>
+    <div class="panel-body" id="ruleList"></div>
+    <div class="panel-foot">
+      <button class="btn sm" id="importBtn">导入</button>
+      <button class="btn sm" id="exportJsonBtn">导出 JSON</button>
+      <button class="btn sm" id="exportYamlBtn">导出 YAML</button>
+      <div class="grow"></div>
+      <button class="btn sm ghost" id="clearBtn">清空</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>查询结果</h2>
+      <span class="count" id="resMeta">—</span>
+      <div class="grow"></div>
+      <button class="btn sm" id="copyScriptBtn">复制控制台脚本</button>
+      <button class="btn sm" id="reportBtn">导出 HTML 报告</button>
+    </div>
+    <div class="panel-body">
+      <div id="charts">
+        <div class="empty">
+          <b>还没有查询结果</b>
+          左侧填写 PromQL 后点击「运行全部」，图表会依次出现在这里。
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="mask" id="importMask">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>导入规则</h3>
+      <div class="grow"></div>
+      <button class="btn sm ghost" data-close="importMask">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <p class="hint" style="margin-top:0">粘贴本工具导出的 JSON 或 YAML 内容，也可以直接选择本地文件。导入后与当前规则合并（同名覆盖）。</p>
+      <div class="tabs">
+        <input type="file" id="importFile" accept=".json,.yaml,.yml,.txt" style="font-size:12px">
+      </div>
+      <textarea id="importText" spellcheck="false" placeholder='{ "rules": [ { "name": "CPU", "expr": "..." } ] }'></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" data-close="importMask">取消</button>
+      <button class="btn primary" id="doImportBtn">解析并导入</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="scriptMask">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3>控制台脚本</h3>
+      <span class="hint">在浏览器控制台执行，自动查询并下载 HTML 报告</span>
+      <div class="grow"></div>
+      <button class="btn sm ghost" data-close="scriptMask">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="hint" style="margin-bottom:8px">已内置当前地址、路径、请求方法、时间范围、Step 与全部规则。在浏览器 DevTools → Console 中粘贴执行；若目标域未放开 CORS，请先在 Prometheus 启动参数中加上 <code>--web.cors.origin=.*</code>，或直接使用「导出 HTML 报告」按钮。</div>
+      <textarea id="scriptText" spellcheck="false"></textarea>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" data-close="scriptMask">关闭</button>
+      <button class="btn primary" id="copyScriptInModal">复制</button>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+
+/* ============================================================
+ * 1. 基础工具 / 状态
+ * ============================================================ */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const KEY = 'prom-query-workbench.v1';
+const RANGE_MS = { '15m': 9e5, '30m': 18e5, '1h': 36e5, '1d': 864e5, '7d': 6048e5, '30d': 2592e6 };
+
+const state = {
+  baseUrl: 'http://localhost:9090',
+  path: '/api/v1/query_range',
+  method: 'GET',
+  range: '15m',
+  step: 'auto',
+  customStart: null,
+  customEnd: null,
+  rules: [],
+  results: {}
+};
+
+const DEFAULT_RULES = [
+  {
+    name: 'CPU 使用率',
+    expr: '100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)',
+    warn: '80', crit: '90'
+  },
+  {
+    name: '内存可用率',
+    expr: 'node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100',
+    warn: '15', crit: '8'
+  },
+  {
+    name: 'HTTP 5xx 比例(%)',
+    expr: 'sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) * 100',
+    warn: '1', crit: '5'
+  },
+  {
+    name: '节点 Load1',
+    expr: 'node_load1',
+    warn: '4', crit: '8'
+  }
+];
+
+let uidSeed = 0;
+function uid() {
+  uidSeed += 1;
+  return 'r' + Date.now().toString(36) + uidSeed.toString(36);
+}
+
+function toast(msg, ms) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), ms || 2200);
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      baseUrl: state.baseUrl, path: state.path, method: state.method,
+      range: state.range, step: state.step,
+      customStart: state.customStart, customEnd: state.customEnd,
+      rules: state.rules
+    }));
+  } catch (e) { /* 隐私模式下可能失败，忽略 */ }
+}
+
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+  let data = null;
+  if (raw) { try { data = JSON.parse(raw); } catch (e) { data = null; } }
+  if (!data || !Array.isArray(data.rules)) {
+    state.rules = DEFAULT_RULES.map(r => Object.assign({ id: uid() }, r));
+    return;
+  }
+  Object.assign(state, {
+    baseUrl: data.baseUrl || state.baseUrl,
+    path: data.path || state.path,
+    method: data.method || 'GET',
+    range: data.range || '15m',
+    step: data.step || 'auto',
+    customStart: data.customStart || null,
+    customEnd: data.customEnd || null
+  });
+  state.rules = data.rules.map(r => ({
+    id: r.id || uid(),
+    name: r.name || '未命名规则',
+    expr: r.expr || '',
+    warn: r.warn == null ? '' : String(r.warn),
+    crit: r.crit == null ? '' : String(r.crit)
+  }));
+}
+
+/* ============================================================
+ * 2. 规则列表渲染
+ * ============================================================ */
+function renderRules() {
+  const box = $('#ruleList');
+  if (!state.rules.length) {
+    box.innerHTML = '<div class="hint" style="padding:18px 4px;text-align:center">还没有规则，点击右上角「+ 添加」。</div>';
+  } else {
+    box.innerHTML = state.rules.map((r, i) => `
+      <div class="rule" data-id="${r.id}">
+        <div class="rule-hd">
+          <span class="idx">${i + 1}</span>
+          <input class="name" data-f="name" value="${escAttr(r.name)}" placeholder="规则名称（图表标题）">
+          <button class="btn icon sm" data-act="up" title="上移">↑</button>
+          <button class="btn icon sm" data-act="down" title="下移">↓</button>
+          <button class="btn icon sm" data-act="del" title="删除">✕</button>
+        </div>
+        <div class="rule-body">
+          <textarea data-f="expr" spellcheck="false" placeholder="PromQL 表达式">${escHtml(r.expr)}</textarea>
+          <div class="rule-row">
+            <div class="mini"><span>warn</span><input data-f="warn" value="${escAttr(r.warn)}" placeholder="—"></div>
+            <div class="mini"><span>crit</span><input data-f="crit" value="${escAttr(r.crit)}" placeholder="—"></div>
+            <div class="spacer"></div>
+            <button class="btn sm" data-act="run">查询</button>
+            <button class="btn sm ghost" data-act="copy" title="复制该条 PromQL">复制</button>
+          </div>
+        </div>
+      </div>`).join('');
+  }
+  $('#ruleCount').textContent = state.rules.length + ' 条';
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escAttr(s) {
+  return escHtml(s).replace(/"/g, '&quot;');
+}
+
+function addRule() {
+  state.rules.push({ id: uid(), name: '新规则 ' + (state.rules.length + 1), expr: '', warn: '', crit: '' });
+  renderRules();
+  save();
+  const list = $$('.rule', $('#ruleList'));
+  const last = list[list.length - 1];
+  if (last) { $('textarea', last).focus(); last.scrollIntoView({ block: 'nearest' }); }
+}
+
+$('#ruleList').addEventListener('input', function (e) {
+  const el = e.target;
+  const f = el.getAttribute('data-f');
+  if (!f) return;
+  const card = el.closest('.rule');
+  if (!card) return;
+  const rule = state.rules.find(r => r.id === card.dataset.id);
+  if (!rule) return;
+  rule[f] = el.value;
+  save();
+});
+
+$('#ruleList').addEventListener('click', function (e) {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const card = btn.closest('.rule');
+  const id = card.dataset.id;
+  const i = state.rules.findIndex(r => r.id === id);
+  if (i < 0) return;
+  const act = btn.dataset.act;
+
+  if (act === 'del') {
+    state.rules.splice(i, 1);
+    delete state.results[id];
+    renderRules(); save(); renderResults();
+  } else if (act === 'up' && i > 0) {
+    state.rules.splice(i - 1, 0, state.rules.splice(i, 1)[0]);
+    renderRules(); save();
+  } else if (act === 'down' && i < state.rules.length - 1) {
+    state.rules.splice(i + 1, 0, state.rules.splice(i, 1)[0]);
+    renderRules(); save();
+  } else if (act === 'run') {
+    runRules([state.rules[i]]);
+  } else if (act === 'copy') {
+    copyText(state.rules[i].expr).then(() => toast('已复制 PromQL'));
+  }
+});
+
+$('#addBtn').addEventListener('click', addRule);
+$('#clearBtn').addEventListener('click', function () {
+  if (!confirm('确定清空全部规则？此操作不可撤销。')) return;
+  state.rules = [];
+  state.results = {};
+  renderRules(); renderResults(); save();
+});
+/* ============================================================
+ * 3. 时间窗口 / 请求地址 / 数据抓取
+ * ============================================================ */
+function stepToSec(v) {
+  const m = String(v).match(/^(\d+)([smhd])$/);
+  if (!m) return 60;
+  return parseInt(m[1], 10) * { s: 1, m: 60, h: 3600, d: 86400 }[m[2]];
+}
+
+function autoStepSec(startSec, endSec) {
+  const target = (endSec - startSec) / 300;
+  const cand = [15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600, 43200, 86400, 172800];
+  for (let i = 0; i < cand.length; i++) if (cand[i] >= target) return cand[i];
+  return cand[cand.length - 1];
+}
+
+function resolveWindow() {
+  let startMs, endMs;
+  if (state.customStart && state.customEnd) {
+    startMs = state.customStart;
+    endMs = state.customEnd;
+  } else {
+    endMs = Date.now();
+    startMs = endMs - RANGE_MS[state.range];
+  }
+  if (endMs <= startMs) endMs = startMs + RANGE_MS['15m'];
+  const start = Math.floor(startMs / 1000);
+  const end = Math.floor(endMs / 1000);
+  const step = state.step === 'auto' ? autoStepSec(start, end) + 's' : state.step;
+  return { start: start, end: end, step: step };
+}
+
+function queryUrl() {
+  const raw = String(state.baseUrl || '').trim().replace(/\/+$/, '');
+  const base = raw.replace(/\/query_range$/i, '').replace(/\/api\/v1$/i, '');
+  let path = String(state.path || '').trim();
+  if (!raw) throw new Error('请先填写 Prometheus 地址，例如 http://192.168.1.10:9090');
+  if (!/^https?:\/\//i.test(raw)) throw new Error('地址必须以 http:// 或 https:// 开头');
+  if (path && path[0] !== '/') path = '/' + path;
+  // 直接粘贴完整 endpoint（…/query_range 或 …/api/v1）时自动纠正，避免路径重复拼接
+  if (/\/query_range$/i.test(raw)) return raw;
+  if (/\/api\/v1$/i.test(raw)) return raw + '/query_range';
+  return base + path;
+}
+
+async function fetchRule(rule, win) {
+  const url = queryUrl();
+  const body = new URLSearchParams({
+    query: rule.expr, start: String(win.start), end: String(win.end), step: win.step
+  });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 25000);
+  let res, text;
+  try {
+    const init = { signal: ctrl.signal, method: state.method };
+    if (state.method === 'POST') {
+      init.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+      init.body = body.toString();
+      res = await fetch(url, init);
+      text = await res.text();
+    } else {
+      res = await fetch(url + '?' + body.toString(), init);
+      text = await res.text();
+    }
+  } catch (err) {
+    clearTimeout(timer);
+    if (err && err.name === 'AbortError') throw new Error('请求超时（25s）：' + url);
+    throw new Error('网络请求失败：' + (err && err.message ? err.message : err) +
+      '\n常见原因：CORS 未放开（Prometheus 加 --web.cors.origin=.*）、地址不可达、混合内容（https 页面请求 http 接口）。');
+  }
+  clearTimeout(timer);
+  if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + res.statusText + '\n' + text.slice(0, 400));
+  let json;
+  try { json = JSON.parse(text); } catch (e) { throw new Error('响应不是合法 JSON：\n' + text.slice(0, 300)); }
+  if (json.status !== 'success') throw new Error('Prometheus 返回错误：' + (json.error || json.errorType || 'unknown'));
+  return parseResult(json.data);
+}
+
+function labelText(metric) {
+  if (!metric) return 'value';
+  const keys = Object.keys(metric).filter(k => k !== '__name__').sort();
+  const nm = metric.__name__ || '';
+  if (!keys.length) return nm || 'value';
+  const body = keys.map(k => k + '="' + metric[k] + '"').join(', ');
+  return nm ? nm + '{' + body + '}' : '{' + body + '}';
+}
+
+function parseResult(data) {
+  const out = [];
+  if (!data) return out;
+  if (data.resultType === 'matrix') {
+    (data.result || []).forEach(item => {
+      const pts = (item.values || []).map(v => [Number(v[0]) * 1000, Number(v[1])]).filter(p => isFinite(p[1]));
+      if (pts.length) out.push({ name: labelText(item.metric), points: pts });
+    });
+  } else if (data.resultType === 'vector') {
+    (data.result || []).forEach(item => {
+      const v = item.value || [];
+      const t = Number(v[0]) * 1000, val = Number(v[1]);
+      if (isFinite(val)) out.push({ name: labelText(item.metric), points: [[t, val], [t + 1, val]] });
+    });
+  }
+  return out;
+}
+
+function numOrNull(v) {
+  const n = parseFloat(v);
+  return isFinite(n) ? n : null;
+}
+
+async function runRules(rules) {
+  const list = (rules || state.rules).filter(r => r.expr && r.expr.trim());
+  if (!list.length) { toast('没有可执行的规则，请先填写 PromQL'); return; }
+  let win;
+  try { queryUrl(); win = resolveWindow(); } catch (e) { toast(e.message, 3200); return; }
+  $('#dsStatus').textContent = '查询中…';
+  list.forEach(r => { state.results[r.id] = { loading: true, error: null, series: [], ts: Date.now() }; });
+  renderResults();
+
+  const queue = list.slice();
+  const workers = new Array(Math.min(4, queue.length)).fill(0).map(async () => {
+    while (queue.length) {
+      const rule = queue.shift();
+      try {
+        const series = await fetchRule(rule, win);
+        state.results[rule.id] = { loading: false, error: null, series: series, ts: Date.now() };
+      } catch (err) {
+        state.results[rule.id] = { loading: false, error: err.message || String(err), series: [], ts: Date.now() };
+      }
+      renderResults();
+    }
+  });
+  await Promise.all(workers);
+
+  const failed = list.filter(r => state.results[r.id].error).length;
+  $('#dsStatus').textContent = '完成 ' + (list.length - failed) + '/' + list.length +
+    ' · ' + new Date().toLocaleTimeString();
+  toast(failed ? ('完成，' + failed + ' 条失败') : '全部查询成功');
+  updateTimeHint();
+}
+
+function updateTimeHint() {
+  const w = resolveWindow();
+  const s = new Date(w.start * 1000), e = new Date(w.end * 1000);
+  $('#timeHint').textContent = fmtDateTime(s) + ' ~ ' + fmtDateTime(e) + ' · step ' + w.step;
+}
+
+function fmtDateTime(d) {
+  const p = n => String(n).padStart(2, '0');
+  return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+/* ============================================================
+ * 4. 结果渲染
+ * ============================================================ */
+const PALETTE = ['#6d8bff', '#22d3ee', '#2ecc8f', '#f5a524', '#f2555a', '#c084fc', '#f472b6', '#a3e635', '#38bdf8', '#fb923c'];
+
+function fmtNum(v) {
+  const a = Math.abs(v);
+  if (a >= 1000) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(2);
+  if (a >= 1) return v.toFixed(3);
+  if (a >= 0.001) return v.toFixed(4);
+  return v === 0 ? '0' : v.toExponential(2);
+}
+
+function renderResults() {
+  const box = $('#charts');
+  const rules = state.rules.filter(r => state.results[r.id]);
+  if (!rules.length) {
+    box.innerHTML = '<div class="empty"><b>还没有查询结果</b>左侧填写 PromQL 后点击「运行全部」，图表会依次出现在这里。</div>';
+    $('#resMeta').textContent = '—';
+    return;
+  }
+  const payloads = [];
+  let html = '';
+  rules.forEach(rule => {
+    const r = state.results[rule.id];
+    const warn = numOrNull(rule.warn), crit = numOrNull(rule.crit);
+    let body;
+    if (r.loading) {
+      body = '<div class="err-box" style="background:rgba(109,139,255,.08);border-color:rgba(109,139,255,.3);color:#aebdff">查询中…</div>';
+    } else if (r.error) {
+      body = '<div class="err-box">' + escHtml(r.error) + '</div>';
+    } else if (!r.series.length) {
+      body = '<div class="err-box" style="background:rgba(245,165,36,.08);border-color:rgba(245,165,36,.3);color:#ffd08a">查询成功，但该时间范围内没有数据点。请检查指标名、标签过滤条件或时间范围。</div>';
+    } else {
+      const idx = payloads.length;
+      payloads.push({ series: r.series.map(s => ({ name: s.name, points: s.points })) });
+      body = '<div class="chart-box">' + chartSVG(r.series, { warn: warn, crit: crit, index: idx }) + '</div>' + legendHtml(r.series);
+    }
+    const tag = r.loading ? '<span class="tag">查询中</span>'
+      : r.error ? '<span class="tag err">失败</span>'
+        : '<span class="tag ok">' + r.series.length + ' 条序列</span>';
+    html += '<div class="card">' +
+      '<div class="card-hd"><div class="t"><h3>' + escHtml(rule.name || '未命名') + '</h3>' +
+      '<div class="q">' + escHtml(rule.expr) + '</div></div>' + tag + '</div>' + body + '</div>';
+  });
+  box.innerHTML = html;
+  const total = rules.reduce((n, r) => n + (state.results[r.id].series || []).length, 0);
+  $('#resMeta').textContent = rules.length + ' 个图表 · ' + total + ' 条序列';
+  enableHover(box, payloads);
+}
+
+function legendHtml(series) {
+  const items = series.map((s, i) => {
+    const last = s.points[s.points.length - 1];
+    return '<span><i style="background:' + PALETTE[i % PALETTE.length] + '"></i>' +
+      escHtml(s.name.length > 34 ? s.name.slice(0, 34) + '…' : s.name) +
+      '<span class="v">' + (last ? fmtNum(last[1]) : '—') + '</span></span>';
+  });
+  return '<div class="legend">' + items.join('') + '</div>';
+}
+
+/* ============================================================
+ * 5. SVG 折线图（可被 toString() 复制到导出报告 / 控制台脚本）
+ * ============================================================ */
+function chartSVG(series, opts) {
+  opts = opts || {};
+  const W = 900, H = 320, PL = 62, PR = 18, PT = 18, PB = 34;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const pal = (typeof PALETTE !== 'undefined' && PALETTE && PALETTE.length)
+    ? PALETTE : ['#6d8bff', '#22d3ee', '#2ecc8f', '#f5a524', '#f2555a', '#c084fc'];
+
+  function fmt(v) {
+    const a = Math.abs(v);
+    if (a >= 1000) return v.toFixed(0);
+    if (a >= 10) return v.toFixed(2);
+    if (a >= 1) return v.toFixed(3);
+    if (a >= 0.001) return v.toFixed(4);
+    return v === 0 ? '0' : v.toExponential(2);
+  }
+  function ticks(min, max, n) {
+    const span = max - min || 1;
+    const raw = span / n;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const k = raw / mag;
+    const step = (k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10) * mag;
+    const out = [];
+    for (let v = Math.ceil(min / step) * step; v <= max + step * 1e-6; v += step) {
+      out.push(Number(v.toFixed(10)));
+    }
+    return out;
+  }
+  function tLabel(t, span) {
+    const d = new Date(t);
+    const p = x => String(x).padStart(2, '0');
+    if (span <= 2 * 3600e3) return p(d.getHours()) + ':' + p(d.getMinutes());
+    if (span <= 3 * 86400e3) return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    return p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  const pts = [];
+  series.forEach(s => (s.points || []).forEach(p => { if (p && isFinite(p[1])) pts.push(p); }));
+  if (!pts.length) return '<div class="err-box">没有数据点</div>';
+
+  let t0 = Infinity, t1 = -Infinity, vmin = Infinity, vmax = -Infinity;
+  pts.forEach(p => {
+    t0 = Math.min(t0, p[0]); t1 = Math.max(t1, p[0]);
+    vmin = Math.min(vmin, p[1]); vmax = Math.max(vmax, p[1]);
+  });
+  if (opts.warn != null) { vmin = Math.min(vmin, opts.warn); vmax = Math.max(vmax, opts.warn); }
+  if (opts.crit != null) { vmin = Math.min(vmin, opts.crit); vmax = Math.max(vmax, opts.crit); }
+  if (t1 - t0 < 1000) t1 = t0 + 60000;
+  if (vmax - vmin < 1e-9) {
+    const d = Math.abs(vmax) > 1 ? Math.abs(vmax) * 0.1 : 1;
+    vmin -= d; vmax += d;
+  }
+  const padY = (vmax - vmin) * 0.08;
+  vmin -= padY; vmax += padY;
+  const span = t1 - t0;
+
+  const X = t => PL + (t - t0) / span * iw;
+  const Y = v => PT + ih - (v - vmin) / (vmax - vmin) * ih;
+  const out = [];
+  out.push('<svg viewBox="0 0 ' + W + ' ' + H + '" data-chart="1" data-t0="' + t0 + '" data-t1="' + t1 +
+    '" data-vmin="' + vmin + '" data-vmax="' + vmax + '" data-pl="' + PL + '" data-pr="' + PR +
+    '" data-pt="' + PT + '" data-pb="' + PB + '" data-w="' + W + '" data-h="' + H + '" role="img">');
+
+  ticks(vmin, vmax, 5).forEach(v => {
+    const y = Y(v);
+    out.push('<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1) + '" stroke="#243049" stroke-width="1"/>');
+    out.push('<text x="' + (PL - 9) + '" y="' + (y + 4).toFixed(1) + '" fill="#7b88a3" font-size="11" text-anchor="end">' + fmt(v) + '</text>');
+  });
+
+  const nx = 6;
+  for (let k = 0; k <= nx; k++) {
+    const tt = t0 + span * k / nx;
+    const x = X(tt);
+    out.push('<line x1="' + x.toFixed(1) + '" y1="' + PT + '" x2="' + x.toFixed(1) + '" y2="' + (PT + ih) + '" stroke="#1e2a3f" stroke-width="1"/>');
+    out.push('<text x="' + x.toFixed(1) + '" y="' + (H - 11) + '" fill="#7b88a3" font-size="11" text-anchor="' +
+      (k === 0 ? 'start' : k === nx ? 'end' : 'middle') + '">' + tLabel(tt, span) + '</text>');
+  }
+
+  function thrLine(v, color, label) {
+    const y = Y(v);
+    out.push('<line x1="' + PL + '" y1="' + y.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + y.toFixed(1) +
+      '" stroke="' + color + '" stroke-width="1.2" stroke-dasharray="6 4" opacity="0.9"/>');
+    out.push('<text x="' + (W - PR - 3) + '" y="' + (y - 5).toFixed(1) + '" fill="' + color +
+      '" font-size="10.5" text-anchor="end">' + label + ' ' + fmt(v) + '</text>');
+  }
+  if (opts.warn != null) thrLine(opts.warn, '#f5a524', 'warn');
+  if (opts.crit != null) thrLine(opts.crit, '#f2555a', 'crit');
+
+  series.forEach((s, si) => {
+    const color = pal[si % pal.length];
+    let d = '', pen = false;
+    (s.points || []).forEach(p => {
+      if (!p || !isFinite(p[1])) { pen = false; return; }
+      d += (pen ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1);
+      pen = true;
+    });
+    if (!d) return;
+    out.push('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>');
+  });
+
+  out.push('</svg>');
+  return out.join('');
+}
+
+/* ============================================================
+ * 6. 图表悬停：十字线 + 数值提示
+ * ============================================================ */
+function enableHover(root, payloads) {
+  if (!root || !payloads) return;
+  const pal = (typeof PALETTE !== 'undefined' && PALETTE && PALETTE.length)
+    ? PALETTE : ['#6d8bff', '#22d3ee', '#2ecc8f', '#f5a524', '#f2555a'];
+  const tip = document.querySelector('.tip');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function fmt(v) {
+    const a = Math.abs(v);
+    if (a >= 1000) return v.toFixed(1);
+    if (a >= 10) return v.toFixed(2);
+    if (a >= 1) return v.toFixed(3);
+    return v === 0 ? '0' : v.toPrecision(4);
+  }
+
+  Array.prototype.slice.call(root.querySelectorAll('svg[data-chart]')).forEach((svg, idx) => {
+    const item = payloads[idx];
+    if (!item) return;
+    const ds = svg.dataset;
+    const t0 = +ds.t0, t1 = +ds.t1, vmin = +ds.vmin, vmax = +ds.vmax;
+    const PL = +ds.pl, PR = +ds.pr, PT = +ds.pt, PB = +ds.pb, W = +ds.w, H = +ds.h;
+    const iw = W - PL - PR, ih = H - PT - PB;
+
+    const g = document.createElementNS(NS, 'g');
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('stroke', '#9fb0d0');
+    line.setAttribute('stroke-width', '1');
+    line.setAttribute('stroke-dasharray', '3 3');
+    line.setAttribute('y1', String(PT));
+    line.setAttribute('y2', String(PT + ih));
+    line.setAttribute('x1', '-99');
+    line.setAttribute('x2', '-99');
+    g.appendChild(line);
+
+    const dots = (item.series || []).map((s, i) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('r', '3.4');
+      c.setAttribute('fill', pal[i % pal.length]);
+      c.setAttribute('stroke', '#0e1320');
+      c.setAttribute('stroke-width', '1.5');
+      c.setAttribute('cx', '-99');
+      c.setAttribute('cy', '-99');
+      g.appendChild(c);
+      return c;
+    });
+    svg.appendChild(g);
+
+    const rect = document.createElementNS(NS, 'rect');
+    rect.setAttribute('x', String(PL));
+    rect.setAttribute('y', String(PT));
+    rect.setAttribute('width', String(iw));
+    rect.setAttribute('height', String(ih));
+    rect.setAttribute('fill', 'transparent');
+    rect.style.cursor = 'crosshair';
+    svg.appendChild(rect);
+
+    function hide() {
+      line.setAttribute('x1', '-99'); line.setAttribute('x2', '-99');
+      dots.forEach(d => { d.setAttribute('cx', '-99'); d.setAttribute('cy', '-99'); });
+      if (tip) tip.style.opacity = '0';
+    }
+
+    rect.addEventListener('mousemove', ev => {
+      const box = svg.getBoundingClientRect();
+      const px = (ev.clientX - box.left) / box.width * W;
+      let ratio = (px - PL) / iw;
+      ratio = Math.max(0, Math.min(1, ratio));
+      const t = t0 + (t1 - t0) * ratio;
+      const x = PL + iw * ratio;
+      line.setAttribute('x1', x.toFixed(1));
+      line.setAttribute('x2', x.toFixed(1));
+
+      let html = '<div class="h">' + new Date(t).toLocaleString() + '</div>';
+      (item.series || []).forEach((s, i) => {
+        let best = null, bd = Infinity;
+        (s.points || []).forEach(p => {
+          const dd = Math.abs(p[0] - t);
+          if (dd < bd) { bd = dd; best = p; }
+        });
+        if (!best || !isFinite(best[1])) return;
+        const y = PT + ih - (best[1] - vmin) / (vmax - vmin) * ih;
+        dots[i].setAttribute('cx', x.toFixed(1));
+        dots[i].setAttribute('cy', y.toFixed(1));
+        const nm = s.name.length > 30 ? s.name.slice(0, 30) + '…' : s.name;
+        html += '<div class="r"><i style="background:' + pal[i % pal.length] + '"></i>' +
+          nm + '<b>' + fmt(best[1]) + '</b></div>';
+      });
+      if (tip) {
+        tip.innerHTML = html;
+        tip.style.opacity = '1';
+        const tw = tip.offsetWidth || 220, th = tip.offsetHeight || 80;
+        let lx = ev.clientX + 16, ly = ev.clientY + 14;
+        if (lx + tw > window.innerWidth - 8) lx = ev.clientX - tw - 16;
+        if (ly + th > window.innerHeight - 8) ly = ev.clientY - th - 14;
+        tip.style.left = Math.max(8, lx) + 'px';
+        tip.style.top = Math.max(8, ly) + 'px';
+      }
+    });
+    rect.addEventListener('mouseleave', hide);
+  });
+}
+
+/* ============================================================
+ * 7. 导入 / 导出（JSON · YAML）
+ * ============================================================ */
+function yamlQuote(s) {
+  return "'" + String(s == null ? '' : s).replace(/'/g, "''") + "'";
+}
+
+function toJsonText() {
+  return JSON.stringify({
+    generator: 'prometheus-query-workbench',
+    exportedAt: new Date().toISOString(),
+    baseUrl: state.baseUrl,
+    path: state.path,
+    method: state.method,
+    range: state.range,
+    step: state.step,
+    rules: state.rules.map(r => ({ name: r.name, expr: r.expr, warn: r.warn, crit: r.crit }))
+  }, null, 2);
+}
+
+function toYamlText() {
+  const L = [];
+  L.push('# Prometheus 查询规则工作台 · 规则导出');
+  L.push('# 导出时间: ' + new Date().toISOString());
+  L.push('# 说明: 仅本工具使用，与 Prometheus 官方 rule_files 格式不同');
+  L.push('baseUrl: ' + yamlQuote(state.baseUrl));
+  L.push('path: ' + yamlQuote(state.path));
+  L.push('method: ' + state.method);
+  L.push('range: ' + state.range);
+  L.push('step: ' + state.step);
+  L.push('rules:');
+  state.rules.forEach(r => {
+    L.push('  - name: ' + yamlQuote(r.name));
+    L.push('    expr: ' + yamlQuote(r.expr));
+    if (r.warn !== '') L.push('    warn: ' + yamlQuote(r.warn));
+    if (r.crit !== '') L.push('    crit: ' + yamlQuote(r.crit));
+  });
+  return L.join('\n') + '\n';
+}
+
+function unquote(v) {
+  v = String(v == null ? '' : v).trim();
+  if (v.length >= 2 && ((v[0] === "'" && v[v.length - 1] === "'") || (v[0] === '"' && v[v.length - 1] === '"'))) {
+    const q = v[0];
+    const inner = v.slice(1, -1);
+    return q === "'" ? inner.replace(/''/g, "'") : inner.replace(/\\"/g, '"');
+  }
+  return v;
+}
+
+function parseRulesText(text) {
+  const t = String(text || '').trim();
+  if (!t) throw new Error('内容为空');
+  if (t[0] === '{' || t[0] === '[') {
+    let obj;
+    try { obj = JSON.parse(t); } catch (e) { throw new Error('JSON 解析失败：' + e.message); }
+    const arr = Array.isArray(obj) ? obj : obj.rules;
+    if (!Array.isArray(arr)) throw new Error('JSON 中未找到 rules 数组');
+    return { meta: Array.isArray(obj) ? {} : obj, rules: arr };
+  }
+  const meta = {}, rules = [];
+  let cur = null;
+  t.split(/\r?\n/).forEach(function (line) {
+    if (!line.trim() || /^\s*#/.test(line)) return;
+    const m = line.match(/^(\s*)(-\s+)?([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!m) return;
+    const indent = m[1].length, isItem = !!m[2], key = m[3];
+    if (isItem) { cur = {}; rules.push(cur); cur[key] = unquote(m[4]); return; }
+    if (cur && indent > 1) { cur[key] = unquote(m[4]); return; }
+    if (key === 'rules') { cur = null; return; }
+    meta[key] = unquote(m[4]);
+  });
+  if (!rules.length) throw new Error('未解析到任何规则，请检查 YAML 缩进（应为 2 空格）或改用 JSON');
+  return { meta: meta, rules: rules };
+}
+
+function applyImport(text) {
+  const parsed = parseRulesText(text);
+  const meta = parsed.meta || {};
+  if (meta.baseUrl) state.baseUrl = meta.baseUrl;
+  if (meta.path) state.path = meta.path;
+  if (meta.method === 'GET' || meta.method === 'POST') state.method = meta.method;
+  if (meta.range && RANGE_MS[meta.range]) state.range = meta.range;
+  if (meta.step) state.step = meta.step;
+
+  let added = 0, replaced = 0;
+  parsed.rules.forEach(function (r) {
+    const rec = {
+      id: uid(),
+      name: r.name || r.title || '未命名规则',
+      expr: r.expr || r.query || '',
+      warn: r.warn == null ? '' : String(r.warn),
+      crit: r.crit == null ? '' : String(r.crit)
+    };
+    const hit = state.rules.find(function (x) { return x.name === rec.name; });
+    if (hit) { hit.expr = rec.expr; hit.warn = rec.warn; hit.crit = rec.crit; replaced++; }
+    else { state.rules.push(rec); added++; }
+  });
+  syncForm();
+  renderRules();
+  save();
+  toast('导入完成：新增 ' + added + ' 条，同名覆盖 ' + replaced + ' 条');
+}
+
+function download(name, text, mime) {
+  const blob = new Blob([text], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
+  }
+  return fallbackCopy(text);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) { toast('复制失败，请手动选择文本'); }
+  ta.remove();
+  return Promise.resolve();
+}
+
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+}
+
+/* ============================================================
+ * 8. 表单同步 / 事件绑定
+ * ============================================================ */
+function syncForm() {
+  $('#baseUrl').value = state.baseUrl;
+  $('#pathSel').value = state.path;
+  $('#methodSel').value = state.method;
+  $('#stepSel').value = state.step;
+  $$('#rangeChips .chip').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.range === state.range && !state.customStart);
+  });
+  if (state.customStart && state.customEnd) {
+    $('#startInput').value = toLocalInput(state.customStart);
+    $('#endInput').value = toLocalInput(state.customEnd);
+  } else {
+    $('#startInput').value = '';
+    $('#endInput').value = '';
+  }
+  updateTimeHint();
+}
+
+function toLocalInput(ms) {
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+$('#baseUrl').addEventListener('input', function () { state.baseUrl = this.value.trim(); save(); });
+$('#pathSel').addEventListener('change', function () { state.path = this.value; save(); });
+$('#methodSel').addEventListener('change', function () { state.method = this.value; save(); });
+$('#stepSel').addEventListener('change', function () { state.step = this.value; save(); updateTimeHint(); });
+
+$$('#rangeChips .chip').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    state.range = btn.dataset.range;
+    state.customStart = null;
+    state.customEnd = null;
+    $$('#rangeChips .chip').forEach(b => b.classList.toggle('on', b === btn));
+    $('#startInput').value = '';
+    $('#endInput').value = '';
+    save();
+    updateTimeHint();
+  });
+});
+
+$('#applyTimeBtn').addEventListener('click', function () {
+  const s = $('#startInput').value, e = $('#endInput').value;
+  if (!s || !e) { toast('请先选择开始与结束时间'); return; }
+  const sMs = new Date(s).getTime(), eMs = new Date(e).getTime();
+  if (!isFinite(sMs) || !isFinite(eMs) || eMs <= sMs) { toast('时间区间不合法：结束时间需晚于开始时间'); return; }
+  state.customStart = sMs;
+  state.customEnd = eMs;
+  $$('#rangeChips .chip').forEach(b => b.classList.remove('on'));
+  save();
+  updateTimeHint();
+  toast('已应用自定义时间区间');
+});
+
+$('#resetTimeBtn').addEventListener('click', function () {
+  state.customStart = null;
+  state.customEnd = null;
+  $('#startInput').value = '';
+  $('#endInput').value = '';
+  $$('#rangeChips .chip').forEach(b => b.classList.toggle('on', b.dataset.range === state.range));
+  save();
+  updateTimeHint();
+});
+
+$('#runAllBtn').addEventListener('click', function () { runRules(null); });
+
+$('#importBtn').addEventListener('click', function () {
+  $('#importText').value = '';
+  $('#importFile').value = '';
+  $('#importMask').classList.add('on');
+});
+$$('[data-close]').forEach(function (b) {
+  b.addEventListener('click', function () { $('#' + b.dataset.close).classList.remove('on'); });
+});
+$$('.mask').forEach(function (m) {
+  m.addEventListener('click', function (e) { if (e.target === m) m.classList.remove('on'); });
+});
+
+$('#importFile').addEventListener('change', function () {
+  const f = this.files && this.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = function () { $('#importText').value = String(fr.result || ''); };
+  fr.readAsText(f, 'utf-8');
+});
+
+$('#doImportBtn').addEventListener('click', function () {
+  try {
+    applyImport($('#importText').value);
+    $('#importMask').classList.remove('on');
+  } catch (e) {
+    toast(e.message, 3600);
+  }
+});
+
+$('#exportJsonBtn').addEventListener('click', function () {
+  download('prom-rules-' + stamp() + '.json', toJsonText(), 'application/json;charset=utf-8');
+  toast('已导出 JSON');
+});
+$('#exportYamlBtn').addEventListener('click', function () {
+  download('prom-rules-' + stamp() + '.yaml', toYamlText(), 'text/yaml;charset=utf-8');
+  toast('已导出 YAML');
+});
+/* ============================================================
+ * 9. HTML 报告生成（自包含，可独立分发）
+ * ============================================================ */
+function reportHtml(cfg, items) {
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmtNum(v) {
+    const a = Math.abs(v);
+    if (a >= 1000) return v.toFixed(1);
+    if (a >= 10) return v.toFixed(2);
+    if (a >= 1) return v.toFixed(3);
+    return v === 0 ? '0' : v.toPrecision(4);
+  }
+  function dt(sec) {
+    const d = new Date(sec * 1000), p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  const pal = (typeof PALETTE !== 'undefined' && PALETTE && PALETTE.length) ? PALETTE : ['#6d8bff', '#22d3ee', '#2ecc8f'];
+  const payload = [];
+  const cards = [];
+
+  items.forEach(function (it) {
+    const warn = it.warn == null ? null : it.warn;
+    const crit = it.crit == null ? null : it.crit;
+    let body = '';
+    if (it.error) {
+      body = '<div class="err">' + esc(it.error) + '</div>';
+    } else if (!it.series || !it.series.length) {
+      body = '<div class="err">查询成功，但该区间没有数据点。</div>';
+    } else {
+      const idx = payload.length;
+      payload.push({
+        series: it.series.map(function (s) { return { name: s.name, points: s.points }; })
+      });
+      body = '<div class="chart">' + chartSVG(it.series, { warn: warn, crit: crit, index: idx }) + '</div>';
+      body += '<div class="legend">' + it.series.map(function (s, i) {
+        const last = s.points[s.points.length - 1];
+        return '<span><i style="background:' + pal[i % pal.length] + '"></i>' +
+          esc(s.name.length > 40 ? s.name.slice(0, 40) + '…' : s.name) +
+          '<b>' + (last ? fmtNum(last[1]) : '—') + '</b></span>';
+      }).join('') + '</div>';
+    }
+    cards.push('<section class="card"><header><h2>' + esc(it.name || '未命名') + '</h2>' +
+      '<code>' + esc(it.expr) + '</code></header>' + body + '</section>');
+  });
+
+  const css = [
+    ':root{--bg:#0e1320;--panel:#151c2c;--line:#26314a;--text:#e7ecf6;--t2:#a9b5cc;--t3:#7b88a3}',
+    '*{box-sizing:border-box}',
+    'body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}',
+    '.page{max-width:1180px;margin:0 auto;padding:26px 20px 60px}',
+    'h1{margin:0 0 6px;font-size:21px;letter-spacing:-.2px}',
+    '.sub{color:var(--t3);font-size:12.5px;margin-bottom:16px}',
+    '.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:20px}',
+    '.meta div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}',
+    '.meta span{display:block;color:var(--t3);font-size:10.5px;margin-bottom:2px}',
+    '.meta b{font-size:12.5px;font-weight:500;font-family:"JetBrains Mono",Consolas,monospace;word-break:break-all}',
+    '.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden;page-break-inside:avoid}',
+    '.card header{padding:11px 14px;border-bottom:1px solid var(--line)}',
+    '.card h2{margin:0 0 3px;font-size:14px;font-weight:650}',
+    '.card code{display:block;font-family:"JetBrains Mono",Consolas,monospace;font-size:11.5px;color:var(--t3);word-break:break-all}',
+    '.chart{padding:6px 10px 0}',
+    '.chart svg{display:block;width:100%;height:auto}',
+    '.legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:2px 14px 12px;font-size:11.5px;color:var(--t2)}',
+    '.legend span{display:inline-flex;align-items:center;gap:5px}',
+    '.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}',
+    '.legend b{color:var(--t3);font-weight:500;font-family:"JetBrains Mono",Consolas,monospace}',
+    '.err{margin:12px 14px 14px;padding:10px 12px;border-radius:8px;background:rgba(242,85,90,.08);border:1px solid rgba(242,85,90,.3);color:#ffb3b6;font-family:"JetBrains Mono",Consolas,monospace;font-size:11.5px;white-space:pre-wrap;word-break:break-all}',
+    '.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;color:var(--t3);font-size:11.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}',
+    '.tip{position:fixed;pointer-events:none;background:#0b1220;border:1px solid #33415c;border-radius:8px;padding:7px 9px;font-size:11.5px;color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .1s;max-width:300px;z-index:9}',
+    '.tip .h{color:var(--t3);margin-bottom:4px;font-size:10.5px}',
+    '.tip .r{display:flex;align-items:center;gap:6px;line-height:1.7;font-family:"JetBrains Mono",Consolas,monospace;font-size:11px}',
+    '.tip .r i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}',
+    '.tip .r b{margin-left:auto;padding-left:12px}',
+    '@media print{body{background:#fff;color:#000}.card{border-color:#ddd}.chart svg{break-inside:avoid}}'
+  ].join('');
+
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="zh-CN"><head><meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>Prometheus 查询报告 ' + esc(cfg.stamp || '') + '</title>',
+    '<style>' + css + '</style></head><body><div class="page">',
+    '<h1>Prometheus 查询报告</h1>',
+    '<div class="sub">由「Prometheus 查询规则工作台」生成 · 图表可悬停查看任意时刻数值</div>',
+    '<div class="meta">',
+    '<div><span>数据源</span><b>' + esc(cfg.url) + '</b></div>',
+    '<div><span>时间区间</span><b>' + dt(cfg.start) + ' ~ ' + dt(cfg.end) + '</b></div>',
+    '<div><span>Step</span><b>' + esc(cfg.step) + '</b></div>',
+    '<div><span>规则数</span><b>' + items.length + '</b></div>',
+    '<div><span>生成时间</span><b>' + esc(cfg.stamp || '') + '</b></div>',
+    '</div>'
+  ].concat(cards).concat([
+    '<div class="foot"><span>查询方式：' + esc(cfg.method || 'GET') + ' · ' + esc(cfg.url) + '</span><span>阈值线：warn / crit</span></div>',
+    '</div>',
+    '<div class="tip"></div>',
+    '<script>',
+    'var PALETTE = ' + JSON.stringify(pal) + ';',
+    'var chartSVG = ' + String(chartSVG) + ';',
+    'var enableHover = ' + String(enableHover) + ';',
+    'var __P = ' + JSON.stringify(payload) + ';',
+    'enableHover(document.getElementById("charts") || document.body, __P);',
+    '<\/script>',
+    '</body></html>'
+  ]).join('\n');
+}
+
+function currentReportItems() {
+  const items = [];
+  state.rules.forEach(function (rule) {
+    const r = state.results[rule.id];
+    if (!r) return;
+    items.push({
+      name: rule.name,
+      expr: rule.expr,
+      warn: numOrNull(rule.warn),
+      crit: numOrNull(rule.crit),
+      series: r.series || [],
+      error: r.error || null
+    });
+  });
+  return items;
+}
+
+$('#reportBtn').addEventListener('click', function () {
+  const items = currentReportItems();
+  if (!items.length) { toast('请先运行查询，再导出报告'); return; }
+  try {
+    const win = resolveWindow();
+    const cfg = {
+      url: queryUrl(), method: state.method,
+      start: win.start, end: win.end, step: win.step,
+      stamp: new Date().toISOString().slice(0, 16).replace('T', ' ')
+    };
+    download('prom-report-' + stamp() + '.html', reportHtml(cfg, items), 'text/html;charset=utf-8');
+    toast('已导出 HTML 报告');
+  } catch (e) {
+    toast(e.message, 3400);
+  }
+});
+
+/* ============================================================
+ * 10. 一键复制控制台脚本
+ * ============================================================ */
+function buildConsoleScript() {
+  const rules = state.rules.filter(r => r.expr && r.expr.trim())
+    .map(r => ({ name: r.name, expr: r.expr, warn: r.warn, crit: r.crit }));
+  if (!rules.length) throw new Error('没有可执行的规则，请先填写 PromQL');
+
+  const win = resolveWindow();
+  const cfg = {
+    url: queryUrl(),
+    method: state.method,
+    step: win.step,
+    dur: win.end - win.start,
+    fixed: !!(state.customStart && state.customEnd),
+    start: win.start,
+    end: win.end
+  };
+
+  const L = [];
+  L.push('/* ================= Prometheus 查询规则工作台 · 控制台脚本 =================');
+  L.push(' * 用法：浏览器打开任意页面 → F12 → Console → 粘贴回车');
+  L.push(' * 行为：依次请求所有规则的 query_range，生成自包含 HTML 报告并自动下载');
+  L.push(' * 注意：目标 Prometheus 需允许跨域（--web.cors.origin=.*），否则会报 CORS 错误');
+  L.push(' * ========================================================================= */');
+  L.push('(async function () {');
+  L.push('  var CFG = ' + JSON.stringify(cfg, null, 2) + ';');
+  L.push('  var RULES = ' + JSON.stringify(rules, null, 2) + ';');
+  L.push('  var PALETTE = ' + JSON.stringify(PALETTE) + ';');
+  L.push('  var chartSVG = ' + String(chartSVG) + ';');
+  L.push('  var enableHover = ' + String(enableHover) + ';');
+  L.push('  var reportHtml = ' + String(reportHtml) + ';');
+  L.push('  function n(v) { var x = parseFloat(v); return isFinite(x) ? x : null; }');
+  L.push('  function labelText(m) {');
+  L.push('    if (!m) return "value";');
+  L.push('    var keys = Object.keys(m).filter(function (k) { return k !== "__name__"; }).sort();');
+  L.push('    var nm = m.__name__ || "";');
+  L.push('    if (!keys.length) return nm || "value";');
+  L.push('    var body = keys.map(function (k) { return k + "=\\"" + m[k] + "\\""; }).join(", ");');
+  L.push('    return nm ? nm + "{" + body + "}" : "{" + body + "}";');
+  L.push('  }');
+  L.push('  function mapData(d) {');
+  L.push('    var out = [];');
+  L.push('    if (!d) return out;');
+  L.push('    if (d.resultType === "matrix") {');
+  L.push('      (d.result || []).forEach(function (it) {');
+  L.push('        var pts = (it.values || []).map(function (v) { return [Number(v[0]) * 1000, Number(v[1])]; })');
+  L.push('          .filter(function (p) { return isFinite(p[1]); });');
+  L.push('        if (pts.length) out.push({ name: labelText(it.metric), points: pts });');
+  L.push('      });');
+  L.push('    } else if (d.resultType === "vector") {');
+  L.push('      (d.result || []).forEach(function (it) {');
+  L.push('        var v = it.value || [], t = Number(v[0]) * 1000, val = Number(v[1]);');
+  L.push('        if (isFinite(val)) out.push({ name: labelText(it.metric), points: [[t, val], [t + 1, val]] });');
+  L.push('      });');
+  L.push('    }');
+  L.push('    return out;');
+  L.push('  }');
+  L.push('');
+  L.push('  var end = CFG.fixed ? CFG.end : Math.floor(Date.now() / 1000);');
+  L.push('  var start = CFG.fixed ? CFG.start : end - CFG.dur;');
+  L.push('  var items = [];');
+  L.push('  console.log("开始查询 " + RULES.length + " 条规则 · " + new Date(start * 1000).toLocaleString() + " ~ " + new Date(end * 1000).toLocaleString());');
+  L.push('');
+  L.push('  for (var i = 0; i < RULES.length; i++) {');
+  L.push('    var r = RULES[i];');
+  L.push('    var series = [], err = null;');
+  L.push('    try {');
+  L.push('      var body = "query=" + encodeURIComponent(r.expr) + "&start=" + start +');
+  L.push('                 "&end=" + end + "&step=" + encodeURIComponent(CFG.step);');
+  L.push('      var opt = { method: CFG.method };');
+  L.push('      if (CFG.method === "POST") {');
+  L.push('        opt.headers = { "Content-Type": "application/x-www-form-urlencoded" };');
+  L.push('        opt.body = body;');
+  L.push('      }');
+  L.push('      var res = await fetch(CFG.method === "POST" ? CFG.url : CFG.url + "?" + body, opt);');
+  L.push('      var txt = await res.text();');
+  L.push('      if (!res.ok) throw new Error("HTTP " + res.status + " " + txt.slice(0, 200));');
+  L.push('      var j = JSON.parse(txt);');
+  L.push('      if (j.status !== "success") throw new Error(j.error || "查询失败");');
+  L.push('      series = mapData(j.data);');
+  L.push('      console.log("[OK] " + r.name + " · " + series.length + " 条序列");');
+  L.push('    } catch (e) {');
+  L.push('      err = String((e && e.message) || e);');
+  L.push('      console.warn("[FAIL] " + r.name + " → " + err);');
+  L.push('    }');
+  L.push('    items.push({ name: r.name, expr: r.expr, warn: n(r.warn), crit: n(r.crit), series: series, error: err });');
+  L.push('  }');
+  L.push('');
+  L.push('  var html = reportHtml({');
+  L.push('    url: CFG.url, method: CFG.method, step: CFG.step,');
+  L.push('    start: start, end: end,');
+  L.push('    stamp: new Date().toISOString().slice(0, 16).replace("T", " ")');
+  L.push('  }, items);');
+  L.push('');
+  L.push('  var a = document.createElement("a");');
+  L.push('  a.href = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));');
+  L.push('  a.download = "prom-report-" + new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19) + ".html";');
+  L.push('  document.body.appendChild(a);');
+  L.push('  a.click();');
+  L.push('  a.remove();');
+  L.push('  console.log("%c✓ 报告已生成并开始下载（" + items.length + " 个图表）", "color:#2ecc8f;font-weight:bold");');
+  L.push('})();');
+  return L.join('\n');
+}
+
+function openScript() {
+  let code;
+  try { code = buildConsoleScript(); } catch (e) { toast(e.message, 3400); return; }
+  $('#scriptText').value = code;
+  $('#scriptMask').classList.add('on');
+  copyText(code).then(function () { toast('脚本已复制，去控制台粘贴执行'); });
+}
+
+$('#copyScriptBtn').addEventListener('click', openScript);
+$('#copyScriptInModal').addEventListener('click', function () {
+  copyText($('#scriptText').value).then(function () { toast('已复制'); });
+});
+
+$('#baseUrl').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') runRules(null);
+});
+
+/* ============================================================
+ * 11. 初始化
+ * ============================================================ */
+load();
+syncForm();
+renderRules();
+renderResults();
+setInterval(function () {
+  if (!state.customStart) updateTimeHint();
+}, 30000);
+</script>
+</body>
+</html>

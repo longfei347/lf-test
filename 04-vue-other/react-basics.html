@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>React 基础与免构建 JSX 手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-react">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · REACT 18</p>
+				<h1>React 基础与免构建 JSX 手册</h1>
+				<p class="sub">createRoot、useState、useEffect、列表与受控表单，全部用本地 React 18 + htm 免构建方案，file:// 离线可运行。</p>
+				<div class="hero-tags"><span>React 18</span><span>createRoot</span><span>useState</span><span>useEffect</span><span>htm</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 引入方式</h3>
+			<pre class="syntax">// 本地 React 18 生产构建 + htm（替代 Babel）
+&lt;script src="../assets/lib/react.production.min.js"&gt;&lt;/script&gt;
+&lt;script src="../assets/lib/react-dom.production.min.js"&gt;&lt;/script&gt;
+&lt;script src="../assets/lib/htm.umd.js"&gt;&lt;/script&gt;
+
+// htm 绑定 React.createElement，写类 JSX 语法
+const html = htm.bind(React.createElement);
+const App = () => html`&lt;div&gt;Hello React&lt;/div&gt;`;
+ReactDOM.createRoot(document.getElementById('root')).render(html`&lt;${App} /&gt;`);</pre>
+
+			<h3>2. 免构建方案对比</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>方案</th><th>体积</th><th>写法</th><th>是否需要编译</th><th>适用场景</th></tr>
+					<tr><td>Babel standalone</td><td>~3MB</td><td>标准 JSX</td><td>浏览器实时编译</td><td>教学演示，不适合生产</td></tr>
+					<tr><td>htm</td><td>~1KB</td><td>模板字符串类 JSX</td><td>否</td><td>轻量页面、原型验证</td></tr>
+					<tr><td>React.createElement</td><td>0</td><td>函数调用</td><td>否</td><td>无构建工具环境</td></tr>
+					<tr><td>Vite + SWC</td><td>按需</td><td>标准 JSX</td><td>构建时编译</td><td>生产项目</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>React 18 必须用 <code>createRoot</code>，旧的 <code>ReactDOM.render</code> 会触发警告且不再支持并发特性。</li>
+				<li>htm 的模板字符串里用 <code>&lt;${Component} /&gt;</code> 引用组件，用 <code>${expression}</code> 插入表达式。</li>
+				<li>useEffect 的依赖数组必须完整声明所有用到的响应式值，否则闭包会拿到旧值。</li>
+				<li>列表渲染必须提供稳定的 <code>key</code>，不要用数组下标。</li>
+				<li>本页所有示例都在浏览器本地运行，不发起网络请求。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的本地库，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">四张卡片覆盖 React 18 核心 API：createRoot、useState、useEffect、列表与表单。</p>
+
+		<section class="demo" id="rc1">
+			<h4>1. createRoot 与组件 props<span class="jd-tag lib">React 18</span></h4>
+			<p class="desc">用 <code>ReactDOM.createRoot</code> 挂载组件，演示 props 传递与组件嵌套。</p>
+			<template class="demo-src">
+				<div class="rc-box">
+					<div id="rc1-root"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="rc2">
+			<h4>2. useState 计数器</h4>
+			<p class="desc"><code>useState</code> 管理状态，事件绑定与派生值计算。</p>
+			<template class="demo-src">
+				<div class="rc-box">
+					<div id="rc2-root"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="rc3">
+			<h4>3. useEffect 计时器</h4>
+			<p class="desc"><code>useEffect</code> 的依赖数组、清理函数与组件卸载；按钮控制挂载/卸载。</p>
+			<template class="demo-src">
+				<div class="rc-box">
+					<div id="rc3-root"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="rc4">
+			<h4>4. 列表与受控表单</h4>
+			<p class="desc">数组 map + key、受控 input、新增/删除、过滤。</p>
+			<template class="demo-src">
+				<div class="rc-box">
+					<div id="rc4-root"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="rc1">
+		.rc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="rc2">
+		.rc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="rc3">
+		.rc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="rc4">
+		.rc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<script type="text/js-demo" data-for="rc1" data-libs="../assets/lib/react.production.min.js,../assets/lib/react-dom.production.min.js,../assets/lib/htm.umd.js">
+		const html = htm.bind(React.createElement);
+
+		function Greeting({ name, role }) {
+		  return html`
+		    <div style="padding:12px;border:1px solid #e4e9f1;border-radius:8px;margin-bottom:8px">
+		      <p style="margin:0;font-weight:600">${name}</p>
+		      <p style="margin:4px 0 0;color:#667085;font-size:13px">${role}</p>
+		    </div>
+		  `;
+		}
+
+		function App() {
+		  return html`
+		    <div>
+		      <${Greeting} name="React 18" role="UI 库" />
+		      <${Greeting} name="htm" role="免构建 JSX 替代方案" />
+		      <p style="margin:0;color:#475467;font-size:13px">React 18 用 createRoot 挂载，替代旧的 ReactDOM.render</p>
+		    </div>
+		  `;
+		}
+
+		ReactDOM.createRoot(document.getElementById('rc1-root')).render(html`<${App} />`);
+	</script>
+
+	<script type="text/js-demo" data-for="rc2" data-libs="../assets/lib/react.production.min.js,../assets/lib/react-dom.production.min.js,../assets/lib/htm.umd.js">
+		const html = htm.bind(React.createElement);
+		const { useState } = React;
+
+		function Counter() {
+		  const [count, setCount] = useState(0);
+		  const [step, setStep] = useState(1);
+		  const double = count * 2;
+
+		  return html`
+		    <div>
+		      <p style="margin:0 0 10px;font-size:24px;font-weight:700">${count}</p>
+		      <p style="margin:0 0 12px;color:#667085;font-size:13px">双倍值：${double}</p>
+		      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+		        <button class="jd-btn" onClick=${() => setCount(c => c - step)}>-</button>
+		        <span style="min-width:40px;text-align:center">${step}</span>
+		        <button class="jd-btn" onClick=${() => setCount(c => c + step)}>+</button>
+		      </div>
+		      <div style="display:flex;gap:8px;align-items:center">
+		        <label style="font-size:12px;color:#475467">步长：</label>
+		        <input class="jd-input" style="width:60px" type="number" value=${step} onInput=${e => setStep(Number(e.target.value) || 1)} />
+		      </div>
+		    </div>
+		  `;
+		}
+
+		ReactDOM.createRoot(document.getElementById('rc2-root')).render(html`<${Counter} />`);
+	</script>
+
+	<script type="text/js-demo" data-for="rc3" data-libs="../assets/lib/react.production.min.js,../assets/lib/react-dom.production.min.js,../assets/lib/htm.umd.js">
+		const html = htm.bind(React.createElement);
+		const { useState, useEffect } = React;
+
+		function Timer() {
+		  const [seconds, setSeconds] = useState(0);
+
+		  useEffect(() => {
+		    const id = setInterval(() => setSeconds(s => s + 1), 1000);
+		    return () => clearInterval(id);
+		  }, []);
+
+		  return html`
+		    <div style="padding:12px;background:#f0fdf4;border-radius:8px;text-align:center">
+		      <p style="margin:0;font-size:28px;font-weight:700;color:#15803d">${seconds}s</p>
+		      <p style="margin:6px 0 0;color:#667085;font-size:12px">useEffect 空依赖只执行一次，返回清理函数</p>
+		    </div>
+		  `;
+		}
+
+		function App() {
+		  const [show, setShow] = useState(true);
+		  return html`
+		    <div>
+		      <button class="jd-btn" onClick=${() => setShow(s => !s)}>${show ? '卸载' : '挂载'}计时器</button>
+		      <div style="margin-top:12px">${show ? html`<${Timer} />` : html`<p style="color:#98a2b3">计时器已卸载</p>`}</div>
+		    </div>
+		  `;
+		}
+
+		ReactDOM.createRoot(document.getElementById('rc3-root')).render(html`<${App} />`);
+	</script>
+
+	<script type="text/js-demo" data-for="rc4" data-libs="../assets/lib/react.production.min.js,../assets/lib/react-dom.production.min.js,../assets/lib/htm.umd.js">
+		const html = htm.bind(React.createElement);
+		const { useState } = React;
+
+		function TodoApp() {
+		  const [items, setItems] = useState([
+		    { id: 1, text: '学习 React 18' },
+		    { id: 2, text: '写一个 htm 示例' }
+		  ]);
+		  const [draft, setDraft] = useState('');
+		  const [filter, setFilter] = useState('');
+
+		  const filtered = items.filter(i => i.text.includes(filter));
+
+		  function add() {
+		    if (!draft.trim()) return;
+		    setItems([...items, { id: Date.now(), text: draft.trim() }]);
+		    setDraft('');
+		  }
+
+		  function remove(id) {
+		    setItems(items.filter(i => i.id !== id));
+		  }
+
+		  return html`
+		    <div>
+		      <div style="display:flex;gap:8px;margin-bottom:12px">
+		        <input class="jd-input" style="flex:1" placeholder="输入新任务" value=${draft} onInput=${e => setDraft(e.target.value)} onKeyPress=${e => e.key === 'Enter' && add()} />
+		        <button class="jd-btn primary" onClick=${add}>添加</button>
+		      </div>
+		      <input class="jd-input" style="width:100%;margin-bottom:12px" placeholder="过滤…" value=${filter} onInput=${e => setFilter(e.target.value)} />
+		      <ul style="margin:0;padding:0;list-style:none">
+		        ${filtered.map(item => html`
+		          <li key=${item.id} style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px dashed #e4e9f1">
+		            <span style="flex:1">${item.text}</span>
+		            <button class="jd-btn" style="padding:2px 9px;font-size:12px" onClick=${() => remove(item.id)}>删除</button>
+		          </li>
+		        `)}
+		      </ul>
+		      ${filtered.length === 0 ? html`<p style="color:#b54708;font-size:12.5px">没有匹配的任务</p>` : null}
+		    </div>
+		  `;
+		}
+
+		ReactDOM.createRoot(document.getElementById('rc4-root')).render(html`<${TodoApp} />`);
+	</script>
+
+	<script src="../assets/lib/react.production.min.js"></script>
+	<script src="../assets/lib/react-dom.production.min.js"></script>
+	<script src="../assets/lib/htm.umd.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

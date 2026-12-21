@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>四子连线 · Connect Four</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='30' cy='30' r='14' fill='%2334c471'/><circle cx='70' cy='30' r='14' fill='%23df3670'/><circle cx='30' cy='70' r='14' fill='%23df3670'/><circle cx='70' cy='70' r='14' fill='%2334c471'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>⚪ 四子连线</h1>
+    <div class="toolbar">
+      <div class="mode-switch" id="mode-switch">
+        <button type="button" class="mode-btn active" data-mode="ai">人机</button>
+        <button type="button" class="mode-btn" data-mode="pvp">双人</button>
+      </div>
+      <button type="button" class="tool" id="btn-restart" title="重新开始">🔄</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="turn" id="turn">
+      <span class="dot green" id="turn-dot"></span>
+      <span id="turn-text">轮到你了(绿)</span>
+    </div>
+    <div class="tally" id="tally">战绩 0 胜 · 0 平 · 0 负</div>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" aria-label="四子连线棋盘"></div>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>⚪ 玩法说明</h2>
+        <p class="explain">
+          · 双方轮流<b>点击棋盘任意一列</b>,棋子会落到该列最底部的空格<br>
+          · 横向、纵向或斜向<b>先连成 4 枚同色棋子</b>的一方获胜<br>
+          · <b>人机</b>:你执 🟢 绿先行,电脑执 🔴 红应对<br>
+          · <b>双人</b>:🟢 绿 🔴 红轮流落子,同屏对战<br>
+          · 42 格下满仍无人四连,则为平局
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">点击任意列投子,棋子落到底部空格 · 先连成 4 子者胜</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="四子连线" data-desc="人机对战/双人落子下坠与四连判定" data-tags="game|棋类"></script>
+</body>
+</html>

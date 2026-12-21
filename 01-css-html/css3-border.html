@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 边框手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 圆角 ===== */
+	.bd1-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px; }
+	.bd1-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+	.bd1-box { display: grid; place-items: center; width: 120px; height: 80px; border: 2px solid #0d9488; background: #fff; color: #0f766e; font: 12px Consolas, monospace; }
+	.bd1-a { border-radius: 12px; }
+	.bd1-b { border-radius: 40px; }
+	.bd1-c { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+	.bd1-cap { color: #64748b; font-size: 12px; }
+	/* ===== 2. 渐变边框 ===== */
+	.bd2-card { width: 240px; padding: 2px; border-radius: 16px; background: linear-gradient(135deg, #0d9488, #6366f1, #ec4899); }
+	.bd2-inner { padding: 18px; border-radius: 14px; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+	/* ===== 3. border-image ===== */
+	.bd3-box { width: 250px; padding: 18px; border: 10px solid transparent; border-image: linear-gradient(45deg, #0d9488, #22d3ee, #6366f1) 1; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+	/* ===== 4. 边框样式 ===== */
+	.bd4-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+	.bd4-item { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+	.bd4-box { display: grid; place-items: center; width: 94px; height: 62px; border: 3px solid #0d9488; background: #fff; color: #0f766e; font: 11px Consolas, monospace; }
+	.bd4-dashed { border-style: dashed; }
+	.bd4-dotted { border-style: dotted; }
+	.bd4-double { border-style: double; border-width: 6px; }
+	.bd4-groove { border-style: groove; border-color: #14b8a6; }
+	.bd4-cap { color: #64748b; font-size: 12px; }
+	/* ===== 5. outline ===== */
+	.bd5-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
+	.bd5-input { padding: 10px 14px; border: 2px solid #cbd5e1; border-radius: 10px; outline: none; color: #1e293b; font: 13px "Segoe UI", "Microsoft YaHei", sans-serif; transition: border-color .2s, outline-color .2s; }
+	.bd5-input:focus { border-color: #0d9488; outline: 3px solid rgba(13, 148, 136, .35); outline-offset: 2px; }
+	.bd5-btn { padding: 10px 18px; border: 2px solid #0d9488; border-radius: 10px; background: #fff; color: #0f766e; font: 600 13px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+	.bd5-btn:hover { background: #0d9488; color: #fff; outline: 3px solid rgba(13, 148, 136, .25); outline-offset: 3px; }
+	/* ===== 6. 四角描边 ===== */
+	.bd6-box { position: relative; display: grid; place-items: center; width: 200px; height: 110px; border: 1px solid #dbe3ee; border-radius: 10px; background: #fff; color: #64748b; font-size: 13px; cursor: pointer; }
+	.bd6-box i { position: absolute; width: 18px; height: 18px; border: 2px solid #0d9488; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s; }
+	.bd6-box i:nth-child(1) { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+	.bd6-box i:nth-child(2) { top: -2px; right: -2px; border-left: 0; border-bottom: 0; }
+	.bd6-box i:nth-child(3) { bottom: -2px; left: -2px; border-right: 0; border-top: 0; }
+	.bd6-box i:nth-child(4) { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+	.bd6-box:hover i { opacity: 1; transform: scale(1); }
+	/* ===== 7. 流光边框 ===== */
+	.bd7-wrap { position: relative; width: 200px; height: 120px; overflow: hidden; border-radius: 14px; background: #e2e8f0; }
+	.bd7-wrap::before { content: ''; position: absolute; inset: -80%; background: conic-gradient(from 0deg, transparent 0 65%, #0d9488 78%, #22d3ee 92%, transparent 100%); animation: bd7spin 3s linear infinite; }
+	.bd7-inner { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: #0f766e; font-size: 13px; }
+	@keyframes bd7spin { to { transform: rotate(1turn); } }
+	/* ===== 8. 条纹边框 ===== */
+	.bd8-box { width: 240px; padding: 20px; border: 12px solid transparent; border-image: repeating-linear-gradient(45deg, #0d9488 0 10px, #99f6e4 10px 20px) 12; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+	</style>
+</head>
+
+<body class="theme-border">
+	<div class="wrap">
+		<header class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · BORDER</p>
+				<h1>CSS3 边框手册</h1>
+				<p class="sub">圆角、渐变边框、border-image、轮廓线、切角描边与流光边框，8 个可直接复用的实例。点击代码块即可复制完整 HTML。</p>
+				<div class="hero-tags"><span>border-radius</span><span>border-image</span><span>outline</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</header>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">border: border-width border-style border-color;
+border-radius: 半径;                    /* 可用斜杠写椭圆：水平 / 垂直 */
+border-image: source slice / width / outset repeat;
+outline: width style color;  outline-offset: 距离;</pre>
+			<p>最常用的圆角：<code>border-radius: 12px;</code>；渐变边框则通常用「双层背景 + padding」或 <code>border-image</code> 实现。</p>
+
+			<h3>2. 参数说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性</th><th>作用</th><th>常见值</th></tr>
+					<tr><td><code>border</code></td><td>边框宽度、样式、颜色</td><td><code>1px solid #e5e7eb</code></td></tr>
+					<tr><td><code>border-radius</code></td><td>圆角半径，可分别设置四角</td><td><code>8px</code> / <code>50%</code> / <code>12px 4px</code></td></tr>
+					<tr><td><code>border-image-source</code></td><td>用图片或渐变作为边框</td><td><code>linear-gradient(...)</code></td></tr>
+					<tr><td><code>border-image-slice</code></td><td>九宫格切割，数字越大边角越多</td><td><code>1</code>（拉伸渐变）/ <code>12</code></td></tr>
+					<tr><td><code>border-image-width</code></td><td>边框图片的显示宽度，可省略跟随 border-width</td><td><code>10px</code></td></tr>
+					<tr><td><code>border-image-repeat</code></td><td>边缘区域重复方式</td><td><code>stretch</code> / <code>repeat</code> / <code>round</code></td></tr>
+					<tr><td><code>outline</code></td><td>轮廓线，不占布局空间</td><td><code>3px solid rgba(...)</code></td></tr>
+					<tr><td><code>outline-offset</code></td><td>轮廓线与边框的距离</td><td><code>2px</code> / <code>-4px</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>边框参与布局：</b>border 会占用盒子尺寸，配合 <code>box-sizing: border-box</code> 时尺寸包含边框。</li>
+				<li><b>圆角可写椭圆：</b><code>border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;</code> 斜杠前是水平半径，斜杠后是垂直半径。</li>
+				<li><b>渐变边框两种写法：</b>外层渐变 + 内层背景（支持圆角）；<code>border-image</code>（不支持 border-radius）。</li>
+				<li><b>border-image 会忽略圆角：</b>需要圆角渐变边框时，优先用双层背景或伪元素方案。</li>
+				<li><b>outline 不占空间：</b>适合做 hover / 聚焦光圈，不会引起布局抖动。</li>
+				<li><b>少动画 border-width：</b>宽度变化会触发布局计算，流光边框优先用伪元素旋转或背景动画。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">从基础圆角到流光边框，逐层递进。</p>
+
+		<div class="demo">
+			<h4>1. 圆角与不规则形状</h4>
+			<p class="desc">单值圆角最常用；大数值得到胶囊；用斜杠语法还能做出有机的「叶子形」。</p>
+			<div class="demo-body"><style>
+.bd1-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px; }
+.bd1-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.bd1-box { display: grid; place-items: center; width: 120px; height: 80px; border: 2px solid #0d9488; background: #fff; color: #0f766e; font: 12px Consolas, monospace; }
+.bd1-a { border-radius: 12px; }
+.bd1-b { border-radius: 40px; }
+.bd1-c { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+.bd1-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="bd1-stage">
+	<div class="bd1-item"><div class="bd1-box bd1-a">12px</div><span class="bd1-cap">常规圆角</span></div>
+	<div class="bd1-item"><div class="bd1-box bd1-b">40px</div><span class="bd1-cap">胶囊</span></div>
+	<div class="bd1-item"><div class="bd1-box bd1-c">斜杠语法</div><span class="bd1-cap">有机形状</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 渐变边框（双层背景）</h4>
+			<p class="desc">外层用渐变铺满，内层用纯色背景并留出 2px 边，支持圆角，是最通用的渐变边框方案。</p>
+			<div class="demo-body"><style>
+.bd2-card { width: 240px; padding: 2px; border-radius: 16px; background: linear-gradient(135deg, #0d9488, #6366f1, #ec4899); }
+.bd2-inner { padding: 18px; border-radius: 14px; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+</style>
+<div class="bd2-card">
+	<div class="bd2-inner">2px 渐变描边<br>支持任意圆角</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. border-image 渐变边框</h4>
+			<p class="desc"><code>border-image-slice: 1</code> 会把渐变当作九宫格拉伸，一行代码得到渐变边框，但不支持圆角。</p>
+			<div class="demo-body"><style>
+.bd3-box { width: 250px; padding: 18px; border: 10px solid transparent; border-image: linear-gradient(45deg, #0d9488, #22d3ee, #6366f1) 1; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+</style>
+<div class="bd3-box">border-image: linear-gradient(...) 1;</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 四种边框样式</h4>
+			<p class="desc">dashed、dotted、double、groove 是最常用的装饰性边框，注意 double 至少要 3px 才看得出双线。</p>
+			<div class="demo-body"><style>
+.bd4-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.bd4-item { display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.bd4-box { display: grid; place-items: center; width: 94px; height: 62px; border: 3px solid #0d9488; background: #fff; color: #0f766e; font: 11px Consolas, monospace; }
+.bd4-dashed { border-style: dashed; }
+.bd4-dotted { border-style: dotted; }
+.bd4-double { border-style: double; border-width: 6px; }
+.bd4-groove { border-style: groove; border-color: #14b8a6; }
+.bd4-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="bd4-stage">
+	<div class="bd4-item"><div class="bd4-box bd4-dashed">dashed</div><span class="bd4-cap">虚线</span></div>
+	<div class="bd4-item"><div class="bd4-box bd4-dotted">dotted</div><span class="bd4-cap">点线</span></div>
+	<div class="bd4-item"><div class="bd4-box bd4-double">double</div><span class="bd4-cap">双线</span></div>
+	<div class="bd4-item"><div class="bd4-box bd4-groove">groove</div><span class="bd4-cap">凹槽</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. outline 聚焦光圈</h4>
+			<p class="desc">outline 不占布局空间，配合 <code>outline-offset</code> 可以做出悬浮在边框外的光环，适合输入框与按钮。</p>
+			<div class="demo-body"><style>
+.bd5-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
+.bd5-input { padding: 10px 14px; border: 2px solid #cbd5e1; border-radius: 10px; outline: none; color: #1e293b; font: 13px "Segoe UI", "Microsoft YaHei", sans-serif; transition: border-color .2s, outline-color .2s; }
+.bd5-input:focus { border-color: #0d9488; outline: 3px solid rgba(13, 148, 136, .35); outline-offset: 2px; }
+.bd5-btn { padding: 10px 18px; border: 2px solid #0d9488; border-radius: 10px; background: #fff; color: #0f766e; font: 600 13px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; transition: background .2s, color .2s; }
+.bd5-btn:hover { background: #0d9488; color: #fff; outline: 3px solid rgba(13, 148, 136, .25); outline-offset: 3px; }
+</style>
+<div class="bd5-stage">
+	<input class="bd5-input" type="text" placeholder="点击输入框聚焦">
+	<button class="bd5-btn" type="button">悬停按钮</button>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 悬停四角描边</h4>
+			<p class="desc">用四个 <code>&lt;i&gt;</code> 绝对定位在四角，悬停时缩放淡入，比整圈边框更有设计感。</p>
+			<div class="demo-body"><style>
+.bd6-box { position: relative; display: grid; place-items: center; width: 200px; height: 110px; border: 1px solid #dbe3ee; border-radius: 10px; background: #fff; color: #64748b; font-size: 13px; cursor: pointer; }
+.bd6-box i { position: absolute; width: 18px; height: 18px; border: 2px solid #0d9488; opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s; }
+.bd6-box i:nth-child(1) { top: -2px; left: -2px; border-right: 0; border-bottom: 0; }
+.bd6-box i:nth-child(2) { top: -2px; right: -2px; border-left: 0; border-bottom: 0; }
+.bd6-box i:nth-child(3) { bottom: -2px; left: -2px; border-right: 0; border-top: 0; }
+.bd6-box i:nth-child(4) { bottom: -2px; right: -2px; border-left: 0; border-top: 0; }
+.bd6-box:hover i { opacity: 1; transform: scale(1); }
+</style>
+<div class="bd6-box">鼠标悬停，四角出现描边<i></i><i></i><i></i><i></i></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 流光边框（旋转 conic-gradient）</h4>
+			<p class="desc">伪元素用 <code>conic-gradient</code> 画一段高光并旋转，外层包裹 <code>overflow: hidden</code>，内层白色遮出边框。</p>
+			<div class="demo-body"><style>
+.bd7-wrap { position: relative; width: 200px; height: 120px; overflow: hidden; border-radius: 14px; background: #e2e8f0; }
+.bd7-wrap::before { content: ''; position: absolute; inset: -80%; background: conic-gradient(from 0deg, transparent 0 65%, #0d9488 78%, #22d3ee 92%, transparent 100%); animation: bd7spin 3s linear infinite; }
+.bd7-inner { position: absolute; inset: 2px; display: grid; place-items: center; border-radius: 12px; background: #fff; color: #0f766e; font-size: 13px; }
+@keyframes bd7spin { to { transform: rotate(1turn); } }
+</style>
+<div class="bd7-wrap"><div class="bd7-inner">旋转流光边框</div></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 条纹边框（repeating 渐变）</h4>
+			<p class="desc"><code>border-image</code> 同样支持重复渐变，斜向条纹比纯色边框更有节奏感。</p>
+			<div class="demo-body"><style>
+.bd8-box { width: 240px; padding: 20px; border: 12px solid transparent; border-image: repeating-linear-gradient(45deg, #0d9488 0 10px, #99f6e4 10px 20px) 12; background: #fff; text-align: center; color: #334155; font-size: 13px; }
+</style>
+<div class="bd8-box">repeating-linear-gradient 条纹边框</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 边框手册" data-desc="圆角、渐变边框、border-image 与流光边框，点击复制完整代码" data-tags="css3|边框|特效"></script>
+</body>
+
+</html>

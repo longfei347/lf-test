@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字符雨 · 可配置版</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; }
+
+  /* 顶部触发区：鼠标移入展开面板 */
+  #trigger {
+    position: fixed; top: 0; left: 0; right: 0; height: 14px; z-index: 20;
+  }
+  #panel {
+    position: fixed; top: 0; left: 50%; z-index: 21;
+    transform: translate(-50%, -110%);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    max-width: min(1060px, 96vw);
+    padding: 10px 16px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    background: rgba(12, 14, 18, .82);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+    color: #cbd5e1;
+    font: 12.5px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+    transition: transform .28s ease;
+  }
+  #trigger:hover + #panel, #panel:hover { transform: translate(-50%, 0); }
+
+  #panel label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #panel input[type="text"] {
+    width: 170px; padding: 4px 8px;
+    border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+    background: rgba(255,255,255,.06); color: #e2e8f0; outline: none;
+  }
+  #panel input[type="text"]:focus { border-color: #34d399; }
+  #panel input[type="range"] { width: 90px; accent-color: #34d399; }
+  #panel input[type="color"] {
+    width: 26px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+  }
+  #panel select {
+    padding: 4px 6px; border: 1px solid rgba(255,255,255,.18); border-radius: 6px;
+    background: rgba(255,255,255,.06); color: #e2e8f0; outline: none; cursor: pointer;
+  }
+  #panel select option { color: #0f172a; }
+  #panel .val { min-width: 26px; color: #34d399; font-variant-numeric: tabular-nums; }
+
+  .btn {
+    padding: 5px 14px; border: 0; border-radius: 6px; cursor: pointer;
+    background: #10b981; color: #04241a; font-weight: 600; font-size: 12.5px;
+  }
+  .btn:hover { background: #34d399; }
+  .btn.ghost { background: rgba(255,255,255,.1); color: #e2e8f0; font-weight: 400; }
+  .btn.ghost:hover { background: rgba(255,255,255,.18); }
+
+  #hint {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 10; padding: 5px 14px; border-radius: 20px;
+    background: rgba(0,0,0,.5); color: rgba(255,255,255,.55);
+    font: 12px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+    pointer-events: none; transition: opacity .4s;
+  }
+</style>
+</head>
+<body>
+
+<div id="trigger"></div>
+<div id="panel">
+  <label>文字 <input type="text" id="cfgText" value="老婆我爱你" maxlength="30" placeholder="下落显示的字符集"></label>
+  <label>预设
+    <select id="cfgPreset">
+      <option value="">自定义</option>
+      <option value="老婆我爱你">老婆我爱你</option>
+      <option value="01">二进制 01</option>
+      <option value="アイウエオカキクケコ">日文假名</option>
+      <option value="ABCDEF0123456789">矩阵 Hex</option>
+      <option value="abcdefghijklmnopqrstuvwxyz">小写字母</option>
+    </select>
+  </label>
+  <label>字号 <input type="range" id="cfgSize" min="10" max="36" value="16"><span class="val" id="valSize">16</span></label>
+  <label>速度 <input type="range" id="cfgSpeed" min="1" max="10" value="4"><span class="val" id="valSpeed">4</span></label>
+  <label>密度 <input type="range" id="cfgDensity" min="1" max="10" value="5"><span class="val" id="valDensity">5</span></label>
+  <label>拖尾 <input type="range" id="cfgTrail" min="2" max="30" value="8"><span class="val" id="valTrail">8</span></label>
+  <label>配色
+    <select id="cfgColorMode">
+      <option value="matrix">经典绿</option>
+      <option value="rainbow">彩虹</option>
+      <option value="love">粉恋爱心</option>
+      <option value="gold">金黄</option>
+      <option value="custom">自定义</option>
+    </select>
+  </label>
+  <label id="customColorWrap" style="display:none"><input type="color" id="cfgColor" value="#00ff88"></label>
+  <button class="btn" id="btnToggle">暂停</button>
+  <button class="btn ghost" id="btnBurst">字符爆发</button>
+  <button class="btn ghost" id="btnShot">保存截图</button>
+</div>
+
+<canvas id="q"></canvas>
+<div id="hint">鼠标移到屏幕顶部可打开控制面板</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('q');
+  var ctx = canvas.getContext('2d');
+
+  var cfg = {
+    text: '老婆我爱你',
+    size: 16,
+    speed: 4,
+    density: 5,
+    trail: 8,
+    colorMode: 'matrix',
+    customColor: '#00ff88',
+    running: true
+  };
+
+  var W = 0, H = 0, cols = 0, drops = [], speeds = [], chars = [];
+  var last = 0, rafId = null;
+
+  function rebuild() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    var colWidth = Math.max(cfg.size * 0.62, 8);
+    var gap = Math.round((11 - cfg.density) * colWidth * 0.12);
+    cols = Math.ceil(W / (colWidth + gap));
+    drops = []; speeds = [];
+    for (var i = 0; i < cols; i++) {
+      drops[i] = Math.random() * H;
+      speeds[i] = 0.6 + Math.random() * 0.8;
+    }
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = 'bold ' + cfg.size + 'px "Microsoft YaHei", monospace';
+  }
+
+  function refreshChars() {
+    chars = (cfg.text || '老婆我爱你').split('');
+  }
+
+  function colorOf(col) {
+    switch (cfg.colorMode) {
+      case 'rainbow': return 'hsl(' + ((col * 7 + performance.now() / 30) % 360) + ',100%,62%)';
+      case 'love':    return 'hsl(' + (320 + Math.random() * 40) + ',90%,' + (60 + Math.random() * 18) + '%)';
+      case 'gold':    return 'hsl(45,95%,' + (50 + Math.random() * 20) + '%)';
+      case 'custom':  return cfg.customColor;
+      default:        return Math.random() < 0.06 ? '#c8ffd4' : '#0f0'; // matrix：偶发高亮头字符
+    }
+  }
+
+  function frame(now) {
+    if (!cfg.running) return;
+    rafId = requestAnimationFrame(frame);
+    // 用时间间隔控制速度，替代原 setInterval 固定 40ms
+    if (now - last < 110 - cfg.speed * 10) return;
+    last = now;
+
+    ctx.fillStyle = 'rgba(0,0,0,' + (cfg.trail / 100 + 0.02) + ')';
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = 'bold ' + cfg.size + 'px "Microsoft YaHei", monospace';
+
+    var colWidth = Math.max(cfg.size * 0.62, 8);
+    var gap = Math.round((11 - cfg.density) * colWidth * 0.12);
+    var step = colWidth + gap;
+
+    for (var i = 0; i < cols; i++) {
+      var ch = chars[(Math.random() * chars.length) | 0];
+      ctx.fillStyle = colorOf(i);
+      ctx.fillText(ch, i * step, drops[i]);
+      drops[i] += cfg.size * speeds[i];
+      if (drops[i] > H && Math.random() > 0.975) drops[i] = 0;
+    }
+  }
+
+  function start() {
+    if (cfg.running) return;
+    cfg.running = true;
+    btn.textContent = '暂停';
+    last = 0;
+    rafId = requestAnimationFrame(frame);
+  }
+  function stop() {
+    cfg.running = false;
+    btn.textContent = '继续';
+    if (rafId) cancelAnimationFrame(rafId);
+  }
+
+  /* ---------- 控件绑定 ---------- */
+  var btn = document.getElementById('btnToggle');
+  btn.addEventListener('click', function () { cfg.running ? stop() : start(); });
+
+  var textInput = document.getElementById('cfgText');
+  textInput.addEventListener('input', function () { cfg.text = textInput.value; refreshChars(); });
+
+  var preset = document.getElementById('cfgPreset');
+  preset.addEventListener('change', function () {
+    if (!preset.value) return;
+    textInput.value = preset.value;
+    cfg.text = preset.value;
+    refreshChars();
+  });
+
+  function bindRange(id, key, valId, after) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', function () {
+      cfg[key] = Number(el.value);
+      document.getElementById(valId).textContent = el.value;
+      if (after) after();
+    });
+  }
+  bindRange('cfgSize', 'size', 'valSize', rebuild);
+  bindRange('cfgSpeed', 'speed', 'valSpeed');
+  bindRange('cfgDensity', 'density', 'valDensity', rebuild);
+  bindRange('cfgTrail', 'trail', 'valTrail');
+
+  var colorMode = document.getElementById('cfgColorMode');
+  var customWrap = document.getElementById('customColorWrap');
+  colorMode.addEventListener('change', function () {
+    cfg.colorMode = colorMode.value;
+    customWrap.style.display = cfg.colorMode === 'custom' ? '' : 'none';
+  });
+  document.getElementById('cfgColor').addEventListener('input', function (e) {
+    cfg.customColor = e.target.value;
+  });
+
+  /* 字符爆发：所有列立刻从顶部重新落下 */
+  document.getElementById('btnBurst').addEventListener('click', function () {
+    for (var i = 0; i < cols; i++) drops[i] = Math.random() * -H * 0.3;
+    if (!cfg.running) start();
+  });
+
+  /* 保存当前帧为 PNG */
+  document.getElementById('btnShot').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.download = 'char-rain-' + Date.now() + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  /* 空格键也可 暂停/继续 */
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      cfg.running ? stop() : start();
+    }
+  });
+
+  window.addEventListener('resize', rebuild);
+
+  /* 提示条 6 秒后淡出 */
+  setTimeout(function () {
+    document.getElementById('hint').style.opacity = '0';
+  }, 6000);
+
+  refreshChars();
+  rebuild();
+  rafId = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

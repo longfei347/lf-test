@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue 3 基础与模板语法手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-vue">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · VUE 3</p>
+				<h1>Vue 3 基础与模板语法手册</h1>
+				<p class="sub">从插值、指令、表单绑定到计算属性与自定义指令，全部使用本地 <code>vue.global.pro.js</code>，双击即可离线运行；每个示例可直接复制为独立 HTML。</p>
+				<div class="hero-tags"><span>Vue 3</span><span>选项式 / 组合式</span><span>v-model</span><span>computed</span><span>watch</span><span>自定义指令</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 引入方式</h3>
+			<pre class="syntax">// 本页使用本地全局构建（含模板编译器，可直接在 HTML 里写模板）
+&lt;script src="../assets/lib/vue.global.pro.js"&gt;&lt;/script&gt;
+
+// 创建应用：选项式（data / methods / computed）
+Vue.createApp({
+  data() { return { count: 0 } },
+  methods: { add() { this.count++ } }
+}).mount('#app')
+
+// 组合式：setup 中返回响应式数据
+Vue.createApp({
+  setup() {
+    const count = Vue.ref(0)
+    return { count, add: () =&gt; count.value++ }
+  }
+}).mount('#app')</pre>
+
+			<h3>2. Vue 2 与 Vue 3 关键差异</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>能力</th><th>Vue 2</th><th>Vue 3</th><th>说明</th></tr>
+					<tr><td>创建应用</td><td><code>new Vue({ el })</code></td><td><code>createApp({}).mount()</code></td><td>应用与组件实例分离，支持一页多应用</td></tr>
+					<tr><td>响应式 API</td><td><code>data</code> 对象</td><td><code>ref</code> / <code>reactive</code></td><td>组合式 API 可在任意函数中复用</td></tr>
+					<tr><td>新增属性</td><td><code>Vue.set(obj, k, v)</code></td><td>直接赋值</td><td>Proxy 代理，无需 $set</td></tr>
+					<tr><td>组件事件</td><td><code>$listeners</code> 透传</td><td><code>$attrs</code>（含 onXxx）</td><td>高阶组件需改用 attrs 透传</td></tr>
+					<tr><td>插槽</td><td><code>$scopedSlots</code></td><td><code>$slots</code></td><td>普通插槽与作用域插槽合并</td></tr>
+					<tr><td>过滤器</td><td><code>{{ v | filter }}</code></td><td>已移除</td><td>改用计算属性或方法</td></tr>
+					<tr><td>多根节点</td><td>仅单根</td><td>支持 Fragment</td><td>模板可返回多个根节点</td></tr>
+					<tr><td>v-model 默认值</td><td><code>value</code> / <code>input</code></td><td><code>modelValue</code> / <code>update:modelValue</code></td><td>组件上可写多个 v-model</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>浏览器内模板（in-DOM）会被 HTML 解析器处理：标签名不区分大小写，自闭合组件要写成 <code>&lt;my-comp&gt;&lt;/my-comp&gt;</code>，不要把 <code>&lt;</code> 直接写在文本里。</li>
+				<li><code>ref</code> 在模板中自动解包，在 JS 中必须写 <code>.value</code>；<code>reactive</code> 对象则不需要。</li>
+				<li><code>v-if</code> 与 <code>v-for</code> 不要写在同一个元素上：Vue 3 中 <code>v-if</code> 优先级更高，拿不到循环变量，应在外层加 <code>&lt;template v-for&gt;</code>。</li>
+				<li><code>v-for</code> 必须提供稳定的 <code>:key</code>，不要用数组下标，避免列表重排时状态错位。</li>
+				<li>计算属性有缓存，只有依赖变化才重新求值；方法在每次渲染时都会执行，模板里优先用计算属性。</li>
+				<li>本页所有示例都用本地库，不发起网络请求；页面多个应用各自挂载，互不影响。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的 <code>../assets/lib/vue.global.pro.js</code>，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">每张卡片是一个独立挂载的 Vue 应用；源码里能直接看到数据、指令与模板的对应关系。</p>
+
+		<section class="demo" id="vb1">
+			<h4>1. 响应式数据与模板插值<span class="jd-tag lib">Vue 3</span></h4>
+			<p class="desc">用 <code>data</code> 返回响应式状态，模板里用双大括号插值、<code>v-bind</code> 绑定属性，修改状态后视图自动更新。</p>
+			<template class="demo-src">
+				<div class="vb-box">
+					<div id="vb1-app">
+						<p class="vb-main">{{ message }}</p>
+						<p class="vb-line" v-bind:title="tip">把鼠标停在这行，标题来自 <code>v-bind:title</code></p>
+						<p class="vb-line">已点击 <b>{{ count }}</b> 次</p>
+						<button class="jd-btn primary" @click="count++">点击 +1</button>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vb2">
+			<h4>2. v-model 双向绑定与修饰符</h4>
+			<p class="desc">文本框、多行文本、复选框、单选组、下拉框的标准写法；<code>.trim</code>、<code>.number</code>、<code>.lazy</code> 三个常用修饰符的差异。</p>
+			<template class="demo-src">
+				<div class="vb-box vb-form">
+					<div id="vb2-app">
+						<div class="vb-field"><label>昵称（.trim）</label><input class="jd-input" v-model.trim="nick"></div>
+						<div class="vb-field"><label>年龄（.number）</label><input class="jd-input" type="number" v-model.number="age"></div>
+						<div class="vb-field"><label>简介（多行）</label><textarea class="jd-input" rows="2" v-model="bio"></textarea></div>
+						<div class="vb-field">
+							<label>技术栈</label>
+							<span class="vb-checks">
+								<label v-for="item in stack" :key="item">
+									<input type="checkbox" :value="item" v-model="picked">{{ item }}
+								</label>
+							</span>
+						</div>
+						<div class="vb-field">
+							<label>方向</label>
+							<span class="vb-checks">
+								<label v-for="item in roles" :key="item">
+									<input type="radio" :value="item" v-model="role">{{ item }}
+								</label>
+							</span>
+						</div>
+						<div class="vb-field"><label>经验</label>
+							<select class="jd-select" v-model="level">
+								<option value="junior">1-3 年</option>
+								<option value="middle">3-5 年</option>
+								<option value="senior">5 年以上</option>
+							</select>
+						</div>
+						<div class="vb-field"><label>搜索（.lazy）</label><input class="jd-input" v-model.lazy="keyword" placeholder="失焦后才更新"></div>
+						<pre class="jd-output">{{ form }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vb3">
+			<h4>3. 条件渲染与列表渲染</h4>
+			<p class="desc"><code>v-if / v-else-if / v-else</code> 控制节点是否存在，<code>v-show</code> 只切换 <code>display</code>；列表用 <code>v-for</code> 配 <code>:key</code>，支持增删与筛选。</p>
+			<template class="demo-src">
+				<div class="vb-box">
+					<div id="vb3-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" @click="tab = 'all'">全部</button>
+							<button class="jd-btn" @click="tab = 'done'">已完成</button>
+							<button class="jd-btn" @click="tab = 'todo'">未完成</button>
+							<span class="vb-badge">共 {{ list.length }} 项</span>
+						</div>
+						<ul class="vb-list">
+							<li v-for="(item, index) in visibleList" :key="item.id">
+								<input type="checkbox" v-model="item.done">
+								<span :class="{ 'vb-done': item.done }">{{ index + 1 }}. {{ item.text }}</span>
+								<button class="vb-del" @click="remove(item.id)">删除</button>
+							</li>
+						</ul>
+						<p v-if="visibleList.length === 0" class="vb-empty">当前筛选下没有内容（这里就是 v-if 的作用）</p>
+						<p v-show="list.length > 0" class="vb-line">提示：这行用 <code>v-show</code>，节点始终存在</p>
+						<div class="jd-row" style="justify-content:flex-start">
+							<input class="jd-input" v-model="draft" placeholder="新任务" @keyup.enter="add">
+							<button class="jd-btn primary" @click="add">添加</button>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vb4">
+			<h4>4. 计算属性与侦听器</h4>
+			<p class="desc">对比「方法每次都执行」与「计算属性带缓存」，并演示 <code>watch</code> 的 <code>immediate</code>、<code>deep</code> 选项和 <code>watchEffect</code> 的自动依赖收集。</p>
+			<template class="demo-src">
+				<div class="vb-box">
+					<div id="vb4-app">
+						<div class="vb-field"><label>单价</label><input class="jd-input" type="number" v-model.number="price"></div>
+						<div class="vb-field"><label>数量</label><input class="jd-input" type="number" v-model.number="qty"></div>
+						<div class="vb-field"><label>折扣</label><input class="jd-input" type="range" min="0" max="1" step="0.1" v-model.number="discount"></div>
+						<pre class="jd-output">计算属性合计：{{ total }}（带缓存，依赖不变不重算）
+方法调用合计：{{ totalByMethod() }}（每次重新渲染都会执行）
+watch 记录：{{ watchLog }}
+watchEffect 侦听值：{{ effectValue }}</pre>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" @click="unrelated++">制造无关更新 +1（{{ unrelated }}）</button>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vb5">
+			<h4>5. 自定义指令</h4>
+			<p class="desc">注册 <code>v-focus</code>、<code>v-color</code>、<code>v-reveal</code> 三个指令，演示 <code>mounted</code> 初始化、<code>updated</code> 响应参数变化、<code>unmounted</code> 清理副作用。</p>
+			<template class="demo-src">
+				<div class="vb-box">
+					<div id="vb5-app">
+						<div class="vb-field"><label>自动聚焦</label><input class="jd-input" v-focus placeholder="页面加载后自动获得焦点"></div>
+						<div class="vb-field"><label>颜色</label><input class="jd-input" v-model="color" placeholder="输入 CSS 颜色，如 #e11d48"></div>
+						<p v-color="color" class="vb-color">这行文字颜色由 <code>v-color</code> 指令控制</p>
+						<p class="vb-line">滚动页面可以看到 <code>v-reveal</code> 的淡入效果（IntersectionObserver），离开时自动移除监听。</p>
+						<div class="vb-scroll">
+							<p v-for="n in 12" :key="n" v-reveal class="vb-scroll-item">第 {{ n }} 块内容</p>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vb6">
+			<h4>6. 购物车实战（计算属性 + 全选）</h4>
+			<p class="desc">由原 Vue 2 购物车示例重写：去掉 Bootstrap 依赖，用纯 CSS + Vue 3 完成数量增减、单选/全选、总价统计与删除。</p>
+			<template class="demo-src">
+				<div class="vb-box">
+					<div id="vb6-app">
+						<table class="vb-table">
+							<thead>
+								<tr><th><input type="checkbox" v-model="allChecked" @change="toggleAll"> 全选</th><th>商品</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th></tr>
+							</thead>
+							<tbody>
+								<tr v-for="(item, index) in goods" :key="item.id">
+									<td><input type="checkbox" v-model="item.checked"></td>
+									<td>{{ item.name }}</td>
+									<td>¥{{ item.price }}</td>
+									<td>
+										<button class="vb-step" @click="item.num = Math.max(1, item.num - 1)">-</button>
+										<input class="vb-num" type="number" min="1" v-model.number="item.num">
+										<button class="vb-step" @click="item.num++">+</button>
+									</td>
+									<td>¥{{ item.price * item.num }}</td>
+									<td><button class="vb-del" @click="goods.splice(index, 1)">删除</button></td>
+								</tr>
+								<tr v-if="goods.length === 0"><td colspan="6" class="vb-empty">购物车已清空</td></tr>
+							</tbody>
+							<tfoot>
+								<tr><td colspan="4">已选 {{ checkedCount }} 件 / 共 {{ goods.length }} 件</td><td colspan="2">合计：<b>¥{{ totalPrice }}</b></td></tr>
+							</tfoot>
+						</table>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" @click="reset">恢复默认数据</button>
+							<button class="jd-btn primary" :disabled="checkedCount === 0" @click="submit">提交订单</button>
+							<span class="vb-line">{{ message }}</span>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="vb1">
+		.vb-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vb-main { margin: 0 0 6px; color: #1b2434; font-size: 20px; font-weight: 700; }
+		.vb-line { margin: 6px 0; color: #475467; font-size: 13px; }
+		.vb-line b { color: #2f9e6e; }
+		.vb-box .jd-btn { margin-top: 8px; }
+	</style>
+
+	<style data-for="vb2">
+		.vb-form { max-width: 560px; }
+		.vb-field { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+		.vb-field label { flex: none; width: 108px; padding-top: 6px; color: #475467; font-size: 12.5px; }
+		.vb-field .jd-input, .vb-field .jd-select { flex: 1; }
+		.vb-checks { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; font-size: 13px; color: #344054; }
+		.vb-checks label { display: inline-flex; align-items: center; gap: 5px; width: auto; padding-top: 0; }
+		.vb-form .jd-output { margin-top: 12px; max-height: 190px; overflow: auto; }
+	</style>
+
+	<style data-for="vb3">
+		.vb-list { margin: 12px 0; padding: 0; list-style: none; }
+		.vb-list li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px dashed #e4e9f1; font-size: 13px; }
+		.vb-list li:last-child { border-bottom: 0; }
+		.vb-done { color: #98a2b3; text-decoration: line-through; }
+		.vb-del { padding: 2px 9px; border: 1px solid #fecaca; border-radius: 6px; background: #fff; color: #b91c1c; font-size: 12px; cursor: pointer; }
+		.vb-del:hover { background: #fef2f2; }
+		.vb-empty { margin: 10px 0; color: #b54708; font-size: 12.5px; }
+		.vb-badge { margin-left: auto; color: #667085; font-size: 12px; }
+	</style>
+
+	<style data-for="vb4">
+		.vb-field .jd-input[type="range"] { padding: 0; border: 0; }
+		.vb-box .jd-output { margin: 12px 0; }
+	</style>
+
+	<style data-for="vb5">
+		.vb-color { margin: 10px 0; font-size: 14px; font-weight: 600; }
+		.vb-scroll { max-height: 190px; overflow: auto; border: 1px solid #e4e9f1; border-radius: 8px; }
+		.vb-scroll-item { margin: 0; padding: 14px 12px; border-bottom: 1px dashed #e4e9f1; color: #475467; font-size: 12.5px; opacity: .35; transform: translateY(8px); transition: opacity .45s, transform .45s; }
+		.vb-scroll-item.is-in { opacity: 1; transform: none; }
+	</style>
+
+	<style data-for="vb6">
+		.vb-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+		.vb-table th, .vb-table td { padding: 8px 10px; border: 1px solid #e4e9f1; text-align: left; }
+		.vb-table th { background: #f5f8fd; color: #344054; font-weight: 600; white-space: nowrap; }
+		.vb-table tfoot td { background: #fbfcfe; color: #344054; }
+		.vb-table tfoot b { color: #0d9488; }
+		.vb-step { width: 24px; height: 24px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #334155; cursor: pointer; }
+		.vb-num { width: 48px; margin: 0 6px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font: 12.5px/1.4 inherit; text-align: center; }
+		.vb-table .jd-input { width: 100%; }
+		.vb-table + .jd-row { margin-top: 12px; }
+	</style>
+
+	<script type="text/js-demo" data-for="vb1" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		createApp({
+		  data() {
+		    return { message: 'Hello Vue 3', count: 0, tip: '这是 v-bind 绑定的 title' };
+		  }
+		}).mount('#vb1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vb2" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, computed } = Vue;
+		createApp({
+		  data() {
+		    return {
+		      nick: '  longfei  ',
+		      age: 3,
+		      bio: '喜欢把常用 API 写成可复制的示例。',
+		      stack: ['Vue', 'React', 'jQuery'],
+		      picked: ['Vue'],
+		      roles: ['前端', '全栈', '移动端'],
+		      role: '前端',
+		      level: 'middle',
+		      keyword: ''
+		    };
+		  },
+		  computed: {
+		    form() {
+		      return JSON.stringify({
+		        nick: this.nick, age: this.age, bio: this.bio,
+		        picked: this.picked, role: this.role, level: this.level, keyword: this.keyword
+		      }, null, 2);
+		    }
+		  }
+		}).mount('#vb2-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vb3" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		createApp({
+		  data() {
+		    return {
+		      tab: 'all',
+		      draft: '',
+		      list: [
+		        { id: 1, text: '读完 Vue 3 模板语法', done: true },
+		        { id: 2, text: '写一个自定义指令', done: false },
+		        { id: 3, text: '把示例复制成独立页面', done: false }
+		      ]
+		    };
+		  },
+		  computed: {
+		    visibleList() {
+		      if (this.tab === 'done') return this.list.filter(function (item) { return item.done; });
+		      if (this.tab === 'todo') return this.list.filter(function (item) { return !item.done; });
+		      return this.list;
+		    }
+		  },
+		  methods: {
+		    add() {
+		      const text = this.draft.trim();
+		      if (!text) return;
+		      this.list.push({ id: Date.now(), text: text, done: false });
+		      this.draft = '';
+		    },
+		    remove(id) {
+		      this.list = this.list.filter(function (item) { return item.id !== id; });
+		    }
+		  }
+		}).mount('#vb3-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vb4" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, watch, watchEffect } = Vue;
+		createApp({
+		  data() {
+		    return { price: 99, qty: 2, discount: 0.9, unrelated: 0, watchLog: '等待变化', effectValue: '' };
+		  },
+		  computed: {
+		    total() {
+		      return (this.price * this.qty * this.discount).toFixed(2);
+		    }
+		  },
+		  methods: {
+		    totalByMethod() {
+		      return (this.price * this.qty * this.discount).toFixed(2);
+		    }
+		  },
+		  watch: {
+		    total: {
+		      immediate: true,
+		      handler(value, oldValue) {
+		        this.watchLog = '由 ' + (oldValue === undefined ? '初始' : oldValue) + ' 变为 ' + value;
+		      }
+		    },
+		    discount: {
+		      deep: true,
+		      handler() { /* 基本类型不需要 deep，这里仅演示写法 */ }
+		    }
+		  },
+		  mounted() {
+		    watchEffect(() => {
+		      this.effectValue = '价格 ' + this.price + ' × 数量 ' + this.qty + ' = ' + this.total;
+		    });
+		  }
+		}).mount('#vb4-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vb5" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		createApp({
+		  data() {
+		    return { color: '#2f9e6e' };
+		  },
+		  directives: {
+		    focus: {
+		      mounted(el) { el.focus(); }
+		    },
+		    color: {
+		      mounted(el, binding) { el.style.color = binding.value || ''; },
+		      updated(el, binding) { el.style.color = binding.value || ''; }
+		    },
+		    reveal: {
+		      mounted(el) {
+		        const io = new IntersectionObserver(function (entries) {
+		          entries.forEach(function (entry) {
+		            el.classList.toggle('is-in', entry.isIntersecting);
+		          });
+		        }, { threshold: 0.35 });
+		        io.observe(el);
+		        el._io = io;
+		      },
+		      unmounted(el) {
+		        if (el._io) el._io.disconnect();
+		      }
+		    }
+		  }
+		}).mount('#vb5-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vb6" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		const seed = function () {
+		  return [
+		    { id: 'A', name: 'Vue 实战课程', price: 199, num: 1, checked: true },
+		    { id: 'B', name: '组件库源码解读', price: 129, num: 2, checked: false },
+		    { id: 'C', name: '前端性能优化', price: 89, num: 1, checked: false }
+		  ];
+		};
+		createApp({
+		  data() {
+		    return { goods: seed(), message: '' };
+		  },
+		  computed: {
+		    checkedCount() {
+		      return this.goods.filter(function (item) { return item.checked; }).length;
+		    },
+		    totalPrice() {
+		      return this.goods
+		        .filter(function (item) { return item.checked; })
+		        .reduce(function (sum, item) { return sum + item.price * item.num; }, 0);
+		    },
+		    allChecked: {
+		      get() {
+		        return this.goods.length > 0 && this.goods.every(function (item) { return item.checked; });
+		      },
+		      set(value) {
+		        this.goods.forEach(function (item) { item.checked = value; });
+		      }
+		    }
+		  },
+		  methods: {
+		    toggleAll(e) {
+		      this.allChecked = e.target.checked;
+		    },
+		    reset() {
+		      this.goods = seed();
+		      this.message = '';
+		    },
+		    submit() {
+		      this.message = '已提交 ' + this.checkedCount + ' 件，合计 ¥' + this.totalPrice;
+		    }
+		  }
+		}).mount('#vb6-app');
+	</script>
+
+	<script src="../assets/lib/vue.global.pro.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

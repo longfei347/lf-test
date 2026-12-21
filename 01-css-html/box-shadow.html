@@ -1,146 +1,863 @@
 <!DOCTYPE html>
-<html lang="zh-cn">
+<html lang="zh-CN">
 
 <head>
-	<meta charset="utf-8" />
-	<title>box-shadow_CSS参考手册_web前端开发参考手册系列,属性级Hack_CSS参考手册_web前端开发参考手册系列</title>
-	<meta name="author" content="Joy Du(飘零雾雨), dooyoe@gmail.com" />
-	<meta name="copyright" content="www.doyoe.com" />
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>box-shadow 阴影手册</title>
 	<style>
-	.test li {
-		margin-top: 20px;
-		list-style: none;
+	:root {
+		--bg: #f4f6fa;
+		--card: #fff;
+		--ink: #1b2434;
+		--muted: #667085;
+		--line: #e4e9f1;
+		--accent: #4f6ef7;
 	}
-
-	.test .outset {
-		width: 400px;
-		padding: 10px;
-		background: #eee;
-		box-shadow: 5px 5px rgba(0, 0, 0, .6);
+	*, *::before, *::after { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--ink);
+		font: 14px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif;
 	}
-
-	.test .outset-blur {
-		width: 400px;
-		padding: 10px;
-		background: #eee;
-		box-shadow: 5px 5px 5px rgba(0, 0, 0, .6);
+	.wrap {
+		max-width: 1120px;
+		margin: 0 auto;
+		padding: 56px 20px 80px;
 	}
-
-	.test .outset-extension {
-		width: 400px;
-		padding: 10px;
-		background: #eee;
-		box-shadow: 5px 5px 5px 10px rgba(0, 0, 0, .6);
-	}
-
-	.test .inset {
-		width: 400px;
-		padding: 10px;
-		background: #eee;
-		box-shadow: 2px 2px 5px 1px rgba(0, 0, 0, .6) inset;
-	}
-
-	.test .multiple-shadow {
-		width: 400px;
-		padding: 10px;
-		background: #eee;
-		box-shadow: 0 0 5px 3px rgba(255, 0, 0, .6), 0 0 5px 6px rgba(0, 182, 0, .6), 0 0 5px 10px rgba(255, 255, 0, .6);
-	}
-	.outer {
-		width: 200px;
-		height: 200px;
-		background: #000;
-		filter: alpha(opacity=20);
-		opacity: .2;
-	}
-
-	.inner {
-		width: 200px;
-		height: 200px;
-		margin-top: -200px;
-	}
-
-	#triangle-up {
-		width: 0;
-		height: 0;
-		border-left: 50px solid transparent;
-		border-right: 50px solid transparent;
-		border-bottom: 100px solid red;
-	}
-	#bin {
-		width: 50px;
-		height: 50px;
-		background-color: #ff0;
-	}
-	.w {
-		width: 200px;
-		position: absolute;
-		background: #999;
-		left: 400px;
-		top: 200px;
-		font-size: 12px;
-		text-align: left
-	}
-	/*模拟灰色阴影背景层*/
-
-	.x {
-		width: 180px;
+	/* ===== 顶部横幅 ===== */
+	.hero {
 		position: relative;
-		background: #fff;
-		border: 1px solid #ccc;
-		padding: 10px;
-		left: -4px;
-		top: -4px;
-	}
-	.x a {
-		color: #666;
-		text-decoration: none;
-		line-height: 25px;
-		text-indent: 24px;
-	}
-	/*内容div*/
-
-	.y,
-	.z {
-		position: absolute;
-		left: 141px;
-	}
-
-	.y {
-		color: #ccc;
-		font-size: 19px;
-		top: -12px;
-		z-index: 1;
-	}
-	.z {
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 36px;
+		padding: 38px 42px;
+		border-radius: 20px;
 		color: #fff;
+		background:
+			radial-gradient(circle at 84% 16%, rgba(79, 110, 247, .55), transparent 52%),
+			linear-gradient(135deg, #111a2e, #1c2740);
+		box-shadow: 0 20px 45px rgba(17, 26, 46, .25);
+	}
+	.eyebrow {
+		margin: 0 0 8px;
+		color: #9db2ff;
+		font-size: 11px;
+		letter-spacing: 2.4px;
+		text-transform: uppercase;
+	}
+	.hero h1 {
+		margin: 0 0 10px;
+		font-size: 32px;
+		line-height: 1.3;
+		letter-spacing: .5px;
+	}
+	.sub {
+		margin: 0;
+		max-width: 560px;
+		color: #c7d2e4;
+		font-size: 13.5px;
+		line-height: 1.8;
+	}
+	.hero-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 18px;
+	}
+	.hero-tags span {
+		padding: 3px 10px;
+		border: 1px solid rgba(255, 255, 255, .22);
+		border-radius: 20px;
+		color: #dbe4f5;
+		font-size: 11.5px;
+	}
+	.hero-art {
+		position: relative;
+		flex: none;
+		width: 220px;
+		height: 176px;
+	}
+	.hero-art span {
+		position: absolute;
+		width: 142px;
+		height: 86px;
+		border-radius: 14px;
+		background: #fff;
+	}
+	.hero-art span:nth-child(1) {
+		left: 0;
+		top: 66px;
+		box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+	}
+	.hero-art span:nth-child(2) {
+		left: 36px;
+		top: 33px;
+		box-shadow: 0 16px 34px rgba(79, 110, 247, .35);
+	}
+	.hero-art span:nth-child(3) {
+		left: 72px;
+		top: 0;
+		background: linear-gradient(135deg, #5f7cff, #9d6bff);
+		box-shadow: 0 24px 48px rgba(79, 110, 247, .5);
+	}
+	/* ===== 标题与说明卡 ===== */
+	h2.sec {
+		margin: 36px 0 14px;
+		padding-left: 12px;
+		border-left: 4px solid var(--accent);
 		font-size: 19px;
-		top: -11px;
-		z-index: 3;
+		line-height: 1.4;
+	}
+	.section-desc {
+		margin: -4px 0 16px;
+		color: var(--muted);
+		font-size: 13px;
+	}
+	.intro {
+		padding: 22px 24px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+	}
+	.intro h3 {
+		margin: 24px 0 10px;
+		font-size: 14.5px;
+	}
+	.intro h3:first-child { margin-top: 0; }
+	.intro p { margin: 8px 0; color: #344054; }
+	.intro code,
+	.demo .desc code,
+	.rules code {
+		padding: 1px 6px;
+		border-radius: 4px;
+		background: #eef2fa;
+		color: #2b4bd0;
+		font: 12px/1.6 Consolas, "Courier New", monospace;
+	}
+	.syntax {
+		margin: 10px 0 12px;
+		padding: 14px 16px;
+		overflow: auto;
+		border: 1px dashed #cfd9ea;
+		border-radius: 8px;
+		background: #f6f8fc;
+		color: #243b6b;
+		font: 12.5px/1.8 Consolas, "Courier New", monospace;
+		white-space: pre;
+	}
+	.table-scroll { overflow-x: auto; }
+	.intro table {
+		width: 100%;
+		min-width: 540px;
+		border-collapse: collapse;
+		font-size: 12.5px;
+	}
+	.intro th,
+	.intro td {
+		padding: 8px 10px;
+		border: 1px solid var(--line);
+		text-align: left;
+		vertical-align: top;
+	}
+	.intro th {
+		background: #f5f8fd;
+		font-weight: 600;
+		color: #344054;
+	}
+	.rules {
+		margin: 8px 0;
+		padding-left: 20px;
+		color: #344054;
+	}
+	.rules li { margin: 6px 0; }
+	.copy-hint {
+		margin-top: 18px !important;
+		padding: 9px 13px;
+		border-left: 3px solid var(--accent);
+		border-radius: 0 6px 6px 0;
+		background: #f0f5ff;
+		color: #2f4a8f !important;
+		font-size: 13px;
+	}
+	/* ===== 示例卡片 ===== */
+	.demo {
+		margin-bottom: 20px;
+		padding: 18px 20px 20px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+	}
+	.demo h4 {
+		margin: 0 0 6px;
+		font-size: 15.5px;
+	}
+	.demo .desc {
+		margin: 0 0 14px;
+		color: var(--muted);
+		font-size: 12.8px;
+		line-height: 1.7;
+	}
+	.demo-body {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 184px;
+		padding: 30px 20px;
+		overflow: visible;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #f8fafc;
+	}
+	/* 代码块 */
+	.codebox {
+		position: relative;
+		max-height: 260px;
+		margin: 14px 0 0;
+		padding: 12px 14px;
+		overflow: auto;
+		border-radius: 9px;
+		background: #18202e;
+		color: #d7e0ea;
+		font: 12px/1.65 Consolas, "Courier New", monospace;
+		white-space: pre-wrap;
+		word-break: break-word;
+		cursor: pointer;
+		transition: box-shadow .2s;
+	}
+	.codebox::after {
+		content: '复制';
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		padding: 2px 9px;
+		border-radius: 10px;
+		background: #2f3b50;
+		color: #aab8c8;
+		font: 11px/1.5 "Microsoft YaHei", sans-serif;
+	}
+	.codebox:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+	.codebox:hover::after { background: var(--accent); color: #fff; }
+	.codebox code { font: inherit; color: inherit; }
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		z-index: 9999;
+		padding: 9px 20px;
+		transform: translateX(-50%);
+		border-radius: 22px;
+		background: rgba(23, 32, 48, .92);
+		color: #fff;
+		font-size: 13px;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .25s;
+	}
+	/* ===== 实例 1 ===== */
+	.bs1-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 48px;
+	}
+	.bs1-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+	}
+	.bs1-box {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 124px;
+		height: 84px;
+		border-radius: 10px;
+		background: #fff;
+		color: #64748b;
+		font: 12px Consolas, monospace;
+	}
+	.bs1-a { box-shadow: 8px 8px 0 rgba(15, 23, 42, .18); }
+	.bs1-b { box-shadow: -8px -8px 0 rgba(15, 23, 42, .18); }
+	.bs1-cap { color: #64748b; font-size: 12px; }
+	/* ===== 实例 2 ===== */
+	.bs2-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 30px;
+	}
+	.bs2-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14px;
+	}
+	.bs2-box {
+		width: 112px;
+		height: 78px;
+		border-radius: 10px;
+		background: #fff;
+	}
+	.bs2-a { box-shadow: 0 6px 0 rgba(15, 23, 42, .18); }
+	.bs2-b { box-shadow: 0 6px 12px rgba(15, 23, 42, .18); }
+	.bs2-c { box-shadow: 0 6px 28px rgba(15, 23, 42, .18); }
+	.bs2-cap { color: #64748b; font-size: 12px; }
+	/* ===== 实例 3 ===== */
+	.bs3-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 32px;
+	}
+	.bs3-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 14px;
+	}
+	.bs3-box {
+		width: 100px;
+		height: 72px;
+		border-radius: 10px;
+		background: #fff;
+	}
+	.bs3-a { box-shadow: 0 6px 12px 0 rgba(15, 23, 42, .2); }
+	.bs3-b { box-shadow: 0 6px 12px 8px rgba(15, 23, 42, .2); }
+	.bs3-c { box-shadow: 0 6px 12px -6px rgba(15, 23, 42, .2); }
+	.bs3-cap { color: #64748b; font-size: 12px; }
+	/* ===== 实例 4 ===== */
+	.bs4-stage { width: 100%; max-width: 420px; }
+	.bs4-panel {
+		padding: 18px;
+		border-radius: 12px;
+		background: #f1f5f9;
+		box-shadow: inset 0 2px 8px rgba(15, 23, 42, .12), inset 0 -1px 0 #fff;
+	}
+	.bs4-label {
+		display: block;
+		margin-bottom: 8px;
+		color: #64748b;
+		font-size: 12px;
+	}
+	.bs4-field {
+		width: 100%;
+		padding: 10px 12px;
+		border: 0;
+		border-radius: 8px;
+		outline: none;
+		background: #fff;
+		color: #1e293b;
+		font: 13px "Segoe UI", "Microsoft YaHei", sans-serif;
+		box-shadow: inset 0 1px 3px rgba(15, 23, 42, .22);
+	}
+	.bs4-field:focus {
+		box-shadow: inset 0 1px 3px rgba(15, 23, 42, .22), 0 0 0 3px rgba(79, 110, 247, .28);
+	}
+	/* ===== 实例 5 ===== */
+	.bs5-stage {
+		display: flex;
+		justify-content: center;
+		padding: 16px;
+	}
+	.bs5-badge {
+		display: grid;
+		place-items: center;
+		width: 118px;
+		height: 118px;
+		border-radius: 26px;
+		background: linear-gradient(135deg, #4f6ef7, #8b5cf6);
+		color: #fff;
+		font-weight: 700;
+		letter-spacing: 1px;
+		box-shadow:
+			0 0 0 6px #fff,
+			0 0 0 10px #4f6ef7,
+			0 18px 40px rgba(79, 110, 247, .38);
+	}
+	/* ===== 实例 6 ===== */
+	.bs6-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 24px;
+		width: 100%;
+		padding: 30px 22px;
+		border-radius: 12px;
+		background: #e7ecf3;
+	}
+	.bs6-card {
+		display: grid;
+		place-items: center;
+		width: 148px;
+		height: 100px;
+		border-radius: 16px;
+		background: #e7ecf3;
+		color: #6b7a90;
+		font-size: 13px;
+		box-shadow: 10px 10px 22px #c9d2de, -10px -10px 22px #ffffff;
+	}
+	.bs6-press {
+		color: #4f6ef7;
+		box-shadow: inset 8px 8px 16px #c9d2de, inset -8px -8px 16px #ffffff;
+	}
+	/* ===== 实例 7 ===== */
+	.bs7-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 24px;
+		width: 100%;
+	}
+	.bs7-card {
+		width: 152px;
+		padding: 18px 14px;
+		border-radius: 12px;
+		background: #fff;
+		text-align: center;
+		font-size: 12.5px;
+		color: #475569;
+		transition: transform .3s, box-shadow .3s;
+	}
+	.bs7-card b {
+		display: block;
+		margin-bottom: 4px;
+		color: #1e293b;
+		font-size: 15px;
+	}
+	.bs7-1 { box-shadow: 0 1px 3px rgba(16, 24, 40, .1), 0 1px 2px rgba(16, 24, 40, .06); }
+	.bs7-2 { box-shadow: 0 4px 10px rgba(16, 24, 40, .12), 0 2px 4px rgba(16, 24, 40, .08); }
+	.bs7-3 { box-shadow: 0 12px 28px rgba(16, 24, 40, .16), 0 4px 8px rgba(16, 24, 40, .08); }
+	.bs7-card:hover {
+		transform: translateY(-6px);
+		box-shadow: 0 18px 40px rgba(16, 24, 40, .2), 0 6px 12px rgba(16, 24, 40, .1);
+	}
+	/* ===== 实例 8 ===== */
+	.bs8-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 24px;
+		width: 100%;
+		padding: 38px 24px;
+		border-radius: 12px;
+		background: #0b1020;
+	}
+	.bs8-btn {
+		padding: 10px 26px;
+		border: 1px solid #22d3ee;
+		border-radius: 10px;
+		background: rgba(34, 211, 238, .06);
+		color: #67e8f9;
+		font: 14px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+		letter-spacing: 1px;
+		cursor: pointer;
+		transition: color .25s, box-shadow .25s;
+		box-shadow:
+			0 0 10px rgba(34, 211, 238, .6),
+			0 0 26px rgba(34, 211, 238, .35),
+			inset 0 0 12px rgba(34, 211, 238, .25);
+	}
+	.bs8-btn:hover {
+		color: #fff;
+		box-shadow:
+			0 0 14px rgba(34, 211, 238, .9),
+			0 0 40px rgba(34, 211, 238, .6),
+			0 0 80px rgba(34, 211, 238, .35),
+			inset 0 0 18px rgba(34, 211, 238, .4);
+	}
+	.bs8-pink {
+		border-color: #f472b6;
+		background: rgba(244, 114, 182, .06);
+		color: #f9a8d4;
+		box-shadow:
+			0 0 10px rgba(244, 114, 182, .6),
+			0 0 26px rgba(244, 114, 182, .35),
+			inset 0 0 12px rgba(244, 114, 182, .25);
+	}
+	.bs8-pink:hover {
+		color: #fff;
+		box-shadow:
+			0 0 14px rgba(244, 114, 182, .9),
+			0 0 40px rgba(244, 114, 182, .6),
+			0 0 80px rgba(244, 114, 182, .35),
+			inset 0 0 18px rgba(244, 114, 182, .4);
+	}
+	/* ===== 实例 9 ===== */
+	.bs9-stage {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 36px;
+		padding: 18px 0;
+	}
+	.bs9-btn {
+		padding: 12px 30px;
+		border: 0;
+		border-radius: 10px;
+		background: #f97362;
+		color: #fff;
+		font: 600 14px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+		cursor: pointer;
+		transition: transform .1s, box-shadow .1s;
+		box-shadow: 0 6px 0 #c2412f, 0 10px 18px rgba(194, 65, 47, .35);
+	}
+	.bs9-btn:active {
+		transform: translateY(5px);
+		box-shadow: 0 1px 0 #c2412f, 0 3px 8px rgba(194, 65, 47, .3);
+	}
+	.bs9-blue {
+		background: #4f6ef7;
+		box-shadow: 0 6px 0 #2c44b8, 0 10px 18px rgba(44, 68, 184, .35);
+	}
+	.bs9-blue:active {
+		box-shadow: 0 1px 0 #2c44b8, 0 3px 8px rgba(44, 68, 184, .3);
+	}
+	.bs9-tip { width: 100%; text-align: center; color: #94a3b8; font-size: 12px; }
+	/* ===== 实例 10 ===== */
+	.bs10-stage {
+		display: flex;
+		justify-content: center;
+		padding: 10px 0 4px;
+	}
+	.bs10-box {
+		display: grid;
+		place-items: center;
+		width: 108px;
+		height: 108px;
+		border: 1px solid #e2e8f0;
+		border-radius: 14px;
+		background: #fff;
+		color: #94a3b8;
+		font: 12px Consolas, monospace;
+		box-shadow:
+			1px 1px 0 #c9d9f8,
+			2px 2px 0 #cddcf9,
+			3px 3px 0 #d1dffa,
+			4px 4px 0 #d5e2fb,
+			5px 5px 0 #d9e5fc,
+			6px 6px 0 #dde8fd,
+			7px 7px 0 #e1ebfe,
+			8px 8px 0 #e5eeff,
+			9px 9px 0 #e9f0ff,
+			10px 10px 0 #edf3ff,
+			11px 11px 0 #f1f5ff,
+			12px 12px 0 #f5f8ff;
+	}
+	/* ===== 响应式 ===== */
+	@media (max-width: 760px) {
+		.wrap { padding: 46px 14px 60px; }
+		.hero { flex-direction: column; align-items: flex-start; padding: 30px 24px; }
+		.hero h1 { font-size: 26px; }
+		.hero-art { display: none; }
+		.intro { padding: 18px; }
+		.demo { padding: 16px; }
+		.demo-body { padding: 22px 14px; }
 	}
 	</style>
 </head>
 
 <body>
-	<div class="w">
-		<div class="x">
-			<p><a href="#">用面向对象的思想去书写css,用面向对象的心态去书写css。</a></p>
-			<span class="z">◆</span> <span class="y">◆</span> </div>
+	<div class="wrap">
+
+		<header class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS VISUAL EFFECTS</p>
+				<h1>box-shadow 阴影手册</h1>
+				<p class="sub">从坐标、模糊、扩散到多层叠加与内阴影，10 个可直接复用的实例。每个深色代码块单击即可复制完整 HTML。</p>
+				<div class="hero-tags">
+					<span>参数详解</span>
+					<span>10 个实例</span>
+					<span>一键复制</span>
+				</div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</header>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">box-shadow: offset-x offset-y [blur-radius] [spread-radius] [color] [inset],
+            offset-x offset-y ... ;   /* 逗号分隔多层，先写的在最上层 */</pre>
+			<p>最常用的写法：<code>box-shadow: 0 4px 12px rgba(0, 0, 0, .15);</code>，表示水平不偏移、垂直下移 4px、模糊 12px 的柔和阴影。</p>
+
+			<h3>2. 参数说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>参数</th><th>是否必填</th><th>说明</th></tr>
+					<tr><td><code>offset-x</code></td><td>是</td><td>水平偏移。正值向右，负值向左。</td></tr>
+					<tr><td><code>offset-y</code></td><td>是</td><td>垂直偏移。正值向下，负值向上；阴影通常向下更符合光从上方照来的直觉。</td></tr>
+					<tr><td><code>blur-radius</code></td><td>否</td><td>模糊半径，不能为负。数值越大边缘越柔和，0 表示硬边。</td></tr>
+					<tr><td><code>spread-radius</code></td><td>否</td><td>扩散半径，可为负。正值让阴影变大，负值让阴影收缩。</td></tr>
+					<tr><td><code>color</code></td><td>否</td><td>阴影颜色，支持 rgba / hsl / 颜色变量。省略时为当前文字颜色。</td></tr>
+					<tr><td><code>inset</code></td><td>否</td><td>关键字，切换为内阴影。可写在颜色前后任意位置。</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>不影响布局：</b>阴影不会撑开父元素，也不会触发滚动条，可以放心地超出盒子边界。</li>
+				<li><b>多层叠加：</b>多个阴影用逗号分隔，<b>最先写的在最上层</b>；后写的更大的层会从四周透出来，形成描边或光环。</li>
+				<li><b>blur 不能为负：</b>模糊半径只接受非负数；<code>spread</code> 可以为负，用来让阴影收缩到元素背后。</li>
+				<li><b>颜色建议用 rgba：</b>纯黑阴影容易显脏，<code>rgba(15, 23, 42, .15)</code> 这类带蓝的深灰更自然。</li>
+				<li><b>inset 是内阴影：</b>常用来做凹陷面板、输入框、按下状态；与外阴影同时使用时记得分层书写。</li>
+				<li><b>注意性能：</b>大面积元素 + 大模糊 + 多层阴影会明显增加绘制开销；做动画时优先过渡 <code>opacity</code> / <code>transform</code>。</li>
+			</ul>
+
+			<h3>4. 常见阴影配方</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>场景</th><th>推荐值</th></tr>
+					<tr><td>轻量卡片</td><td><code>0 1px 3px rgba(16,24,40,.10), 0 1px 2px rgba(16,24,40,.06)</code></td></tr>
+					<tr><td>悬浮卡片</td><td><code>0 12px 28px rgba(16,24,40,.16), 0 4px 8px rgba(16,24,40,.08)</code></td></tr>
+					<tr><td>弹窗 / 浮层</td><td><code>0 24px 60px rgba(16,24,40,.25)</code></td></tr>
+					<tr><td>聚焦光圈</td><td><code>0 0 0 3px rgba(79,110,247,.35)</code></td></tr>
+					<tr><td>内凹输入框</td><td><code>inset 0 1px 3px rgba(16,24,40,.18)</code></td></tr>
+					<tr><td>柔和光晕</td><td><code>0 0 24px rgba(34,211,238,.55)</code></td></tr>
+				</table>
+			</div>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看效果。</p>
+		</div>
+
+		<h2 class="sec">基础参数篇</h2>
+		<p class="section-desc">先分别理解偏移、模糊、扩散和内阴影，再组合使用。</p>
+
+		<div class="demo">
+			<h4>1. 基础外阴影（offset）</h4>
+			<p class="desc">只给水平和垂直偏移，阴影边缘是硬的。适合复古 / 像素风，也用来直观理解坐标方向。</p>
+			<div class="demo-body"><style>
+.bs1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; }
+.bs1-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.bs1-box { display: flex; align-items: center; justify-content: center; width: 124px; height: 84px; border-radius: 10px; background: #fff; color: #64748b; font: 12px Consolas, monospace; }
+.bs1-a { box-shadow: 8px 8px 0 rgba(15, 23, 42, .18); }
+.bs1-b { box-shadow: -8px -8px 0 rgba(15, 23, 42, .18); }
+.bs1-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="bs1-stage">
+	<div class="bs1-item">
+		<div class="bs1-box bs1-a">8px 8px</div>
+		<span class="bs1-cap">右下偏移</span>
 	</div>
-	<ul class="test">
-		<li class="outset">外阴影常规效果
-			<br />box-shadow:5px 5px rgba(0,0,0,.6);</li>
-		<li class="outset-blur">外阴影模糊效果
-			<br />box-shadow:5px 5px 5px rgba(0,0,0,.6);</li>
-		<li class="outset-extension">外阴影模糊外延效果
-			<br />box-shadow:5px 5px 5px 10px rgba(0,0,0,.6);</li>
-		<li class="inset">内阴影效果
-			<br />box-shadow:2px 2px 5px 1px rgba(0,0,0,.6) inset;</li>
-		<li class="multiple-shadow">外阴影模糊效果
-			<br />box-shadow:5px 5px 5px rgba(0,0,0,.6);</li>
-	</ul>
-	<div id="triangle-up">transparent</div>
+	<div class="bs1-item">
+		<div class="bs1-box bs1-b">-8px -8px</div>
+		<span class="bs1-cap">左上偏移</span>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 模糊半径（blur）</h4>
+			<p class="desc">模糊让阴影边缘产生过渡。数值越大越散、越柔和，实际项目中 <code>8px ~ 24px</code> 最常用。</p>
+			<div class="demo-body"><style>
+.bs2-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+.bs2-item { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bs2-box { width: 112px; height: 78px; border-radius: 10px; background: #fff; }
+.bs2-a { box-shadow: 0 6px 0 rgba(15, 23, 42, .18); }
+.bs2-b { box-shadow: 0 6px 12px rgba(15, 23, 42, .18); }
+.bs2-c { box-shadow: 0 6px 28px rgba(15, 23, 42, .18); }
+.bs2-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="bs2-stage">
+	<div class="bs2-item"><div class="bs2-box bs2-a"></div><span class="bs2-cap">0px 硬边</span></div>
+	<div class="bs2-item"><div class="bs2-box bs2-b"></div><span class="bs2-cap">12px 柔和</span></div>
+	<div class="bs2-item"><div class="bs2-box bs2-c"></div><span class="bs2-cap">28px 弥散</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 扩散半径（spread）</h4>
+			<p class="desc">第四个长度是扩散半径：正值让阴影变大，负值让它收缩。配合偏移可做出“贴地”或“浮起”的层次。</p>
+			<div class="demo-body"><style>
+.bs3-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 32px; }
+.bs3-item { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.bs3-box { width: 100px; height: 72px; border-radius: 10px; background: #fff; }
+.bs3-a { box-shadow: 0 6px 12px 0 rgba(15, 23, 42, .2); }
+.bs3-b { box-shadow: 0 6px 12px 8px rgba(15, 23, 42, .2); }
+.bs3-c { box-shadow: 0 6px 12px -6px rgba(15, 23, 42, .2); }
+.bs3-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="bs3-stage">
+	<div class="bs3-item"><div class="bs3-box bs3-a"></div><span class="bs3-cap">spread: 0</span></div>
+	<div class="bs3-item"><div class="bs3-box bs3-b"></div><span class="bs3-cap">spread: 8px</span></div>
+	<div class="bs3-item"><div class="bs3-box bs3-c"></div><span class="bs3-cap">spread: -6px</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 内阴影（inset）</h4>
+			<p class="desc">加上 <code>inset</code> 后阴影绘制在盒子内部，视觉上是凹陷的。常用于输入框、凹槽面板和按下状态。</p>
+			<div class="demo-body"><style>
+.bs4-stage { width: 100%; max-width: 420px; }
+.bs4-panel { padding: 18px; border-radius: 12px; background: #f1f5f9; box-shadow: inset 0 2px 8px rgba(15, 23, 42, .12), inset 0 -1px 0 #fff; }
+.bs4-label { display: block; margin-bottom: 8px; color: #64748b; font-size: 12px; }
+.bs4-field { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; outline: none; background: #fff; color: #1e293b; font: 13px "Segoe UI", "Microsoft YaHei", sans-serif; box-shadow: inset 0 1px 3px rgba(15, 23, 42, .22); }
+.bs4-field:focus { box-shadow: inset 0 1px 3px rgba(15, 23, 42, .22), 0 0 0 3px rgba(79, 110, 247, .28); }
+</style>
+<div class="bs4-stage">
+	<div class="bs4-panel">
+		<label class="bs4-label" for="bs4-input">内阴影面板 + 输入框</label>
+		<input class="bs4-field" id="bs4-input" type="text" placeholder="点击聚焦，看看光圈阴影">
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<h2 class="sec">进阶玩法篇</h2>
+		<p class="section-desc">多层叠加、拟态、层级阴影、霓虹、实体按钮与长阴影。</p>
+
+		<div class="demo">
+			<h4>5. 多层阴影叠加（光环 / 描边）</h4>
+			<p class="desc">多层阴影先写的在上层。用 <code>0 0 0 Npx</code> 可以做光环或描边，最后一层大而淡的阴影负责漂浮感。</p>
+			<div class="demo-body"><style>
+.bs5-stage { display: flex; justify-content: center; padding: 16px; }
+.bs5-badge { display: grid; place-items: center; width: 118px; height: 118px; border-radius: 26px; background: linear-gradient(135deg, #4f6ef7, #8b5cf6); color: #fff; font-weight: 700; letter-spacing: 1px; box-shadow: 0 0 0 6px #fff, 0 0 0 10px #4f6ef7, 0 18px 40px rgba(79, 110, 247, .38); }
+</style>
+<div class="bs5-stage">
+	<div class="bs5-badge">SHADOW</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 新拟物（Neumorphism）</h4>
+			<p class="desc">浅色背景上用一亮一暗两个方向的阴影模拟凸起，内阴影则模拟按下。关键是背景色与卡片色保持一致。</p>
+			<div class="demo-body"><style>
+.bs6-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; width: 100%; padding: 30px 22px; border-radius: 12px; background: #e7ecf3; }
+.bs6-card { display: grid; place-items: center; width: 148px; height: 100px; border-radius: 16px; background: #e7ecf3; color: #6b7a90; font-size: 13px; box-shadow: 10px 10px 22px #c9d2de, -10px -10px 22px #ffffff; }
+.bs6-press { color: #4f6ef7; box-shadow: inset 8px 8px 16px #c9d2de, inset -8px -8px 16px #ffffff; }
+</style>
+<div class="bs6-stage">
+	<div class="bs6-card">凸起</div>
+	<div class="bs6-card bs6-press">按下</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 层级阴影（elevation + 悬停抬升）</h4>
+			<p class="desc">用大小和透明度不同的阴影表达层级。悬停时抬升并加深阴影，是卡片列表最实用的写法。</p>
+			<div class="demo-body"><style>
+.bs7-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; width: 100%; }
+.bs7-card { width: 152px; padding: 18px 14px; border-radius: 12px; background: #fff; text-align: center; font-size: 12.5px; color: #475569; transition: transform .3s, box-shadow .3s; }
+.bs7-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 15px; }
+.bs7-1 { box-shadow: 0 1px 3px rgba(16, 24, 40, .1), 0 1px 2px rgba(16, 24, 40, .06); }
+.bs7-2 { box-shadow: 0 4px 10px rgba(16, 24, 40, .12), 0 2px 4px rgba(16, 24, 40, .08); }
+.bs7-3 { box-shadow: 0 12px 28px rgba(16, 24, 40, .16), 0 4px 8px rgba(16, 24, 40, .08); }
+.bs7-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(16, 24, 40, .2), 0 6px 12px rgba(16, 24, 40, .1); }
+</style>
+<div class="bs7-stage">
+	<div class="bs7-card bs7-1"><b>Level 1</b>轻量卡片</div>
+	<div class="bs7-card bs7-2"><b>Level 2</b>悬浮内容</div>
+	<div class="bs7-card bs7-3"><b>Level 3</b>弹层 / 重点卡片</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 霓虹发光（glow）</h4>
+			<p class="desc">在深色背景上用同色系的多个大光晕叠加出霓虹感。层数不宜过多，移动端性能敏感。</p>
+			<div class="demo-body"><style>
+.bs8-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; width: 100%; padding: 38px 24px; border-radius: 12px; background: #0b1020; }
+.bs8-btn { padding: 10px 26px; border: 1px solid #22d3ee; border-radius: 10px; background: rgba(34, 211, 238, .06); color: #67e8f9; font: 14px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: 1px; cursor: pointer; transition: color .25s, box-shadow .25s; box-shadow: 0 0 10px rgba(34, 211, 238, .6), 0 0 26px rgba(34, 211, 238, .35), inset 0 0 12px rgba(34, 211, 238, .25); }
+.bs8-btn:hover { color: #fff; box-shadow: 0 0 14px rgba(34, 211, 238, .9), 0 0 40px rgba(34, 211, 238, .6), 0 0 80px rgba(34, 211, 238, .35), inset 0 0 18px rgba(34, 211, 238, .4); }
+.bs8-pink { border-color: #f472b6; background: rgba(244, 114, 182, .06); color: #f9a8d4; box-shadow: 0 0 10px rgba(244, 114, 182, .6), 0 0 26px rgba(244, 114, 182, .35), inset 0 0 12px rgba(244, 114, 182, .25); }
+.bs8-pink:hover { color: #fff; box-shadow: 0 0 14px rgba(244, 114, 182, .9), 0 0 40px rgba(244, 114, 182, .6), 0 0 80px rgba(244, 114, 182, .35), inset 0 0 18px rgba(244, 114, 182, .4); }
+</style>
+<div class="bs8-stage">
+	<button class="bs8-btn" type="button">CYAN GLOW</button>
+	<button class="bs8-btn bs8-pink" type="button">PINK GLOW</button>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>9. 3D 实体按钮（按下反馈）</h4>
+			<p class="desc">用无模糊的实心阴影当作按钮厚度，<code>:active</code> 时下移并缩短阴影，形成真实的按压反馈。</p>
+			<div class="demo-body"><style>
+.bs9-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 36px; padding: 18px 0; }
+.bs9-btn { padding: 12px 30px; border: 0; border-radius: 10px; background: #f97362; color: #fff; font: 600 14px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; transition: transform .1s, box-shadow .1s; box-shadow: 0 6px 0 #c2412f, 0 10px 18px rgba(194, 65, 47, .35); }
+.bs9-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #c2412f, 0 3px 8px rgba(194, 65, 47, .3); }
+.bs9-blue { background: #4f6ef7; box-shadow: 0 6px 0 #2c44b8, 0 10px 18px rgba(44, 68, 184, .35); }
+.bs9-blue:active { box-shadow: 0 1px 0 #2c44b8, 0 3px 8px rgba(44, 68, 184, .3); }
+.bs9-tip { width: 100%; text-align: center; color: #94a3b8; font-size: 12px; }
+</style>
+<div class="bs9-stage">
+	<button class="bs9-btn" type="button">按住我</button>
+	<button class="bs9-btn bs9-blue" type="button">用力按</button>
+	<span class="bs9-tip">按住按钮不松手，观察下移与阴影收缩</span>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>10. 长阴影（long shadow）</h4>
+			<p class="desc">用十几层 1px 递增的实心阴影模拟斜向长投影。视觉冲击强，但层数多，不要大面积使用。</p>
+			<div class="demo-body"><style>
+.bs10-stage { display: flex; justify-content: center; padding: 10px 0 4px; }
+.bs10-box { display: grid; place-items: center; width: 108px; height: 108px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #94a3b8; font: 12px Consolas, monospace; box-shadow: 1px 1px 0 #c9d9f8, 2px 2px 0 #cddcf9, 3px 3px 0 #d1dffa, 4px 4px 0 #d5e2fb, 5px 5px 0 #d9e5fc, 6px 6px 0 #dde8fd, 7px 7px 0 #e1ebfe, 8px 8px 0 #e5eeff, 9px 9px 0 #e9f0ff, 10px 10px 0 #edf3ff, 11px 11px 0 #f1f5ff, 12px 12px 0 #f5f8ff; }
+</style>
+<div class="bs10-stage">
+	<div class="bs10-box">LONG</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script>
+	// 把每个实例的真实源码展示在代码块中，点击复制“完整可运行 HTML”
+	document.querySelectorAll('.demo').forEach(function (card) {
+		var body = card.querySelector('.demo-body');
+		var title = card.querySelector('h4').textContent;
+		card.querySelector('code').textContent = body.innerHTML.trim();
+		card.querySelector('.codebox').addEventListener('click', function () {
+			var doc = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
+				'<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+				'<title>' + title + '</title>\n<style>\n' +
+				'*{box-sizing:border-box}\n' +
+				'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#f3f5f7;font-family:"Segoe UI","Microsoft YaHei",sans-serif;}\n' +
+				'</style>\n</head>\n<body>\n' + body.innerHTML.trim() + '\n</body>\n</html>';
+			copyText(doc, function () { showToast('已复制完整代码，保存为 .html 即可运行'); });
+		});
+	});
+
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1600);
+	}
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
+	}
+	function copyText(text, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+		} else {
+			legacyCopy(text);
+			done();
+		}
+	}
+	</script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="box-shadow 阴影手册" data-desc="参数详解 + 10 个阴影实例，点击代码块复制完整源码" data-tags="css|阴影|特效"></script>
 </body>
-<script src="../assets/lib/jquery.min.js"></script>
 
 </html>

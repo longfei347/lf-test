@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>像素鸟 · Flappy Bird</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🐤 像素鸟</h1>
+    <div class="toolbar">
+      <button class="tool" id="btn-mute">🔊</button>
+    </div>
+  </header>
+
+  <div class="game-wrap">
+    <canvas id="game" width="420" height="640"></canvas>
+
+    <div class="overlay" id="overlay">
+      <div class="panel" id="panel-start">
+        <h2>🐤 像素鸟</h2>
+        <p class="tip">点击 / 触摸 / 空格 拍打翅膀<br>穿过管道间隙,别碰到地和管子!</p>
+        <div class="medals-row" id="medal-guide">
+          <span>🥉 10 分</span><span>🥈 25 分</span><span>🥇 50 分</span><span>🏆 100 分</span>
+        </div>
+        <button class="btn primary" id="btn-start">开 始</button>
+        <p class="best-line">最高分:<b id="start-best">0</b></p>
+      </div>
+      <div class="panel" id="panel-over" hidden>
+        <h2>💥 游戏结束</h2>
+        <div class="medal-big" id="medal"></div>
+        <div class="result">
+          <div class="result-item"><span>本局</span><b id="over-score">0</b></div>
+          <div class="result-item"><span>最高</span><b id="over-best">0</b></div>
+        </div>
+        <p class="new-record" id="new-record" hidden>🎉 新纪录!</p>
+        <button class="btn primary" id="btn-retry">再 来</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">难度会随分数慢慢提升 · 昼夜风景自动切换 · 空格暂停</p>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="像素鸟 · Flappy Bird 重制" data-desc="去掉失效外链图片,程序化绘制 + 昼夜切换 + 难度递增 + 奖牌" data-tags="game|canvas|物理"></script>
+</body>
+</html>

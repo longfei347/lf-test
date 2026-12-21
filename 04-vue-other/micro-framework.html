@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>微框架与轻量方案手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-micro">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · MICRO</p>
+				<h1>微框架与轻量方案手册</h1>
+				<p class="sub">petite-vue、Alpine.js、Omi Web Components、Preact + htm、Vue Vapor 模式说明，全部离线可运行或免构建。</p>
+				<div class="hero-tags"><span>petite-vue</span><span>Alpine.js</span><span>Omi</span><span>Preact</span><span>htm</span><span>免构建</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 五套方案速查</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>方案</th><th>体积</th><th>定位</th><th>是否需构建</th><th>适用场景</th></tr>
+					<tr><td>petite-vue</td><td>~6KB</td><td>Vue 子集，渐进增强</td><td>否</td><td>静态页加交互、嵌入 CMS</td></tr>
+					<tr><td>Alpine.js</td><td>~15KB</td><td>HTML 指令驱动</td><td>否</td><td>轻量交互、 Tailwind 生态</td></tr>
+					<tr><td>Omi</td><td>~30KB</td><td>Web Components + JSX</td><td>否（本页用 htm）</td><td>跨框架组件、长期维护</td></tr>
+					<tr><td>Preact</td><td>~4KB</td><td>React 兼容替代</td><td>否（配合 htm）</td><td>性能敏感、体积敏感</td></tr>
+					<tr><td>Vue Vapor</td><td>—</td><td>无虚拟 DOM 编译模式</td><td>是（实验阶段）</td><td>未来 Vue 性能优化方向</td></tr>
+				</table>
+			</div>
+
+			<h3>2. 使用规则</h3>
+			<ul class="rules">
+				<li>petite-vue 与 Alpine 都是「给静态 HTML 加交互」的思路，不需要打包工具，直接在 HTML 里写指令。</li>
+				<li>Omi 基于 Web Components 标准，组件可以在任何框架或无框架环境中使用。</li>
+				<li>Preact 是 React 的轻量替代，API 兼容但内部实现不同，配合 htm 可以免构建写类 JSX。</li>
+				<li>Vue Vapor 是 Vue 3 的实验性编译模式，跳过虚拟 DOM 直接生成 DOM 操作代码，目前需要特殊构建配置。</li>
+				<li>本页所有示例都在浏览器本地运行，不发起网络请求。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的本地库，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">五张卡片覆盖 petite-vue、Alpine、Omi、Preact 与 Vue Vapor 说明。</p>
+
+		<section class="demo" id="mf1">
+			<h4>1. petite-vue 计数器<span class="jd-tag lib">~6KB</span></h4>
+			<p class="desc"><code>v-scope</code> + 组件函数 + <code>reactive</code> store，无需构建工具。</p>
+			<template class="demo-src">
+				<div class="mf-box">
+					<div v-scope="Counter()" id="mf1-app">
+						<p class="mf-count">{{ count }}</p>
+						<div class="jd-row" style="justify-content:center">
+							<button class="jd-btn" @click="count--">-</button>
+							<button class="jd-btn primary" @click="count++">+</button>
+						</div>
+						<p class="mf-hint">petite-vue：Vue 的 6KB 子集，v-scope 声明作用域</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="mf2">
+			<h4>2. Alpine.js 折叠面板 + 计数</h4>
+			<p class="desc"><code>x-data</code>、<code>x-show</code>、<code>x-model</code>、<code>x-on</code>，纯指令驱动，无 JS 文件。</p>
+			<template class="demo-src">
+				<div class="mf-box">
+					<div x-data="{ open: false, count: 0, step: 1 }" id="mf2-app">
+						<button class="jd-btn" @click="open = !open">切换面板</button>
+						<div x-show="open" x-transition style="margin-top:12px;padding:12px;background:#f5f3ff;border-radius:8px">
+							<p style="margin:0 0 10px">当前计数：<b x-text="count"></b></p>
+							<div class="jd-row" style="justify-content:flex-start">
+								<button class="jd-btn" @click="count -= step">-</button>
+								<span x-text="step"></span>
+								<button class="jd-btn" @click="count += step">+</button>
+								<input class="jd-input" style="width:60px" type="number" x-model.number="step">
+							</div>
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="mf3">
+			<h4>3. Omi Web Components 计数器<span class="jd-tag lib">~30KB</span></h4>
+			<p class="desc"><code>Omi.define</code> + <code>WeElement</code>，基于 Web Components 标准，可跨框架使用。</p>
+			<template class="demo-src">
+				<div class="mf-box">
+					<div id="mf3-app"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="mf4">
+			<h4>4. Preact + htm 待办列表<span class="jd-tag lib">~4KB</span></h4>
+			<p class="desc">Preact 是 React 的 4KB 兼容替代，配合 htm 免构建写类 JSX。</p>
+			<template class="demo-src">
+				<div class="mf-box">
+					<div id="mf4-app"></div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="mf5">
+			<h4>5. Vue Vapor 模式说明<span class="jd-tag warn">需构建工具</span></h4>
+			<p class="desc">Vapor 是 Vue 3 的实验性编译模式，跳过虚拟 DOM 直接生成 DOM 操作代码，本卡片只展示源码片段。</p>
+			<template class="demo-src">
+				<div class="mf-box">
+					<div class="mf-vapor">
+						<pre class="jd-output">&lt;script setup vapor&gt;
+import { ref } from 'vue'
+const count = ref(0)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;button @click="count++"&gt;{{ count }}&lt;/button&gt;
+&lt;/template&gt;</pre>
+						<div class="jd-note warn">
+							<b>说明：</b>Vapor 模式（<code>&lt;script setup vapor&gt;</code>）是 Vue 3.4+ 的实验特性，编译时跳过虚拟 DOM，直接生成精确的 DOM 操作指令，预期可减少 40%+ 的运行时开销。目前需要 <code>vue/compiler-sfc</code> 的实验版本配合 Vite 使用，纯浏览器 file:// 无法直接运行。
+						</div>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="mf1">
+		.mf-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.mf-count { margin: 0 0 12px; font-size: 32px; font-weight: 700; text-align: center; color: #8b5cf6; }
+		.mf-hint { margin: 12px 0 0; color: #667085; font-size: 12px; text-align: center; }
+	</style>
+
+	<style data-for="mf2">
+		.mf-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="mf3">
+		.mf-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="mf4">
+		.mf-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+	</style>
+
+	<style data-for="mf5">
+		.mf-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.mf-vapor .jd-output { margin-bottom: 12px; }
+	</style>
+
+	<script type="text/js-demo" data-for="mf1" data-libs="../assets/lib/petite-vue.js">
+		const { createApp } = petiteVue;
+		function Counter() {
+		  return { count: 0 };
+		}
+		createApp({ Counter }).mount('#mf1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="mf2" data-libs="../assets/lib/alpinejs.min.js">
+		/* Alpine 在 DOM 解析后自动初始化，不需要手动挂载 */
+	</script>
+
+	<script type="text/js-demo" data-for="mf3" data-libs="../assets/lib/omi.min.js">
+		const { define, WeElement, html } = Omi;
+		define('my-counter', class extends WeElement {
+		  data = { count: 0 };
+		  onAdd = () => { this.data.count++; this.update(); };
+		  onSub = () => { this.data.count--; this.update(); };
+		  render() {
+		    return html`
+		      <div style="text-align:center">
+		        <p style="margin:0 0 12px;font-size:32px;font-weight:700;color:#8b5cf6">${this.data.count}</p>
+		        <button class="jd-btn" onclick=${this.onSub}>-</button>
+		        <button class="jd-btn primary" onclick=${this.onAdd}>+</button>
+		        <p style="margin:12px 0 0;color:#667085;font-size:12px">Omi Web Components，跨框架可用</p>
+		      </div>
+		    `;
+		  }
+		});
+		Omi.render(html`<my-counter />`, '#mf3-app');
+	</script>
+
+	<script type="text/js-demo" data-for="mf4" data-libs="../assets/lib/preact.min.js,../assets/lib/htm.umd.js">
+		const { h, render } = preact;
+		const html = htm.bind(h);
+		const { useState } = preact;
+
+		function Todo() {
+		  const [items, setItems] = useState([{ id: 1, text: 'Preact 4KB 方案' }]);
+		  const [draft, setDraft] = useState('');
+		  function add() {
+		    if (!draft.trim()) return;
+		    setItems([...items, { id: Date.now(), text: draft.trim() }]);
+		    setDraft('');
+		  }
+		  return html`
+		    <div>
+		      <div style="display:flex;gap:8px;margin-bottom:12px">
+		        <input class="jd-input" style="flex:1" value=${draft} onInput=${e => setDraft(e.target.value)} placeholder="输入待办" />
+		        <button class="jd-btn primary" onClick=${add}>添加</button>
+		      </div>
+		      <ul style="margin:0;padding:0;list-style:none">
+		        ${items.map(i => html`<li key=${i.id} style="padding:6px 0;border-bottom:1px dashed #e4e9f1">${i.text}</li>`)}
+		      </ul>
+		    </div>
+		  `;
+		}
+		render(html`<${Todo} />`, document.getElementById('mf4-app'));
+	</script>
+
+	<script type="text/js-demo" data-for="mf5">
+		/* Vue Vapor 需要编译器，本卡片只展示源码说明 */
+	</script>
+
+	<script src="../assets/lib/petite-vue.js"></script>
+	<script src="../assets/lib/alpinejs.min.js"></script>
+	<script src="../assets/lib/omi.min.js"></script>
+	<script src="../assets/lib/preact.min.js"></script>
+	<script src="../assets/lib/htm.umd.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

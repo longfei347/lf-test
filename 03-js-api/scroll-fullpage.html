@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>全屏滚动与滚动监听手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+	<link rel="stylesheet" href="../assets/lib/jquery.fullpage.css">
+</head>
+
+<body class="theme-scroll">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">BROWSER · SCROLL / FULLPAGE</p>
+				<h1>全屏滚动与滚动监听手册</h1>
+				<p class="sub">用 <code>fullpage.js</code> 做整屏切换、用 <code>scroll-snap</code> 纯 CSS 吸附分页、用 <code>IntersectionObserver</code> 做滚动进场，再加一条容器内进度条。4 个示例全部限制在 360px 高的取景框里，不会撑破页面。</p>
+				<div class="hero-tags"><span>fullpage.js</span><span>scroll-snap</span><span>IntersectionObserver</span><span>scroll 事件</span><span>进度条</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 三种方案的核心语法</h3>
+			<pre class="syntax">/* fullpage.js：先引入 jQuery、jquery.fullpage.js 和对应 CSS */
+$('#stage').fullpage({
+  verticalCentered: false,
+  navigation: false,
+  afterLoad: function (anchor, index) { console.log(index); }
+});
+$.fn.fullpage.moveTo(2);       // 1 基序号，切到第 2 屏
+$.fn.fullpage.destroy(true);   // 销毁并还原被改写的 DOM
+
+/* scroll-snap：纯 CSS，没有 JS */
+.scroller { height: 360px; overflow-y: auto; scroll-snap-type: y mandatory; }
+.scroller &gt; .panel {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* IntersectionObserver：进入参照容器时加类 */
+const io = new IntersectionObserver(callback, {
+  root: scroller,              // 省略则默认 viewport
+  threshold: 0.25,             // 可见 25% 才触发
+  rootMargin: '0px 0px -40px 0px'
+});
+io.observe(card);              // 触发后 io.unobserve(card) 做一次性动画
+
+/* 滚动进度：数据来自容器自身的滚动位置 */
+const p = box.scrollTop / (box.scrollHeight - box.clientHeight) * 100;
+box.scrollTo({ top: 0, behavior: 'smooth' });</pre>
+
+			<h3>2. 方案对比</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>方案</th><th>适用场景</th><th>优点</th><th>缺点</th></tr>
+					<tr><td><code>fullpage.js</code></td><td>品牌官网、产品长页、发布会式单页</td><td>整屏切换、导航点、键盘与触屏全套交互开箱即用</td><td>依赖 jQuery；会接管整页滚动、改写 DOM，需 <code>destroy</code> 还原</td></tr>
+					<tr><td><code>scroll-snap</code></td><td>图文分页、卡片流、移动端整屏浏览</td><td>纯 CSS、原生顺滑、无库无初始化成本</td><td>只能控制吸附位置，跨屏回调与进度统计仍要写 JS</td></tr>
+					<tr><td><code>IntersectionObserver</code></td><td>进场动画、曝光统计、图片懒加载</td><td>异步批量回调、不监听 <code>scroll</code>、性能好</td><td>需要理解 <code>root</code>/<code>threshold</code>，不能直接完成分页</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 参数表</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>配置 / 方法</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>scroll-snap-type</code></td><td>声明吸附轴向与强度</td><td><code>y mandatory</code> 强制吸附；<code>proximity</code> 更宽松</td></tr>
+					<tr><td><code>scroll-snap-align</code></td><td>子项对齐到容器的哪个边缘</td><td>整屏分页用 <code>start</code>，子项高度要等于容器高度</td></tr>
+					<tr><td><code>scroll-snap-stop</code></td><td>能否一次滚过多屏</td><td>设为 <code>always</code> 可避免快速滚轮跳过中间屏</td></tr>
+					<tr><td><code>root</code></td><td>IntersectionObserver 的参照容器</td><td>示例用容器自身；不写则以浏览器视口为准</td></tr>
+					<tr><td><code>threshold</code></td><td>触发所需的可见比例</td><td>0–1 的数值或数组，0.25 表示露出四分之一</td></tr>
+					<tr><td><code>rootMargin</code></td><td>扩大或收缩参照框</td><td>底部给负值可让元素真正进入后再触发</td></tr>
+					<tr><td><code>unobserve</code></td><td>取消对单个元素的监听</td><td>一次性动画务必调用，避免反复触发</td></tr>
+					<tr><td><code>scrollTop</code></td><td>容器已滚动的距离</td><td>进度 = <code>scrollTop / (scrollHeight - clientHeight)</code></td></tr>
+				</table>
+			</div>
+
+			<h3>4. 使用规则</h3>
+			<ul class="rules">
+				<li><b>fullpage.js 必须依赖 jQuery</b>，本页已引入本地 <code>jquery.min.js</code>、<code>jquery.fullpage.js</code> 与 CSS；复制出去的代码需自行补上这三个文件。</li>
+				<li>fullpage.js 默认把 <code>html/body</code> 的滚动锁死。示例默认不初始化；初始化后立即恢复页面滚动，只保留容器内滚轮与圆点切换，销毁时用 <code>destroy(true)</code> 完整还原。</li>
+				<li>fullpage 的每屏高度按视口计算，因此容器只做 360px 的取景窗并设置 <code>overflow: hidden</code>，多出部分直接裁切，不会撑高整页。</li>
+				<li><code>scroll-snap</code> 每屏高度必须是确定值（如 <code>100%</code>），否则 <code>start</code> 对齐会逐屏漂移。</li>
+				<li><code>IntersectionObserver</code> 的 <code>rootMargin</code> 负值用于“真正进入”再触发；一次性进场动画在回调里 <code>unobserve</code>。</li>
+				<li>进度条与回到顶部只监听示例容器，不监听 <code>window</code>，避免和页面本身的滚动互相干扰。</li>
+			</ul>
+
+			<p class="copy-hint">每张示例卡下方的代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>。fullpage.js 示例需在复制后的页面中补充 jQuery 与 fullpage 的引用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">四个示例互不干扰：除 fullpage.js 需手动初始化外，其余示例打开即生效。</p>
+
+		<section class="demo" id="sf1">
+			<h4>1. fullpage.js 全屏滚动<span class="jd-tag lib">jQuery 依赖</span></h4>
+			<p class="desc">容器固定 360px 高，内部 4 屏。点击“初始化”才会启动 fullpage.js（导航点、滚轮、<code>moveTo</code> 切换），点击“销毁并还原”调用 <code>destroy(true)</code> 恢复普通文档流，页面其它区域滚动始终不受影响。</p>
+			<div class="demo-body is-block">
+				<div class="sf1-bar">
+					<button class="jd-btn primary" id="sf1-init" type="button">初始化 fullpage</button>
+					<button class="jd-btn" id="sf1-destroy" type="button" disabled>销毁并还原</button>
+					<span class="sf1-status" id="sf1-status">未初始化 · 页面滚动不受影响</span>
+				</div>
+				<div class="sf1-stage" id="sf1-stage">
+					<div id="sf1-fp">
+						<div class="sf1-section sf1-s1">
+							<div class="sf1-inner">
+								<span class="sf1-kicker">SECTION 01</span>
+								<h5>整屏切换</h5>
+								<p>滚轮、导航点、<code>moveTo()</code> 三种方式都能切屏。</p>
+								<span class="sf1-tip">在取景框内继续向下滚动</span>
+							</div>
+						</div>
+						<div class="sf1-section sf1-s2">
+							<div class="sf1-inner">
+								<span class="sf1-kicker">SECTION 02</span>
+								<h5>带缓动的位移</h5>
+								<p>fullpage 用 <code>translate3d</code> 平移整个 wrapper，切换过程不会触发页面滚动。</p>
+								<span class="sf1-tip">右侧圆点可直达任意一屏</span>
+							</div>
+						</div>
+						<div class="sf1-section sf1-s3">
+							<div class="sf1-inner">
+								<span class="sf1-kicker">SECTION 03</span>
+								<h5>导航与状态同步</h5>
+								<p><code>afterLoad(anchor, index)</code> 回调里更新圆点与状态文案，index 从 1 开始。</p>
+								<span class="sf1-tip">继续向下是最后一屏</span>
+							</div>
+						</div>
+						<div class="sf1-section sf1-s4">
+							<div class="sf1-inner">
+								<span class="sf1-kicker">SECTION 04</span>
+								<h5>随时可销毁</h5>
+								<p><code>$.fn.fullpage.destroy(true)</code> 会移除内联样式、解绑事件并还原 DOM。</p>
+								<span class="sf1-tip">点击上方按钮试试销毁</span>
+							</div>
+						</div>
+					</div>
+					<div class="sf1-nav" id="sf1-nav" aria-label="分屏导航">
+						<button type="button" data-to="1" class="active" aria-label="第 1 屏"></button>
+						<button type="button" data-to="2" aria-label="第 2 屏"></button>
+						<button type="button" data-to="3" aria-label="第 3 屏"></button>
+						<button type="button" data-to="4" aria-label="第 4 屏"></button>
+					</div>
+					<div class="sf1-idle" id="sf1-idle">
+						<strong>fullpage.js 未启动</strong>
+						<span>点击上方“初始化 fullpage”查看整屏切换</span>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="sf2">
+			<h4>2. CSS scroll-snap 整屏吸附<span class="jd-tag lib">纯 CSS</span></h4>
+			<p class="desc">滚动容器设置 <code>scroll-snap-type: y mandatory</code>，每一屏 <code>scroll-snap-align: start</code> 且高度等于容器，松手后浏览器自动吸附落位，<code>scroll-snap-stop: always</code> 防止快速滚动一次跳过中间屏。全程不用一行 JS。</p>
+			<div class="demo-body is-block">
+				<div class="sf2-wrap">
+					<div class="sf2-scroller" id="sf2-scroller" tabindex="0" aria-label="scroll-snap 分页示例">
+						<div class="sf2-panel sf2-p1">
+							<span class="sf2-num">01</span>
+							<h5>吸附到 start</h5>
+							<p>松手后自动对齐顶部，末段有原生回弹感。</p>
+						</div>
+						<div class="sf2-panel sf2-p2">
+							<span class="sf2-num">02</span>
+							<h5>y mandatory</h5>
+							<p>纵向强制吸附，每一屏都停在整屏位置。</p>
+						</div>
+						<div class="sf2-panel sf2-p3">
+							<span class="sf2-num">03</span>
+							<h5>stop: always</h5>
+							<p>快速滚轮也不会越过中间屏，一屏一屏走。</p>
+						</div>
+						<div class="sf2-panel sf2-p4">
+							<span class="sf2-num">04</span>
+							<h5>无需 JavaScript</h5>
+							<p>分页与吸附全部交给浏览器，代码只有 CSS。</p>
+						</div>
+					</div>
+					<div class="sf2-hint">上下滚动 · 自动吸附</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="sf3">
+			<h4>3. IntersectionObserver 滚动进场</h4>
+			<p class="desc">观察器把 <code>root</code> 指向示例容器，<code>threshold: 0.25</code>、<code>rootMargin: '0px 0px -40px 0px'</code>：元素露出四分之一才触发，底部再收 40px 让“真正进入”才播放。动画只做一次，回调里调用 <code>unobserve</code>。</p>
+			<div class="demo-body is-block">
+				<div class="sf3-bar">
+					<span class="sf3-meta">threshold 0.25 · rootMargin 0px 0px -40px 0px · root = 下方容器</span>
+					<button class="jd-btn" id="sf3-replay" type="button">重置并重播</button>
+				</div>
+				<div class="sf3-scroller" id="sf3-scroller" tabindex="0" aria-label="滚动进场示例">
+					<p class="sf3-tip">向下滚动容器，卡片依次淡入并上移 ↓</p>
+					<div class="sf3-card" data-i="1"><b>01</b><span>首次进入视口</span><p>回调收到 <code>isIntersecting: true</code>，加上 <code>is-in</code> 类。</p></div>
+					<div class="sf3-card" data-i="2"><b>02</b><span>只触发一次</span><p>动画结束后立即 <code>unobserve</code>，来回滚动不会重播。</p></div>
+					<div class="sf3-card" data-i="3"><b>03</b><span>threshold 控制时机</span><p>数值越大越晚触发；数组可声明多个触发点。</p></div>
+					<div class="sf3-card" data-i="4"><b>04</b><span>rootMargin 提前量</span><p>底部负值把参照框收紧，元素真正进入才计数。</p></div>
+					<div class="sf3-card" data-i="5"><b>05</b><span>不用监听 scroll</span><p>观察器由浏览器调度，避免高频滚动回调。</p></div>
+					<div class="sf3-card" data-i="6"><b>06</b><span>可随时重置</span><p>点击上方按钮重建观察器并恢复初始状态。</p></div>
+					<div class="sf3-card" data-i="7"><b>07</b><span>root 可自定义</span><p>示例的 root 就是滚动容器本身，而非浏览器视口。</p></div>
+					<div class="sf3-card" data-i="8"><b>08</b><span>动画交给 CSS</span><p>JS 只加类，位移与透明度由 <code>transition</code> 完成。</p></div>
+					<p class="sf3-end">到底了 · 全部卡片已进场</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="sf4">
+			<h4>4. 滚动进度条 + 回到顶部</h4>
+			<p class="desc">监听示例容器自身的 <code>scroll</code> 事件，用 <code>scrollTop / (scrollHeight - clientHeight)</code> 换算百分比，顶部进度条实时增长；“回到顶部”调用 <code>scrollTo({ behavior: 'smooth' })</code>，不触碰整页滚动。</p>
+			<div class="demo-body is-block">
+				<div class="sf4-wrap">
+					<div class="sf4-head">
+						<div class="sf4-track" aria-hidden="true"><div class="sf4-bar" id="sf4-bar"></div></div>
+						<span class="sf4-pct" id="sf4-pct">0%</span>
+						<button class="jd-btn" id="sf4-top" type="button" disabled>回到顶部</button>
+					</div>
+					<div class="sf4-scroller" id="sf4-scroller" tabindex="0" aria-label="滚动进度示例">
+						<div class="sf4-row"><b>进度 0% – 15%</b><p>容器开始滚动，进度条从左侧生长，按钮在顶部时保持禁用。</p></div>
+						<div class="sf4-row"><b>进度 15% – 30%</b><p><code>scrollHeight - clientHeight</code> 是可滚动总距离，用它做分母才不会算错。</p></div>
+						<div class="sf4-row"><b>进度 30% – 45%</b><p>滚动事件触发很频繁，真实项目里建议用 <code>requestAnimationFrame</code> 节流。</p></div>
+						<div class="sf4-row"><b>进度 45% – 60%</b><p>进度条宽度直接写百分比，避免每帧读取布局属性。</p></div>
+						<div class="sf4-row"><b>进度 60% – 75%</b><p>“回到顶部”使用平滑滚动，由浏览器插值，不需要手写动画。</p></div>
+						<div class="sf4-row"><b>进度 75% – 90%</b><p>回到顶部后按钮会自动禁用，进度归零。</p></div>
+						<div class="sf4-row"><b>进度 90% – 100%</b><p>到底时进度条铺满整条轨道，百分比显示 100%。</p></div>
+						<div class="sf4-row"><b>结尾</b><p>这段文字之后还有一点余量，方便观察进度接近 100% 的状态。</p></div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="sf1">
+		.sf1-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+		.sf1-status { color: #64748b; font-size: 12.5px; }
+		.sf1-stage { position: relative; height: 360px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; background: #0f172a; }
+		.sf1-stage #sf1-fp { height: 100%; }
+		.sf1-section { position: relative; }
+		.sf1-inner { height: 360px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; padding: 0 48px; color: #fff; }
+		.sf1-kicker { color: rgba(255, 255, 255, .55); font-size: 11px; letter-spacing: 2.4px; }
+		.sf1-inner h5 { margin: 0; font-size: 26px; letter-spacing: .5px; }
+		.sf1-inner p { margin: 0; max-width: 390px; color: rgba(255, 255, 255, .72); font-size: 13px; line-height: 1.7; }
+		.sf1-inner code { padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); color: #e9d5ff; font-size: 11.5px; }
+		.sf1-tip { padding: 3px 10px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 20px; color: rgba(255, 255, 255, .78); font-size: 11.5px; }
+		.sf1-s1 { background: linear-gradient(135deg, #241b4f, #4c2a8f); }
+		.sf1-s2 { background: linear-gradient(135deg, #1e1b4b, #312e81); }
+		.sf1-s3 { background: linear-gradient(135deg, #2e1065, #6d28d9); }
+		.sf1-s4 { background: linear-gradient(135deg, #4c1d95, #7c3aed); }
+		.sf1-nav { position: absolute; top: 50%; right: 12px; z-index: 5; display: flex; flex-direction: column; gap: 8px; transform: translateY(-50%); opacity: 0; pointer-events: none; transition: opacity .2s; }
+		.sf1-nav button { width: 9px; height: 9px; padding: 0; border: 1px solid rgba(255, 255, 255, .65); border-radius: 50%; background: transparent; cursor: pointer; transition: background .15s, transform .15s; }
+		.sf1-nav button.active { background: #fff; transform: scale(1.25); }
+		.sf1-stage.is-live .sf1-nav { opacity: 1; pointer-events: auto; }
+		.sf1-idle { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 20px; background: rgba(15, 23, 42, .86); color: #cbd5e1; font-size: 12.5px; text-align: center; transition: opacity .2s; }
+		.sf1-idle strong { color: #fff; font-size: 15px; }
+		.sf1-stage.is-live .sf1-idle { opacity: 0; pointer-events: none; }
+	</style>
+	<style data-for="sf2">
+		.sf2-wrap { position: relative; height: 340px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; }
+		.sf2-scroller { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; overscroll-behavior: contain; }
+		.sf2-panel { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px; scroll-snap-align: start; scroll-snap-stop: always; color: #fff; text-align: center; }
+		.sf2-panel h5 { margin: 0; font-size: 21px; }
+		.sf2-panel p { margin: 0; max-width: 330px; color: rgba(255, 255, 255, .75); font-size: 12.5px; line-height: 1.7; }
+		.sf2-num { font-size: 11px; letter-spacing: 3px; color: rgba(255, 255, 255, .55); }
+		.sf2-p1 { background: linear-gradient(135deg, #1e1b4b, #4338ca); }
+		.sf2-p2 { background: linear-gradient(135deg, #312e81, #6d28d9); }
+		.sf2-p3 { background: linear-gradient(135deg, #4c1d95, #9333ea); }
+		.sf2-p4 { background: linear-gradient(135deg, #581c87, #7c3aed); }
+		.sf2-hint { position: absolute; left: 50%; bottom: 12px; z-index: 2; padding: 3px 12px; transform: translateX(-50%); border: 1px solid rgba(255, 255, 255, .3); border-radius: 20px; background: rgba(15, 23, 42, .35); color: #ede9fe; font-size: 11px; white-space: nowrap; pointer-events: none; animation: sf2-bob 1.8s ease-in-out infinite; }
+		@keyframes sf2-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+		@media (prefers-reduced-motion: reduce) { .sf2-hint { animation: none; } .sf2-scroller { scroll-behavior: auto; } }
+	</style>
+	<style data-for="sf3">
+		.sf3-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+		.sf3-meta { color: #64748b; font-size: 12px; font-family: Consolas, "Courier New", monospace; }
+		.sf3-scroller { height: 320px; overflow-y: auto; padding: 0 2px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+		.sf3-tip { margin: 0; padding: 26px 12px 18px; color: #94a3b8; font-size: 12px; text-align: center; }
+		.sf3-card { margin: 0 12px 10px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; opacity: 0; transform: translateY(22px); transition: opacity .5s ease, transform .5s ease; }
+		.sf3-card.is-in { opacity: 1; transform: translateY(0); }
+		.sf3-card b { display: inline-block; margin-right: 8px; color: #7c3aed; font-size: 11px; letter-spacing: 1px; }
+		.sf3-card span { color: #1e293b; font-size: 13.5px; font-weight: 600; }
+		.sf3-card p { margin: 4px 0 0; color: #64748b; font-size: 12.3px; line-height: 1.7; }
+		.sf3-card code { padding: 1px 5px; border-radius: 4px; background: #ede9fe; color: #6d28d9; font-size: 11.5px; }
+		.sf3-end { margin: 0; padding: 14px 12px 22px; color: #a78bfa; font-size: 12px; text-align: center; }
+		@media (prefers-reduced-motion: reduce) { .sf3-card { transition: none; } }
+	</style>
+	<style data-for="sf4">
+		.sf4-wrap { width: 100%; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #fff; }
+		.sf4-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+		.sf4-track { flex: 1; height: 6px; overflow: hidden; border-radius: 4px; background: #e2e8f0; }
+		.sf4-bar { height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #7c3aed, #a78bfa); transition: width .12s linear; }
+		.sf4-pct { min-width: 38px; color: #6d28d9; font: 12px/1.5 Consolas, monospace; text-align: right; }
+		.sf4-scroller { height: 300px; overflow-y: auto; background: #fff; }
+		.sf4-row { margin: 0; padding: 14px 16px; border-bottom: 1px dashed #e9edf4; }
+		.sf4-row b { display: block; margin-bottom: 2px; color: #6d28d9; font-size: 12px; letter-spacing: .5px; }
+		.sf4-row p { margin: 0; color: #475569; font-size: 12.5px; line-height: 1.75; }
+		.sf4-row code { padding: 1px 5px; border-radius: 4px; background: #f1eefe; color: #6d28d9; font-size: 11.5px; }
+		@media (prefers-reduced-motion: reduce) { .sf4-bar { transition: none; } }
+	</style>
+
+	<script type="text/js-demo" data-for="sf1">
+		(function () {
+			// 需在页面中引入 jquery.min.js、jquery.fullpage.js 与 jquery.fullpage.css
+			var stage = document.getElementById('sf1-stage');
+			var initBtn = document.getElementById('sf1-init');
+			var destroyBtn = document.getElementById('sf1-destroy');
+			var statusEl = document.getElementById('sf1-status');
+			var dots = document.querySelectorAll('#sf1-nav [data-to]');
+			var live = false;
+			var lastWheel = 0;
+
+			function setDot(index) {
+				for (var i = 0; i < dots.length; i++) {
+					dots[i].classList.toggle('active', Number(dots[i].getAttribute('data-to')) === index);
+				}
+			}
+
+			function init() {
+				if (live) return;
+				var pageY = window.pageYOffset;
+				$('#sf1-fp').fullpage({
+					sectionSelector: '.sf1-section',
+					verticalCentered: false,
+					navigation: false,
+					slidesNavigation: false,
+					keyboardScrolling: false,
+					scrollingSpeed: 600,
+					recordHistory: false,
+					lockAnchors: true,
+					afterLoad: function (anchor, index) {
+						setDot(index);
+						statusEl.textContent = '第 ' + index + ' / 4 屏 · 容器内滚轮或右侧圆点切换';
+					}
+				});
+				// 关闭 fullpage 对整页滚轮与触摸的接管，只保留容器内切换
+				$.fn.fullpage.setAllowScrolling(false);
+				// fullpage 默认锁死 html/body 滚动，这里恢复页面本身的滚动
+				$('html, body').css({ overflow: 'visible', height: 'auto' });
+				window.scrollTo(0, pageY);
+
+				live = true;
+				stage.classList.add('is-live');
+				setDot(1);
+				initBtn.disabled = true;
+				destroyBtn.disabled = false;
+				statusEl.textContent = '已初始化 · 容器内滚轮或右侧圆点切换';
+			}
+
+			function destroy() {
+				if (!live) return;
+				var pageY = window.pageYOffset;
+				live = false;
+				$.fn.fullpage.destroy(true);
+				window.scrollTo(0, pageY);
+				stage.classList.remove('is-live');
+				setDot(1);
+				initBtn.disabled = false;
+				destroyBtn.disabled = true;
+				statusEl.textContent = '已销毁 · 页面滚动恢复正常';
+			}
+
+			initBtn.addEventListener('click', init);
+			destroyBtn.addEventListener('click', destroy);
+
+			for (var i = 0; i < dots.length; i++) {
+				dots[i].addEventListener('click', function () {
+					if (!live) return;
+					$.fn.fullpage.moveTo(Number(this.getAttribute('data-to')));
+				});
+			}
+
+			stage.addEventListener('wheel', function (e) {
+				if (!live) return;
+				e.preventDefault();
+				var now = Date.now();
+				if (now - lastWheel < 650) return;
+				lastWheel = now;
+				if (e.deltaY > 0) {
+					$.fn.fullpage.moveSectionDown();
+				} else {
+					$.fn.fullpage.moveSectionUp();
+				}
+			}, { passive: false });
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="sf3">
+		(function () {
+			var scroller = document.getElementById('sf3-scroller');
+			var cards = scroller.querySelectorAll('.sf3-card');
+			var replay = document.getElementById('sf3-replay');
+			var observer = null;
+
+			function start() {
+				if (observer) observer.disconnect();
+				for (var i = 0; i < cards.length; i++) {
+					cards[i].classList.remove('is-in');
+					cards[i].style.transitionDelay = '';
+				}
+				observer = new IntersectionObserver(function (entries) {
+					entries.forEach(function (entry) {
+						if (!entry.isIntersecting) return;
+						var order = Number(entry.target.getAttribute('data-i')) || 0;
+						entry.target.style.transitionDelay = Math.min(order * 40, 200) + 'ms';
+						entry.target.classList.add('is-in');
+						observer.unobserve(entry.target);
+					});
+				}, {
+					root: scroller,
+					threshold: 0.25,
+					rootMargin: '0px 0px -40px 0px'
+				});
+				for (var j = 0; j < cards.length; j++) {
+					observer.observe(cards[j]);
+				}
+				scroller.scrollTop = 0;
+			}
+
+			replay.addEventListener('click', start);
+			start();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="sf4">
+		(function () {
+			var box = document.getElementById('sf4-scroller');
+			var bar = document.getElementById('sf4-bar');
+			var pct = document.getElementById('sf4-pct');
+			var topBtn = document.getElementById('sf4-top');
+			var ticking = false;
+
+			function render() {
+				ticking = false;
+				var max = box.scrollHeight - box.clientHeight;
+				var percent = max > 0 ? Math.min(100, Math.max(0, box.scrollTop / max * 100)) : 0;
+				bar.style.width = percent + '%';
+				pct.textContent = Math.round(percent) + '%';
+				topBtn.disabled = percent < 1;
+			}
+
+			box.addEventListener('scroll', function () {
+				if (ticking) return;
+				ticking = true;
+				window.requestAnimationFrame(render);
+			});
+
+			topBtn.addEventListener('click', function () {
+				box.scrollTo({ top: 0, behavior: 'smooth' });
+			});
+
+			render();
+		})();
+	</script>
+
+	<script src="../assets/lib/jquery.min.js"></script>
+	<script src="../assets/lib/jquery.fullpage.js"></script>
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="全屏滚动与滚动监听手册" data-desc="fullpage.js / scroll-snap / IntersectionObserver / 进度条，4 个容器内滚动实例" data-tags="scroll|fullpage|IntersectionObserver"></script>
+</body>
+
+</html>

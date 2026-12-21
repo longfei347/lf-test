@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue 生态项目导航</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+	<style>
+		.aw-group { margin-bottom: 8px; }
+		.aw-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin: 26px 0 12px; }
+		.aw-head h3 { margin: 0; font-size: 16px; }
+		.aw-head .aw-hint { color: var(--muted); font-size: 12.5px; }
+		.aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+		.aw-card {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			padding: 16px 18px;
+			border: 1px solid var(--line);
+			border-top: 3px solid var(--accent);
+			border-radius: 12px;
+			background: var(--card);
+			box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+			transition: transform .15s, box-shadow .15s;
+		}
+		.aw-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16, 24, 40, .08); }
+		.aw-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+		.aw-card-head h4 { margin: 0; font-size: 14.5px; }
+		.aw-desc { margin: 0; color: #344054; font-size: 12.8px; line-height: 1.75; }
+		.aw-meta { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+		.aw-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 4px; }
+		.aw-links a { color: var(--accent); font-size: 12.5px; text-decoration: none; border-bottom: 1px solid transparent; }
+		.aw-links a:hover { border-bottom-color: var(--accent); }
+		.aw-links a::after { content: ' ↗'; font-size: 11px; }
+		@media (prefers-reduced-motion: reduce) {
+			.aw-card { transition: none; }
+			.aw-card:hover { transform: none; }
+		}
+	</style>
+</head>
+
+<body class="theme-awesome">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">ECOSYSTEM · VUE</p>
+				<h1>Vue 生态项目导航</h1>
+				<p class="sub">把常用组件库、后台模板、学习项目与设计资源整理成一份索引，方便按 Vue 版本和维护状态快速筛选。本页不加载任何远程资源，<b>所有外链都需要联网打开</b>。</p>
+				<div class="hero-tags"><span>Vue 3</span><span>UI 组件库</span><span>后台模板</span><span>学习项目</span><span>需联网</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 先按 Vue 版本筛选</h3>
+			<ul class="rules">
+				<li>Vue 2 已于 2023 年底停止官方维护，Vue 2 项目只适合作为源码参考，不要用于新项目。</li>
+				<li>同名库往往分两条版本线：Element UI 对应 Vue 2，Element Plus 对应 Vue 3；Vant、Ant Design Vue 等也都有各自的版本对应关系，进官网先看安装命令。</li>
+				<li>新项目优先选 Vue 3 项目；写老项目维护代码时再对照 Vue 2 方案。</li>
+			</ul>
+
+			<h3>2. 判断项目是否还活跃</h3>
+			<ul class="rules">
+				<li>看最近一次提交时间与近半年的发布记录，比 Star 数更能说明维护情况。</li>
+				<li>看 Issue 的响应速度与关闭比例；长期无人回复的仓库要谨慎引入。</li>
+				<li>Star 只是参考指标，可能来自历史积累或一次传播，不能代表当前质量。</li>
+				<li>标有 archived 的仓库不会再有更新，读源码可以，接入新项目要三思。</li>
+			</ul>
+
+			<h3>3. 引入前先看 License</h3>
+			<ul class="rules">
+				<li>MIT 最宽松，保留版权声明即可；Apache-2.0 还需注意专利与声明文件。</li>
+				<li>GPL / AGPL 有传染性要求，商用与二次分发前必须确认授权范围。</li>
+				<li>组件库通常还有配套的设计资源授权，做商业项目时一并确认。</li>
+			</ul>
+
+			<p class="jd-note warn">本页只是资料索引：不加载任何远程脚本、样式或图片，所有链接都需要联网访问。项目状态与链接可能随时间变化，具体以官网和仓库为准。</p>
+		</div>
+
+		<h2 class="sec">分类导航</h2>
+		<p class="section-desc">共 19 个条目，按「组件库 → 后台模板 → 学习项目 → 设计资源」排列；每个条目都标注了适用端与版本。</p>
+
+		<section class="aw-group" id="aw-ui">
+			<div class="aw-head">
+				<h3>1. UI 组件库</h3>
+				<span class="aw-hint">先确定端：PC 中后台还是移动端 H5</span>
+			</div>
+			<div class="aw-grid">
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Element Plus</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">Element 的 Vue 3 版本，组件覆盖面广、中文文档完整，是中后台项目最常见的选择之一。</p>
+					<p class="aw-meta">适用端：PC 后台 / 中台系统</p>
+					<div class="aw-links">
+						<a href="https://element-plus.org/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/element-plus/element-plus" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Naive UI</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">TypeScript 编写，主题变量可以整体替换，暗色主题开箱即用，适合对视觉定制要求高的项目。</p>
+					<p class="aw-meta">适用端：PC 中后台</p>
+					<div class="aw-links">
+						<a href="https://www.naiveui.com/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/tusen-ai/naive-ui" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Vant</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">有赞维护的移动端组件库，覆盖电商、表单、弹层等常见 H5 场景，按需引入体积可控。</p>
+					<p class="aw-meta">适用端：移动端 H5 / 小程序（配合跨端框架）</p>
+					<div class="aw-links">
+						<a href="https://vant.pro/vant/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/youzan/vant" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Ant Design Vue</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">对齐 Ant Design 设计规范，表格、表单、弹窗等企业级组件成熟，适合复杂数据密集型页面。</p>
+					<p class="aw-meta">适用端：PC 中后台</p>
+					<div class="aw-links">
+						<a href="https://antdv.com/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/vueComponent/ant-design-vue" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Arco Design Vue</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">字节跳动设计体系，配套设计资源、主题工具与图标，组件风格统一。</p>
+					<p class="aw-meta">适用端：PC 中后台</p>
+					<div class="aw-links">
+						<a href="https://arco.design/vue" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/arco-design/arco-design-vue" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>PrimeVue</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">组件数量多、主题可配置，文档按组件逐个给出示例，桌面与移动场景都能覆盖。</p>
+					<p class="aw-meta">适用端：PC 为主，兼顾移动端</p>
+					<div class="aw-links">
+						<a href="https://primevue.org/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/primefaces/primevue" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="aw-group" id="aw-admin">
+			<div class="aw-head">
+				<h3>2. 后台管理模板</h3>
+				<span class="aw-hint">模板是起点，权限与业务仍需自己改</span>
+			</div>
+			<div class="aw-grid">
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue-element-admin</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">权限、动态路由、图表、富文本等示例齐全，适合学习后台项目的组织方式；作者明确说过它是集成方案，不适合直接当基础模板。</p>
+					<p class="aw-meta">维护状态：Vue 2 · 仅修复关键问题，不再新增功能</p>
+					<div class="aw-links">
+						<a href="https://github.com/PanJiaChen/vue-element-admin" target="_blank" rel="noopener">GitHub</a>
+						<a href="https://panjiachen.github.io/vue-element-admin/" target="_blank" rel="noopener">在线预览</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue-admin-template</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">上面项目的精简基础模板，只保留登录、布局、权限骨架，改动成本更低。</p>
+					<p class="aw-meta">维护状态：Vue 2 · 基础模板，适合老项目参考</p>
+					<div class="aw-links">
+						<a href="https://github.com/PanJiaChen/vue-admin-template" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue-pure-admin</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">Vue 3 + Vite + TypeScript 的中后台方案，路由、权限、主题、国际化开箱即用，国内社区活跃。</p>
+					<p class="aw-meta">维护状态：Vue 3 · 持续更新</p>
+					<div class="aw-links">
+						<a href="https://github.com/pure-admin/vue-pure-admin" target="_blank" rel="noopener">GitHub</a>
+						<a href="https://pure-admin.cn/" target="_blank" rel="noopener">文档</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Vben Admin</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 3</span></div>
+					<p class="aw-desc">仓库名为 vue-vben-admin，Vue 3 + Vite + TypeScript，支持多种 UI 库与权限模式，文档拆得较细。</p>
+					<p class="aw-meta">维护状态：Vue 3 · 持续更新</p>
+					<div class="aw-links">
+						<a href="https://github.com/vbenjs/vue-vben-admin" target="_blank" rel="noopener">GitHub</a>
+						<a href="https://doc.vvbin.cn/" target="_blank" rel="noopener">文档</a>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="aw-group" id="aw-learn">
+			<div class="aw-head">
+				<h3>3. 学习与实战项目</h3>
+				<span class="aw-hint">均为 Vue 2 时期的作品，适合读结构与交互，不适合直接作为新项目底座</span>
+			</div>
+			<div class="aw-grid">
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue2-elm</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">约 45 个页面的外卖实战项目，从定位、商家列表到购物车、下单、订单详情全流程，适合整体通读。</p>
+					<p class="aw-meta">技术栈：Vue 2 + Vuex + Vue Router + webpack</p>
+					<div class="aw-links">
+						<a href="https://github.com/bailicangdu/vue2-elm" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Vue-cnodejs</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">基于 CNode 社区接口的移动端单页应用，可对照学习路由组织与接口封装。</p>
+					<p class="aw-meta">适合：入门后练手，理解 SPA 的页面流转</p>
+					<div class="aw-links">
+						<a href="https://github.com/shinygang/Vue-cnodejs" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>NeteaseCloudWebApp</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">高仿网易云音乐的移动端 WebApp，播放器、歌单与列表交互是主要看点。</p>
+					<p class="aw-meta">适合：学习音频播放与移动端布局</p>
+					<div class="aw-links">
+						<a href="https://github.com/javaSwing/NeteaseCloudWebApp" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue-zhihu-daily</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">知乎日报的 Vue 实现，结构简单、页面少，适合作为第一个完整项目的阅读材料。</p>
+					<p class="aw-meta">适合：快速看完一个完整 SPA 的目录结构</p>
+					<div class="aw-links">
+						<a href="https://github.com/hilongjw/vue-zhihu-daily" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>vue-music</h4><span class="jd-tag warn">需联网</span><span class="jd-tag">Vue 2</span></div>
+					<p class="aw-desc">音乐搜索与播放项目，涉及音频控制、歌词滚动与歌手详情页的联动。</p>
+					<p class="aw-meta">适合：练习状态管理与媒体控件</p>
+					<div class="aw-links">
+						<a href="https://github.com/Sioxas/vue-music" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<section class="aw-group" id="aw-design">
+			<div class="aw-head">
+				<h3>4. 设计资源</h3>
+				<span class="aw-hint">与框架版本无关，任何项目都能用</span>
+			</div>
+			<div class="aw-grid">
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>uiGradients</h4><span class="jd-tag warn">需联网</span></div>
+					<p class="aw-desc">渐变配色合集，可直接复制 CSS 渐变值，适合做横幅、按钮与卡片背景。</p>
+					<p class="aw-meta">用途：配色参考 / 渐变取值</p>
+					<div class="aw-links">
+						<a href="https://uigradients.com/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/ghosh/uiGradients" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Iconify</h4><span class="jd-tag warn">需联网</span></div>
+					<p class="aw-desc">聚合上百套图标集，可按需取用单个图标；Vue 项目可配官方组件在本地渲染。</p>
+					<p class="aw-meta">用途：图标检索与统一管理</p>
+					<div class="aw-links">
+						<a href="https://iconify.design/" target="_blank" rel="noopener">官网</a>
+						<a href="https://github.com/iconify/iconify" target="_blank" rel="noopener">GitHub</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>unDraw</h4><span class="jd-tag warn">需联网</span></div>
+					<p class="aw-desc">可自定义主色的开源插画，风格统一，适合空状态、引导页与错误页。</p>
+					<p class="aw-meta">用途：插画素材（需遵守其授权说明）</p>
+					<div class="aw-links">
+						<a href="https://undraw.co/illustrations" target="_blank" rel="noopener">官网</a>
+					</div>
+				</article>
+
+				<article class="aw-card">
+					<div class="aw-card-head"><h4>Coolors</h4><span class="jd-tag warn">需联网</span></div>
+					<p class="aw-desc">调色板生成器，可以快速试出主色、辅色与中性色的组合，再落到 CSS 变量里。</p>
+					<p class="aw-meta">用途：配色方案 / 对比度检查</p>
+					<div class="aw-links">
+						<a href="https://coolors.co/" target="_blank" rel="noopener">官网</a>
+					</div>
+				</article>
+			</div>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+</body>
+
+</html>

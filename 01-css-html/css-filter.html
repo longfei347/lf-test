@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 滤镜手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 灰度转彩色 ===== */
+	.fl1-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+	.fl1-tile { width: 84px; height: 84px; border-radius: 12px; filter: grayscale(1) contrast(1.1); transition: filter .4s ease, transform .4s ease; }
+	.fl1-row .fl1-tile:nth-child(1) { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+	.fl1-row .fl1-tile:nth-child(2) { background: linear-gradient(135deg, #38bdf8, #4f6ef7); }
+	.fl1-row .fl1-tile:nth-child(3) { background: linear-gradient(135deg, #34d399, #0d9488); }
+	.fl1-row .fl1-tile:nth-child(4) { background: linear-gradient(135deg, #facc15, #f97316); }
+	.fl1-tile:hover { filter: none; transform: translateY(-4px); }
+	/* ===== 2. 毛玻璃 ===== */
+	.fl2-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; border-radius: 16px; background: linear-gradient(135deg, #4f6ef7, #c026d3 55%, #f59e0b); }
+	.fl2-glass { padding: 16px 22px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px; background: rgba(255, 255, 255, .18); color: #fff; font-size: 13px; text-align: center; -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); text-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+	/* ===== 3. drop-shadow ===== */
+	.fl3-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+	.fl3-box { width: 92px; height: 92px; border-radius: 8px; background: #fff; border: 2px solid #dbeafe; color: #4f6ef7; font: 700 11px/92px "Segoe UI", "Microsoft YaHei", sans-serif; text-align: center; }
+	.fl3-drop { filter: drop-shadow(0 10px 10px rgba(79, 110, 247, .45)); }
+	.fl3-arrow { width: 0; height: 0; border-right: 42px solid transparent; border-bottom: 74px solid #4f6ef7; filter: drop-shadow(0 8px 8px rgba(79, 110, 247, .4)); }
+	.fl3-note { padding: 10px 14px; border-radius: 8px; background: #fff; color: #475569; font-size: 11.5px; box-shadow: 0 6px 16px rgba(15, 23, 42, .12); }
+	/* ===== 4. 组合调色 ===== */
+	.fl4-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+	.fl4-item { width: 96px; text-align: center; font-size: 11px; color: #475569; }
+	.fl4-pic { height: 76px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #ef4444 50%, #6366f1); }
+	.fl4-bright .fl4-pic { filter: brightness(1.35) saturate(1.2); }
+	.fl4-contrast .fl4-pic { filter: contrast(1.6) saturate(.9); }
+	.fl4-saturate .fl4-pic { filter: saturate(2.2); }
+	/* ===== 5. 色相旋转 ===== */
+	.fl5-disc { width: 150px; height: 150px; border-radius: 20px; background: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444); animation: fl5-spin 5s linear infinite; }
+	@keyframes fl5-spin { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+	/* ===== 6. 老照片 ===== */
+	.fl6-photo { position: relative; width: 230px; height: 150px; padding: 8px; background: #fffdf7; box-shadow: 0 10px 24px rgba(120, 53, 15, .22); transform: rotate(-2deg); }
+	.fl6-img { width: 100%; height: 100%; background: linear-gradient(160deg, #fde68a, #f59e0b 45%, #92400e); filter: sepia(.9) contrast(1.1) brightness(.95); }
+	.fl6-img::after { content: ""; display: block; width: 100%; height: 100%; background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(69, 26, 3, .5)); }
+	/* ===== 7. 反相 ===== */
+	.fl7-bars { display: flex; width: 260px; height: 96px; overflow: hidden; border-radius: 12px; }
+	.fl7-bars div { flex: 1; background: linear-gradient(180deg, #f8fafc, #cbd5e1 50%, #1e293b); }
+	.fl7-bars div:last-child { filter: invert(1); }
+	/* ===== 8. 模糊聚焦 ===== */
+	.fl8-card { width: 260px; padding: 18px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; color: #334155; font-size: 12px; text-align: center; }
+	.fl8-text { font-size: 15px; font-weight: 700; color: #4f6ef7; filter: blur(5px); transition: filter .35s ease; }
+	.fl8-card:hover .fl8-text,
+	.fl8-card:focus-within .fl8-text { filter: blur(0); }
+	</style>
+</head>
+
+<body class="theme-filter">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · FILTER</p>
+				<h1>CSS 滤镜手册</h1>
+				<p class="sub"><code>filter</code> 直接改变元素的渲染结果，<code>backdrop-filter</code> 则作用于背后的内容。8 个实例覆盖灰度、毛玻璃、阴影、调色、色相、复古、反相与模糊聚焦。</p>
+				<div class="hero-tags"><span>filter</span><span>backdrop-filter</span><span>drop-shadow</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">filter: grayscale(1) contrast(1.2);          /* 多个函数空格分隔 */
+filter: blur(8px) brightness(1.1);
+filter: drop-shadow(0 8px 8px rgba(0,0,0,.3));
+backdrop-filter: blur(12px) saturate(1.4);   /* 作用于元素背后的内容 */
+filter: none;                                /* 取消滤镜 */</pre>
+			<p><code>filter</code> 生效于元素自身（含子元素），<code>backdrop-filter</code> 只模糊元素背后、不模糊自身内容，常用于毛玻璃卡片。</p>
+
+			<h3>2. 常用函数说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>函数</th><th>作用</th><th>常用值</th></tr>
+					<tr><td><code>blur()</code></td><td>高斯模糊</td><td><code>blur(4px)</code> / <code>blur(12px)</code></td></tr>
+					<tr><td><code>grayscale()</code></td><td>去色</td><td><code>0</code> ~ <code>1</code></td></tr>
+					<tr><td><code>sepia()</code></td><td>复古棕褐色</td><td><code>0.6</code> ~ <code>1</code></td></tr>
+					<tr><td><code>brightness()</code></td><td>亮度</td><td><code>1</code> 原样，<code>1.4</code> 变亮</td></tr>
+					<tr><td><code>contrast()</code></td><td>对比度</td><td><code>1.6</code> 更硬朗</td></tr>
+					<tr><td><code>saturate()</code></td><td>饱和度</td><td><code>2</code> 更鲜艳，<code>0</code> 等于灰度</td></tr>
+					<tr><td><code>hue-rotate()</code></td><td>色相旋转</td><td><code>90deg</code> / <code>180deg</code></td></tr>
+					<tr><td><code>invert()</code></td><td>反相</td><td><code>1</code> 完全反色</td></tr>
+					<tr><td><code>drop-shadow()</code></td><td>按透明轮廓投影</td><td><code>0 8px 8px rgba(0,0,0,.3)</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>多函数有顺序：</b><code>filter</code> 按书写顺序依次叠加，先灰度再调亮度与先调亮度再灰度结果不同。</li>
+				<li><b>模糊会溢出边界：</b>模糊边缘会向外扩散，父级有 <code>overflow: hidden</code> 时会被裁切，必要时配合 <code>scale</code> 放大。</li>
+				<li><b>drop-shadow 跟随轮廓：</b><code>box-shadow</code> 只认盒子，<code>drop-shadow</code> 认透明形状，适合图标和文字。</li>
+				<li><b>backdrop-filter 需要透明背景：</b>元素本身要半透明（<code>rgba</code>）才能看到背后的模糊效果。</li>
+				<li><b>滤镜会创建层叠上下文：</b><code>filter</code> 不为 <code>none</code> 时会生成包含块，影响 <code>fixed</code> 定位后代。</li>
+				<li><b>性能有代价：</b>大面积模糊与动画滤镜开销高，给动画元素加 <code>will-change: filter</code> 会更顺滑。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">静态效果直接查看，悬停类效果请把鼠标移上去。</p>
+
+		<div class="demo">
+			<h4>1. 灰度转彩色（悬停）</h4>
+			<p class="desc">默认 <code>grayscale(1)</code> 去色，悬停时 <code>filter: none</code> 恢复全彩，配合 <code>transition</code> 平滑过渡。</p>
+			<div class="demo-body"><style>
+.fl1-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fl1-tile { width: 84px; height: 84px; border-radius: 12px; filter: grayscale(1) contrast(1.1); transition: filter .4s ease, transform .4s ease; }
+.fl1-row .fl1-tile:nth-child(1) { background: linear-gradient(135deg, #fb923c, #f43f5e); }
+.fl1-row .fl1-tile:nth-child(2) { background: linear-gradient(135deg, #38bdf8, #4f6ef7); }
+.fl1-row .fl1-tile:nth-child(3) { background: linear-gradient(135deg, #34d399, #0d9488); }
+.fl1-row .fl1-tile:nth-child(4) { background: linear-gradient(135deg, #facc15, #f97316); }
+.fl1-tile:hover { filter: none; transform: translateY(-4px); }
+</style>
+<div class="fl1-row">
+	<div class="fl1-tile"></div>
+	<div class="fl1-tile"></div>
+	<div class="fl1-tile"></div>
+	<div class="fl1-tile"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 毛玻璃卡片</h4>
+			<p class="desc"><code>backdrop-filter: blur(12px)</code> 模糊卡片背后的渐变，<code>rgba(255,255,255,.18)</code> 的底色让玻璃有通透感。</p>
+			<div class="demo-body"><style>
+.fl2-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; border-radius: 16px; background: linear-gradient(135deg, #4f6ef7, #c026d3 55%, #f59e0b); }
+.fl2-glass { padding: 16px 22px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px; background: rgba(255, 255, 255, .18); color: #fff; font-size: 13px; text-align: center; -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); text-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+</style>
+<div class="fl2-stage">
+	<div class="fl2-glass">backdrop-filter<br>毛玻璃效果</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. drop-shadow 与 box-shadow</h4>
+			<p class="desc">左侧星星与箭头使用 <code>drop-shadow()</code>，阴影贴合真实轮廓；右侧卡片用 <code>box-shadow</code>，阴影是方形的。</p>
+			<div class="demo-body"><style>
+.fl3-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px; }
+.fl3-box { width: 92px; height: 92px; border-radius: 8px; background: #fff; border: 2px solid #dbeafe; color: #4f6ef7; font: 700 11px/92px "Segoe UI", "Microsoft YaHei", sans-serif; text-align: center; }
+.fl3-drop { filter: drop-shadow(0 10px 10px rgba(79, 110, 247, .45)); }
+.fl3-arrow { width: 0; height: 0; border-right: 42px solid transparent; border-bottom: 74px solid #4f6ef7; filter: drop-shadow(0 8px 8px rgba(79, 110, 247, .4)); }
+.fl3-note { padding: 10px 14px; border-radius: 8px; background: #fff; color: #475569; font-size: 11.5px; box-shadow: 0 6px 16px rgba(15, 23, 42, .12); }
+</style>
+<div class="fl3-row">
+	<div class="fl3-arrow"></div>
+	<div class="fl3-box fl3-drop">drop-shadow</div>
+	<div class="fl3-note">box-shadow 是方的</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 亮度 / 对比度 / 饱和度</h4>
+			<p class="desc">同一张渐变图，三组不同的调色组合：<code>brightness</code> 提亮、<code>contrast</code> 加硬、<code>saturate</code> 加艳。</p>
+			<div class="demo-body"><style>
+.fl4-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.fl4-item { width: 96px; text-align: center; font-size: 11px; color: #475569; }
+.fl4-pic { height: 76px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b, #ef4444 50%, #6366f1); }
+.fl4-bright .fl4-pic { filter: brightness(1.35) saturate(1.2); }
+.fl4-contrast .fl4-pic { filter: contrast(1.6) saturate(.9); }
+.fl4-saturate .fl4-pic { filter: saturate(2.2); }
+</style>
+<div class="fl4-row">
+	<div class="fl4-item fl4-bright"><div class="fl4-pic"></div>brightness</div>
+	<div class="fl4-item fl4-contrast"><div class="fl4-pic"></div>contrast</div>
+	<div class="fl4-item fl4-saturate"><div class="fl4-pic"></div>saturate</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 色相旋转动画</h4>
+			<p class="desc"><code>hue-rotate(0deg → 360deg)</code> 让整块颜色循环变化，适合做动态背景与加载态。</p>
+			<div class="demo-body"><style>
+.fl5-disc { width: 150px; height: 150px; border-radius: 20px; background: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444); animation: fl5-spin 5s linear infinite; }
+@keyframes fl5-spin { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+</style>
+<div class="fl5-disc"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 复古老照片</h4>
+			<p class="desc"><code>sepia(.9)</code> 叠加内阴影暗角（radial-gradient），再轻微旋转，做出一张旧照片。</p>
+			<div class="demo-body"><style>
+.fl6-photo { position: relative; width: 230px; height: 150px; padding: 8px; background: #fffdf7; box-shadow: 0 10px 24px rgba(120, 53, 15, .22); transform: rotate(-2deg); }
+.fl6-img { width: 100%; height: 100%; background: linear-gradient(160deg, #fde68a, #f59e0b 45%, #92400e); filter: sepia(.9) contrast(1.1) brightness(.95); }
+.fl6-img::after { content: ""; display: block; width: 100%; height: 100%; background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(69, 26, 3, .5)); }
+</style>
+<div class="fl6-photo">
+	<div class="fl6-img"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 反相</h4>
+			<p class="desc">右侧使用 <code>invert(1)</code>，同一组渐变变成负片效果，常用于夜间模式实验。</p>
+			<div class="demo-body"><style>
+.fl7-bars { display: flex; width: 260px; height: 96px; overflow: hidden; border-radius: 12px; }
+.fl7-bars div { flex: 1; background: linear-gradient(180deg, #f8fafc, #cbd5e1 50%, #1e293b); }
+.fl7-bars div:last-child { filter: invert(1); }
+</style>
+<div class="fl7-bars">
+	<div></div>
+	<div></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 模糊聚焦</h4>
+			<p class="desc">标题默认 <code>blur(5px)</code>，鼠标悬停或键盘聚焦时变为 <code>blur(0)</code>，用作提示与彩蛋很轻巧。</p>
+			<div class="demo-body"><style>
+.fl8-card { width: 260px; padding: 18px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; color: #334155; font-size: 12px; text-align: center; }
+.fl8-text { font-size: 15px; font-weight: 700; color: #4f6ef7; filter: blur(5px); transition: filter .35s ease; }
+.fl8-card:hover .fl8-text,
+.fl8-card:focus-within .fl8-text { filter: blur(0); }
+</style>
+<div class="fl8-card" tabindex="0">
+	<div class="fl8-text">悬停我，看清这句话</div>
+	<p>filter: blur(5px) → blur(0)</p>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 滤镜手册" data-desc="filter / backdrop-filter 8 个实用实例，点击复制完整代码" data-tags="css|filter|滤镜"></script>
+</body>
+
+</html>

@@ -1,16 +1,47 @@
 <!doctype html>
-<html>
+<html lang="zh-CN">
 
 <head>
 	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>弹跳球 · 接球挑战</title>
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎾</text></svg>">
 	<style type="text/css">
+	:root {
+		--bg: #0f172a;
+		--field: #0b1322;
+		--text: #e2e8f0;
+		--accent: #22c55e;
+		--danger: #ef4444;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	body {
+		margin: 0;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 24px 12px;
+		font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+		background: radial-gradient(ellipse at top, #1e293b, var(--bg));
+		color: var(--text);
+		-webkit-tap-highlight-color: transparent;
+	}
+
 	.panel {
 		position: relative;
-		z-index: 0;
-		top: 0px;
-		left: 10px;
 		width: 300px;
 		height: 500px;
+		border-radius: 16px;
+		overflow: hidden;
+		background: var(--field);
+		border: 1px solid rgba(255, 255, 255, 0.12);
+		box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
 	}
 
 	.console {
@@ -20,7 +51,8 @@
 		left: 0;
 		width: 100%;
 		height: 40px;
-		background-color: #bbb;
+		background: rgba(15, 23, 42, 0.92);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 	}
 
 	.message {
@@ -30,12 +62,18 @@
 		left: 0;
 		width: 100%;
 		height: 460px;
-		color: white;
-		font-size: 50px;
+		color: var(--danger);
+		font-size: 44px;
+		font-weight: 700;
+		letter-spacing: 4px;
 		text-align: center;
 		line-height: 460px;
-		background-color: #999;
+		background-color: var(--field);
+		background-image:
+			repeating-linear-gradient(0deg, transparent 0 89px, rgba(255, 255, 255, 0.045) 89px 90px),
+			repeating-linear-gradient(90deg, transparent 0 59px, rgba(255, 255, 255, 0.045) 59px 60px);
 	}
+
 	.start,
 	.score,
 	.pause {
@@ -44,58 +82,38 @@
 		top: 0;
 		width: 100px;
 		height: 100%;
-		font-size: large;
-		color: white;
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--text);
 		text-align: center;
 		line-height: 40px;
-		background: -webkit-linear-gradient(top, red, yellow);
+		background: rgba(255, 255, 255, 0.05);
+		border-right: 1px solid rgba(255, 255, 255, 0.1);
+		user-select: none;
 	}
 
 	.start {
 		left: 0px;
+		cursor: pointer;
+		transition: background 0.15s;
 	}
 
 	.score {
 		left: 100px;
-		background-color: red;
+		color: var(--accent);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.pause {
 		left: 200px;
-	}
-
-	.start:after,
-	.pause:before {
-		content: "";
-		position: absolute;
-		z-index: 2;
-		top: 0;
-		width: 3px;
-		height: 100%;
-		background: -webkit-linear-gradient(top, #666, #999);
-	}
-
-	.start:after {
-		left: 97px;
-	}
-
-	.pause:before {
-		left: 0px;
+		cursor: pointer;
+		transition: background 0.15s;
 	}
 
 	.start:hover,
 	.pause:hover {
-		cursor: pointer;
-		background: -webkit-linear-gradient(top, yellow, red);
-	}
-
-	.panel span {
-		position: absolute;
-		z-index: 0;
-		top: 50%;
-		left: 50%;
-		font-size: 50px;
-		color: blue;
+		background: rgba(34, 197, 94, 0.25);
 	}
 
 	.ball,
@@ -105,18 +123,19 @@
 		border-radius: 50%;
 		width: 20px;
 		height: 20px;
+		box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.45);
 	}
 
 	.ball {
 		top: 460px;
 		left: 140px;
-		background-color: red;
+		background: radial-gradient(circle at 30% 30%, #fb7185, #dc2626 72%);
 	}
 
 	.secondBall {
 		top: 40px;
 		left: 140px;
-		background-color: red;
+		background: radial-gradient(circle at 30% 30%, #fdba74, #ea580c 72%);
 	}
 
 	.plate {
@@ -126,7 +145,15 @@
 		z-index: 2;
 		width: 100px;
 		height: 20px;
-		background-color: yellow;
+		border-radius: 8px;
+		background: linear-gradient(180deg, #fde047, #eab308);
+		box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+	}
+
+	.hint {
+		margin: 14px 0 0;
+		font-size: 13px;
+		opacity: 0.75;
 	}
 	</style>
 </head>
@@ -142,6 +169,8 @@
 		<div id="ball" class="ball"></div>
 		<div id="plate" class="plate"></div>
 	</div>
+	<p class="hint">← → 方向键移动挡板 · 开始 / 暂停</p>
+<script src="../assets/demo-header.js" data-demo-header data-title="弹跳球物理" data-desc="重力 + 反弹的最小物理引擎" data-tags="game|物理"></script>
 </body>
 <script type="text/javascript">
 (function() {
@@ -177,7 +206,7 @@ var startGame, x = x2 = -1,
 	minX = 0,
 	maxX = panel.offsetWidth - ball.offsetWidth,
 	minY = 40;
-maxY = panel.offsetHeight - ball.offsetHeight - plate.offsetHeight;
+	maxY = panel.offsetHeight - ball.offsetHeight - plate.offsetHeight;
 window.onload = function() {
 	if (window.addEventListener) {
 		start.addEventListener("click", startClick, false);
@@ -291,7 +320,7 @@ function setPosition(_x, _y, firstball) {
 		//判断挡板的位置是不是在球的范围内
 		if (plate.offsetLeft > _x || (plate.offsetLeft + plate.offsetWidth) < _x) {
 			clearInterval(startGame);
-			message.innerHTML = "GAMEOVER";
+			message.innerHTML = "游戏结束";
 			return "GAMEOVER";
 		}
 	}

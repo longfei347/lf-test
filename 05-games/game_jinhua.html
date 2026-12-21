@@ -1,204 +1,672 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>炸金花游戏</title>
-    <!-- <link rel="stylesheet" href="styles.css"> -->
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        background-color: #f0f0f0;
-        font-size: 18px;
-      }
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>炸金花 · 人机对战</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    padding: 24px 14px 40px;
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    color: #f0f5f2;
+    background: radial-gradient(circle at 50% 20%, #1c4a34 0%, #123324 55%, #0b2118 100%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  h1 {
+    text-align: center; font-size: 24px; letter-spacing: 4px; margin-bottom: 4px;
+    color: #ffd23f; text-shadow: 0 2px 8px rgba(0,0,0,.4);
+  }
+  .sub { text-align: center; font-size: 12.5px; color: rgba(255,255,255,.55); margin-bottom: 14px; }
 
-      .container {
-        max-width: 600px;
-        margin: 0 auto;
-        padding: 20px;
-        text-align: center;
-        background-color: #fff;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-      }
+  .statsbar {
+    display: flex; justify-content: center; gap: 10px 22px; flex-wrap: wrap;
+    font-size: 13px; color: rgba(255,255,255,.85); margin-bottom: 12px;
+  }
+  .statsbar b { color: #ffd23f; margin-left: 4px; }
 
-      button {
-        background-color: #4caf50;
-        border: none;
-        color: white;
-        padding: 10px 20px;
-        text-align: center;
-        text-decoration: none;
-        display: inline-block;
-        font-size: 16px;
-        margin: 10px 2px;
-        cursor: pointer;
-      }
+  /* 说明 */
+  .help {
+    background: rgba(0,0,0,.28); border: 1px solid rgba(255,255,255,.18);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: left;
+  }
+  .help-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13.5px; color: #ffd23f; }
+  .help-toggle {
+    border: none; background: rgba(255,255,255,.14); color: #fff;
+    font-size: 12px; padding: 3px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .help-body { margin-top: 8px; font-size: 13px; line-height: 1.9; color: rgba(255,255,255,.85); }
+  .help-body ul { padding-left: 18px; }
+  .help-body li { margin-bottom: 3px; }
 
-      #cards {
-        display: flex;
-        justify-content: center;
-        flex-wrap: wrap;
-        flex-direction: column;
-      }
-      .item {
-        display: flex;
-        justify-content: center;
-      }
-      .card {
-        width: 100px;
-        height: 150px;
-        background-color: #f0f0f0;
-        border: 1px solid #ccc;
-        margin: 5px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>炸金花游戏</h1>
-      <button id="start">开始游戏</button>
-      <div id="cards"></div>
+  /* 牌桌 */
+  .table {
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), transparent 60%),
+      linear-gradient(160deg, #1f6b47, #17573a);
+    border: 6px solid #5d4030;
+    border-radius: 22px;
+    box-shadow: inset 0 0 40px rgba(0,0,0,.35), 0 14px 36px rgba(0,0,0,.45);
+    padding: 16px 12px;
+    margin-bottom: 14px;
+  }
+  .seat { display: flex; align-items: center; gap: 12px; }
+  .seat.me { margin-top: 6px; }
+  .avatar {
+    flex: none; width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(0,0,0,.3); border: 2px solid rgba(255,255,255,.3);
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+  }
+  .seat-info { flex: none; width: 74px; text-align: center; }
+  .seat-name { font-size: 13px; font-weight: 700; }
+  .seat-chips { font-size: 12px; color: #ffd23f; margin-top: 3px; }
+  .seat-chips::before { content: '🪙 '; }
+  .bubble {
+    flex: 1; min-height: 30px;
+    background: rgba(0,0,0,.3); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: rgba(255,255,255,.9); padding: 4px 10px;
+    transition: opacity .2s;
+  }
+  .hand-zone { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cards { display: flex; gap: 7px; }
+  .badge {
+    font-size: 12px; padding: 2px 12px; border-radius: 999px;
+    background: rgba(0,0,0,.35); color: #ffd23f; min-height: 20px; visibility: hidden;
+  }
+  .badge.show { visibility: visible; }
+  .badge.win { background: #2f9e5e; color: #fff; font-weight: 700; }
+
+  /* 扑克牌 */
+  .card {
+    width: 62px; height: 88px; border-radius: 8px;
+    background: #fdfdf8; position: relative;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35);
+    animation: dealIn .3s ease backwards;
+    overflow: hidden;
+  }
+  @keyframes dealIn { from { transform: translateY(-24px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+  .card .corner {
+    position: absolute; top: 5px; left: 6px;
+    font-size: 15px; font-weight: 800; line-height: 1.05;
+  }
+  .card .pip {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 30px;
+  }
+  .card.red { color: #d43a3a; }
+  .card.black { color: #23252e; }
+  .card.back {
+    background:
+      repeating-linear-gradient(45deg, #2c4a9c 0 6px, #23408a 6px 12px);
+    border: 4px solid #f4f4ee;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card.back::after { content: '🂠'; color: rgba(255,255,255,.75); font-size: 34px; }
+  .card.reveal { animation: flipIn .35s ease; }
+  @keyframes flipIn { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+  .card.winCard { outline: 3px solid #ffd23f; outline-offset: 1px; box-shadow: 0 0 14px rgba(255,210,63,.6); }
+
+  /* 底池 */
+  .pot {
+    text-align: center; margin: 12px 0;
+    font-size: 14px; color: rgba(255,255,255,.85);
+  }
+  .pot .amount { color: #ffd23f; font-size: 20px; font-weight: 800; }
+  .pot .stake { font-size: 12px; opacity: .75; margin-left: 10px; }
+
+  /* 操作区 */
+  .actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 16px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    background: rgba(255,255,255,.16); color: #fff;
+    transition: all .15s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255,255,255,.26); }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(135deg, #d4a017, #b8860b); color: #fff; box-shadow: 0 4px 12px rgba(212,160,23,.4); }
+  .btn.danger { background: rgba(192,64,64,.85); }
+  .btn.ghost { background: transparent; border: 1.5px solid rgba(255,255,255,.4); }
+  .btn.big { padding: 12px 26px; font-size: 15px; }
+  .start-area { text-align: center; }
+
+  /* 日志 */
+  .log {
+    min-height: 22px; text-align: center; font-size: 12.5px;
+    color: rgba(255,255,255,.6);
+  }
+
+  /* 结算面板:嵌在牌桌下方,完全不遮挡桌面上的牌 */
+  .overlay { display: none; margin-bottom: 14px; }
+  .overlay.show { display: block; animation: riseIn .3s ease; }
+  @keyframes riseIn {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  .result {
+    position: relative;
+    background: linear-gradient(160deg, #1f6b47, #145034);
+    border: 2px solid rgba(255,210,63,.5);
+    border-radius: 16px; padding: 18px 20px; text-align: center;
+    box-shadow: 0 14px 40px rgba(0,0,0,.5);
+  }
+  .result .close-x {
+    position: absolute; top: 6px; right: 10px;
+    border: none; background: rgba(0,0,0,.25); color: rgba(255,255,255,.8);
+    font-size: 15px; width: 26px; height: 26px; border-radius: 50%; cursor: pointer;
+  }
+  .result .close-x:hover { background: rgba(0,0,0,.45); color: #fff; }
+  .result h2 { font-size: 20px; margin-bottom: 2px; }
+  .result h2.w { color: #ffd23f; }
+  .result h2.l { color: #ff8a8a; }
+  .result .detail { font-size: 13px; line-height: 1.9; color: rgba(255,255,255,.9); margin: 6px 0 2px; }
+  .result .detail b { color: #ffd23f; }
+  .result .row { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
+  @media (max-width: 480px) {
+    .card { width: 52px; height: 74px; }
+    .card .pip { font-size: 24px; }
+    .seat-info { width: 58px; }
+    .btn { padding: 9px 12px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>炸金花</h1>
+  <p class="sub">三张牌人机对战 · 比胆量也比牌力</p>
+
+  <div class="statsbar">
+    <span>战绩<b id="stRecord">0 胜 0 负</b></span>
+    <span>你的筹码<b id="stMyChips">200</b></span>
+    <span>电脑筹码<b id="stAiChips">200</b></span>
+  </div>
+
+  <div class="help">
+    <div class="help-head">
+      <span>玩法说明</span>
+      <button class="help-toggle" id="helpToggle" type="button">收起</button>
     </div>
-    <!-- <script src="scripts.js"></script> -->
-  </body>
-  <script>
-    const cards = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']
-    const suits = ['♠', '♥', '♦', '♣']
-    const rankValues = {
-      2: 2,
-      3: 3,
-      4: 4,
-      5: 5,
-      6: 6,
-      7: 7,
-      8: 8,
-      9: 9,
-      10: 10,
-      J: 11,
-      Q: 12,
-      K: 13,
-      A: 14
+    <div class="help-body" id="helpBody">
+      <ul>
+        <li>你和电脑各 200 筹码,每局先各下底注 10,然后轮流行动。</li>
+        <li><b>看牌</b>:免费翻开自己的牌(每局一次);<b>跟注</b>:按当前注下注;<b>加注</b>:注额翻倍(上限 40);<b>开牌</b>:付当前注与电脑摊牌比大小;<b>弃牌</b>:认输交出底池。</li>
+        <li>牌型从大到小:<b>豹子(三条)&gt; 顺金(同花顺)&gt; 金花(同花)&gt; 顺子 &gt; 对子 &gt; 高牌</b>;特殊规则:杂色 2·3·5 只克豹子;A·2·3 是最小的顺子。</li>
+        <li>下注来回超过 8 次或一方筹码不够时,自动开牌;平局平分底池。</li>
+        <li>电脑会根据牌力决定跟注、加注、开牌或弃牌——偶尔也会诈唬你!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="table">
+    <div class="seat opponent">
+      <div class="avatar">🤖</div>
+      <div class="seat-info">
+        <div class="seat-name">电脑</div>
+        <div class="seat-chips" id="aiChips">200</div>
+      </div>
+      <div class="hand-zone">
+        <div class="cards" id="aiCards"></div>
+        <div class="badge" id="aiBadge"></div>
+      </div>
+      <div class="bubble" id="aiBubble">等待开局…</div>
+    </div>
+
+    <div class="pot">
+      💰 底池 <span class="amount" id="pot">0</span><span class="stake" id="stakeInfo"></span>
+    </div>
+
+    <div class="seat me">
+      <div class="avatar">🙂</div>
+      <div class="seat-info">
+        <div class="seat-name">你</div>
+        <div class="seat-chips" id="myChips">200</div>
+      </div>
+      <div class="hand-zone">
+        <div class="cards" id="myCards"></div>
+        <div class="badge" id="myBadge"></div>
+      </div>
+      <div class="bubble" id="myBubble">点击「发牌开局」</div>
+    </div>
+  </div>
+
+  <!-- 结算面板(嵌在牌桌下方,不遮挡牌面) -->
+  <div class="overlay" id="overlay">
+    <div class="result">
+      <button class="close-x" id="closeResBtn" type="button" title="看牌,稍后再开下一局">✕</button>
+      <h2 id="resTitle">你赢了!</h2>
+      <div class="detail" id="resDetail"></div>
+      <div class="row">
+        <button class="btn primary big" id="nextBtn" type="button">下一局</button>
+        <button class="btn ghost big" id="restartBtn" type="button">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions" id="actionBar">
+    <button class="btn ghost" id="peekBtn" type="button">看牌</button>
+    <button class="btn" id="callBtn" type="button">跟注 10</button>
+    <button class="btn primary" id="raiseBtn" type="button">加注至 20</button>
+    <button class="btn" id="showBtn" type="button">开牌 10</button>
+    <button class="btn danger" id="foldBtn" type="button">弃牌</button>
+    <button class="btn primary big" id="dealBtn" type="button">发牌开局</button>
+  </div>
+  <div class="log" id="log"></div>
+</div>
+
+<script src="../assets/demo-header.js" data-demo-header data-title="炸金花" data-desc="人机对战三张牌,牌型判定与下注博弈" data-tags="game"></script>
+<script>
+/*
+ * 炸金花 · 人机对战(重制版)
+ * 原版问题:只有一个发牌展示按钮,无对局逻辑;牌型判定是死代码
+ *   (调用不存在的 getRankValue、辅助函数未定义、混入不存在的"两对/葫芦"、按英文名字符串比较)
+ * 重制:
+ *  - 单挑对战:看牌/跟注/加注/弃牌/开牌,底注与注额封顶,筹码与底池
+ *  - 正确的三张牌牌型:豹子>顺金>金花>顺子>对子>高牌;杂色235克豹子;A23最小顺
+ *  - AI 按牌力决策(强牌加注/开牌、弱牌弃牌、低概率诈唬)
+ *  - 战绩记录 localStorage;下注超过 8 个来回或筹码不足自动开牌
+ */
+(function () {
+  'use strict';
+
+  var RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+  var SUITS = [
+    { s: '♠', red: false }, { s: '♥', red: true },
+    { s: '♦', red: true }, { s: '♣', red: false }
+  ];
+  var CAT_NAMES = { 8: '豹子', 7: '顺金', 6: '金花', 5: '顺子', 4: '对子', 1: '高牌' };
+  var START_CHIPS = 200, ANTE = 10, STAKE_CAP = 40, MAX_ACTIONS = 8;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var st = {
+    phase: 'idle',            // idle | player | ai | done
+    myCards: [], aiCards: [],
+    myChips: START_CHIPS, aiChips: START_CHIPS,
+    pot: 0, stake: ANTE,
+    seen: false, betActions: 0,
+    stats: { w: 0, l: 0 }
+  };
+  try {
+    var saved = JSON.parse(localStorage.getItem('lf.jinhua.stats') || 'null');
+    if (saved && typeof saved.w === 'number') st.stats = saved;
+  } catch (e) {}
+
+  /* ---------------- 牌型判定 ---------------- */
+  function evalHand(cards) {
+    var rs = cards.map(function (c) { return c.rank; }).sort(function (a, b) { return b - a; });
+    var flush = cards[0].suit === cards[1].suit && cards[1].suit === cards[2].suit;
+    var trips = rs[0] === rs[2];
+    var a23 = rs[0] === 14 && rs[1] === 3 && rs[2] === 2;           // A·2·3
+    var straight = (rs[0] - rs[1] === 1 && rs[1] - rs[2] === 1) || a23;
+    var special235 = rs[0] === 5 && rs[1] === 3 && rs[2] === 2 && !flush;  // 杂色235
+    var cat, keys;
+    if (trips) { cat = 8; keys = [rs[0]]; }
+    else if (straight && flush) { cat = 7; keys = [a23 ? 3 : rs[0]]; }
+    else if (flush) { cat = 6; keys = rs; }
+    else if (straight) { cat = 5; keys = [a23 ? 3 : rs[0]]; }
+    else if (rs[0] === rs[1] || rs[1] === rs[2]) {
+      var p = rs[0] === rs[1] ? rs[0] : rs[1];
+      var k = rs[0] === rs[1] ? rs[2] : rs[0];
+      cat = 4; keys = [p, k];
+    } else { cat = 1; keys = rs; }
+    var score = cat * 100000;
+    keys.forEach(function (v, i) { score += v * Math.pow(15, 2 - i); });
+    var name = special235 ? '特殊 2·3·5' : CAT_NAMES[cat];
+    return { cat: cat, keys: keys, score: score, special: special235, name: name };
+  }
+
+  // >0:a 赢, <0:b 赢, 0:平
+  function compareHands(a, b) {
+    var A = evalHand(a), B = evalHand(b);
+    if (A.special && B.cat === 8) return 1;    // 杂色235克豹子
+    if (B.special && A.cat === 8) return -1;
+    return A.score - B.score;
+  }
+
+  /* ---------------- 发牌 ---------------- */
+  function deal() {
+    var deck = [];
+    SUITS.forEach(function (su) {
+      RANKS.forEach(function (r, i) {
+        deck.push({ suit: su.s, red: su.red, rank: i + 2, label: r });
+      });
+    });
+    for (var i = deck.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
     }
+    st.myCards = deck.slice(0, 3);
+    st.aiCards = deck.slice(3, 6);
+  }
 
-    function shuffle(array) {
-      for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1))
-        ;[array[i], array[j]] = [array[j], array[i]]
-      }
+  /* ---------------- 渲染 ---------------- */
+  function cardEl(card, faceUp, delay) {
+    var d = document.createElement('div');
+    if (!faceUp) {
+      d.className = 'card back';
+      d.style.animationDelay = delay + 'ms';
+      return d;
     }
+    d.className = 'card reveal ' + (card.red ? 'red' : 'black');
+    d.style.animationDelay = delay + 'ms';
+    d.innerHTML =
+      '<span class="corner">' + card.label + '<br>' + card.suit + '</span>' +
+      '<span class="pip">' + card.suit + '</span>';
+    d.dataset.rank = card.rank;
+    return d;
+  }
 
-    function generateCards() {
-      let result = []
-      //能使用多副扑克默认1副
-      // for (let i = 0; i < 3; i++) {
-      for (const suit of suits) {
-        for (const card of cards) {
-          result.push({ suit, card })
-        }
-      }
-      // }
-      return result
-    }
+  function renderHands(revealAI, markWinner) {
+    var aiBox = $('aiCards'); aiBox.innerHTML = '';
+    st.aiCards.forEach(function (c, i) {
+      var el = cardEl(c, revealAI, i * 120);
+      if (markWinner === 'ai') el.classList.add('winCard');
+      aiBox.appendChild(el);
+    });
+    var myBox = $('myCards'); myBox.innerHTML = '';
+    st.myCards.forEach(function (c, i) {
+      var el = cardEl(c, st.seen || markWinner, i * 120);
+      if (markWinner === 'me') el.classList.add('winCard');
+      myBox.appendChild(el);
+    });
+    $('myBadge').className = 'badge' + (st.seen ? ' show' : '');
+    if (st.seen) $('myBadge').textContent = evalHand(st.myCards).name;
+  }
 
-    function drawCard(playerCards, index) {
-      // const cardIndex = Math.floor(Math.random() * playerCards.length)
-      return playerCards.slice(index, index + 3).sort((a, b) => rankValues[a.card] - rankValues[b.card])
-    }
+  function renderStats() {
+    $('stMyChips').textContent = st.myChips;
+    $('stAiChips').textContent = st.aiChips;
+    $('myChips').textContent = st.myChips;
+    $('aiChips').textContent = st.aiChips;
+    $('pot').textContent = st.pot;
+    $('stakeInfo').textContent = '当前注 ' + st.stake;
+    $('stRecord').textContent = st.stats.w + ' 胜 ' + st.stats.l + ' 负';
+  }
 
-    const cardsContainer = document.getElementById('cards')
-    function displayCards(playerCards, trun) {
-      // cardsContainer.innerHTML = ''
-      // playerCards.forEach((card, index) => {
-      const cardElement = document.createElement('div')
-      cardElement.className = 'item'
-      cardElement.insertAdjacentHTML('beforeend', `<div>${trun}</div>`)
-      playerCards.forEach(itm => {
-        const card = document.createElement('div')
-        card.className = 'card'
-        card.textContent = `${itm.suit}${itm.card}`
-        cardElement.appendChild(card)
-      })
-      cardsContainer.appendChild(cardElement)
-      // })
-    }
+  function setButtons() {
+    var inTurn = st.phase === 'player';
+    $('dealBtn').style.display = st.phase === 'idle' || st.phase === 'done' ? 'none' : 'none';
+    $('dealBtn').disabled = st.phase !== 'idle';
+    ['peekBtn', 'callBtn', 'raiseBtn', 'showBtn', 'foldBtn'].forEach(function (id) {
+      $(id).disabled = !inTurn;
+    });
+    $('peekBtn').disabled = !inTurn || st.seen;
+    var canRaise = st.stake < STAKE_CAP && st.myChips >= st.stake * 2;
+    $('raiseBtn').disabled = !inTurn || !canRaise;
+    $('raiseBtn').textContent = canRaise ? '加注至 ' + st.stake * 2 : '加注(封顶)';
+    $('callBtn').textContent = '跟注 ' + st.stake;
+    $('callBtn').disabled = !inTurn || st.myChips < st.stake;
+    $('showBtn').textContent = '开牌 ' + st.stake;
+    $('showBtn').disabled = !inTurn || st.myChips < st.stake;
+    // dealBtn 与局中按钮互斥显示
+    $('dealBtn').style.display = inTurn || st.phase === 'ai' ? 'none' : '';
+  }
 
-    document.getElementById('start').addEventListener('click', () => {
-      const playerCards = generateCards()
-      shuffle(playerCards)
-      console.log('🚀 ~ document.getElementById ~ playerCards:', playerCards)
-      // const cardIndex = Math.floor(Math.random() * (playerCards.length-9))
-      const myCards = drawCard(playerCards, 0),
-        op1Cards = drawCard(playerCards, 3),
-        op2Cards = drawCard(playerCards, 6)
-      console.log(myCards, op1Cards, op2Cards) // 输出各自的牌，实际游戏中应隐藏对手的牌
-      cardsContainer.innerHTML = ''
-      displayCards(myCards, '你的牌') // 只显示自己的牌，实际游戏中应显示所有玩家的牌
-      displayCards(op1Cards, '选手1')
-      displayCards(op2Cards, '选手2')
-    })
-    function getHandRank(cards) {
-      const ranks = cards.map(card => card.getRankValue())
-      const suits = cards.map(card => card.suit)
+  function say(who, text) {
+    $(who === 'me' ? 'myBubble' : 'aiBubble').textContent = text;
+  }
 
-      // 检查三条
-      if (isThreeOfAKind(ranks)) {
-        return { rank: 'Three of a Kind', value: ranks[0] }
-      }
-      // 检查同花顺
-      if (isStraight(ranks)) {
-        return { rank: 'Straight Flush', value: ranks, suit: suits[0] === suits[1] && suits[1] === suits[2] }
-      }
+  function log(text) {
+    $('log').textContent = text;
+  }
 
-      // 检查同花
-      if (isFlush(suits)) {
-        return { rank: 'Flush', value: ranks }
-      }
+  /* 结算面板:显示时收起操作栏,面板嵌在牌桌下方 */
+  function showPanel() {
+    $('overlay').classList.add('show');
+    $('actionBar').style.display = 'none';
+    $('overlay').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function hidePanel() {
+    $('overlay').classList.remove('show');
+    $('actionBar').style.display = '';
+  }
 
-      // 检查葫芦
-      if (isFullHouse(ranks)) {
-        return { rank: 'Full House', value: [ranks[0], ranks[2]], secondValue: ranks[1] }
-      }
+  /* ---------------- 局流程 ---------------- */
+  function startRound() {
+    if (st.myChips < ANTE || st.aiChips < ANTE) { gameOver(); return; }
+    st.phase = 'player';
+    st.pot = 0; st.stake = ANTE; st.seen = false; st.betActions = 0;
+    st.myChips -= ANTE; st.aiChips -= ANTE; st.pot += ANTE * 2;
+    deal();
+    hidePanel();
+    $('aiBadge').className = 'badge';
+    $('myBadge').className = 'badge';
+    say('me', '新的一局,发牌!');
+    say('ai', '……');
+    log('双方各下底注 ' + ANTE);
+    renderHands(false, null);
+    renderStats();
+    setButtons();
+  }
 
-      // 检查一对
-      if (isOnePair(ranks)) {
-        return { rank: 'One Pair', value: ranks[0] }
-      }
+  function pay(who, amount) {
+    if (who === 'me') { st.myChips -= amount; } else { st.aiChips -= amount; }
+    st.pot += amount;
+  }
 
-      // 默认为高牌
-      return { rank: 'High Card', value: Math.max(...ranks) }
-    }
+  function canAfford(who) {
+    return (who === 'me' ? st.myChips : st.aiChips) >= st.stake;
+  }
 
-    // 以下是一些辅助函数，用于检查牌型的函数
-    // ...
+  /* 玩家动作 */
+  $('peekBtn').addEventListener('click', function () {
+    if (st.phase !== 'player' || st.seen) return;
+    st.seen = true;
+    renderHands(false, null);
+    say('me', '看了牌:' + evalHand(st.myCards).name);
+    setButtons();
+  });
 
-    function compareHands(hand1, hand2) {
-      const rank1 = getHandRank(hand1)
-      const rank2 = getHandRank(hand2)
+  $('callBtn').addEventListener('click', function () {
+    if (st.phase !== 'player') return;
+    pay('me', st.stake);
+    st.betActions++;
+    say('me', '跟注 ' + st.stake);
+    log('你跟注 ' + st.stake);
+    toAiTurn();
+  });
 
-      // 比较牌型名称
-      if (rank1.rank > rank2.rank) {
-        return '手牌1 赢'
-      } else if (rank1.rank < rank2.rank) {
-        return '手牌2 赢'
+  $('raiseBtn').addEventListener('click', function () {
+    if (st.phase !== 'player' || st.stake >= STAKE_CAP) return;
+    st.stake = Math.min(st.stake * 2, STAKE_CAP);
+    pay('me', st.stake);
+    st.betActions++;
+    say('me', '加注!注额升至 ' + st.stake);
+    log('你加注至 ' + st.stake);
+    toAiTurn();
+  });
+
+  $('showBtn').addEventListener('click', function () {
+    if (st.phase !== 'player') return;
+    pay('me', st.stake);
+    say('me', '开牌!');
+    log('你付 ' + st.stake + ' 开牌');
+    showdown('me');
+  });
+
+  $('foldBtn').addEventListener('click', function () {
+    if (st.phase !== 'player') return;
+    st.phase = 'done';
+    say('me', '弃牌…');
+    log('你弃牌,电脑收下底池 ' + st.pot);
+    finishRound('foldMe');
+  });
+
+  /* AI 回合 */
+  function toAiTurn() {
+    st.phase = 'ai';
+    renderStats();
+    setButtons();
+    say('ai', '思考中…');
+    setTimeout(function () {
+      if (st.phase !== 'ai') return;
+      var act = aiDecide();
+      if (act === 'fold') {
+        st.phase = 'done';
+        say('ai', '弃牌!');
+        log('电脑弃牌,你收下底池 ' + st.pot);
+        finishRound('foldAi');
+      } else if (act === 'showdown') {
+        say('ai', '开牌!');
+        log('电脑付 ' + st.stake + ' 开牌');
+        showdown('ai');
+      } else if (act === 'raise' && st.stake < STAKE_CAP && st.aiChips >= st.stake * 2) {
+        st.stake = Math.min(st.stake * 2, STAKE_CAP);
+        pay('ai', st.stake);
+        st.betActions++;
+        say('ai', '加注!注额升至 ' + st.stake);
+        log('电脑加注至 ' + st.stake);
+        backToPlayer();
       } else {
-        // 牌型相同，比较最大值
-        if (rank1.value[0] > rank2.value[0]) {
-          return '手牌1 赢'
-        } else if (rank1.value[0] < rank2.value[0]) {
-          return '手牌2 赢'
-        } else {
-          // 还需要比较第二大的值
-          if (rank1.rank === 'Two Pairs' || rank1.rank === 'Full House') {
-            return rank1.secondValue > rank2.secondValue ? '手牌1 赢' : '手牌2 赢'
-          }
-          // 对于顺子和同花顺，比较最小的牌
-          return rank1.value[2] > rank2.value[2] ? '手牌1 赢' : '手牌2 赢'
-        }
+        pay('ai', st.stake);
+        st.betActions++;
+        say('ai', '跟注 ' + st.stake);
+        log('电脑跟注 ' + st.stake);
+        backToPlayer();
       }
+    }, 900);
+  }
+
+  function backToPlayer() {
+    renderStats();
+    // 回合数超限或一方筹码不够 → 强制开牌
+    if (st.betActions >= MAX_ACTIONS || !canAfford('me') || !canAfford('ai')) {
+      log('自动开牌(回合数/筹码限制)');
+      showdown('auto');
+      return;
     }
-  </script>
+    st.phase = 'player';
+    setButtons();
+  }
+
+  /* AI 策略:按牌力决定弃牌/跟注/加注/开牌,带随机性与诈唬 */
+  function aiDecide() {
+    var ev = evalHand(st.aiCards);
+    var s = ev.cat + ev.keys[0] / 15;                 // 约 1.1 ~ 8.9
+    if (st.betActions >= MAX_ACTIONS) return 'showdown';
+    if (s >= 6.5) {                                    // 金花及以上
+      if (st.betActions >= 4 && Math.random() < 0.5) return 'showdown';
+      return (Math.random() < 0.5 && st.stake < STAKE_CAP) ? 'raise' : 'call';
+    }
+    if (s >= 4.5) {                                    // 对子
+      if (st.betActions >= 5 && Math.random() < 0.35) return 'showdown';
+      return (Math.random() < 0.25 && st.stake < STAKE_CAP) ? 'raise' : 'call';
+    }
+    var foldP = Math.min(0.03 + (4.5 - s) * 0.13 + st.pot / 1200, 0.6);
+    if (Math.random() < foldP) return 'fold';
+    if (Math.random() < 0.08 && st.stake < STAKE_CAP) return 'raise';   // 诈唬
+    if (st.betActions >= 6 && Math.random() < 0.25) return 'showdown';
+    return 'call';
+  }
+
+  /* 摊牌 */
+  function showdown(who) {
+    st.phase = 'done';
+    renderStats();
+    setButtons();
+    var cmp = compareHands(st.myCards, st.aiCards);
+    var result = cmp > 0 ? 'win' : cmp < 0 ? 'lose' : 'tie';
+    var aiName = evalHand(st.aiCards).name;
+    var myName = evalHand(st.myCards).name;
+    $('aiBadge').textContent = aiName;
+    $('aiBadge').className = 'badge show' + (result === 'lose' ? ' win' : '');
+    $('myBadge').textContent = myName;
+    $('myBadge').className = 'badge show' + (result === 'win' ? ' win' : '');
+    renderHands(true, result === 'win' ? 'me' : result === 'lose' ? 'ai' : null);
+    log((who === 'ai' ? '电脑开牌' : who === 'me' ? '你开牌' : '自动开牌') +
+      ' — ' + myName + ' 对 ' + aiName);
+    finishRound(result);
+  }
+
+  /* 结算 */
+  function finishRound(result) {
+    var title, cls, detail;
+    if (result === 'win' || result === 'foldAi') {
+      st.myChips += st.pot;
+      st.stats.w++;
+      title = result === 'foldAi' ? '电脑弃牌,你赢了!' : '🎉 你赢了!';
+      cls = 'w';
+      detail = result === 'foldAi'
+        ? '电脑扛不住弃牌,底池 <b>' + st.pot + '</b> 归你'
+        : '底池 <b>' + st.pot + '</b> 归你';
+    } else if (result === 'lose' || result === 'foldMe') {
+      st.aiChips += st.pot;
+      st.stats.l++;
+      title = result === 'foldMe' ? '你弃牌了' : '你输了';
+      cls = 'l';
+      detail = '底池 <b>' + st.pot + '</b> 归电脑';
+    } else {
+      var half = st.pot / 2;
+      st.myChips += half; st.aiChips += half;
+      title = '平局!';
+      cls = '';
+      detail = '牌力相同,底池平分,各 <b>' + half + '</b>';
+    }
+    localStorage.setItem('lf.jinhua.stats', JSON.stringify(st.stats));
+    renderStats();
+    $('resTitle').textContent = title;
+    $('resTitle').className = cls;
+    $('resDetail').innerHTML = detail +
+      '<br>你的牌:<b>' + (st.seen || result !== 'foldMe' ? evalHand(st.myCards).name : '未看牌') + '</b>' +
+      ' · 电脑牌:<b>' + evalHand(st.aiCards).name + '</b>' +
+      '<br>筹码 你 ' + st.myChips + ' : ' + st.aiChips + ' 电脑';
+    st.pot = 0;
+    renderStats();
+
+    if (st.myChips < ANTE || st.aiChips < ANTE) {
+      setTimeout(gameOver, 1200);
+      return;
+    }
+    st.phase = 'idle';
+    $('nextBtn').textContent = '下一局';
+    showPanel();
+    setButtons();
+  }
+
+  function gameOver() {
+    st.phase = 'idle';
+    var iWon = st.aiChips < ANTE;
+    $('resTitle').textContent = iWon ? '🏆 你赢光了电脑!' : '💸 筹码输光了';
+    $('resTitle').className = iWon ? 'w' : 'l';
+    $('resDetail').innerHTML = '最终战绩:<b>' + st.stats.w + ' 胜 ' + st.stats.l + ' 负</b><br>点「重新开始」恢复双方 200 筹码再战';
+    $('nextBtn').textContent = '重新开始';
+    showPanel();
+    setButtons();
+    $('dealBtn').disabled = true;   // 筹码不足,只能重新开始
+  }
+
+  $('dealBtn').addEventListener('click', startRound);
+  $('nextBtn').addEventListener('click', function () {
+    if ($('nextBtn').textContent === '重新开始') { restartAll(); return; }
+    startRound();
+  });
+  $('restartBtn').addEventListener('click', restartAll);
+  $('closeResBtn').addEventListener('click', function () {
+    hidePanel();   // 先看看桌上的牌,稍后点「发牌开局」继续
+  });
+
+  function restartAll() {
+    st.myChips = START_CHIPS; st.aiChips = START_CHIPS;
+    hidePanel();
+    startRound();
+  }
+
+  $('helpToggle').addEventListener('click', function () {
+    var hide = $('helpBody').style.display !== 'none';
+    $('helpBody').style.display = hide ? 'none' : '';
+    this.textContent = hide ? '展开' : '收起';
+  });
+
+  /* 初始渲染 */
+  renderStats();
+  setButtons();
+
+  /* 测试接口:便于自动化验证牌型与比较逻辑 */
+  window.__jh = { evalHand: evalHand, compareHands: compareHands, st: st, startRound: startRound };
+})();
+</script>
+</body>
 </html>

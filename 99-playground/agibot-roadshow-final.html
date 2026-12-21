@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智元机器人 2026 路演</title>
+  <!-- === 字体：Space Grotesk(拉丁/数字) + Noto Sans SC(中文)，断网自动回退系统字体 === -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* === 风格预设 CSS 变量（由 style_to_css.js 生成，注入此处）=== */
+    /* preset: consulting_tech_dark — 由 style_to_css.js 从 style.yaml 生成 */
+:root {
+  --bg-dark: #0F172A;
+  --bg-light: #F8FAFC;
+  --card-dark: #1E293B;
+  --card-light: #FFFFFF;
+  --card-bg-light: #F1F5F9;
+  --primary: #0D9488;
+  --primary-light: #14B8A6;
+  --primary-bright: #2DD4BF;
+  --accent: #F59E0B;
+  --accent2: #3B82F6;
+  --success: #10B981;
+  --warning: #EF4444;
+  --purple: #8B5CF6;
+  --text-main: #334155;
+  --text-sub: #64748B;
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-sub: #94A3B8;
+  --font-latin: 'Space Grotesk', 'Helvetica Neue', sans-serif;
+  --font-cjk: 'Noto Sans SC', 'PingFang SC', sans-serif;
+}
+
+
+    /* === 全局基础样式 === */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-cjk), var(--font-latin), sans-serif;
+      background: var(--bg-dark, #0f172a);
+      color: var(--text-main, #334155);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === 标题展示字体：拉丁/数字用 Space Grotesk（独特字体），中文自动回退 Noto Sans SC === */
+    h1, h2, h3, h4, .cover-tag, .metric-value {
+      font-family: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', sans-serif;
+    }
+
+    /* v1.5.1: 侧边目录（hover 弹出 + 缩略图）样式在 vendor/editor_ui.css */
+
+    /* === 主布局：画布骨架（v1.5.2 补回——抽取框架 CSS 时曾被误删导致高度链断裂）=== */
+    .editor-layout { display: flex; height: 100vh; height: 100dvh; }
+
+    /* === 画布 === */
+    .deck-wrap { flex: 1; overflow: hidden; position: relative; }
+    .slides.deck {
+      width: 100%; height: 100%; overflow-x: hidden; overflow-y: auto;
+      scroll-snap-type: y mandatory; scroll-behavior: smooth;
+    }
+    .slides.deck::-webkit-scrollbar { width: 6px; }
+    .slides.deck::-webkit-scrollbar-thumb { background: rgba(0,0,0,.2); border-radius: 3px; }
+    .slide {
+      width: 100%; height: 100vh; height: 100dvh;
+      scroll-snap-align: start; scroll-snap-stop: always;
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    /* === 背景图配图（image 字段，落点 B）：遮罩保证浅色/白色文字可读 === */
+    .slide[data-has-bg-img] {
+      background-size: cover !important; background-position: center !important;
+      background-color: var(--bg-dark, #0f172a) !important;
+      /* 背景图页强制浅色文字 + 深色半透明卡片，保证深遮罩下可读 */
+      --text-main: #FFFFFF;
+      --text-sub: #CBD5E1;
+      --card-light: rgba(30, 41, 59, 0.60);
+      --card-bg-light: rgba(30, 41, 59, 0.55);
+    }
+    .slide[data-has-bg-img]::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(8, 15, 30, 0.62); z-index: 0; pointer-events: none;
+    }
+    .slide[data-has-bg-img] > * { position: relative; z-index: 1; }
+
+
+
+
+
+
+    /* v1.5.1: 框架 UI 样式（工具组/目录/放映/文字编辑等）已抽到 vendor/editor_ui.css，
+       由 inject_editor.js 随注入块一同注入 —— 框架与内容解耦 */
+
+    /* === 增强层运行时样式注入点（inject_editor.js 备用）=== */
+    
+
+    /* === 无障碍：系统开启"减少动态效果"时降级所有过渡与动画 === */
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- v1.5.1: 框架 UI（工具组/侧边目录/文字编辑容器）由增强层 init() 动态创建，
+       不在模板中 —— 框架与内容完全解耦，刷新框架不碰内容 -->
+  <div class="editor-layout">
+    <!-- 画布 -->
+    <div class="deck-wrap">
+      <div class="slides deck" id="deck">
+        <!-- 各 slide 由布局模板填充后拼入 -->
+        <!-- cover.html — 封面页布局。拼入 SLIDES。 -->
+<section class="slide slide-cover" data-slide-id="slide-1" data-slide-type="cover" data-slide-title="智元机器人" style="background: var(--bg-dark, #0f172a); justify-content: center; align-items: center; text-align: center; padding: 8vh 8vw;">
+  <div class="block cover-block" style="max-width: 80%;">
+    
+    <div class="cover-tag" style="color: var(--accent, #f59e0b); font-size: clamp(11px, 1.4vw, 15px); letter-spacing: 0.25em; margin-bottom: 22px; text-transform: uppercase;">2026 路演</div>
+    <h1 class="cover-title" style="color: var(--text-on-dark, #fff); font-size: clamp(30px, 4.2vw, 52px); font-weight: 700; line-height: 1.2; margin-bottom: 18px;">智元机器人</h1>
+    <p class="cover-subtitle" style="color: var(--text-on-dark-sub, #94a3b8); font-size: clamp(14px, 1.8vw, 20px); line-height: 1.6;">具身智能新纪元</p>
+  </div>
+</section>
+
+<!-- content.html — 内容页布局（标题+可选正文+卡片网格+可选要点）。拼入 SLIDES。 -->
+<section class="slide slide-content" data-slide-id="slide-2" data-slide-type="content" data-slide-title="核心产品" style="background: var(--bg-light, #f8fafc); padding: 6vh 8vw; gap: 3vh;">
+  <div class="block page-title-block" style="align-self: flex-start;">
+    
+    <h2 class="page-title" style="color: var(--text-main, #334155); font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; padding-bottom: 10px; border-bottom: 3px solid var(--primary, #0d9488); display: inline-block;">核心产品</h2>
+  </div>
+  <div class="block card-grid-block" style="flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-content: center;">
+    
+    <!-- templates/metric_card.html — 单个指标卡片片段，供 content 页组合。
+     在 CARDS 处重复拼入 N 次。 -->
+<div class="metric-card" style="background: var(--card-light, #fff); border-radius: 12px; padding: 24px; border: 1px solid var(--divider, #e2e8f0);">
+  <div class="metric-value" style="color: var(--primary, #0d9488); font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; line-height: 1.1;">1000+</div>
+  <div class="metric-label" style="color: var(--text-sub, #64748b); font-size: clamp(12px, 1.2vw, 14px); margin-top: 10px;">出货量</div>
+  <div class="metric-desc" style="color: var(--text-sub, #64748b); font-size: clamp(11px, 1vw, 13px); margin-top: 6px; opacity: 0.8;">2025 年</div>
+</div>
+
+<!-- templates/metric_card.html — 单个指标卡片片段，供 content 页组合。
+     在 CARDS 处重复拼入 N 次。 -->
+<div class="metric-card" style="background: var(--card-light, #fff); border-radius: 12px; padding: 24px; border: 1px solid var(--divider, #e2e8f0);">
+  <div class="metric-value" style="color: var(--primary, #0d9488); font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; line-height: 1.1;">2.4 亿</div>
+  <div class="metric-label" style="color: var(--text-sub, #64748b); font-size: clamp(12px, 1.2vw, 14px); margin-top: 10px;">营收</div>
+  <div class="metric-desc" style="color: var(--text-sub, #64748b); font-size: clamp(11px, 1vw, 13px); margin-top: 6px; opacity: 0.8;">同比 +86%</div>
+</div>
+
+<!-- templates/metric_card.html — 单个指标卡片片段，供 content 页组合。
+     在 CARDS 处重复拼入 N 次。 -->
+<div class="metric-card" style="background: var(--card-light, #fff); border-radius: 12px; padding: 24px; border: 1px solid var(--divider, #e2e8f0);">
+  <div class="metric-value" style="color: var(--primary, #0d9488); font-size: clamp(26px, 3.2vw, 40px); font-weight: 700; line-height: 1.1;">300+</div>
+  <div class="metric-label" style="color: var(--text-sub, #64748b); font-size: clamp(12px, 1.2vw, 14px); margin-top: 10px;">客户</div>
+  <div class="metric-desc" style="color: var(--text-sub, #64748b); font-size: clamp(11px, 1vw, 13px); margin-top: 6px; opacity: 0.8;">覆盖 12 行业</div>
+</div>
+
+  </div>
+</section>
+
+<!-- comparison.html — 对比页布局（左右双栏）。拼入 SLIDES。 -->
+<section class="slide slide-comparison" data-slide-id="slide-3" data-slide-type="comparison" data-slide-title="方案对比" style="background: var(--bg-light, #f8fafc); padding: 6vh 8vw; gap: 3vh;">
+  <div class="block page-title-block" style="align-self: flex-start;">
+    
+    <h2 class="page-title" style="color: var(--text-main, #334155); font-size: clamp(20px, 2.6vw, 30px); font-weight: 700; padding-bottom: 10px; border-bottom: 3px solid var(--primary, #0d9488); display: inline-block;">方案对比</h2>
+  </div>
+  <div class="compare-grid" style="flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+    <div class="block panel left" style="background: var(--card-light, #fff); border-radius: 12px; padding: 30px; border-top: 4px solid var(--primary, #0d9488);">
+      
+      <h3 style="color: var(--primary, #0d9488); font-size: clamp(16px, 1.8vw, 20px); margin-bottom: 16px;">传统方案</h3>
+      <div style="color: var(--text-sub, #64748b); font-size: clamp(13px, 1.1vw, 15px); line-height: 1.8;"><div style="margin-bottom: 8px;">• 部署周期 6 个月</div><div style="margin-bottom: 8px;">• 人力成本高</div><div style="margin-bottom: 8px;">• 场景泛化弱</div></div>
+    </div>
+    <div class="block panel right" style="background: var(--card-light, #fff); border-radius: 12px; padding: 30px; border-top: 4px solid var(--accent, #f59e0b);">
+      
+      <h3 style="color: var(--accent, #f59e0b); font-size: clamp(16px, 1.8vw, 20px); margin-bottom: 16px;">智元方案</h3>
+      <div style="color: var(--text-sub, #64748b); font-size: clamp(13px, 1.1vw, 15px); line-height: 1.8;"><div style="margin-bottom: 8px;">• 两周落地</div><div style="margin-bottom: 8px;">• 综合成本 -40%</div><div style="margin-bottom: 8px;">• 开箱即用</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- closing.html — 结尾页布局（Q&A/谢谢）。拼入 SLIDES。 -->
+<section class="slide slide-closing" data-slide-id="slide-4" data-slide-type="closing" data-slide-title="谢谢" style="background: var(--bg-dark, #0f172a); justify-content: center; align-items: center; text-align: center; padding: 8vh 8vw;">
+  <div class="block closing-block" style="max-width: 80%;">
+    
+    <h1 style="color: var(--text-on-dark, #fff); font-size: clamp(38px, 5.5vw, 68px); font-weight: 700; letter-spacing: 0.05em;">谢谢</h1>
+    <p style="color: var(--text-on-dark-sub, #94a3b8); font-size: clamp(14px, 1.6vw, 18px); line-height: 1.6; margin-top: 12px;">期待与您合作</p>
+    <div style="width: 64px; height: 3px; background: var(--accent, #f59e0b); margin: 32px auto;"></div>
+    <p style="color: var(--text-on-dark-sub, #94a3b8); font-size: clamp(14px, 1.8vw, 18px); line-height: 1.7;">contact@example.com</p>
+  </div>
+</section>
+
+      </div>
+    </div>
+  </div>
+  <!-- 编辑器 bundle + 增强层 + 框架 CSS 由 inject_editor.js 注入到下方标记处 -->
+  
+
+<!-- HTML_PPT_VIEWER_START -->
+<script>
+/**
+ * html_ppt_viewer.js — 成品「只读运行时」（v1.12）
+ *
+ * v1.12 变更：目录侧栏由 overlay 改为 push 布局（body.hpv-open 态画布骨架
+ *   margin-left 让位），修复浏览态展开目录时遮挡 slide 内容左缘的缺陷。
+ *
+ * 定位：export_clean 剥离编辑器后，成品仍要是一个**能用的演示文稿**，
+ *   而不是只能滚动的死页面。本文件提供查看者（viewer）能力三件套：
+ *     1. 左侧目录（渲染 / 跳转 / 滚动高亮）
+ *     2. 目录开关（点击展开收起，localStorage 记忆）
+ *     3. PLAY 放映（全屏 + 键盘 / 点击翻页 + Esc 退出 + 操作提示）
+ *
+ * 设计约束（踩坑固化，改动前务必读完）：
+ *   - 与编辑器完全解耦：不依赖底座 bundle 与增强层，不引用它们的任何全局对象，
+ *     可独立运行；本文件被整段内联进成品，必须自包含。
+ *   - 类名统一 `hpv-` 前缀 + `data-hpv-ui` 属性：避开 export_clean 的 CSS / DOM
+ *     清理正则（那批规则针对编辑器的目录、工具组、放映按钮类名与 UI 属性选择器，
+ *     若复用同名会被删干净 —— v1.11 之前的成品正是因此三件套全丢）。
+ *   - 禁止出现编辑器放映态 class 那个单词：export_clean.validate 会宽松扫它，
+ *     故放映态 class 用 `hpv-present`。
+ *   - 禁止在注释里写可编辑属性名 / 编辑器 data 属性名 / 编辑器全局对象名：
+ *     validate 是全文正则扫描，注释同样会被命中（正文文本误报的同类坑，见 v1.10.1）。
+ *
+ * 本文件被 scripts/export_clean.js 读取并整段内联进成品（单文件自包含）。
+ * 纯原生 JS，无外部依赖。
+ */
+(function () {
+  'use strict';
+  if (window.__htmlPptViewer) return; // 防重复挂载
+
+  var OPEN_KEY = 'html-ppt-skill:nav-open';
+
+  // ---------- 样式（自带，不依赖 deck 主题变量以外的任何规则） ----------
+  var CSS = [
+    '.hpv-toggle{position:fixed;top:16px;left:16px;z-index:10002;width:44px;height:44px;',
+    'display:flex;align-items:center;justify-content:center;gap:0;border-radius:12px;',
+    'border:1px solid rgba(255,255,255,.14);background:rgba(15,23,42,.82);backdrop-filter:blur(8px);',
+    'color:#e2e8f0;cursor:pointer;transition:left .28s ease,background .2s ease,border-color .2s ease;}',
+    '.hpv-toggle:hover{border-color:var(--primary,#0d9488);background:rgba(15,23,42,.95);}',
+    '.hpv-toggle .hpv-bar,.hpv-toggle .hpv-bar::before,.hpv-toggle .hpv-bar::after{',
+    'content:"";display:block;width:20px;height:2px;border-radius:2px;background:var(--primary,#0d9488);',
+    'transition:transform .28s ease,background .28s ease,opacity .2s ease;}',
+    '.hpv-toggle .hpv-bar{position:relative;}',
+    '.hpv-toggle .hpv-bar::before{position:absolute;left:0;top:-6px;}',
+    '.hpv-toggle .hpv-bar::after{position:absolute;left:0;top:6px;}',
+    '.hpv-open .hpv-toggle{left:calc(280px + 16px);}',
+    '.hpv-open .hpv-toggle .hpv-bar{background:transparent;}',
+    '.hpv-open .hpv-toggle .hpv-bar::before{transform:translateY(6px) rotate(45deg);}',
+    '.hpv-open .hpv-toggle .hpv-bar::after{transform:translateY(-6px) rotate(-45deg);}',
+    '.hpv-panel{position:fixed;top:0;left:0;z-index:10001;width:280px;height:100%;',
+    'display:flex;flex-direction:column;background:#0f172a;color:#e2e8f0;',
+    'border-right:1px solid rgba(255,255,255,.1);box-shadow:0 0 40px rgba(0,0,0,.35);',
+    'transform:translateX(-100%);transition:transform .28s ease;}',
+    '.hpv-open .hpv-panel{transform:translateX(0);}',
+    /* v1.12: 目录改为 push 布局（修复侧栏遮挡）。旧版 panel 为 overlay，
+       展开时覆盖 slide 内容左缘（gallery 图片左边缘被裁）。现参照工作版
+       侧栏的做法：目录展开时把画布骨架整体右推，内容与滚动条同步让位。
+       transition 时长与 panel 的 transform 一致，视觉上同步滑动。 */
+    '.editor-layout{transition:margin-left .28s ease;}',
+    'body.hpv-open .editor-layout{margin-left:280px;}',
+    '.hpv-head{display:flex;align-items:center;gap:8px;padding:18px 20px 16px 72px;flex-shrink:0;',
+    'border-bottom:1px solid rgba(255,255,255,.1);font-size:14px;font-weight:700;letter-spacing:.5px;',
+    'color:var(--text-on-dark,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.hpv-head::before{content:"";width:3px;height:15px;border-radius:2px;',
+    'background:var(--primary,#0d9488);display:inline-block;flex-shrink:0;}',
+    '.hpv-list{padding:10px 12px 20px;overflow-y:auto;flex:1;}',
+    '.hpv-list::-webkit-scrollbar{width:6px;}',
+    '.hpv-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px;}',
+    '.hpv-item{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:2px 0;',
+    'border-radius:8px;cursor:pointer;color:var(--text-on-dark,#fff);font-size:14px;line-height:1.35;',
+    'border-left:3px solid transparent;transition:background .15s,color .15s,border-color .15s;}',
+    '.hpv-item:hover{background:rgba(255,255,255,.06);}',
+    '.hpv-item.active{background:rgba(13,148,136,.14);color:var(--primary,#0d9488);',
+    'font-weight:600;border-left-color:var(--primary,#0d9488);}',
+    '.hpv-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;',
+    'min-width:26px;border-radius:7px;background:rgba(255,255,255,.08);font-size:12px;font-weight:700;',
+    'color:#94a3b8;font-family:ui-monospace,"SF Mono",Menlo,monospace;flex-shrink:0;}',
+    '.hpv-item:hover .hpv-num{color:var(--primary,#0d9488);}',
+    '.hpv-item.active .hpv-num{background:var(--primary,#0d9488);color:#fff;}',
+    '.hpv-play{position:fixed;top:12px;right:16px;z-index:10002;display:flex;align-items:center;gap:7px;',
+    'padding:0 16px;height:37px;border:none;border-radius:10px;cursor:pointer;',
+    'background:var(--primary,#0d9488);color:#fff;font-size:12px;font-weight:700;letter-spacing:1px;',
+    'font-family:inherit;box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .15s,box-shadow .15s;}',
+    '.hpv-play:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.36);}',
+    '.hpv-play svg{width:13px;height:13px;flex-shrink:0;}',
+    '.hpv-hint{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:10003;',
+    'padding:10px 20px;border-radius:999px;background:rgba(15,23,42,.9);color:#e2e8f0;',
+    'font-size:13px;letter-spacing:.5px;pointer-events:none;transition:opacity .6s ease;',
+    'box-shadow:0 8px 24px rgba(0,0,0,.3);}',
+    /* 放映态：隐藏全部查看器 chrome，只留页面本身 */
+    'body.hpv-present .hpv-toggle,body.hpv-present .hpv-play,body.hpv-present .hpv-panel{display:none!important;}',
+    'body.hpv-present{cursor:none;}',
+    '@media (max-width:768px){.hpv-panel{width:240px;}body.hpv-open .editor-layout{margin-left:240px;}.hpv-open .hpv-toggle{left:calc(240px + 16px);}}'
+  ].join('\n');
+
+  // ---------- utils ----------
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $all(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- DOM ----------
+  function build() {
+    if (!$('#hpvStyle')) {
+      var st = document.createElement('style');
+      st.id = 'hpvStyle';
+      st.textContent = CSS;
+      document.head.appendChild(st);
+    }
+    if (!$('#hpvToggle')) {
+      var t = document.createElement('button');
+      t.className = 'hpv-toggle';
+      t.id = 'hpvToggle';
+      t.title = '目录';
+      t.setAttribute('aria-label', '切换目录');
+      t.setAttribute('data-hpv-ui', '');
+      t.innerHTML = '<span class="hpv-bar"></span>';
+      document.body.appendChild(t);
+    }
+    if (!$('#hpvPanel')) {
+      var p = document.createElement('aside');
+      p.className = 'hpv-panel';
+      p.id = 'hpvPanel';
+      p.setAttribute('data-hpv-ui', '');
+      p.innerHTML = '<div class="hpv-head">' + esc(document.title || '') + '</div>' +
+        '<div class="hpv-list" id="hpvList" data-hpv-ui></div>';
+      document.body.appendChild(p);
+    }
+    if (!$('#hpvPlay')) {
+      var b = document.createElement('button');
+      b.className = 'hpv-play';
+      b.id = 'hpvPlay';
+      b.title = '放映模式 (P / F5)';
+      b.setAttribute('aria-label', '进入放映模式');
+      b.setAttribute('data-hpv-ui', '');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">' +
+        '<polygon points="6 4 20 12 6 20"/></svg><span>PLAY</span>';
+      document.body.appendChild(b);
+    }
+  }
+
+  function slides() { return $all('.slides .slide'); }
+
+  // ---------- 目录 ----------
+  var Nav = {
+    render: function () {
+      var list = $('#hpvList');
+      if (!list) return;
+      list.innerHTML = slides().map(function (s, i) {
+        var id = s.getAttribute('data-slide-id') || ('slide-' + (i + 1));
+        if (!s.getAttribute('data-slide-id')) s.setAttribute('data-slide-id', id);
+        var title = s.getAttribute('data-slide-title') || ('\u7b2c' + (i + 1) + '\u9875');
+        return '<div class="hpv-item" data-slide-id="' + esc(id) + '">' +
+          '<span class="hpv-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+          '<span class="hpv-label">' + esc(title) + '</span></div>';
+      }).join('');
+    },
+    highlight: function (id) {
+      $all('.hpv-item').forEach(function (n) { n.classList.remove('active'); });
+      var it = $('.hpv-item[data-slide-id="' + id + '"]');
+      if (it) it.classList.add('active');
+    },
+    goto: function (id) {
+      var s = $('.slides .slide[data-slide-id="' + id + '"]');
+      if (!s) return;
+      var i = slides().indexOf(s);
+      if (i > -1) Screen.idx = i;
+      s.scrollIntoView({ behavior: 'auto', block: 'start' });
+      this.highlight(id);
+    },
+    open: function () { document.body.classList.add('hpv-open'); store(OPEN_KEY, '1'); },
+    close: function () { document.body.classList.remove('hpv-open'); store(OPEN_KEY, '0'); },
+    toggle: function () {
+      if (document.body.classList.contains('hpv-open')) this.close(); else this.open();
+    },
+    bind: function () {
+      var self = this;
+      var list = $('#hpvList');
+      if (list && !list.__hpvBound) {
+        list.__hpvBound = true;
+        list.addEventListener('click', function (e) {
+          var it = e.target.closest('.hpv-item');
+          if (!it) return;
+          self.goto(it.getAttribute('data-slide-id'));
+          if (Screen.on) self.close(); // 放映态跳页后回到纯净画面
+        });
+      }
+      var t = $('#hpvToggle');
+      if (t && !t.__hpvBound) { t.__hpvBound = true; t.addEventListener('click', function () { self.toggle(); }); }
+      // 滚动联动高亮
+      if (window.IntersectionObserver) {
+        var ob = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting && en.intersectionRatio > 0.5) {
+              self.highlight(en.target.getAttribute('data-slide-id'));
+            }
+          });
+        }, { threshold: [0.5] });
+        slides().forEach(function (s) { ob.observe(s); });
+      }
+    }
+  };
+
+  // ---------- 放映 ----------
+  var Screen = {
+    on: false,
+    idx: null,
+
+    currentIndex: function () {
+      var ss = slides();
+      var best = 0, bestD = Infinity;
+      for (var i = 0; i < ss.length; i++) {
+        var d = Math.abs(ss[i].getBoundingClientRect().top);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best;
+    },
+    goto: function (i) {
+      var ss = slides();
+      if (!ss.length) return;
+      i = Math.max(0, Math.min(ss.length - 1, i));
+      this.idx = i;
+      ss[i].scrollIntoView({ behavior: 'auto', block: 'start' });
+      Nav.highlight(ss[i].getAttribute('data-slide-id'));
+    },
+    next: function () { this.goto((this.idx == null ? this.currentIndex() : this.idx) + 1); },
+    prev: function () { this.goto((this.idx == null ? this.currentIndex() : this.idx) - 1); },
+
+    enter: function () {
+      if (this.on) return;
+      this.on = true;
+      document.body.classList.add('hpv-present');
+      Nav.close();
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) { try { req.call(el); } catch (e) {} }
+      document.addEventListener('keydown', this.onKey, true);
+      this.goto(this.currentIndex());
+      this.hint();
+    },
+    exit: function (fromFsEvent) {
+      if (!this.on) return;
+      this.on = false;
+      document.body.classList.remove('hpv-present');
+      document.removeEventListener('keydown', this.onKey, true);
+      if (!fromFsEvent) {
+        var exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit && (document.fullscreenElement || document.webkitFullscreenElement)) {
+          try { exit.call(document); } catch (e) {}
+        }
+      }
+    },
+    toggle: function () { if (this.on) this.exit(); else this.enter(); },
+
+    onKey: function (e) {
+      if (!Screen.on) return;
+      var k = e.key;
+      if (k === 'Escape') { e.preventDefault(); Screen.exit(); return; }
+      if (k === 'ArrowRight' || k === 'ArrowDown' || k === ' ' || k === 'PageDown' || k === 'Enter') {
+        e.preventDefault(); Screen.next(); return;
+      }
+      if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') { e.preventDefault(); Screen.prev(); return; }
+      if (k === 'Home') { e.preventDefault(); Screen.goto(0); return; }
+      if (k === 'End') { e.preventDefault(); Screen.goto(slides().length - 1); return; }
+    },
+
+    /** 放映态点击翻页：右半屏下一页，左半屏上一页 */
+    onClick: function (e) {
+      if (!Screen.on) return;
+      if (e.clientX > window.innerWidth * 0.5) Screen.next(); else Screen.prev();
+    },
+
+    hint: function () {
+      var old = $('#hpvHint');
+      if (old) old.remove();
+      var h = document.createElement('div');
+      h.className = 'hpv-hint';
+      h.id = 'hpvHint';
+      h.textContent = '\u2190 \u2192 \u7a7a\u683c \u7ffb\u9875\u00a0\u00b7\u00a0\u70b9\u51fb\u534a\u5c4f\u4ea4\u4e92\u00a0\u00b7\u00a0Esc \u9000\u51fa';
+      document.body.appendChild(h);
+      setTimeout(function () {
+        var el = $('#hpvHint');
+        if (!el) return;
+        el.style.opacity = '0';
+        setTimeout(function () { if (el.parentNode) el.remove(); }, 700);
+      }, 2600);
+    },
+
+    bind: function () {
+      var self = this;
+      var b = $('#hpvPlay');
+      if (b && !b.__hpvBound) {
+        b.__hpvBound = true;
+        b.addEventListener('click', function (e) { e.preventDefault(); self.enter(); });
+      }
+      document.addEventListener('click', function (e) { self.onClick(e); });
+      ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (evt) {
+        document.addEventListener(evt, function () {
+          var fs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (!fs && self.on) self.exit(true);
+        });
+      });
+      // 非放映态快捷键：P / F5 进入放映
+      document.addEventListener('keydown', function (e) {
+        if (self.on) return;
+        var tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') return;
+        if (e.key === 'p' || e.key === 'P' || e.key === 'F5') { e.preventDefault(); self.enter(); }
+      });
+    }
+  };
+
+  // ---------- init ----------
+  function init() {
+    build();
+    Nav.render();
+    Nav.bind();
+    Screen.bind();
+    // 首次访问默认展开目录（可发现性：用户不会找不到目录在哪）
+    var saved = read(OPEN_KEY);
+    if (saved === null || saved === '1') document.body.classList.add('hpv-open');
+    Screen.idx = Screen.currentIndex();
+  }
+
+  window.__htmlPptViewer = {
+    init: init,
+    nav: Nav,
+    screen: Screen,
+    version: '1.12'
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+</script>
+<!-- HTML_PPT_VIEWER_END -->
+<script src="../assets/demo-header.js" data-demo-header data-title="机器人路演（放映版）" data-desc="轻量放映版路演稿，键盘翻页" data-tags="综合|演示"></script>
+</body>
+</html>

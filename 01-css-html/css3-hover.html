@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 悬停（hover）手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 填充滑入 ===== */
+	.hv1-btn { position: relative; overflow: hidden; padding: 12px 30px; border: 2px solid #ec4899; border-radius: 10px; background: #fff; color: #be185d; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	.hv1-btn::before { content: ''; position: absolute; inset: 0; background: #ec4899; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+	.hv1-btn:hover::before { transform: scaleX(1); }
+	.hv1-btn span { position: relative; z-index: 1; transition: color .3s; }
+	.hv1-btn:hover span { color: #fff; }
+	/* ===== 2. 下划线 ===== */
+	.hv2-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+	.hv2-nav a { position: relative; padding: 6px 2px; color: #475569; font-size: 14px; text-decoration: none; }
+	.hv2-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; border-radius: 2px; background: #ec4899; transform: scaleX(0); transform-origin: right; transition: transform .3s; }
+	.hv2-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+	/* ===== 3. 卡片浮起 ===== */
+	.hv3-card { width: 220px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 4px 12px rgba(16, 24, 40, .08); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+	.hv3-thumb { height: 110px; background: linear-gradient(135deg, #f472b6, #8b5cf6); transition: transform .5s; }
+	.hv3-card:hover { transform: translateY(-8px); box-shadow: 0 18px 36px rgba(236, 72, 153, .22); }
+	.hv3-card:hover .hv3-thumb { transform: scale(1.08); }
+	.hv3-body { padding: 12px 14px; color: #475569; font-size: 12.5px; }
+	.hv3-body b { display: block; margin-bottom: 2px; color: #1e293b; font-size: 14px; }
+	/* ===== 4. 箭头滑动 ===== */
+	.hv4-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border: 0; border-radius: 10px; background: #fdf2f8; color: #be185d; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	.hv4-btn i { font-style: normal; transition: transform .3s; }
+	.hv4-btn:hover i { transform: translateX(6px); }
+	/* ===== 5. 遮罩文字 ===== */
+	.hv5-card { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #f472b6, #a78bfa 50%, #60a5fa); cursor: pointer; }
+	.hv5-mask { position: absolute; inset: 0; display: grid; align-items: end; padding: 16px; background: linear-gradient(to top, rgba(17, 24, 39, .8), transparent 60%); }
+	.hv5-text { color: #fff; font-size: 13px; opacity: 0; transform: translateY(24px); transition: transform .35s, opacity .35s; }
+	.hv5-card:hover .hv5-text { opacity: 1; transform: none; }
+	/* ===== 6. 3D 倾斜 ===== */
+	.hv6-stage { perspective: 800px; }
+	.hv6-card { width: 200px; padding: 22px; border-radius: 14px; background: #fff; color: #475569; font-size: 12.5px; box-shadow: 0 6px 18px rgba(16, 24, 40, .1); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+	.hv6-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 14px; }
+	.hv6-card:hover { transform: rotateX(8deg) rotateY(-10deg) translateY(-4px); box-shadow: 0 24px 40px rgba(236, 72, 153, .22); }
+	/* ===== 7. 弹性放大 ===== */
+	.hv7-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
+	.hv7-btn { padding: 13px 26px; border: 0; border-radius: 30px; background: #ec4899; color: #fff; font: 600 13px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	.hv7-ease { transition: transform .3s ease; }
+	.hv7-ease:hover { transform: scale(1.1); }
+	.hv7-spring { background: #8b5cf6; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+	.hv7-spring:hover { transform: scale(1.14); }
+	/* ===== 8. 光圈 ===== */
+	.hv8-box { display: grid; place-items: center; width: 190px; height: 110px; border: 2px solid #f9a8d4; border-radius: 12px; background: #fff; color: #be185d; font-size: 13px; transition: box-shadow .35s, border-color .35s; cursor: pointer; }
+	.hv8-box:hover { border-color: #ec4899; box-shadow: 0 0 0 6px rgba(236, 72, 153, .15), 0 12px 30px rgba(236, 72, 153, .2); }
+	</style>
+</head>
+
+<body class="theme-hover">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · HOVER</p>
+				<h1>CSS3 悬停交互手册</h1>
+				<p class="sub">按钮填充、下划线、卡片抬升、遮罩文字、3D 倾斜与弹性回弹，8 个纯 CSS hover 实例。点击代码块复制完整 HTML。</p>
+				<div class="hero-tags"><span>:hover</span><span>transition</span><span>focus-visible</span><span>触屏适配</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">.btn { transition: transform .3s ease, box-shadow .3s ease; }
+.btn:hover { transform: translateY(-3px); }
+
+/* 父级悬停，子元素响应 */
+.card:hover .thumb { transform: scale(1.08); }
+
+/* 触屏设备没有 hover，只在支持悬停的设备启用 */
+@media (hover: hover) { .btn:hover { ... } }</pre>
+			<p>过渡写在基础状态上，悬停只负责改变目标值；这样移出鼠标时也能平滑恢复。</p>
+
+			<h3>2. 相关属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性 / 伪类</th><th>作用</th><th>说明</th></tr>
+					<tr><td><code>:hover</code></td><td>鼠标悬停</td><td>触屏设备可能永远不触发</td></tr>
+					<tr><td><code>:focus-visible</code></td><td>键盘聚焦</td><td>应和 hover 给同样的视觉反馈</td></tr>
+					<tr><td><code>:active</code></td><td>按下瞬间</td><td>适合做按压反馈</td></tr>
+					<tr><td><code>transition-property</code></td><td>参与过渡的属性</td><td>只写需要变化的属性</td></tr>
+					<tr><td><code>transition-duration</code></td><td>过渡时长</td><td><code>.2s ~ .4s</code> 最自然</td></tr>
+					<tr><td><code>transition-timing-function</code></td><td>速度曲线</td><td><code>ease</code> / <code>cubic-bezier()</code></td></tr>
+					<tr><td><code>transition-delay</code></td><td>延迟时间</td><td>可做交错反馈</td></tr>
+					<tr><td><code>cursor</code></td><td>鼠标指针</td><td>可点击元素用 <code>pointer</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>过渡写在基础状态：</b><code>.btn { transition: ... }</code>，不要写在 <code>:hover</code> 里，否则移出会瞬间跳回。</li>
+				<li><b>不要用 transition: all：</b>容易误伤布局属性并造成性能问题，明确列出要变化的属性。</li>
+				<li><b>触屏没有 hover：</b>用 <code>@media (hover: hover)</code> 包裹悬停样式，并为触摸设备提供 <code>:active</code> 反馈。</li>
+				<li><b>兼顾键盘用户：</b>给 <code>:focus-visible</code> 同样的视觉状态，避免只用 hover 传达信息。</li>
+				<li><b>优先动 transform / opacity：</b>位移、缩放、透明度通常只触发合成；width / height / margin 会触发布局。</li>
+				<li><b>尊重减少动态：</b>在 <code>prefers-reduced-motion: reduce</code> 下缩短或关闭过渡。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">把鼠标移到示例上查看效果，所有交互均为纯 CSS。</p>
+
+		<div class="demo">
+			<h4>1. 按钮背景填充滑入</h4>
+			<p class="desc">伪元素从左侧 <code>scaleX(0)</code> 展开到 <code>1</code>，文字放在上层并同步变白。</p>
+			<div class="demo-body"><style>
+.hv1-btn { position: relative; overflow: hidden; padding: 12px 30px; border: 2px solid #ec4899; border-radius: 10px; background: #fff; color: #be185d; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+.hv1-btn::before { content: ''; position: absolute; inset: 0; background: #ec4899; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+.hv1-btn:hover::before { transform: scaleX(1); }
+.hv1-btn span { position: relative; z-index: 1; transition: color .3s; }
+.hv1-btn:hover span { color: #fff; }
+</style>
+<button class="hv1-btn" type="button"><span>悬停填充</span></button></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 导航下划线展开</h4>
+			<p class="desc">下划线默认 <code>scaleX(0)</code>，进入时从左展开、离开时向右收起，用 <code>transform-origin</code> 切换方向。</p>
+			<div class="demo-body"><style>
+.hv2-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 26px; }
+.hv2-nav a { position: relative; padding: 6px 2px; color: #475569; font-size: 14px; text-decoration: none; }
+.hv2-nav a::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; border-radius: 2px; background: #ec4899; transform: scaleX(0); transform-origin: right; transition: transform .3s; }
+.hv2-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+</style>
+<nav class="hv2-nav">
+	<a href="#">首页</a>
+	<a href="#">产品</a>
+	<a href="#">案例</a>
+	<a href="#">关于</a>
+</nav></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 卡片浮起 + 图片放大</h4>
+			<p class="desc">父级翻译上浮并加深阴影，内部缩略图同时放大，层次感来自两个元素的分工。</p>
+			<div class="demo-body"><style>
+.hv3-card { width: 220px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 4px 12px rgba(16, 24, 40, .08); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+.hv3-thumb { height: 110px; background: linear-gradient(135deg, #f472b6, #8b5cf6); transition: transform .5s; }
+.hv3-card:hover { transform: translateY(-8px); box-shadow: 0 18px 36px rgba(236, 72, 153, .22); }
+.hv3-card:hover .hv3-thumb { transform: scale(1.08); }
+.hv3-body { padding: 12px 14px; color: #475569; font-size: 12.5px; }
+.hv3-body b { display: block; margin-bottom: 2px; color: #1e293b; font-size: 14px; }
+</style>
+<div class="hv3-card">
+	<div class="hv3-thumb"></div>
+	<div class="hv3-body"><b>Hover 卡片</b>上浮 8px，图片放大 1.08</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 箭头滑动按钮</h4>
+			<p class="desc">悬停时箭头右移 6px，提示「可以继续前进」，常用于链接与 CTA 按钮。</p>
+			<div class="demo-body"><style>
+.hv4-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; border: 0; border-radius: 10px; background: #fdf2f8; color: #be185d; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+.hv4-btn i { font-style: normal; transition: transform .3s; }
+.hv4-btn:hover i { transform: translateX(6px); }
+</style>
+<button class="hv4-btn" type="button">查看详情 <i>→</i></button></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 遮罩文字上浮</h4>
+			<p class="desc">底部渐变遮罩里放说明文字，默认下移并透明，悬停时上浮显示，适合图片卡片。</p>
+			<div class="demo-body"><style>
+.hv5-card { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; background: linear-gradient(135deg, #f472b6, #a78bfa 50%, #60a5fa); cursor: pointer; }
+.hv5-mask { position: absolute; inset: 0; display: grid; align-items: end; padding: 16px; background: linear-gradient(to top, rgba(17, 24, 39, .8), transparent 60%); }
+.hv5-text { color: #fff; font-size: 13px; opacity: 0; transform: translateY(24px); transition: transform .35s, opacity .35s; }
+.hv5-card:hover .hv5-text { opacity: 1; transform: none; }
+</style>
+<div class="hv5-card">
+	<div class="hv5-mask"><span class="hv5-text">悬停后，这段说明文字从下方浮出</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 3D 倾斜卡片</h4>
+			<p class="desc">父级 <code>perspective</code> 提供景深，悬停时 <code>rotateX</code> / <code>rotateY</code> 轻微倾斜，像被鼠标按压。</p>
+			<div class="demo-body"><style>
+.hv6-stage { perspective: 800px; }
+.hv6-card { width: 200px; padding: 22px; border-radius: 14px; background: #fff; color: #475569; font-size: 12.5px; box-shadow: 0 6px 18px rgba(16, 24, 40, .1); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+.hv6-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 14px; }
+.hv6-card:hover { transform: rotateX(8deg) rotateY(-10deg) translateY(-4px); box-shadow: 0 24px 40px rgba(236, 72, 153, .22); }
+</style>
+<div class="hv6-stage">
+	<div class="hv6-card"><b>3D Tilt</b>悬停倾斜 8° / -10°</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 弹性放大（回弹曲线）</h4>
+			<p class="desc">对比普通 <code>ease</code> 与 <code>cubic-bezier(.34, 1.56, .64, 1)</code>：后者超过 1 再回落，产生弹性。</p>
+			<div class="demo-body"><style>
+.hv7-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px; }
+.hv7-btn { padding: 13px 26px; border: 0; border-radius: 30px; background: #ec4899; color: #fff; font: 600 13px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+.hv7-ease { transition: transform .3s ease; }
+.hv7-ease:hover { transform: scale(1.1); }
+.hv7-spring { background: #8b5cf6; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.hv7-spring:hover { transform: scale(1.14); }
+</style>
+<div class="hv7-stage">
+	<button class="hv7-btn hv7-ease" type="button">ease 放大</button>
+	<button class="hv7-btn hv7-spring" type="button">回弹放大</button>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 光圈扩散</h4>
+			<p class="desc">悬停时用 <code>box-shadow: 0 0 0 6px</code> 产生一圈光环，同时切换边框色，交互反馈更明确。</p>
+			<div class="demo-body"><style>
+.hv8-box { display: grid; place-items: center; width: 190px; height: 110px; border: 2px solid #f9a8d4; border-radius: 12px; background: #fff; color: #be185d; font-size: 13px; transition: box-shadow .35s, border-color .35s; cursor: pointer; }
+.hv8-box:hover { border-color: #ec4899; box-shadow: 0 0 0 6px rgba(236, 72, 153, .15), 0 12px 30px rgba(236, 72, 153, .2); }
+</style>
+<div class="hv8-box">Hover 出现光圈</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 悬停交互手册" data-desc="8 个纯 CSS hover 效果，点击复制完整代码" data-tags="css3|hover|交互"></script>
+</body>
+
+</html>

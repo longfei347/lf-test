@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 伪元素手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 引号 ===== */
+	.ps1-quote { position: relative; width: 240px; padding: 18px 20px 18px 48px; border-radius: 12px; background: #fff; color: #475569; font-size: 13px; box-shadow: 0 2px 8px rgba(16, 24, 40, .06); }
+	.ps1-quote::before { content: '“'; position: absolute; left: 12px; top: 0; color: #a3e635; font: 60px/1 Georgia, serif; }
+	/* ===== 2. 生长线 ===== */
+	.ps2-link { position: relative; display: inline-block; padding-bottom: 5px; color: #3f6212; font-size: 16px; font-weight: 600; text-decoration: none; }
+	.ps2-link::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; border-radius: 2px; background: #a3e635; transform: scaleX(.28); transform-origin: left; transition: transform .4s ease; }
+	.ps2-link:hover::after { transform: scaleX(1); }
+	/* ===== 3. 角标 ===== */
+	.ps3-card { position: relative; width: 210px; padding: 22px; border-radius: 12px; background: #fff; color: #475569; font-size: 12.5px; box-shadow: 0 4px 14px rgba(16, 24, 40, .08); }
+	.ps3-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 14px; }
+	.ps3-card::before { content: 'NEW'; position: absolute; top: -10px; right: 12px; padding: 4px 9px; border-radius: 20px; background: #a3e635; color: #1a2e05; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+	/* ===== 4. 计数器 ===== */
+	.ps4-list { width: 260px; margin: 0; padding: 0; list-style: none; counter-reset: ps4; }
+	.ps4-list li { position: relative; margin-bottom: 10px; padding-left: 38px; color: #475569; font-size: 12.5px; counter-increment: ps4; }
+	.ps4-list li::before { content: counter(ps4, decimal-leading-zero); position: absolute; left: 0; top: 50%; display: grid; place-items: center; width: 27px; height: 27px; transform: translateY(-50%); border-radius: 50%; background: #ecfccb; color: #3f6212; font: 600 11px Consolas, monospace; }
+	/* ===== 5. 面包屑 ===== */
+	.ps5-nav { display: flex; flex-wrap: wrap; align-items: center; color: #475569; font-size: 13px; }
+	.ps5-nav a { color: #3f6212; text-decoration: none; }
+	.ps5-nav a:not(:last-child)::after { content: '/'; margin: 0 9px; color: #cbd5e1; }
+	.ps5-nav a:hover { text-decoration: underline; }
+	/* ===== 6. 悬停遮罩 ===== */
+	.ps6-card { position: relative; width: 230px; height: 140px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #a3e635, #22d3ee); cursor: pointer; }
+	.ps6-card::after { content: '查看详情 →'; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15, 23, 42, .55); color: #fff; font-size: 13px; opacity: 0; transition: opacity .3s; }
+	.ps6-card:hover::after { opacity: 1; }
+	/* ===== 7. 气泡小三角 ===== */
+	.ps7-tip { position: relative; display: inline-block; padding: 11px 18px; border-radius: 8px; background: #1e293b; color: #fff; font-size: 13px; }
+	.ps7-tip::after { content: ''; position: absolute; top: 100%; left: 24px; border: 7px solid transparent; border-top-color: #1e293b; }
+	/* ===== 8. 自定义复选框 ===== */
+	.ps8-label { position: relative; display: inline-flex; align-items: center; gap: 10px; color: #334155; font-size: 13px; cursor: pointer; }
+	.ps8-label input { position: absolute; opacity: 0; }
+	.ps8-box { position: relative; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px; transition: background .2s, border-color .2s; }
+	.ps8-box::after { content: ''; position: absolute; left: 6px; top: 1px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s; }
+	.ps8-label input:checked + .ps8-box { border-color: #65a30d; background: #65a30d; }
+	.ps8-label input:checked + .ps8-box::after { transform: rotate(45deg) scale(1); }
+	.ps8-label input:focus-visible + .ps8-box { outline: 3px solid rgba(101, 163, 13, .35); outline-offset: 2px; }
+	</style>
+</head>
+
+<body class="theme-pseudo">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · PSEUDO-ELEMENTS</p>
+				<h1>CSS 伪元素手册</h1>
+				<p class="sub">::before 与 ::after 是不增加 HTML 标签的两支画笔。引号、下划线、角标、计数器、气泡与自定义复选框，8 个纯 CSS 实例。</p>
+				<div class="hero-tags"><span>::before</span><span>::after</span><span>content</span><span>counter</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">.box::before {
+  content: "";              /* 必须有 content，空字符串也可以 */
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .4);
+}
+.badge::after { content: "NEW"; }
+.chip::before { content: attr(data-icon); }
+.list li::before { content: counter(item); }</pre>
+			<p><code>::before</code> 会插入到元素内容之前，<code>::after</code> 插入到内容之后；不写 <code>content</code> 时伪元素不会生成。</p>
+
+			<h3>2. 相关属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性 / 函数</th><th>作用</th><th>示例</th></tr>
+					<tr><td><code>content</code></td><td>伪元素的内容，必填</td><td><code>""</code> / <code>"NEW"</code></td></tr>
+					<tr><td><code>attr()</code></td><td>读取元素属性作为内容</td><td><code>attr(data-label)</code></td></tr>
+					<tr><td><code>counter()</code></td><td>读取 CSS 计数器</td><td><code>counter(item, decimal-leading-zero)</code></td></tr>
+					<tr><td><code>position</code></td><td>让伪元素可自由定位</td><td><code>absolute</code></td></tr>
+					<tr><td><code>display</code></td><td>伪元素默认是行内元素</td><td><code>block</code> / <code>grid</code></td></tr>
+					<tr><td><code>z-index</code></td><td>控制装饰层与内容的层级</td><td><code>-1</code> / <code>1</code></td></tr>
+					<tr><td><code>pointer-events</code></td><td>让装饰层不拦截鼠标</td><td><code>none</code></td></tr>
+					<tr><td><code>counter-reset / increment</code></td><td>声明并自增计数器</td><td><code>counter-reset: item;</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>content 不能省：</b>即使是纯装饰也要写 <code>content: "";</code>，否则伪元素不存在。</li>
+				<li><b>默认是行内元素：</b>要设置宽高或绝对定位时，先加 <code>display: block</code> / <code>inline-block</code>。</li>
+				<li><b>伪元素不在 DOM 中：</b>无法被选中复制，也不适合承载重要信息；装饰内容要配 <code>aria-hidden</code> 或纯视觉处理。</li>
+				<li><b>定位要相对父级：</b>父元素设置 <code>position: relative</code>，伪元素再用 <code>absolute</code> + <code>inset</code> 定位。</li>
+				<li><b>层级要留意：</b>伪元素可能盖住内容，必要时设置 <code>z-index</code>，或给正文加相对定位。</li>
+				<li><b>动态内容用 attr()：</b><code>content: attr(data-label)</code> 可以从 HTML 属性取值，避免重复写样式。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">全部纯 CSS，不需要额外标签或 JavaScript。</p>
+
+		<div class="demo">
+			<h4>1. 引号装饰</h4>
+			<p class="desc">用 <code>::before</code> 放入一个大号引号，绝对定位后作为背景装饰，正文不需要额外标签。</p>
+			<div class="demo-body"><style>
+.ps1-quote { position: relative; width: 240px; padding: 18px 20px 18px 48px; border-radius: 12px; background: #fff; color: #475569; font-size: 13px; box-shadow: 0 2px 8px rgba(16, 24, 40, .06); }
+.ps1-quote::before { content: '“'; position: absolute; left: 12px; top: 0; color: #a3e635; font: 60px/1 Georgia, serif; }
+</style>
+<div class="ps1-quote">好的设计是尽可能少的设计，伪元素让装饰和内容彼此独立。</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 生长下划线</h4>
+			<p class="desc">伪元素承担下划线，默认只显示 28%，悬停时 <code>scaleX(1)</code>，文字布局完全不受影响。</p>
+			<div class="demo-body"><style>
+.ps2-link { position: relative; display: inline-block; padding-bottom: 5px; color: #3f6212; font-size: 16px; font-weight: 600; text-decoration: none; }
+.ps2-link::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; border-radius: 2px; background: #a3e635; transform: scaleX(.28); transform-origin: left; transition: transform .4s ease; }
+.ps2-link:hover::after { transform: scaleX(1); }
+</style>
+<a class="ps2-link" href="#">Hover 这条链接</a></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 角标 NEW</h4>
+			<p class="desc">标签、提示和状态都能由伪元素生成，<code>content</code> 直接写文案，不需要在 HTML 里多包一层。</p>
+			<div class="demo-body"><style>
+.ps3-card { position: relative; width: 210px; padding: 22px; border-radius: 12px; background: #fff; color: #475569; font-size: 12.5px; box-shadow: 0 4px 14px rgba(16, 24, 40, .08); }
+.ps3-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 14px; }
+.ps3-card::before { content: 'NEW'; position: absolute; top: -10px; right: 12px; padding: 4px 9px; border-radius: 20px; background: #a3e635; color: #1a2e05; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+</style>
+<div class="ps3-card"><b>新功能上线</b>角标由 ::before 自动生成</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 纯 CSS 计数器</h4>
+			<p class="desc"><code>counter-reset</code> 声明计数器，<code>counter-increment</code> 自增，<code>::before</code> 用 <code>counter()</code> 输出编号。</p>
+			<div class="demo-body"><style>
+.ps4-list { width: 260px; margin: 0; padding: 0; list-style: none; counter-reset: ps4; }
+.ps4-list li { position: relative; margin-bottom: 10px; padding-left: 38px; color: #475569; font-size: 12.5px; counter-increment: ps4; }
+.ps4-list li::before { content: counter(ps4, decimal-leading-zero); position: absolute; left: 0; top: 50%; display: grid; place-items: center; width: 27px; height: 27px; transform: translateY(-50%); border-radius: 50%; background: #ecfccb; color: #3f6212; font: 600 11px Consolas, monospace; }
+</style>
+<ol class="ps4-list">
+	<li>初始化项目结构</li>
+	<li>编写基础样式</li>
+	<li>接入组件库</li>
+	<li>完成首屏开发</li>
+</ol></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 面包屑分隔符</h4>
+			<p class="desc">用 <code>::after</code> 自动在每项后面加分隔符，配合 <code>:not(:last-child)</code> 去掉最后一项。</p>
+			<div class="demo-body"><style>
+.ps5-nav { display: flex; flex-wrap: wrap; align-items: center; color: #475569; font-size: 13px; }
+.ps5-nav a { color: #3f6212; text-decoration: none; }
+.ps5-nav a:not(:last-child)::after { content: '/'; margin: 0 9px; color: #cbd5e1; }
+.ps5-nav a:hover { text-decoration: underline; }
+</style>
+<nav class="ps5-nav" aria-label="面包屑">
+	<a href="#">首页</a><a href="#">组件</a><a href="#">导航</a><a href="#">面包屑</a>
+</nav></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 悬停遮罩</h4>
+			<p class="desc">用 <code>::after</code> 铺满整张卡片作为遮罩，悬停时淡入，HTML 里只需要一个容器。</p>
+			<div class="demo-body"><style>
+.ps6-card { position: relative; width: 230px; height: 140px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #a3e635, #22d3ee); cursor: pointer; }
+.ps6-card::after { content: '查看详情 →'; position: absolute; inset: 0; display: grid; place-items: center; background: rgba(15, 23, 42, .55); color: #fff; font-size: 13px; opacity: 0; transition: opacity .3s; }
+.ps6-card:hover::after { opacity: 1; }
+</style>
+<div class="ps6-card"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 气泡小三角</h4>
+			<p class="desc">零宽元素 + 三边透明边框，是最经典的 CSS 三角形写法，定位到气泡底部就是小箭头。</p>
+			<div class="demo-body"><style>
+.ps7-tip { position: relative; display: inline-block; padding: 11px 18px; border-radius: 8px; background: #1e293b; color: #fff; font-size: 13px; }
+.ps7-tip::after { content: ''; position: absolute; top: 100%; left: 24px; border: 7px solid transparent; border-top-color: #1e293b; }
+</style>
+<span class="ps7-tip">这是一个提示气泡</span></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 自定义复选框</h4>
+			<p class="desc">隐藏原生 input，用相邻的 <code>.box</code> 和它的 <code>::after</code> 绘制勾选，保留键盘聚焦能力。</p>
+			<div class="demo-body"><style>
+.ps8-label { position: relative; display: inline-flex; align-items: center; gap: 10px; color: #334155; font-size: 13px; cursor: pointer; }
+.ps8-label input { position: absolute; opacity: 0; }
+.ps8-box { position: relative; width: 22px; height: 22px; border: 2px solid #cbd5e1; border-radius: 6px; transition: background .2s, border-color .2s; }
+.ps8-box::after { content: ''; position: absolute; left: 6px; top: 1px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg) scale(0); transition: transform .2s; }
+.ps8-label input:checked + .ps8-box { border-color: #65a30d; background: #65a30d; }
+.ps8-label input:checked + .ps8-box::after { transform: rotate(45deg) scale(1); }
+.ps8-label input:focus-visible + .ps8-box { outline: 3px solid rgba(101, 163, 13, .35); outline-offset: 2px; }
+</style>
+<label class="ps8-label"><input type="checkbox" checked><span class="ps8-box"></span>接收产品更新通知</label></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 伪元素手册" data-desc="::before / ::after 的 8 个实用实例，点击复制完整代码" data-tags="css|pseudo|特效"></script>
+</body>
+
+</html>

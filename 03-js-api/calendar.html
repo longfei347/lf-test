@@ -1,429 +1,506 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
+
 <head>
-<meta charset="utf-8" />
-<title>简单的小日历</title>
-<style type="text/css">
-/* css code */
-body { padding:30px;}
-table {border-collapse: collapse; }
-.u-kaipan { width:230px; -webkit-user-select:none;}
-.u-kaipan-header { height:30px; line-height:30px;}
-.u-kaipan-header div { float:left; display:inline;}
-.u-kaipan-prev,.u-kaipan-next { width:20px; text-align:center; cursor:pointer;letter-spacing: -3px;}
-div.u-kaipan-next { float:right;}
-.u-kaipan-date { width:125px; text-align:center; font-size: 14px;}
-.u-kaipan-body tr, .u-kaipan-body td, .u-kaipan-body th { border:1px solid #ccc;}
-.u-kaipan-body td, .u-kaipan-body th { width:30px; height:30px; text-align:center; vertical-align:middle;}
-.u-kaipan-body td.z-c,.u-kaipan-body td.z-c:hover { background-color:#ed7612; color:#fff;}
-.u-kaipan-body td { color:#999;}
-.u-kaipan-body .td-day { color:#333; cursor:pointer; -webkit-transition:all .2s ease-in-out;}
-.u-kaipan-body .td-day:hover { background-color:#999; color:#fff;}
-.ui-animated {
-    -webkit-animation-fill-mode:both;
-    animation-fill-mode:both;
-    -webkit-animation-duration:1s;
-    animation-duration:1s;
-}
-.ui-animated.ui-animated-left {
-    -webkit-animation-name:accordionLeft;
-    animation-name:accordionLeft;
-}
-.ui-animated.ui-animated-right {
-    -webkit-animation-name:accordionRight;
-    animation-name:accordionRight;
-}
-@keyframes accordionLeft {
-    0% { opacity:0; transform:translateX(-60px);}
-    100% { opacity:1; transform:translateX(0px);}
-}
-@keyframes accordionRight {
-    0% { opacity:0; transform:translateX(60px);}
-    100% { opacity:1; transform:translateX(0px);}
-}
-</style>
-<script src="http://code.jquery.com/jquery-1.11.1.min.js" type="text/javascript"></script>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>日历组件手册：月历渲染与日期选择</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
 </head>
 
-<body>
-<div class="u-kaipan">
-    <form name="form_calendar">
-        <table border="1">
-            <tr>
-                <td>
-                    <select name="selected_month" onchange='update_calendar(form_calendar.selected_year.value, form_calendar.selected_month.value)' style="width:100px">
-                        <option value="1">January</option>
-                        <option value="2">February</option>
-                        <option value="3">March</option>
-                        <option value="4">April</option>
-                        <option value="5">May</option>
-                        <option value="6">June</option>
-                        <option value="7">July</option>
-                        <option value="8">August</option>
-                        <option value="9">September</option>
-                        <option value="10">October</option>
-                        <option value="11">November</option>
-                        <option value="12">December</option>
-                    </select>
-                    &nbsp;
-                    <select name="selected_year" onchange='update_calendar(form_calendar.selected_year.value, form_calendar.selected_month.value)' style="width:80px">
-                        <option value="2007">2007</option>
-                        <option value="2008">2008</option>
-                        <option value="2009">2009</option>
-                        <option value="2010">2010</option>
-                        <option value="2011">2011</option>
-                        <option value="2012">2012</option>
-                        <option value="2013">2013</option>
-                        <option value="2014">2014</option>
-                        <option value="2015">2015</option>
-                        <option value="2016">2016</option>
-                        <option value="2017">2017</option>
-                        <option value="2018">2018</option>
-                    </select>
-                </td>
-            </tr>
-            <tr>
-                <td id="days"></td>
-            </tr>
-        </table>
-        <input type="date">
-    </form>
-    <div class="u-kaipan-header">
-        <div class="u-kaipan-prev" onclick="Kaipan.prevYear();"><<</div>
-        <div class="u-kaipan-prev" onclick="Kaipan.prevMonth();"><</div>
-        <div class="u-kaipan-date">
-            <strong>开盘日历</strong>
-            <span><em class="u-kaipan-year">2014</em>-<em class="u-kaipan-month">1</em></span>
-        </div>
-        <div class="u-kaipan-next" onclick="Kaipan.nextYear();">>></div>
-        <div class="u-kaipan-next" onclick="Kaipan.nextMonth();">></div>
-    </div>
-    <table class="u-kaipan-body"></table>
-    <div class="u-kaipan-footer"></div>
-</div>
-<script type="text/javascript">
-var current_date = new Date();
-//在下拉列表中选择当前月份
-form_calendar.selected_month.options[current_date.getMonth()].selected = true;
-form_calendar.selected_year.value = current_date.getFullYear();
-//===获取指定月份日历信息,并将该信息保存为二维数组并返回
-function make_calendar(the_year, the_month) {
-    var my_month = Array(7),
-        days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-    /*my_month.forEach((item,index)=> {
-        item.length=7,item[0]=days[index],console.log(item)
-    })*/
-    my_month[0] = new Array(7);
-    my_month[1] = new Array(7);
-    my_month[2] = new Array(7);
-    my_month[3] = new Array(7);
-    my_month[4] = new Array(7);
-    my_month[5] = new Array(7);
-    my_month[6] = new Array(7);
+<body class="theme-calendar">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">DATE · CALENDAR UI</p>
+				<h1>日历组件手册</h1>
+				<p class="sub">用原生 <code>Date</code> 算出当月天数与首日星期，再铺成 7 列网格；随后扩展为可切换月份、区间选择、禁用日期与周起始的完整组件。4 个实例全部不依赖第三方库。</p>
+				<div class="hero-tags"><span>Date</span><span>月历渲染</span><span>区间选择</span><span>周起始</span><span>禁用日期</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-    var calendar_date = new Date(the_year, the_month - 1, 1);
-    var first_day = calendar_date.getDay(); //确定1号为星期几
-    var days_in_month = new Date(the_year, the_month, 0).getDate(the_year, the_month);
-    var the_date = 1;
-    var i, c, r; //r为表格中行号,c为表格中列号
-    my_month[0] = days;
-    //===第1行日期
-    for (c = first_day; c < 7; c++) {
-        my_month[1][c] = the_date;
-        the_date++;
-    }
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 月历计算的核心代码</h3>
+			<pre class="syntax">// 当月天数：下个月第 0 天就是本月最后一天
+const days = new Date(y, m + 1, 0).getDate();
 
-    //===其他行日期
-    for (r = 2; r < 7; r++) {
-        for (c = 0; c < 7; c++) {
-            if (the_date <= days_in_month) {
-                my_month[r][c] = the_date;
-                the_date++;
-            }
-        }
-    }
-    return my_month;
-}
+// 1 号是星期几：0 = 周日 … 6 = 周六
+const first = new Date(y, m, 1).getDay();
 
-//===绘制日历
-function draw_calendar(the_year, the_month) {
-    var r = 0,
-        c = 0;
-    var my_month;
-    var rowid = "",strTable=''; //为单元格指定根据行、列号确定的id，使其可以访问
-    my_month = make_calendar(the_year, the_month);
+// 前面补空，再按 7 列铺开
+const cells = new Array(first).fill(null);
+for (let d = 1; d &lt;= days; d++) cells.push(d);
 
-    //===绘制表格
-    strTable += "<table border='0'><tr>"
-    //===绘制标题行,写入标题行
-    for (r = 0; r < 7; r++) {
-        strTable += "<td align='center' " + " style='font-size:12px;font-weight:bold'>" + my_month[0][r] + "</td>";
-    }
-    strTable += "</tr>"
-    //===绘制其他行日期
-    for (r = 1; r < 7; r++) {
-        strTable += "<tr>"
-        for (c = 0; c < 7; c++) {
-            rowid = "td" + r + c; //由行、列编号确定单元格id，供后面使用
-            strTable += "<td id=" + rowid + " align=center width=30 height=30'>";
-            //===判断该单元格对应数据是否有内容
-            if (my_month[r][c] > 0) {
-                strTable += "<font style='cursor:hand;" + "font-size:13px;font-weight:bold'>" + my_month[r][c] + "</font>";
-            } else {
-                strTable += "<font style='cursor:hand;" + "font-size:13px;font-weight:bold'>" + "&nbsp;</font>";
-            }
-            strTable += "</td>"
-        }
-        strTable += "</tr>";
-    }
-    strTable += "</table>"
-    return strTable;
-}
+// 今天判断
+const now = new Date();
+const isToday = y === now.getFullYear()
+  &amp;&amp; m === now.getMonth()
+  &amp;&amp; d === now.getDate();
 
-//===更新日历
-function update_calendar(the_year, the_month) {
-    var r, c;
-    var rowid = "";
-    my_month = make_calendar(the_year, the_month);
-    for (r = 1; r < 7; r++) {
-        for (c = 0; c < 7; c++) {
-            //通过行、列编号生成单元格id属发生值
-            rowid = "td" + r + c;
-            if (my_month[r][c] > 0) {
-                document.getElementById(rowid).firstChild.innerHTML = my_month[r][c];
-            } else {
-                document.getElementById(rowid).firstChild.innerHTML = "";
-            }
-        }
-    }
-}
-document.getElementById('days').innerHTML = draw_calendar(current_date.getFullYear(), current_date.getMonth() + 1);
-var Kaipan = {
-    /**
-     * @desc : 切换方向
-     */
-    dir:'left',
-    /**
-     * @func : 初始化日历
-     * @param : year:年
-     * @param : month:月
-     */
-    init:function(year, month){
-        month -= 1;
-        var dayCount = [31, (this.isLeap(year) ? 29 : 28), 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
-            date = new Date(year, month, 1),
-            currentDay = date.getDay(),
-            indentCell = 0,
-            allCell = 43,
-            dayStart = 0;
-        for(var i = 0; i < 7; i++){
-            dayStart == 7 && (dayStart = 0);
-            dayStart == currentDay && (indentCell = i);
-            dayStart++;
-        }
-        var validCell = indentCell + dayCount[month];
+// 周起始偏移：周日开始为 0，周一开始为 1
+const offset = (first - weekStart + 7) % 7;
 
-        this.createFrame(year, month, validCell, indentCell, allCell);
-        this.selectDay();
-    },
-    /**
-     * @func : 创建骨架
-     * @param : year:年
-     * @param : month:月
-     * @param : validCell:有效单元格
-     * @param : indentCell:缩进的单元格
-     * @param : allCell:全部单元格
-     */
-    createFrame:function(year, month, validCell, indentCell, allCell){
-        var tbody = '<tr class="ui-animated ui-animated-'+this.dir+'">',
-            thead = '<thead><tr><th>日</th><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th></tr></thead>',
-            today = this.isToday(year, month),
-            that = this,
-            createDay = function(i){
-                var current = today == (i - indentCell) ? ' z-c' : '';
-                tbody = tbody + '<td class="td-day'+current+'">' + that.formatNum((i - indentCell)) + '</td>';
-            },
-            otherDay = function(i){
-                var type = i > validCell ? 'td-back' : 'td-front';
-                tbody += '<td class="'+type+'"></td>';
-            }
-        for(var i = 1; i < allCell; i++){
-            (i>1 && ((i-1) % 7 == 0)) && (tbody += '<tr class="ui-animated ui-animated-'+this.dir+'">');
-            (i>indentCell && i<=validCell) ? createDay(i) : otherDay(i);
-            (i % 7 == 0) && (tbody += '</tr>');
-        }
-        $('.u-kaipan-body').html(thead+'<tbody>'+tbody+'</tbody>');
-        this.fillDay();
-    },
-    /**
-     * @func : 填充空日期
-     */
-    fillDay:function(){
-        var backIndex = 1,
-            frontCnt = $('.u-kaipan-body td.td-front').size()-1,
-            first = $('.u-kaipan-year').text()+'/'+$('.u-kaipan-month').text()+'/01',
-            lastDay = this.formatDate(new Date(first).getTime()-86400000, 'date'),
-            frontIndex = lastDay - frontCnt,
-            that = this;
-        $('.u-kaipan-body td.td-back').each(function(){
-            $(this).text(that.formatNum(backIndex));
-            backIndex += 1;
-        });
-        $('.u-kaipan-body td.td-front').each(function(){
-            $(this).text(that.formatNum(frontIndex));
-            frontIndex += 1;
-        });
-    },
-    /**
-     * @func : 单击选择日
-     */
-    selectDay:function(){
-        var that = this,
-            date = null;
-        $('.u-kaipan-body').undelegate().delegate('td.td-day', 'click', function(){
-            $(this).addClass('z-c').siblings().removeClass('z-c').parent().siblings().children().removeClass('z-c');
-            date = $('.u-kaipan-year').text()+'-'+$('.u-kaipan-month').text()+'-'+$(this).text();
-            that.getData(date);
-        });
-    },
-    /**
-     * @func : 格式化数字
-     */
-    formatNum:function(num){
-        num = num.toString();
-        num.length == 1 && (num = '0'+num);
-        return num;
-    },
-    /**
-     * @func : 格式化时间戳
-     * @param : date:时间戳
-     * @param : type:返回类型
-     */
-    formatDate:function(time, type){
-        var date = new Date(time),
-            year = date.getYear(),
-            month = date.getMonth()+1,
-            date = date.getDate();
-        switch(type){
-            case 'year':
-                return year;
-                break;
-            case 'month':
-                return month;
-                break;
-            case 'date':
-                return date;
-                break;
-            default:
-                return year+'-'+month+'-'+date;
-        }
-    },
-    /**
-     * @func : 返回当天日期
-     */
-    today:function(){
-        var date = new Date();
-        return [date.getFullYear(), date.getMonth(), date.getDate()];
-    },
-    /**
-     * @func : 判断是不是闰年
-     */
-    isLeap:function(year){
-        return year%400== 0 || (year%4 == 0 && year%100 !=0);
-    },
-    /**
-     * @func : 判断是不是当天
-     */
-    isToday:function(year, month){
-        var date = this.today();
-        return (date[0] == year && date[1] == month) ? date[2] : false;
-    },
-    /**
-     * @func : 选择月份后改变其值
-     * @param : year:年
-     * @param : month:月
-     * @param : callback:月、年改变后重置当月日期视图
-     */
-    initDate:function(year, month, callback){
-        month = this.formatNum(month);
-        $('.u-kaipan-month').text(month);
-        $('.u-kaipan-year').text(year);
-        callback && callback.call(this);
-    },
-    /**
-     * @func : 下个月
-     */
-    nextMonth:function(){
-        var month = $('.u-kaipan-month').text(),
-            year = $('.u-kaipan-year').text();
-        if(month < 12){
-            ++month;
-        }
-        else{
-            month = '01';
-            ++year;
-        }
-        this.initDate(year, month, $.proxy(function(){
-            this.dir = 'right';
-            this.init(year, month);
-        }, this));
-    },
-    /**
-     * @func : 上个月
-     */
-    prevMonth:function(){
-        var month = $('.u-kaipan-month').text(),
-            year = $('.u-kaipan-year').text();
-        if(month <= 1){
-            month = 12;
-            --year;
-        }
-        else{
-            --month;
-        }
-        this.initDate(year, month, $.proxy(function(){
-            this.dir = 'left';
-            this.init(year, month);
-        }, this));
-    },
-	/**
-     * @func : 下一年
-     */
-    nextYear:function(){
-        var month = $('.u-kaipan-month').text(),
-            year = $('.u-kaipan-year').text();
-        ++year;
-        this.initDate(year, month, $.proxy(function(){
-            this.dir = 'right';
-            this.init(year, month);
-        }, this));
-    },
-    /**
-     * @func : 上一年
-     */
-    prevYear:function(){
-        var month = $('.u-kaipan-month').text(),
-            year = $('.u-kaipan-year').text();
-		--year;
-        this.initDate(year, month, $.proxy(function(){
-            this.dir = 'left';
-            this.init(year, month);
-        }, this));
-    },
-    /**
-     * @func : ajax请求数据
-     * @param : date:选择的日期
-     */
-    getData:function(date){
-        $('.u-kaipan-footer').text(date);
-    }
-}
-$(function() {
-	var tdy = Kaipan.today(),year  = tdy[0], month = tdy[1]+1;
-	Kaipan.initDate(year, month);
-	Kaipan.init(year, month);
-})
+// 日期差：先归一到 UTC 零点再相减，避免时区误差
+const dayDiff = (a, b) =&gt; Math.round((b - a) / 86400000);</pre>
 
-</script>
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>new Date(y, m, 1)</code></td><td>构造当月 1 号</td><td>月份从 0 开始，<code>m</code> 为 0 表示 1 月</td></tr>
+					<tr><td><code>getDate()</code></td><td>取日期（1–31）</td><td>配合 <code>new Date(y, m + 1, 0)</code> 得到当月天数</td></tr>
+					<tr><td><code>getDay()</code></td><td>取星期（0–6）</td><td>周起始不是周日时要减去偏移并取模</td></tr>
+					<tr><td><code>setMonth()</code></td><td>切换月份</td><td>自动处理跨年；先把日期设为 1 避免月末溢出</td></tr>
+					<tr><td><code>new Date(y, m, d)</code></td><td>构造任意日期</td><td>不要用字符串拼接，避免时区解析差异</td></tr>
+					<tr><td><code>getTime()</code></td><td>转毫秒时间戳</td><td>日期差用 <code>Math.round((b - a) / 86400000)</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>月份下标从 0 开始，展示时记得 +1；跨年切换交给 <code>Date</code> 自动处理，不要手写 if 判断。</li>
+				<li>判断“今天”要同时比较年、月、日，只比较 <code>getDate()</code> 会在每个月重复高亮。</li>
+				<li>区间选择必须处理反向：第二次点击早于起点时交换首尾，天数用绝对差 + 1。</li>
+				<li>禁用日期不仅置灰样式，点击逻辑也要拦截，否则键盘或脚本仍能选中。</li>
+				<li>周起始会改变表头顺序和前置空格数，公式为 <code>(first - weekStart + 7) % 7</code>。</li>
+				<li>真实业务中“日期”建议用 <code>YYYY-MM-DD</code> 字符串传输，内部再用本地 <code>Date</code> 计算。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">示例默认渲染当前真实月份，今天会高亮显示。</p>
+
+		<section class="demo" id="cl1">
+			<h4>1. 原生月历渲染</h4>
+			<p class="desc">用 <code>new Date(y, m + 1, 0).getDate()</code> 取当月天数，<code>getDay()</code> 取 1 号星期，前面补空后铺成 7 列。今天与周末分别高亮。</p>
+			<div class="demo-body is-block">
+				<div class="cl1-box">
+					<div class="cl1-head">
+						<b id="cl1-title">—</b>
+						<span id="cl1-meta">—</span>
+					</div>
+					<div class="cl1-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+					<div class="cl1-grid" id="cl1-grid"></div>
+					<p class="cl1-note" id="cl1-note">正在计算…</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="cl2">
+			<h4>2. 组件化月历 + 年月切换</h4>
+			<p class="desc">把渲染封装成 <code>render(dir)</code>，<code>setMonth(±1)</code> 切换并传入方向。每次重建网格后重启动画，实现轻微左右滑入过渡。</p>
+			<div class="demo-body is-block">
+				<div class="cl2-box">
+					<div class="cl2-head">
+						<button class="cl2-btn" id="cl2-prev" type="button" aria-label="上个月">‹</button>
+						<div class="cl2-title" id="cl2-title">—</div>
+						<button class="cl2-btn" id="cl2-next" type="button" aria-label="下个月">›</button>
+						<button class="cl2-today-btn" id="cl2-today" type="button">今天</button>
+					</div>
+					<div class="cl2-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+					<div class="cl2-grid" id="cl2-grid"></div>
+					<p class="cl2-note" id="cl2-note">—</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="cl3">
+			<h4>3. 日期范围选择</h4>
+			<p class="desc">第一次点击确定起点，第二次点击确定终点；若终点早于起点会自动交换首尾。区间高亮并实时计算天数，第三次点击重新开始选择。</p>
+			<div class="demo-body is-block">
+				<div class="cl3-box">
+					<div class="cl3-head">
+						<b id="cl3-title">—</b>
+						<button class="cl3-clear" id="cl3-clear" type="button">清除选择</button>
+					</div>
+					<div class="cl3-week"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+					<div class="cl3-grid" id="cl3-grid"></div>
+					<p class="cl3-info" id="cl3-info">点击一个日期作为起点，再点另一个作为终点。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="cl4">
+			<h4>4. 禁用日期与周起始</h4>
+			<p class="desc">表头与前置空格随周起始变化；禁用规则可切换为“禁用周末”或“仅开放 5–25 日”。禁用单元格置灰，点击时给出原因提示而不是静默忽略。</p>
+			<div class="demo-body is-block">
+				<div class="cl4-box">
+					<div class="cl4-controls">
+						<label class="cl4-label">一周起始
+							<select class="cl4-select" id="cl4-start">
+								<option value="0">周日</option>
+								<option value="1">周一</option>
+							</select>
+						</label>
+						<label class="cl4-label">禁用规则
+							<select class="cl4-select" id="cl4-rule">
+								<option value="none">不禁用</option>
+								<option value="weekend">禁用周末</option>
+								<option value="range">仅开放 5–25 日</option>
+							</select>
+						</label>
+						<span class="cl4-info" id="cl4-info">—</span>
+					</div>
+					<div class="cl4-week" id="cl4-week"></div>
+					<div class="cl4-grid" id="cl4-grid"></div>
+					<p class="cl4-tip" id="cl4-tip">禁用日期置灰且无法选中。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="cl1">
+		.cl1-box { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto; }
+		.cl1-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+		.cl1-head b { color: #0e7490; font-size: 15px; }
+		.cl1-head span { color: #64748b; font-size: 12px; }
+		.cl1-week, .cl1-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+		.cl1-week span { padding: 4px 0; color: #94a3b8; font-size: 11.5px; text-align: center; }
+		.cl1-cell { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; color: #334155; font-size: 12.5px; }
+		.cl1-cell.cl1-empty { background: transparent; }
+		.cl1-cell.cl1-weekend { background: #fffbeb; color: #b45309; }
+		.cl1-cell.cl1-today { background: #0891b2; color: #fff; font-weight: 700; box-shadow: 0 4px 10px rgba(8, 145, 178, .35); }
+		.cl1-note { margin: 4px 0 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="cl2">
+		.cl2-box { width: 100%; max-width: 430px; margin: 0 auto; padding: 14px; border: 1px solid #dfe6f1; border-radius: 12px; background: #fff; }
+		.cl2-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+		.cl2-btn { width: 30px; height: 30px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 16px/1 "Segoe UI", sans-serif; cursor: pointer; }
+		.cl2-btn:hover { border-color: #0891b2; color: #0891b2; }
+		.cl2-title { flex: 1; color: #0e7490; font-size: 14.5px; font-weight: 600; text-align: center; }
+		.cl2-today-btn { margin-left: auto; padding: 5px 12px; border: 1px solid #0891b2; border-radius: 8px; background: #ecfeff; color: #0e7490; font: 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+		.cl2-today-btn:hover { background: #0891b2; color: #fff; }
+		.cl2-week, .cl2-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+		.cl2-week span { padding: 4px 0; color: #94a3b8; font-size: 11.5px; text-align: center; }
+		.cl2-cell { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; color: #334155; font-size: 12.5px; }
+		.cl2-cell.cl2-empty { background: none; }
+		.cl2-cell.cl2-weekend { color: #b45309; }
+		.cl2-cell.cl2-today { background: #0891b2; color: #fff; font-weight: 700; }
+		.cl2-note { margin: 8px 0 0; color: #64748b; font-size: 12.5px; text-align: center; }
+		@keyframes cl2-in-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+		@keyframes cl2-in-right { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+		.cl2-grid.cl2-anim-left { animation: cl2-in-left .26s ease; }
+		.cl2-grid.cl2-anim-right { animation: cl2-in-right .26s ease; }
+	</style>
+	<style data-for="cl3">
+		.cl3-box { width: 100%; max-width: 430px; margin: 0 auto; padding: 14px; border: 1px solid #dfe6f1; border-radius: 12px; background: #fff; }
+		.cl3-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+		.cl3-head b { color: #0e7490; font-size: 14.5px; }
+		.cl3-clear { padding: 4px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #475569; font: 12px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+		.cl3-clear:hover { border-color: #0891b2; color: #0891b2; }
+		.cl3-week, .cl3-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+		.cl3-week span { padding: 4px 0; color: #94a3b8; font-size: 11.5px; text-align: center; }
+		.cl3-cell { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; color: #334155; font-size: 12.5px; cursor: pointer; user-select: none; }
+		.cl3-cell:hover { background: #ecfeff; }
+		.cl3-cell.cl3-empty { cursor: default; background: none; }
+		.cl3-cell.cl3-weekend { color: #b45309; }
+		.cl3-cell.cl3-range { border-radius: 0; background: #cffafe; color: #0e7490; }
+		.cl3-cell.cl3-start, .cl3-cell.cl3-end { background: #0891b2; color: #fff; font-weight: 700; }
+		.cl3-cell.cl3-start { border-radius: 8px 0 0 8px; }
+		.cl3-cell.cl3-end { border-radius: 0 8px 8px 0; }
+		.cl3-cell.cl3-start.cl3-end { border-radius: 8px; }
+		.cl3-info { margin: 8px 0 0; color: #0e7490; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="cl4">
+		.cl4-box { width: 100%; max-width: 460px; margin: 0 auto; padding: 14px; border: 1px solid #dfe6f1; border-radius: 12px; background: #fff; }
+		.cl4-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+		.cl4-label { display: flex; align-items: center; gap: 5px; color: #475569; font-size: 12px; }
+		.cl4-select { padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #1e293b; font: 12.5px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; }
+		.cl4-info { margin-left: auto; color: #0e7490; font-size: 12px; }
+		.cl4-week, .cl4-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+		.cl4-week span { padding: 4px 0; color: #94a3b8; font-size: 11.5px; text-align: center; }
+		.cl4-cell { display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 8px; color: #334155; font-size: 12.5px; cursor: pointer; user-select: none; }
+		.cl4-cell:hover { background: #ecfeff; }
+		.cl4-cell.cl4-empty { cursor: default; background: none; }
+		.cl4-cell.cl4-off { background: #f1f5f9; color: #cbd5e1; text-decoration: line-through; cursor: not-allowed; }
+		.cl4-cell.cl4-off:hover { background: #f1f5f9; }
+		.cl4-cell.cl4-picked { background: #0891b2; color: #fff; font-weight: 700; }
+		.cl4-cell.cl4-shake { animation: cl4-shake .3s; }
+		.cl4-tip { margin: 8px 0 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		@keyframes cl4-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+	</style>
+
+	<script type="text/js-demo" data-for="cl1">
+		(function () {
+			var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+			var now = new Date();
+			var y = now.getFullYear();
+			var m = now.getMonth();
+			var days = new Date(y, m + 1, 0).getDate();
+			var first = new Date(y, m, 1).getDay();
+			var grid = document.getElementById('cl1-grid');
+			var html = '';
+			var i;
+
+			for (i = 0; i < first; i++) {
+				html += '<span class="cl1-cell cl1-empty"></span>';
+			}
+			for (var d = 1; d <= days; d++) {
+				var dow = (first + d - 1) % 7;
+				var cls = 'cl1-cell';
+				if (dow === 0 || dow === 6) cls += ' cl1-weekend';
+				if (d === now.getDate()) cls += ' cl1-today';
+				html += '<span class="' + cls + '" data-day="' + d + '">' + d + '</span>';
+			}
+			var total = first + days;
+			var rest = (7 - total % 7) % 7;
+			for (i = 0; i < rest; i++) {
+				html += '<span class="cl1-cell cl1-empty"></span>';
+			}
+			grid.innerHTML = html;
+
+			document.getElementById('cl1-title').textContent = y + ' 年 ' + (m + 1) + ' 月';
+			document.getElementById('cl1-meta').textContent = '共 ' + days + ' 天';
+			document.getElementById('cl1-note').textContent =
+				'1 日是星期' + WEEK[first] + '，前面补 ' + first + ' 个空格；今天 ' +
+				y + '-' + (m + 1) + '-' + now.getDate() + ' 已高亮。';
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="cl2">
+		(function () {
+			var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+			var grid = document.getElementById('cl2-grid');
+			var title = document.getElementById('cl2-title');
+			var note = document.getElementById('cl2-note');
+			var state = new Date();
+			state.setDate(1);
+
+			function render(dir) {
+				var y = state.getFullYear();
+				var m = state.getMonth();
+				var days = new Date(y, m + 1, 0).getDate();
+				var first = new Date(y, m, 1).getDay();
+				var now = new Date();
+				var isThisMonth = y === now.getFullYear() && m === now.getMonth();
+				var html = '';
+				var i;
+
+				for (i = 0; i < first; i++) {
+					html += '<span class="cl2-cell cl2-empty"></span>';
+				}
+				for (var d = 1; d <= days; d++) {
+					var dow = (first + d - 1) % 7;
+					var cls = 'cl2-cell';
+					if (dow === 0 || dow === 6) cls += ' cl2-weekend';
+					if (isThisMonth && d === now.getDate()) cls += ' cl2-today';
+					html += '<span class="' + cls + '" data-day="' + d + '">' + d + '</span>';
+				}
+				var total = first + days;
+				var rest = (7 - total % 7) % 7;
+				for (i = 0; i < rest; i++) {
+					html += '<span class="cl2-cell cl2-empty"></span>';
+				}
+				grid.innerHTML = html;
+				title.textContent = y + ' 年 ' + (m + 1) + ' 月';
+				note.textContent = '当月 ' + days + ' 天 · 1 日是星期' + WEEK[first];
+
+				grid.classList.remove('cl2-anim-left', 'cl2-anim-right');
+				if (dir) {
+					void grid.offsetWidth;
+					grid.classList.add(dir < 0 ? 'cl2-anim-left' : 'cl2-anim-right');
+				}
+			}
+
+			document.getElementById('cl2-prev').addEventListener('click', function () {
+				state.setMonth(state.getMonth() - 1);
+				render(-1);
+			});
+			document.getElementById('cl2-next').addEventListener('click', function () {
+				state.setMonth(state.getMonth() + 1);
+				render(1);
+			});
+			document.getElementById('cl2-today').addEventListener('click', function () {
+				state = new Date();
+				state.setDate(1);
+				render(0);
+			});
+			render(0);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="cl3">
+		(function () {
+			var now = new Date();
+			var y = now.getFullYear();
+			var m = now.getMonth();
+			var days = new Date(y, m + 1, 0).getDate();
+			var first = new Date(y, m, 1).getDay();
+			var grid = document.getElementById('cl3-grid');
+			var info = document.getElementById('cl3-info');
+			var start = null;
+			var end = null;
+			var reversed = false;
+
+			function pad(n) {
+				return n < 10 ? '0' + n : '' + n;
+			}
+			function stamp(d) {
+				return pad(m + 1) + '-' + pad(d);
+			}
+			function build() {
+				var html = '';
+				var i;
+				for (i = 0; i < first; i++) {
+					html += '<span class="cl3-cell cl3-empty"></span>';
+				}
+				for (var d = 1; d <= days; d++) {
+					var dow = (first + d - 1) % 7;
+					var cls = 'cl3-cell';
+					if (dow === 0 || dow === 6) cls += ' cl3-weekend';
+					html += '<span class="' + cls + '" data-day="' + d + '">' + d + '</span>';
+				}
+				var total = first + days;
+				var rest = (7 - total % 7) % 7;
+				for (i = 0; i < rest; i++) {
+					html += '<span class="cl3-cell cl3-empty"></span>';
+				}
+				grid.innerHTML = html;
+				document.getElementById('cl3-title').textContent = y + ' 年 ' + (m + 1) + ' 月';
+			}
+			function paint() {
+				Array.prototype.forEach.call(grid.querySelectorAll('.cl3-cell'), function (cell) {
+					cell.classList.remove('cl3-start', 'cl3-end', 'cl3-range');
+					var d = Number(cell.getAttribute('data-day'));
+					if (!d) return;
+					if (d === start) cell.classList.add('cl3-start');
+					if (d === end) cell.classList.add('cl3-end');
+					if (start !== null && end !== null && d > start && d < end) {
+						cell.classList.add('cl3-range');
+					}
+				});
+				if (start === null) {
+					info.textContent = '点击一个日期作为起点，再点另一个作为终点。';
+				} else if (end === null) {
+					info.textContent = '起点 ' + stamp(start) + '，请再点击终点。';
+				} else {
+					var count = Math.abs(end - start) + 1;
+					info.textContent = stamp(start) + ' → ' + stamp(end) + ' · 共 ' + count + ' 天' +
+						(reversed ? '（已自动交换首尾）' : '');
+				}
+			}
+			grid.addEventListener('click', function (e) {
+				var cell = e.target.closest('.cl3-cell');
+				if (!cell || cell.classList.contains('cl3-empty')) return;
+				var d = Number(cell.getAttribute('data-day'));
+				if (start === null || end !== null) {
+					start = d;
+					end = null;
+					reversed = false;
+				} else if (d < start) {
+					end = start;
+					start = d;
+					reversed = true;
+				} else {
+					end = d;
+					reversed = false;
+				}
+				paint();
+			});
+			document.getElementById('cl3-clear').addEventListener('click', function () {
+				start = null;
+				end = null;
+				reversed = false;
+				paint();
+			});
+			build();
+			paint();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="cl4">
+		(function () {
+			var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+			var now = new Date();
+			var y = now.getFullYear();
+			var m = now.getMonth();
+			var days = new Date(y, m + 1, 0).getDate();
+			var first = new Date(y, m, 1).getDay();
+			var MIN_DAY = 5;
+			var MAX_DAY = 25;
+			var selected = null;
+			var startSel = document.getElementById('cl4-start');
+			var ruleSel = document.getElementById('cl4-rule');
+			var week = document.getElementById('cl4-week');
+			var grid = document.getElementById('cl4-grid');
+			var info = document.getElementById('cl4-info');
+			var tip = document.getElementById('cl4-tip');
+
+			function pad(n) {
+				return n < 10 ? '0' + n : '' + n;
+			}
+			function reason() {
+				return ruleSel.value === 'weekend' ? '周末不开放' : '仅开放 5–25 日';
+			}
+			function render() {
+				var weekStart = Number(startSel.value);
+				var rule = ruleSel.value;
+				var heads = [];
+				var i;
+				for (i = 0; i < 7; i++) {
+					heads.push('<span>' + WEEK[(weekStart + i) % 7] + '</span>');
+				}
+				week.innerHTML = heads.join('');
+
+				var offset = (first - weekStart + 7) % 7;
+				var html = '';
+				for (i = 0; i < offset; i++) {
+					html += '<span class="cl4-cell cl4-empty"></span>';
+				}
+				for (var d = 1; d <= days; d++) {
+					var dow = (first + d - 1) % 7;
+					var off = (rule === 'weekend' && (dow === 0 || dow === 6)) ||
+						(rule === 'range' && (d < MIN_DAY || d > MAX_DAY));
+					if (off && d === selected) selected = null;
+					var cls = 'cl4-cell' + (off ? ' cl4-off' : '') + (d === selected ? ' cl4-picked' : '');
+					html += '<span class="' + cls + '" data-day="' + d + '">' + d + '</span>';
+				}
+				var total = offset + days;
+				var rest = (7 - total % 7) % 7;
+				for (i = 0; i < rest; i++) {
+					html += '<span class="cl4-cell cl4-empty"></span>';
+				}
+				grid.innerHTML = html;
+
+				var offCount = grid.querySelectorAll('.cl4-off').length;
+				info.textContent = '本月 ' + offCount + ' 天不可选' +
+					(selected ? ' · 已选 ' + selected + ' 日' : '');
+				tip.textContent = selected
+					? '已选 ' + y + '-' + pad(m + 1) + '-' + pad(selected) + '，可继续点击其他日期。'
+					: '禁用日期置灰且无法选中，点击会提示原因。';
+			}
+			startSel.addEventListener('change', render);
+			ruleSel.addEventListener('change', render);
+			grid.addEventListener('click', function (e) {
+				var cell = e.target.closest('.cl4-cell');
+				if (!cell || cell.classList.contains('cl4-empty')) return;
+				var d = Number(cell.getAttribute('data-day'));
+				if (cell.classList.contains('cl4-off')) {
+					cell.classList.remove('cl4-shake');
+					void cell.offsetWidth;
+					cell.classList.add('cl4-shake');
+					tip.textContent = '第 ' + d + ' 日不可选：' + reason() + '。';
+					return;
+				}
+				selected = d;
+				render();
+			});
+			render();
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="日历组件手册" data-desc="月历渲染 / 切换 / 区间选择 / 禁用日期" data-tags="calendar|date|组件"></script>
 </body>
+
 </html>

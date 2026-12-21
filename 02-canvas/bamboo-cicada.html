@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹知了 · 竹蝉</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: 
+      radial-gradient(ellipse at 30% 20%, #f5e6c8 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, #e8d4a8 0%, transparent 50%),
+      linear-gradient(180deg, #f0e0b8 0%, #d8c490 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: "KaiTi", "STKaiti", "楷体", serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* 背景竹子纹理 */
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 60px,
+        rgba(120, 80, 30, 0.06) 60px,
+        rgba(120, 80, 30, 0.06) 62px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 120px,
+        rgba(100, 60, 20, 0.08) 120px,
+        rgba(100, 60, 20, 0.08) 124px
+      );
+    pointer-events: none;
+  }
+
+  .title {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 10;
+  }
+  .title h1 {
+    font-size: 42px;
+    color: #5a3a1a;
+    letter-spacing: 12px;
+    text-shadow: 2px 2px 4px rgba(90, 58, 26, 0.2);
+    font-weight: normal;
+  }
+  .title p {
+    font-size: 16px;
+    color: #8a6a3a;
+    margin-top: 8px;
+    letter-spacing: 4px;
+  }
+
+  /* 竹枝 */
+  .bamboo-branch {
+    position: absolute;
+    top: 0;
+    width: 14px;
+    height: 100%;
+    z-index: 1;
+  }
+  .bamboo-left { left: 8%; transform: rotate(-2deg); }
+  .bamboo-right { right: 10%; transform: rotate(3deg); }
+
+  .bamboo-stem {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, 
+      #7a5a2a 0%, 
+      #a88248 20%, 
+      #c49a5a 50%, 
+      #a88248 80%, 
+      #7a5a2a 100%);
+    position: relative;
+    border-radius: 4px;
+  }
+  .bamboo-node {
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    height: 8px;
+    background: linear-gradient(180deg, #5a3a1a, #7a5a2a, #5a3a1a);
+    border-radius: 2px;
+  }
+  .bamboo-leaf {
+    position: absolute;
+    width: 60px;
+    height: 20px;
+    background: linear-gradient(90deg, #6b8e4e, #8ab868, #6b8e4e);
+    border-radius: 50% 10% 50% 10%;
+    transform-origin: left center;
+    box-shadow: 1px 2px 4px rgba(0,0,0,0.15);
+  }
+  .bamboo-leaf::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(70, 100, 50, 0.4);
+  }
+
+  /* 知了主体容器 */
+  .cicada-container {
+    position: relative;
+    z-index: 5;
+    cursor: pointer;
+    transition: transform 0.3s;
+    filter: drop-shadow(8px 12px 16px rgba(90, 58, 26, 0.35));
+  }
+  .cicada-container:hover {
+    transform: scale(1.05) translateY(-5px);
+  }
+
+  .cicada-svg {
+    width: 420px;
+    height: 320px;
+  }
+
+  /* 翅膀振动动画 */
+  .wing-left {
+    transform-origin: 70% 50%;
+    animation: wingFlapLeft 0.08s ease-in-out infinite alternate;
+  }
+  .wing-right {
+    transform-origin: 30% 50%;
+    animation: wingFlapRight 0.08s ease-in-out infinite alternate;
+  }
+
+  @keyframes wingFlapLeft {
+    0% { transform: rotateY(0deg) rotate(-2deg); }
+    100% { transform: rotateY(35deg) rotate(-8deg); }
+  }
+  @keyframes wingFlapRight {
+    0% { transform: rotateY(0deg) rotate(2deg); }
+    100% { transform: rotateY(-35deg) rotate(8deg); }
+  }
+
+  /* 身体微动 */
+  .cicada-body-group {
+    animation: bodyBob 2.5s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes bodyBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-3px) rotate(0.5deg); }
+  }
+
+  /* 头部微动 */
+  .cicada-head {
+    animation: headTurn 3s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
+  @keyframes headTurn {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1.5deg); }
+  }
+
+  /* 腿部摆动 */
+  .leg-front-l {
+    transform-origin: top center;
+    animation: legFrontL 1.2s ease-in-out infinite;
+  }
+  .leg-front-r {
+    transform-origin: top center;
+    animation: legFrontR 1.2s ease-in-out infinite 0.6s;
+  }
+  .leg-mid-l {
+    transform-origin: top center;
+    animation: legMidL 1.5s ease-in-out infinite 0.3s;
+  }
+  .leg-mid-r {
+    transform-origin: top center;
+    animation: legMidR 1.5s ease-in-out infinite 0.9s;
+  }
+  .leg-back-l {
+    transform-origin: top center;
+    animation: legBackL 1.8s ease-in-out infinite;
+  }
+  .leg-back-r {
+    transform-origin: top center;
+    animation: legBackR 1.8s ease-in-out infinite 0.5s;
+  }
+
+  @keyframes legFrontL {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @keyframes legFrontR {
+    0%, 100% { transform: rotate(3deg); }
+    50% { transform: rotate(-5deg); }
+  }
+  @keyframes legMidL {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes legMidR {
+    0%, 100% { transform: rotate(2deg); }
+    50% { transform: rotate(-4deg); }
+  }
+  @keyframes legBackL {
+    0%, 100% { transform: rotate(2deg); }
+    50% { transform: rotate(-3deg); }
+  }
+  @keyframes legBackR {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* 鸣叫时身体震动 */
+  .cicada-container.singing .cicada-body-group {
+    animation: bodySing 0.15s ease-in-out infinite;
+  }
+  .cicada-container.singing .wing-left,
+  .cicada-container.singing .wing-right {
+    animation-duration: 0.04s;
+  }
+  @keyframes bodySing {
+    0%, 100% { transform: translateX(0) translateY(0); }
+    25% { transform: translateX(0.5px) translateY(-0.5px); }
+    50% { transform: translateX(-0.5px) translateY(0.5px); }
+    75% { transform: translateX(0.5px) translateY(0.5px); }
+  }
+
+  /* 音符 */
+  .music-notes {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .cicada-container.singing .music-notes {
+    opacity: 1;
+  }
+  .note {
+    position: absolute;
+    font-size: 24px;
+    color: #8a6a3a;
+    animation: noteFloat 2s ease-out infinite;
+    opacity: 0;
+  }
+  .note:nth-child(1) { left: -30px; animation-delay: 0s; }
+  .note:nth-child(2) { left: 10px; animation-delay: 0.5s; font-size: 20px; }
+  .note:nth-child(3) { left: 40px; animation-delay: 1s; font-size: 28px; }
+  .note:nth-child(4) { left: -10px; animation-delay: 1.5s; font-size: 18px; }
+
+  @keyframes noteFloat {
+    0% {
+      opacity: 0;
+      transform: translateY(0) scale(0.5);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-60px) translateX(20px) scale(1);
+    }
+  }
+
+  /* 底部信息 */
+  .info {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 10;
+  }
+  .info p {
+    color: #7a5a2a;
+    font-size: 15px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .info .hint {
+    font-size: 13px;
+    color: #9a7a4a;
+    letter-spacing: 1px;
+    opacity: 0.8;
+  }
+
+  /* 印章 */
+  .seal {
+    position: absolute;
+    bottom: 60px;
+    right: 8%;
+    width: 70px;
+    height: 70px;
+    border: 3px solid #c23a2a;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c23a2a;
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    transform: rotate(-8deg);
+    opacity: 0.85;
+    background: rgba(255, 255, 255, 0.3);
+    writing-mode: vertical-rl;
+    padding: 8px 0;
+    z-index: 10;
+    font-family: "STKaiti", "KaiTi", serif;
+  }
+
+  /* 诗句 */
+  .poem {
+    position: absolute;
+    top: 50%;
+    left: 6%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    color: #5a3a1a;
+    font-size: 20px;
+    letter-spacing: 8px;
+    line-height: 2;
+    opacity: 0.7;
+    z-index: 10;
+    font-family: "STKaiti", "KaiTi", serif;
+  }
+  .poem-right {
+    left: auto;
+    right: 6%;
+    letter-spacing: 6px;
+    font-size: 18px;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 768px) {
+    .title h1 { font-size: 28px; letter-spacing: 8px; }
+    .cicada-svg { width: 300px; height: 230px; }
+    .poem { display: none; }
+    .bamboo-left, .bamboo-right { display: none; }
+    .seal { width: 50px; height: 50px; font-size: 14px; bottom: 30px; right: 5%; }
+    .info { bottom: 20px; }
+    .info p { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="title">
+  <h1>竹 知 了</h1>
+  <p>—— 竹编工艺 · 蝉鸣悠悠 ——</p>
+</div>
+
+<!-- 左侧竹枝 -->
+<div class="bamboo-branch bamboo-left">
+  <div class="bamboo-stem">
+    <div class="bamboo-node" style="top: 15%;"></div>
+    <div class="bamboo-node" style="top: 35%;"></div>
+    <div class="bamboo-node" style="top: 55%;"></div>
+    <div class="bamboo-node" style="top: 75%;"></div>
+    <div class="bamboo-node" style="top: 95%;"></div>
+    <div class="bamboo-leaf" style="top: 12%; left: 100%; transform: rotate(-20deg);"></div>
+    <div class="bamboo-leaf" style="top: 18%; right: 100%; transform: rotate(160deg) scaleX(-1);"></div>
+    <div class="bamboo-leaf" style="top: 32%; left: 100%; transform: rotate(-10deg); width: 70px;"></div>
+    <div class="bamboo-leaf" style="top: 52%; right: 100%; transform: rotate(170deg) scaleX(-1); width: 65px;"></div>
+    <div class="bamboo-leaf" style="top: 72%; left: 100%; transform: rotate(-25deg);"></div>
+  </div>
+</div>
+
+<!-- 右侧竹枝 -->
+<div class="bamboo-branch bamboo-right">
+  <div class="bamboo-stem">
+    <div class="bamboo-node" style="top: 20%;"></div>
+    <div class="bamboo-node" style="top: 40%;"></div>
+    <div class="bamboo-node" style="top: 60%;"></div>
+    <div class="bamboo-node" style="top: 80%;"></div>
+    <div class="bamboo-leaf" style="top: 16%; right: 100%; transform: rotate(180deg) scaleX(-1); width: 70px;"></div>
+    <div class="bamboo-leaf" style="top: 22%; left: 100%; transform: rotate(10deg);"></div>
+    <div class="bamboo-leaf" style="top: 38%; right: 100%; transform: rotate(190deg) scaleX(-1);"></div>
+    <div class="bamboo-leaf" style="top: 58%; left: 100%; transform: rotate(15deg); width: 65px;"></div>
+    <div class="bamboo-leaf" style="top: 78%; right: 100%; transform: rotate(200deg) scaleX(-1);"></div>
+  </div>
+</div>
+
+<!-- 左侧诗句 -->
+<div class="poem">
+  居高声自远
+  <br>
+  非是藉秋风
+</div>
+
+<!-- 右侧诗句 -->
+<div class="poem poem-right">
+  垂緌饮清露
+  <br>
+  流响出疏桐
+</div>
+
+<!-- 竹知了主体 -->
+<div class="cicada-container" id="cicada" onclick="toggleSing()">
+  <div class="music-notes">
+    <span class="note">♪</span>
+    <span class="note">♫</span>
+    <span class="note">♪</span>
+    <span class="note">♬</span>
+  </div>
+
+  <svg class="cicada-svg" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- 竹纹图案 -->
+      <pattern id="bambooPattern" patternUnits="userSpaceOnUse" width="8" height="20">
+        <rect width="8" height="20" fill="#b8924a"/>
+        <line x1="0" y1="10" x2="8" y2="10" stroke="#8a6a2a" stroke-width="0.5"/>
+        <line x1="4" y1="0" x2="4" y2="20" stroke="#a88248" stroke-width="0.3"/>
+      </pattern>
+
+      <!-- 翅膀纹理 -->
+      <pattern id="wingPattern" patternUnits="userSpaceOnUse" width="12" height="30">
+        <path d="M0,0 Q6,15 0,30" fill="none" stroke="#a88248" stroke-width="0.4" opacity="0.6"/>
+        <path d="M6,0 Q12,15 6,30" fill="none" stroke="#a88248" stroke-width="0.4" opacity="0.6"/>
+        <line x1="0" y1="0" x2="12" y2="0" stroke="#8a6a2a" stroke-width="0.3" opacity="0.4"/>
+        <line x1="0" y1="15" x2="12" y2="15" stroke="#8a6a2a" stroke-width="0.3" opacity="0.4"/>
+        <line x1="0" y1="30" x2="12" y2="30" stroke="#8a6a2a" stroke-width="0.3" opacity="0.4"/>
+      </pattern>
+
+      <!-- 身体渐变 -->
+      <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:#5a3a1a"/>
+        <stop offset="30%" style="stop-color:#a88248"/>
+        <stop offset="50%" style="stop-color:#d4a85a"/>
+        <stop offset="70%" style="stop-color:#a88248"/>
+        <stop offset="100%" style="stop-color:#5a3a1a"/>
+      </linearGradient>
+
+      <linearGradient id="bodyGradV" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#c49a5a"/>
+        <stop offset="50%" style="stop-color:#a88248"/>
+        <stop offset="100%" style="stop-color:#7a5a2a"/>
+      </linearGradient>
+
+      <!-- 翅膀渐变 -->
+      <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#f0e0b8;stop-opacity:0.9"/>
+        <stop offset="50%" style="stop-color:#e8d4a0;stop-opacity:0.75"/>
+        <stop offset="100%" style="stop-color:#d4bc7a;stop-opacity:0.85"/>
+      </linearGradient>
+
+      <!-- 头部渐变 -->
+      <radialGradient id="headGrad" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" style="stop-color:#c49a5a"/>
+        <stop offset="100%" style="stop-color:#6a4a1a"/>
+      </radialGradient>
+
+      <!-- 眼睛渐变 -->
+      <radialGradient id="eyeGrad" cx="30%" cy="30%" r="70%">
+        <stop offset="0%" style="stop-color:#2a1a0a"/>
+        <stop offset="100%" style="stop-color:#0a0500"/>
+      </radialGradient>
+    </defs>
+
+    <g class="cicada-body-group">
+      <!-- 左翅膀（后） -->
+      <g class="wing-left">
+        <ellipse cx="130" cy="150" rx="95" ry="40" fill="url(#wingGrad)" stroke="#8a6a2a" stroke-width="1"/>
+        <ellipse cx="130" cy="150" rx="85" ry="32" fill="url(#wingPattern)" opacity="0.3"/>
+        <!-- 翅膀脉络 -->
+        <path d="M80,150 Q110,130 180,145" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.6"/>
+        <path d="M80,150 Q115,165 190,160" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.6"/>
+        <path d="M80,150 Q100,140 150,135" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+        <path d="M80,150 Q100,165 150,170" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+        <path d="M120,150 Q150,138 200,148" fill="none" stroke="#7a5a2a" stroke-width="0.5" opacity="0.4"/>
+        <path d="M120,150 Q150,162 200,158" fill="none" stroke="#7a5a2a" stroke-width="0.5" opacity="0.4"/>
+        <!-- 横向小脉 -->
+        <path d="M100,142 L102,158" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M130,138 L132,162" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M160,140 L162,160" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M185,145 L187,155" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+      </g>
+
+      <!-- 右翅膀（后） -->
+      <g class="wing-right">
+        <ellipse cx="290" cy="150" rx="95" ry="40" fill="url(#wingGrad)" stroke="#8a6a2a" stroke-width="1"/>
+        <ellipse cx="290" cy="150" rx="85" ry="32" fill="url(#wingPattern)" opacity="0.3"/>
+        <path d="M340,150 Q310,130 240,145" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.6"/>
+        <path d="M340,150 Q305,165 230,160" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.6"/>
+        <path d="M340,150 Q320,140 270,135" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+        <path d="M340,150 Q320,165 270,170" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+        <path d="M300,150 Q270,138 220,148" fill="none" stroke="#7a5a2a" stroke-width="0.5" opacity="0.4"/>
+        <path d="M300,150 Q270,162 220,158" fill="none" stroke="#7a5a2a" stroke-width="0.5" opacity="0.4"/>
+        <path d="M320,142 L318,158" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M290,138 L288,162" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M260,140 L258,160" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+        <path d="M235,145 L233,155" fill="none" stroke="#8a6a2a" stroke-width="0.4" opacity="0.4"/>
+      </g>
+
+      <!-- 身体 -->
+      <g>
+        <!-- 前胸/胸板 -->
+        <ellipse cx="210" cy="155" rx="48" ry="58" fill="url(#bodyGrad)" stroke="#5a3a1a" stroke-width="1.5"/>
+        
+        <!-- 背部竹节纹理 -->
+        <path d="M210,105 Q200,130 210,155 Q220,180 210,210" fill="none" stroke="#5a3a1a" stroke-width="1" opacity="0.5"/>
+        
+        <!-- 背部横向竹节纹 -->
+        <line x1="175" y1="125" x2="245" y2="125" stroke="#5a3a1a" stroke-width="0.8" opacity="0.4"/>
+        <line x1="170" y1="155" x2="250" y2="155" stroke="#5a3a1a" stroke-width="1" opacity="0.5"/>
+        <line x1="175" y1="185" x2="245" y2="185" stroke="#5a3a1a" stroke-width="0.8" opacity="0.4"/>
+
+        <!-- 背部中线装饰 -->
+        <path d="M210,98 L210,212" fill="none" stroke="#4a2a0a" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="210" cy="125" r="3" fill="#7a5a2a" opacity="0.7"/>
+        <circle cx="210" cy="155" r="3" fill="#7a5a2a" opacity="0.7"/>
+        <circle cx="210" cy="185" r="3" fill="#7a5a2a" opacity="0.7"/>
+
+        <!-- 腹部末端 -->
+        <ellipse cx="210" cy="235" rx="22" ry="28" fill="url(#bodyGradV)" stroke="#5a3a1a" stroke-width="1.2"/>
+        <!-- 腹部分节 -->
+        <line x1="192" y1="220" x2="228" y2="220" stroke="#5a3a1a" stroke-width="0.8" opacity="0.5"/>
+        <line x1="190" y1="235" x2="230" y2="235" stroke="#5a3a1a" stroke-width="0.8" opacity="0.5"/>
+        <line x1="192" y1="250" x2="228" y2="250" stroke="#5a3a1a" stroke-width="0.8" opacity="0.5"/>
+      </g>
+
+      <!-- 头部 -->
+      <g class="cicada-head">
+        <!-- 头部主体 -->
+        <ellipse cx="210" cy="85" rx="42" ry="35" fill="url(#headGrad)" stroke="#4a2a0a" stroke-width="1.5"/>
+        
+        <!-- 额头装饰 -->
+        <path d="M185,75 Q210,60 235,75" fill="none" stroke="#3a1a00" stroke-width="1.2" opacity="0.7"/>
+        <path d="M195,82 Q210,72 225,82" fill="none" stroke="#3a1a00" stroke-width="0.8" opacity="0.5"/>
+        
+        <!-- 左眼 -->
+        <ellipse cx="178" cy="82" rx="14" ry="16" fill="url(#eyeGrad)" stroke="#2a1a0a" stroke-width="1"/>
+        <ellipse cx="174" cy="76" rx="5" ry="6" fill="#3a2a1a" opacity="0.6"/>
+        <circle cx="173" cy="74" r="2.5" fill="#fff" opacity="0.8"/>
+        
+        <!-- 右眼 -->
+        <ellipse cx="242" cy="82" rx="14" ry="16" fill="url(#eyeGrad)" stroke="#2a1a0a" stroke-width="1"/>
+        <ellipse cx="246" cy="76" rx="5" ry="6" fill="#3a2a1a" opacity="0.6"/>
+        <circle cx="247" cy="74" r="2.5" fill="#fff" opacity="0.8"/>
+        
+        <!-- 触角 -->
+        <path d="M190,58 Q180,30 170,15" fill="none" stroke="#4a2a0a" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M230,58 Q240,30 250,15" fill="none" stroke="#4a2a0a" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="170" cy="13" r="3.5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+        <circle cx="250" cy="13" r="3.5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+        
+        <!-- 口器 -->
+        <path d="M210,115 Q205,130 210,145 Q215,130 210,115" fill="#5a3a1a" stroke="#3a1a00" stroke-width="0.8"/>
+        
+        <!-- 面部纹理 -->
+        <path d="M195,95 Q210,100 225,95" fill="none" stroke="#3a1a00" stroke-width="0.8" opacity="0.6"/>
+      </g>
+
+      <!-- 六条腿 -->
+      <g>
+        <!-- 前足 左 -->
+        <g class="leg-front-l">
+          <path d="M178,135 Q165,155 160,185 Q158,200 165,215" fill="none" stroke="#4a2a0a" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M165,215 L158,228 L168,225 Z" fill="#5a3a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <circle cx="178" cy="135" r="4" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+        </g>
+        <!-- 前足 右 -->
+        <g class="leg-front-r">
+          <path d="M242,135 Q255,155 260,185 Q262,200 255,215" fill="none" stroke="#4a2a0a" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M255,215 L262,228 L252,225 Z" fill="#5a3a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <circle cx="242" cy="135" r="4" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+        </g>
+
+        <!-- 中足 左 -->
+        <g class="leg-mid-l">
+          <path d="M172,160 Q150,175 140,205 Q135,225 142,245" fill="none" stroke="#4a2a0a" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M142,245 L135,260 L148,256 Z" fill="#5a3a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <circle cx="172" cy="160" r="4.5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <!-- 腿节 -->
+          <path d="M172,160 Q158,168 148,195" fill="none" stroke="#6a4a1a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M172,160 Q158,168 148,195" fill="none" stroke="#4a2a0a" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+        <!-- 中足 右 -->
+        <g class="leg-mid-r">
+          <path d="M248,160 Q270,175 280,205 Q285,225 278,245" fill="none" stroke="#4a2a0a" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M278,245 L285,260 L272,256 Z" fill="#5a3a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <circle cx="248" cy="160" r="4.5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="0.8"/>
+          <path d="M248,160 Q262,168 272,195" fill="none" stroke="#6a4a1a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M248,160 Q262,168 272,195" fill="none" stroke="#4a2a0a" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+
+        <!-- 后足 左 -->
+        <g class="leg-back-l">
+          <!-- 粗大的腿节 -->
+          <path d="M170,185 Q145,200 125,240 Q115,270 128,295" fill="none" stroke="#5a3a1a" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M170,185 Q145,200 125,240 Q115,270 128,295" fill="none" stroke="#3a1a00" stroke-width="4" stroke-linecap="round"/>
+          <!-- 胫节 -->
+          <path d="M128,295 L120,315" fill="none" stroke="#4a2a0a" stroke-width="3" stroke-linecap="round"/>
+          <!-- 爪 -->
+          <path d="M120,315 L112,322 M120,315 L125,322" fill="none" stroke="#3a1a00" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="170" cy="185" r="5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="1"/>
+          <!-- 腿节上的刺 -->
+          <line x1="135" y1="225" x2="128" y2="220" stroke="#3a1a00" stroke-width="1"/>
+          <line x1="130" y1="250" x2="122" y2="247" stroke="#3a1a00" stroke-width="1"/>
+          <line x1="127" y1="272" x2="119" y2="270" stroke="#3a1a00" stroke-width="1"/>
+        </g>
+        <!-- 后足 右 -->
+        <g class="leg-back-r">
+          <path d="M250,185 Q275,200 295,240 Q305,270 292,295" fill="none" stroke="#5a3a1a" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M250,185 Q275,200 295,240 Q305,270 292,295" fill="none" stroke="#3a1a00" stroke-width="4" stroke-linecap="round"/>
+          <path d="M292,295 L300,315" fill="none" stroke="#4a2a0a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M300,315 L308,322 M300,315 L295,322" fill="none" stroke="#3a1a00" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="250" cy="185" r="5" fill="#6a4a1a" stroke="#3a1a00" stroke-width="1"/>
+          <line x1="285" y1="225" x2="292" y2="220" stroke="#3a1a00" stroke-width="1"/>
+          <line x1="290" y1="250" x2="298" y2="247" stroke="#3a1a00" stroke-width="1"/>
+          <line x1="293" y1="272" x2="301" y2="270" stroke="#3a1a00" stroke-width="1"/>
+        </g>
+      </g>
+
+      <!-- 前翅（覆盖在身体上的部分） -->
+      <g>
+        <!-- 左前翅 -->
+        <path d="M175,120 Q150,150 165,200 Q180,230 200,240 L200,130 Z" 
+              fill="#c49a5a" stroke="#5a3a1a" stroke-width="1" opacity="0.9"/>
+        <!-- 前翅纹理 -->
+        <path d="M180,130 Q170,160 178,200 Q185,225 198,235" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.7"/>
+        <path d="M190,125 Q185,160 190,200 Q195,230 200,238" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+        
+        <!-- 右前翅 -->
+        <path d="M245,120 Q270,150 255,200 Q240,230 220,240 L220,130 Z" 
+              fill="#c49a5a" stroke="#5a3a1a" stroke-width="1" opacity="0.9"/>
+        <path d="M240,130 Q250,160 242,200 Q235,225 222,235" fill="none" stroke="#7a5a2a" stroke-width="0.8" opacity="0.7"/>
+        <path d="M230,125 Q235,160 230,200 Q225,230 220,238" fill="none" stroke="#7a5a2a" stroke-width="0.6" opacity="0.5"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<div class="seal">
+  竹蝉
+</div>
+
+<div class="info">
+  <p>🎋 点击知了，听它鸣唱 🎵</p>
+  <p class="hint">—— 纯 SVG + CSS 动画 竹编工艺风格 ——</p>
+</div>
+
+<script>
+  const cicada = document.getElementById('cicada');
+  let isSinging = false;
+
+  function toggleSing() {
+    isSinging = !isSinging;
+    cicada.classList.toggle('singing', isSinging);
+    
+    // 播放蝉鸣音效（使用 Web Audio API 模拟）
+    if (isSinging) {
+      playCicadaSound();
+    } else {
+      stopCicadaSound();
+    }
+  }
+
+  // 使用 Web Audio API 模拟蝉鸣声
+  let audioCtx = null;
+  let oscillator = null;
+  let gainNode = null;
+  let lfo = null;
+  let lfoGain = null;
+
+  function playCicadaSound() {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      // 主振荡器 - 模拟蝉鸣的高频声
+      oscillator = audioCtx.createOscillator();
+      oscillator.type = 'sawtooth';
+      oscillator.frequency.setValueAtTime(4000, audioCtx.currentTime);
+
+      // 音量包络
+      gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(0.08, audioCtx.currentTime + 0.1);
+
+      // LFO 调制频率，模拟蝉鸣的颤音
+      lfo = audioCtx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(80, audioCtx.currentTime);
+      
+      lfoGain = audioCtx.createGain();
+      lfoGain.gain.setValueAtTime(800, audioCtx.currentTime);
+      
+      lfo.connect(lfoGain);
+      lfoGain.connect(oscillator.frequency);
+
+      // 低通滤波器让声音更柔和
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(6000, audioCtx.currentTime);
+      filter.Q.setValueAtTime(2, audioCtx.currentTime);
+
+      oscillator.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      lfo.start();
+
+      // 蝉鸣的节奏：鸣叫-停顿循环
+      let singPhase = true;
+      const cycle = () => {
+        if (!isSinging) return;
+        if (singPhase) {
+          gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+          setTimeout(() => {
+            singPhase = false;
+            cycle();
+          }, 150);
+        } else {
+          gainNode.gain.setValueAtTime(0.01, audioCtx.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.05);
+          setTimeout(() => {
+            singPhase = true;
+            cycle();
+          }, 50 + Math.random() * 50);
+        }
+      };
+      cycle();
+
+    } catch (e) {
+      // 浏览器不支持音频 API 也没关系，视觉效果已经有了
+      console.log('Audio not supported');
+    }
+  }
+
+  function stopCicadaSound() {
+    if (gainNode) {
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+    }
+    setTimeout(() => {
+      if (oscillator) {
+        try { oscillator.stop(); } catch(e) {}
+        oscillator = null;
+      }
+      if (lfo) {
+        try { lfo.stop(); } catch(e) {}
+        lfo = null;
+      }
+    }, 200);
+  }
+
+  // 鼠标悬停时翅膀加速
+  cicada.addEventListener('mouseenter', () => {
+    if (!isSinging) {
+      document.querySelectorAll('.wing-left, .wing-right').forEach(el => {
+        el.style.animationDuration = '0.05s';
+      });
+    }
+  });
+  cicada.addEventListener('mouseleave', () => {
+    if (!isSinging) {
+      document.querySelectorAll('.wing-left, .wing-right').forEach(el => {
+        el.style.animationDuration = '';
+      });
+    }
+  });
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="竹知了 · 摇响发声" data-desc="CSS 关键帧动画 + WebAudio 合成竹蝉鸣叫" data-tags="css|动画|audio"></script>
+</body>
+</html>

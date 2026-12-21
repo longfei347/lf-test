@@ -3,13 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width">
-<title>那一年，我喜欢你</title> 
-</head>
-<body>
-<style type="text/css">
+<title>那一年，我喜欢你</title>
+<!--
+  2026-10-24 重构：
+  - 去掉 jquery.js（72KB，改原生 DOM/fadeIn/typewriter）
+  - garden.js、functions.js 内联（functions.js 剔除 jQuery 依赖）
+  - sky.jpg(581KB) 背景图 → 纯 CSS 星空（渐变 + radial-gradient 星点，0 字节图片）
+  - 仅保留 sky.mp3 背景音乐（含自动播放被拦截时的点击兜底）
+-->
+<style>
 body {
-	background:url(sky.jpg);
 	margin: 0;
+	/* 纯 CSS 星空替代 sky.jpg：底层渐变夜空 + 两层重复星点 */
+	background-color: #090a0f;
+	background-image:
+		radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.9), transparent),
+		radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,.7), transparent),
+		radial-gradient(1px 1px at 70px 180px, rgba(255,255,255,.5), transparent),
+		radial-gradient(1.5px 1.5px at 180px 150px, rgba(200,220,255,.8), transparent),
+		radial-gradient(1px 1px at 250px 60px, rgba(255,255,255,.6), transparent),
+		radial-gradient(2px 2px at 320px 200px, rgba(255,255,255,.4), transparent),
+		radial-gradient(1px 1px at 380px 120px, rgba(255,255,255,.5), transparent),
+		radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+	background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 200px 200px, 400px 400px, 400px 400px, 100% 100%;
+	background-attachment: fixed;
 }
 
 #title{
@@ -18,6 +35,7 @@ body {
 	color: #fff;
 	margin-right: 20px;
 }
+#tips{color:#aaa;font-size:14px;}
 
 canvas {
 	cursor: crosshair;
@@ -28,27 +46,23 @@ canvas {
 #loveHeart{width:800px;height:700px;float: right;}
 #garden{width:800px;height:700px;float:left;}
 
-#elapseClock{text-align:right;font-size:18px;margin-top:10px;margin-bottom:10px}
+#elapseClock{text-align:right;font-size:18px;margin-top:10px;margin-bottom:10px;color:#f66}
 #words{font-family:"sans-serif";margin-top: 180px;margin-left: 30px; width:500px;font-size:16px;color:#f66}
 #messages{display:none}
 #elapseClock .digit{font-family:"digit";font-size:36px}
 #loveu{padding:5px;font-size:22px;margin-top:80px;margin-right:120px;text-align:right;display:none}
 #loveu .signature{margin-top:10px;font-size:20px;font-style:italic}
-#clickSound{display:none}
 #code{margin-left: 300px;  width:440px;height:400px;color:#fff;font-family:"Consolas","Monaco","Bitstream Vera Sans Mono","Courier New","sans-serif";font-size:18px}
 #code .string{color:#fff}
 #code .keyword{color:#7f0055;font-weight:bold}
 #code .placeholder{margin-left:15px}#code .space{margin-left:7px}
 #code .comments{color:#fff}
 </style>
-<script src="jquery.js"></script>
-<script src="garden.js"></script>
-<script src="functions.js"></script>
+</head>
 <body>
 	<div id="mainDiv">
 		<span id="title">作者：Mr.Long</span>
-		<!--<span id="title">参照：Someone</span> -->
-		<span id="tips">tips：鼠标乱点屏幕，越乱越好看哦</span>	
+		<span id="tips">tips：鼠标乱点屏幕，越乱越好看哦</span>
 		<div id="loveHeart">
 			<canvas id="garden" width="800" height="700"></canvas>
 			<div id="code" style="margin-top: 190px;">
@@ -64,65 +78,260 @@ canvas {
 				I want to say: <br>
 				<span class="keyword">Baby,</span> I love you <span class="keyword">forever</span>;<br>
 			</div>
-		</div>	
+		</div>
 		<div id="words">
 			<div id="messages">
 				亲爱的，这是我们从第一次相遇(2016.7.7)所经历的时光。
 				<div id="elapseClock"></div>
 			</div>
 			<div id="loveu">
-				Love you forever!<br/>
+				Love you forever!<br>
 				<div class="signature">- 龙先生</div>
 			</div>
 		</div>
 	</div>
 	<canvas id="canvas" width="1296" height="834">Canvas is not supported in your browser.</canvas>
-</body>
 <script>
-var offsetX = $("#loveHeart").width() / 2;
-var offsetY = $("#loveHeart").height() / 2 - 55;
+/* ==================== garden.js（花园核心，原样内联） ==================== */
+function Vector(x, y) {
+	this.x = x;
+	this.y = y;
+}
+Vector.prototype = {
+	rotate : function (theta) {
+		var x = this.x, y = this.y;
+		this.x = Math.cos(theta) * x - Math.sin(theta) * y;
+		this.y = Math.sin(theta) * x + Math.cos(theta) * y;
+		return this;
+	},
+	mult : function (f) { this.x *= f; this.y *= f; return this; },
+	clone : function () { return new Vector(this.x, this.y); },
+	length : function () { return Math.sqrt(this.x * this.x + this.y * this.y); },
+	subtract : function (v) { this.x -= v.x; this.y -= v.y; return this; },
+	set : function (x, y) { this.x = x; this.y = y; return this; }
+};
+
+function Petal(stretchA, stretchB, startAngle, angle, growFactor, bloom) {
+	this.stretchA = stretchA;
+	this.stretchB = stretchB;
+	this.startAngle = startAngle;
+	this.angle = angle;
+	this.bloom = bloom;
+	this.growFactor = growFactor;
+	this.r = 1;
+	this.isfinished = false;
+}
+Petal.prototype = {
+	draw : function () {
+		var ctx = this.bloom.garden.ctx, v1, v2, v3, v4;
+		v1 = new Vector(0, this.r).rotate(Garden.degrad(this.startAngle));
+		v2 = v1.clone().rotate(Garden.degrad(this.angle));
+		v3 = v1.clone().mult(this.stretchA);
+		v4 = v2.clone().mult(this.stretchB);
+		ctx.strokeStyle = this.bloom.c;
+		ctx.beginPath();
+		ctx.moveTo(v1.x, v1.y);
+		ctx.bezierCurveTo(v3.x, v3.y, v4.x, v4.y, v2.x, v2.y);
+		ctx.stroke();
+	},
+	render : function () {
+		if (this.r <= this.bloom.r) {
+			this.r += this.growFactor;
+			this.draw();
+		} else {
+			this.isfinished = true;
+		}
+	}
+};
+
+function Bloom(p, r, c, pc, garden) {
+	this.p = p;
+	this.r = r;
+	this.c = c;
+	this.pc = pc;
+	this.petals = [];
+	this.garden = garden;
+	this.init();
+	this.garden.addBloom(this);
+}
+Bloom.prototype = {
+	draw : function () {
+		var p, isfinished = true;
+		this.garden.ctx.save();
+		this.garden.ctx.translate(this.p.x, this.p.y);
+		for (var i = 0; i < this.petals.length; i++) {
+			p = this.petals[i];
+			p.render();
+			isfinished *= p.isfinished;
+		}
+		this.garden.ctx.restore();
+		if (isfinished == true) {
+			this.garden.removeBloom(this);
+		}
+	},
+	init : function () {
+		var angle = 360 / this.pc;
+		var startAngle = Garden.randomInt(0, 90);
+		for (var i = 0; i < this.pc; i++) {
+			this.petals.push(new Petal(
+				Garden.random(Garden.options.petalStretch.min, Garden.options.petalStretch.max),
+				Garden.random(Garden.options.petalStretch.min, Garden.options.petalStretch.max),
+				startAngle + i * angle, angle,
+				Garden.random(Garden.options.growFactor.min, Garden.options.growFactor.max), this));
+		}
+	}
+};
+
+function Garden(ctx, element) {
+	this.blooms = [];
+	this.element = element;
+	this.ctx = ctx;
+}
+Garden.prototype = {
+	render : function () {
+		for (var i = 0; i < this.blooms.length; i++) {
+			this.blooms[i].draw();
+		}
+	},
+	addBloom : function (b) { this.blooms.push(b); },
+	removeBloom : function (b) {
+		for (var i = 0; i < this.blooms.length; i++) {
+			if (this.blooms[i] === b) { this.blooms.splice(i, 1); return; }
+		}
+	},
+	createRandomBloom : function (x, y) {
+		this.createBloom(x, y,
+			Garden.randomInt(Garden.options.bloomRadius.min, Garden.options.bloomRadius.max),
+			Garden.randomrgba(Garden.options.color.rmin, Garden.options.color.rmax, Garden.options.color.gmin, Garden.options.color.gmax, Garden.options.color.bmin, Garden.options.color.bmax, Garden.options.color.opacity),
+			Garden.randomInt(Garden.options.petalCount.min, Garden.options.petalCount.max));
+	},
+	createBloom : function (x, y, r, c, pc) { new Bloom(new Vector(x, y), r, c, pc, this); },
+	clear : function () {
+		this.blooms = [];
+		this.ctx.clearRect(0, 0, this.element.width, this.element.height);
+	}
+};
+Garden.options = {
+	petalCount : { min : 8, max : 15 },
+	petalStretch : { min : 0.1, max : 3 },
+	growFactor : { min : 0.1, max : 1 },
+	bloomRadius : { min : 8, max : 10 },
+	density : 10,
+	growSpeed : 1000 / 60,
+	color : { rmin : 128, rmax : 255, gmin : 0, gmax : 128, bmin : 0, bmax : 128, opacity : 0.1 },
+	tanAngle : 60
+};
+Garden.random = function (min, max) { return Math.random() * (max - min) + min; };
+Garden.randomInt = function (min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; };
+Garden.circle = 2 * Math.PI;
+Garden.degrad = function (angle) { return Garden.circle / 360 * angle; };
+Garden.raddeg = function (angle) { return angle / Garden.circle * 360; };
+Garden.rgba = function (r, g, b, a) { return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')'; };
+Garden.randomrgba = function (rmin, rmax, gmin, gmax, bmin, bmax, a) {
+	var r = Math.round(Garden.random(rmin, rmax));
+	var g = Math.round(Garden.random(gmin, gmax));
+	var b = Math.round(Garden.random(bmin, bmax));
+	var limit = 5;
+	if (Math.abs(r - g) <= limit && Math.abs(g - b) <= limit && Math.abs(b - r) <= limit) {
+		return Garden.rgba(rmin, rmax, gmin, gmax, bmin, bmax, a);
+	} else {
+		return Garden.rgba(r, g, b, a);
+	}
+};
+
+/* ==================== 工具函数（原生版） ==================== */
+
+function $(id) { return document.getElementById(id); }
+
+// 打字机效果：逐字输出，遇标签整体跳过，奇数位显示光标
+function typewriter(el) {
+	var str = el.innerHTML, progress = 0;
+	el.innerHTML = '';
+	var timer = setInterval(function () {
+		var current = str.substr(progress, 1);
+		if (current === '<') {
+			progress = str.indexOf('>', progress) + 1;
+		} else {
+			progress++;
+		}
+		el.innerHTML = str.substring(0, progress) + (progress & 1 ? '_' : '');
+		if (progress >= str.length) clearInterval(timer);
+	}, 75);
+}
+
+// 原生 fadeIn（替代 jQuery .fadeIn）
+function fadeIn(el, ms, cb) {
+	el.style.opacity = '0';
+	el.style.display = 'block';
+	el.style.transition = 'opacity ' + ms + 'ms';
+	requestAnimationFrame(function () { el.style.opacity = '1'; });
+	if (cb) setTimeout(cb, ms);
+}
+
+/* ==================== 页面初始化（原 functions.js 主体） ==================== */
+
+var loveHeart = $('loveHeart');
+var offsetX = loveHeart.offsetWidth / 2;
+var offsetY = loveHeart.offsetHeight / 2 - 55;
+var gardenCanvas = $('garden');
+gardenCanvas.width = loveHeart.offsetWidth;
+gardenCanvas.height = loveHeart.offsetHeight;
+var gardenCtx = gardenCanvas.getContext('2d');
+gardenCtx.globalCompositeOperation = 'lighter';
+var garden = new Garden(gardenCtx, gardenCanvas);
+setInterval(function () { garden.render(); }, Garden.options.growSpeed);
+
 var together = new Date();
 together.setFullYear(2016, 6, 7);
 together.setHours(11);
 together.setMinutes(30);
 together.setSeconds(0);
 together.setMilliseconds(0);
-setTimeout(function () {
-    startHeartAnimation();
-}, 5000);
 
+setTimeout(function () { startHeartAnimation(); }, 5000);
+
+function timeElapse(date) {
+	var seconds = Math.floor((Date.now() - date.getTime()) / 1000);
+	var days = Math.floor(seconds / (3600 * 24));
+	seconds %= 3600 * 24;
+	var hours = Math.floor(seconds / 3600); if (hours < 10) hours = '0' + hours;
+	seconds %= 3600;
+	var minutes = Math.floor(seconds / 60); if (minutes < 10) minutes = '0' + minutes;
+	seconds %= 60; if (seconds < 10) seconds = '0' + seconds;
+	$('elapseClock').innerHTML = '<span class="digit">' + days + '</span> 天 <span class="digit">'
+		+ hours + '</span> 时 <span class="digit">' + minutes + '</span> 分 <span class="digit">'
+		+ seconds + '</span> 秒';
+}
 timeElapse(together);
-setInterval(function () {
-    timeElapse(together);
-}, 500);
+setInterval(function () { timeElapse(together); }, 500);
 
-$('#code').css("margin-top", ($("#garden").height() + 80 - $("#code").height()) / 2);
-$("#code").typewriter();
+$('code').style.marginTop = (gardenCanvas.height + 80 - $('code').offsetHeight) / 2 + 'px';
+typewriter($('code'));
+
+function showMessages() {
+	fadeIn($('messages'), 5000, function () {
+		fadeIn($('loveu'), 3000);
+	});
+}
+
+/* ==================== 烟花（原 functions.js 烟花部分） ==================== */
+
 window.requestAnimFrame = (function () {
 	return window.requestAnimationFrame ||
 	window.webkitRequestAnimationFrame ||
 	window.mozRequestAnimationFrame ||
-	function (callback) {
-		window.setTimeout(callback, 1000 / 60);
-	};
+	function (callback) { window.setTimeout(callback, 1000 / 60); };
 })();
 
-// now we will setup our basic variables for the demo
-var canvas = document.getElementById('canvas'),
+var canvas = $('canvas'),
 ctx = canvas.getContext('2d'),
 cw = window.innerWidth,
 ch = window.innerHeight,
-// firework collection
 fireworks = [],
-// particle collection
 particles = [],
-// starting hue
 hue = 120,
-// when launching fireworks with a click, too many get launched at once without a limiter, one launch per 5 loop ticks
 limiterTotal = 5, limiterTick = 0,
-// this will time the auto launches of fireworks, one launch per 80 loop ticks
-timerTotal = 80,timerTick = 0,mousedown = false,
-// mouse x y coordinate
+timerTotal = 80, timerTick = 0, mousedown = false,
 mx, my;
 
 canvas.width = cw;
@@ -132,31 +341,223 @@ canvas.addEventListener('mousemove', function (e) {
 	mx = e.pageX - canvas.offsetLeft;
 	my = e.pageY - canvas.offsetTop;
 });
-
-// toggle mousedown state and prevent canvas from being selected
 canvas.addEventListener('mousedown', function (e) {
 	e.preventDefault();
 	mousedown = true;
 });
-
 canvas.addEventListener('mouseup', function (e) {
 	e.preventDefault();
 	mousedown = false;
 });
-function Hmlt5Audio(url, loop) {
-	var audio = new Audio(url);
-	audio.autoplay = true;
-	audio.loop = loop || false;
-	audio.play();
-	return {
-		end: function(callback) {
-			audio.addEventListener("ended", function() {
-				callback()
-			}, false)
-		}
+
+function random(min, max) {
+	return Math.random() * (max - min) + min;
+}
+
+function calculateDistance(p1x, p1y, p2x, p2y) {
+	var xDistance = p1x - p2x, yDistance = p1y - p2y;
+	return Math.sqrt(Math.pow(xDistance, 2) + Math.pow(yDistance, 2));
+}
+
+// create firework
+function Firework(sx, sy, tx, ty) {
+	this.x = sx; this.y = sy;
+	this.sx = sx; this.sy = sy;
+	this.tx = tx; this.ty = ty;
+	this.distanceToTarget = calculateDistance(sx, sy, tx, ty);
+	this.distanceTraveled = 0;
+	this.coordinates = [];
+	this.coordinateCount = 3;
+	while (this.coordinateCount--) {
+		this.coordinates.push([this.x, this.y]);
+	}
+	this.angle = Math.atan2(ty - sy, tx - sx);
+	this.speed = 2;
+	this.acceleration = 1.05;
+	this.brightness = random(50, 70);
+	this.targetRadius = 1;
+}
+Firework.prototype.update = function (index) {
+	this.coordinates.pop();
+	this.coordinates.unshift([this.x, this.y]);
+
+	if (this.targetRadius < 8) {
+		this.targetRadius += 0.3;
+	} else {
+		this.targetRadius = 1;
+	}
+
+	this.speed *= this.acceleration;
+
+	var vx = Math.cos(this.angle) * this.speed,
+	vy = Math.sin(this.angle) * this.speed;
+	this.distanceTraveled = calculateDistance(this.sx, this.sy, this.x + vx, this.y + vy);
+
+	if (this.distanceTraveled >= this.distanceToTarget) {
+		createParticles(this.tx, this.ty);
+		fireworks.splice(index, 1);
+	} else {
+		this.x += vx;
+		this.y += vy;
 	}
 }
-Hmlt5Audio("sky.mp3", true);
+Firework.prototype.draw = function () {
+	ctx.beginPath();
+	ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+	ctx.lineTo(this.x, this.y);
+	ctx.strokeStyle = 'hsl(' + hue + ', 100%, ' + this.brightness + '%)';
+	ctx.stroke();
+
+	ctx.beginPath();
+	ctx.arc(this.tx, this.ty, this.targetRadius, 0, Math.PI * 2);
+	ctx.stroke();
+}
+
+// create particle
+function Particle(x, y) {
+	this.x = x; this.y = y;
+	this.coordinates = [];
+	this.coordinateCount = 5;
+	while (this.coordinateCount--) {
+		this.coordinates.push([this.x, this.y]);
+	}
+	this.angle = random(0, Math.PI * 2);
+	this.speed = random(1, 10);
+	this.friction = 0.95;
+	this.gravity = 1;
+	this.hue = random(hue - 20, hue + 20);
+	this.brightness = random(50, 80);
+	this.alpha = 1;
+	this.decay = random(0.015, 0.03);
+}
+Particle.prototype.update = function (index) {
+	this.coordinates.pop();
+	this.coordinates.unshift([this.x, this.y]);
+	this.speed *= this.friction;
+	this.x += Math.cos(this.angle) * this.speed;
+	this.y += Math.sin(this.angle) * this.speed + this.gravity;
+	this.alpha -= this.decay;
+
+	if (this.alpha <= this.decay) {
+		particles.splice(index, 1);
+	}
+}
+Particle.prototype.draw = function () {
+	ctx.beginPath();
+	ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+	ctx.lineTo(this.x, this.y);
+	ctx.strokeStyle = 'hsla(' + this.hue + ', 100%, ' + this.brightness + '%, ' + this.alpha + ')';
+	ctx.stroke();
+}
+
+// create particle group/explosion
+function createParticles(x, y) {
+	var particleCount = 30;
+	while (particleCount--) {
+		particles.push(new Particle(x, y));
+	}
+}
+
+// main demo loop
+function loop() {
+	requestAnimFrame(loop);
+	hue += 0.5;
+
+	// 拖尾效果：destination-out 按透明度擦除
+	ctx.globalCompositeOperation = 'destination-out';
+	ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+	ctx.fillRect(0, 0, cw, ch);
+	// lighter 让烟花和粒子重叠发亮
+	ctx.globalCompositeOperation = 'lighter';
+
+	var i = fireworks.length;
+	while (i--) {
+		fireworks[i].draw();
+		fireworks[i].update(i);
+	}
+	var i = particles.length;
+	while (i--) {
+		particles[i].draw();
+		particles[i].update(i);
+	}
+
+	// 自动发射
+	if (timerTick >= timerTotal) {
+		if (!mousedown) {
+			fireworks.push(new Firework(cw / 2, ch, random(0, cw), random(0, ch / 2)));
+			timerTick = 0;
+		}
+	} else {
+		timerTick++;
+	}
+
+	// 按住鼠标时限速发射
+	if (limiterTick >= limiterTotal) {
+		if (mousedown) {
+			fireworks.push(new Firework(cw / 2, ch, mx, my));
+			limiterTick = 0;
+		}
+	} else {
+		limiterTick++;
+	}
+}
 window.onload = loop;
+
+/* ==================== 心形花园动画 ==================== */
+
+function getHeartPoint(angle) {
+	var t = angle / Math.PI;
+	var x = 19.5 * (16 * Math.pow(Math.sin(t), 3));
+	var y = -20 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+	return [offsetX + x, offsetY + y];
+}
+
+function startHeartAnimation() {
+	var interval = 50;
+	var angle = 10;
+	var heart = [];
+	var animationTimer = setInterval(function () {
+		var bloom = getHeartPoint(angle);
+		var draw = true;
+		for (var i = 0; i < heart.length; i++) {
+			var p = heart[i];
+			var distance = Math.sqrt(Math.pow(p[0] - bloom[0], 2) + Math.pow(p[1] - bloom[1], 2));
+			if (distance < Garden.options.bloomRadius.max * 1.3) {
+				draw = false;
+				break;
+			}
+		}
+		if (draw) {
+			heart.push(bloom);
+			garden.createRandomBloom(bloom[0], bloom[1]);
+		}
+		if (angle >= 30) {
+			clearInterval(animationTimer);
+			showMessages();
+		} else {
+			angle += 0.2;
+		}
+	}, interval);
+}
+
+/* ==================== 背景音乐 ==================== */
+
+(function () {
+	var bgm = new Audio('sky.mp3');
+	bgm.loop = true;
+	var p = bgm.play();
+	if (p && p.catch) {
+		// 浏览器拦截自动播放时，首次点击页面即播放
+		p.catch(function () {
+			var once = function () {
+				bgm.play();
+				document.removeEventListener('click', once);
+			};
+			document.addEventListener('click', once);
+		});
+	}
+})();
 </script>
-</body></html>
+<script src="../../assets/demo-header.js" data-demo-header data-title="那年我喜欢你（花園动画）" data-desc="浪漫表白页：花丛生长 + 烟花 + 音乐（已去 jQuery，CSS 星空背景）" data-tags="canvas|粒子|audio"></script>
+</body>
+</html>

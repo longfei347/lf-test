@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 背景与 3D 手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 网格光晕舞台 ===== */
+	.b31-stage { width: 100%; max-width: 420px; height: 190px; border-radius: 14px; background: radial-gradient(circle at 50% 38%, rgba(234, 179, 8, .35), transparent 55%), repeating-linear-gradient(90deg, rgba(148, 163, 184, .18) 0 1px, transparent 1px 26px), repeating-linear-gradient(0deg, rgba(148, 163, 184, .18) 0 1px, transparent 1px 26px), linear-gradient(160deg, #0f172a, #1e293b); }
+	/* ===== 2. 漂浮立方体 ===== */
+	.b32-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; perspective: 700px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, #1e293b, #0f172a 70%); }
+	.b32-cube { position: relative; width: 70px; height: 70px; transform-style: preserve-3d; animation: b32-float 7s ease-in-out infinite; }
+	.b32-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(234, 179, 8, .55); background: rgba(234, 179, 8, .26); color: #fef9c3; font: 700 11px "Segoe UI", "Microsoft YaHei", sans-serif; }
+	.b32-front { transform: translateZ(35px); }
+	.b32-back { transform: rotateY(180deg) translateZ(35px); }
+	.b32-right { transform: rotateY(90deg) translateZ(35px); }
+	.b32-left { transform: rotateY(-90deg) translateZ(35px); }
+	.b32-top { transform: rotateX(90deg) translateZ(35px); }
+	.b32-bottom { transform: rotateX(-90deg) translateZ(35px); }
+	@keyframes b32-float {
+		0%, 100% { transform: rotateX(-22deg) rotateY(32deg) translateY(-6px); }
+		50% { transform: rotateX(-22deg) rotateY(212deg) translateY(6px); }
+	}
+	/* ===== 3. 透视网格地面 ===== */
+	.b33-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; overflow: hidden; border-radius: 14px; background: linear-gradient(#0b1220, #16233b); }
+	.b33-floor { width: 340px; height: 220px; background: repeating-linear-gradient(90deg, rgba(234, 179, 8, .28) 0 1px, transparent 1px 34px), repeating-linear-gradient(0deg, rgba(234, 179, 8, .28) 0 1px, transparent 1px 34px); transform: perspective(320px) rotateX(64deg); transform-origin: center bottom; animation: b33-run 2.6s linear infinite; }
+	@keyframes b33-run { to { background-position: 0 34px, 0 34px; } }
+	/* ===== 4. 3D 景深卡片 ===== */
+	.b34-stage { perspective: 800px; }
+	.b34-card { position: relative; width: 210px; height: 130px; border-radius: 14px; background: linear-gradient(135deg, #eab308, #f59e0b); box-shadow: 0 18px 36px rgba(15, 23, 42, .22); transform-style: preserve-3d; transition: transform .45s ease; }
+	.b34-card:hover { transform: rotateY(-12deg) rotateX(8deg) translateZ(20px); }
+	.b34-layer { position: absolute; left: 18px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #92400e; font-size: 11px; }
+	.b34-l1 { top: 18px; transform: translateZ(10px); }
+	.b34-l2 { top: 58px; transform: translateZ(32px); box-shadow: 0 8px 18px rgba(120, 53, 15, .18); }
+	.b34-l3 { top: 98px; transform: translateZ(56px); }
+	/* ===== 5. 多层视差 ===== */
+	.b35-scene { position: relative; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; background: linear-gradient(160deg, #0b1220, #1e293b 62%, #334155); }
+	.b35-stars,
+	.b35-stars2 { position: absolute; top: -20%; right: 0; bottom: -20%; left: 0; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fde68a, transparent), radial-gradient(1px 1px at 80px 70px, #fff, transparent), radial-gradient(1px 1px at 120px 20px, #fff, transparent); background-size: 140px 140px; animation: b35-drift 14s linear infinite; }
+	.b35-stars2 { background-image: radial-gradient(1px 1px at 40px 50px, #e2e8f0, transparent), radial-gradient(1.5px 1.5px at 100px 100px, #fff, transparent); background-size: 90px 90px; opacity: .55; animation-duration: 7s; }
+	.b35-planet { position: absolute; top: 26px; right: 46px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fef3c7, #eab308 55%, #92400e); box-shadow: 0 0 26px rgba(234, 179, 8, .45); }
+	@keyframes b35-drift { to { background-position: 140px 0; } }
+	/* ===== 6. 3D 旋转画廊 ===== */
+	.b36-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; overflow: hidden; border-radius: 14px; perspective: 900px; background: radial-gradient(circle at 50% 45%, #1e293b, #0b1220 70%); }
+	.b36-ring { position: relative; width: 90px; height: 120px; transform-style: preserve-3d; animation: b36-spin 16s linear infinite; }
+	.b36-panel { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(234, 179, 8, .5); background: linear-gradient(160deg, rgba(234, 179, 8, .34), rgba(234, 179, 8, .06)); color: #fef9c3; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+	.b36-panel:nth-child(1) { transform: rotateY(0deg) translateZ(140px); }
+	.b36-panel:nth-child(2) { transform: rotateY(60deg) translateZ(140px); }
+	.b36-panel:nth-child(3) { transform: rotateY(120deg) translateZ(140px); }
+	.b36-panel:nth-child(4) { transform: rotateY(180deg) translateZ(140px); }
+	.b36-panel:nth-child(5) { transform: rotateY(240deg) translateZ(140px); }
+	.b36-panel:nth-child(6) { transform: rotateY(300deg) translateZ(140px); }
+	@keyframes b36-spin { to { transform: rotateY(-360deg); } }
+	/* ===== 7. 背景虚化玻璃 ===== */
+	.b37-stage { position: relative; display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 16px; background: #0f172a; }
+	.b37-blob { position: absolute; width: 160px; height: 160px; border-radius: 50%; filter: blur(30px); }
+	.b37-b1 { top: -30px; left: 24px; background: #eab308; }
+	.b37-b2 { right: 34px; bottom: -44px; background: #f43f5e; }
+	.b37-card { position: relative; padding: 16px 22px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 14px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12px; text-align: center; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+	/* ===== 8. 星空背景 ===== */
+	.b38-sky { position: relative; display: grid; place-items: end center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 72% 24%, rgba(30, 58, 138, .9), transparent 48%), linear-gradient(180deg, #020617, #0f172a 62%, #1e293b); }
+	.b38-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 24px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 66px 84px, #fef9c3, transparent), radial-gradient(1px 1px at 110px 46px, #e2e8f0, transparent), radial-gradient(2px 2px at 156px 96px, #fff, transparent), radial-gradient(1px 1px at 190px 24px, #fff, transparent); background-size: 220px 150px; animation: b38-twinkle 3.2s ease-in-out infinite alternate; }
+	.b38-hill { width: 100%; height: 42px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #0b1220; }
+	@keyframes b38-twinkle { from { opacity: .4; } to { opacity: 1; } }
+	</style>
+</head>
+
+<body class="theme-bg3d">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · BACKGROUND + 3D</p>
+				<h1>CSS 背景与 3D 手册</h1>
+				<p class="sub">多层 <code>background</code> 负责氛围，<code>perspective</code> 与 <code>preserve-3d</code> 负责空间。8 个实例覆盖网格舞台、立方体、透视地面、景深卡片、视差、旋转画廊、虚化玻璃与星空。</p>
+				<div class="hero-tags"><span>background</span><span>radial-gradient</span><span>perspective</span><span>preserve-3d</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">/* 多层背景：先写的在上层 */
+background:
+  radial-gradient(circle at 50% 40%, rgba(234,179,8,.35), transparent 55%),
+  repeating-linear-gradient(90deg, rgba(148,163,184,.2) 0 1px, transparent 1px 26px),
+  linear-gradient(160deg, #0f172a, #1e293b);
+
+perspective: 800px;                  /* 父级设置透视距离 */
+transform-style: preserve-3d;        /* 子级保留 3D 空间 */
+transform: rotateX(20deg) rotateY(30deg) translateZ(40px);
+backface-visibility: hidden;         /* 背面是否可见 */</pre>
+			<p><b>关键点：</b>3D 效果需要父级提供 <code>perspective</code>，需要参与同一空间的中层元素加 <code>transform-style: preserve-3d</code>，否则子元素会被压平。</p>
+
+			<h3>2. 常用属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性 / 值</th><th>作用</th><th>典型场景</th></tr>
+					<tr><td><code>background</code> 多层</td><td>逗号分隔，前面的盖在上面</td><td>网格 + 光晕 + 底色</td></tr>
+					<tr><td><code>radial-gradient()</code></td><td>径向渐变</td><td>光晕、星球、暗角</td></tr>
+					<tr><td><code>repeating-linear-gradient()</code></td><td>重复条纹</td><td>网格线、斑马纹</td></tr>
+					<tr><td><code>background-size</code></td><td>单个背景层的尺寸</td><td>星空点阵平铺</td></tr>
+					<tr><td><code>perspective</code></td><td>观察距离，越小越夸张</td><td><code>700px</code> / <code>1200px</code></td></tr>
+					<tr><td><code>perspective-origin</code></td><td>视点位置</td><td>默认 <code>50% 50%</code></td></tr>
+					<tr><td><code>transform-style</code></td><td>子元素是否保留 3D</td><td><code>preserve-3d</code></td></tr>
+					<tr><td><code>translateZ()</code></td><td>沿景深方向前后移动</td><td>分层卡片、立方体面</td></tr>
+					<tr><td><code>backface-visibility</code></td><td>背面是否显示</td><td>翻转卡、旋转画廊</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>背景层顺序从上到下：</b>写在最前面的渐变在最上层，底色放最后。</li>
+				<li><b>透视要加在父级：</b><code>perspective</code> 写在舞台容器上，子元素才有共同视点。</li>
+				<li><b>preserve-3d 必须显式声明：</b>默认 <code>flat</code> 会把子元素的 3D 变换压平。</li>
+				<li><b>overflow: hidden 会破坏 3D：</b>裁剪容器可能让 <code>preserve-3d</code> 失效，需要裁剪时给舞台单独包一层。</li>
+				<li><b>translateZ 依赖透视：</b>没有 <code>perspective</code> 时 <code>translateZ</code> 几乎看不出变化（只是缩放）。</li>
+				<li><b>性能优先用 transform：</b>动画只改 <code>transform</code> 与 <code>opacity</code>，不要动画 <code>background-position</code> 的大面积背景。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">部分实例带动画，鼠标悬停可以看到 3D 交互。</p>
+
+		<div class="demo">
+			<h4>1. 网格光晕舞台</h4>
+			<p class="desc">四层背景叠加：径向光晕、横向网格、纵向网格、深色底。顺序决定谁在上层。</p>
+			<div class="demo-body"><style>
+.b31-stage { width: 100%; max-width: 420px; height: 190px; border-radius: 14px; background: radial-gradient(circle at 50% 38%, rgba(234, 179, 8, .35), transparent 55%), repeating-linear-gradient(90deg, rgba(148, 163, 184, .18) 0 1px, transparent 1px 26px), repeating-linear-gradient(0deg, rgba(148, 163, 184, .18) 0 1px, transparent 1px 26px), linear-gradient(160deg, #0f172a, #1e293b); }
+</style>
+<div class="b31-stage"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 漂浮立方体</h4>
+			<p class="desc">六个面分别旋转后沿 Z 轴推出半个边长，父级给透视，整体再持续旋转并上下浮动。</p>
+			<div class="demo-body"><style>
+.b32-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; perspective: 700px; border-radius: 14px; background: radial-gradient(circle at 50% 45%, #1e293b, #0f172a 70%); }
+.b32-cube { position: relative; width: 70px; height: 70px; transform-style: preserve-3d; animation: b32-float 7s ease-in-out infinite; }
+.b32-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(234, 179, 8, .55); background: rgba(234, 179, 8, .26); color: #fef9c3; font: 700 11px "Segoe UI", "Microsoft YaHei", sans-serif; }
+.b32-front { transform: translateZ(35px); }
+.b32-back { transform: rotateY(180deg) translateZ(35px); }
+.b32-right { transform: rotateY(90deg) translateZ(35px); }
+.b32-left { transform: rotateY(-90deg) translateZ(35px); }
+.b32-top { transform: rotateX(90deg) translateZ(35px); }
+.b32-bottom { transform: rotateX(-90deg) translateZ(35px); }
+@keyframes b32-float {
+	0%, 100% { transform: rotateX(-22deg) rotateY(32deg) translateY(-6px); }
+	50% { transform: rotateX(-22deg) rotateY(212deg) translateY(6px); }
+}
+</style>
+<div class="b32-stage">
+	<div class="b32-cube">
+		<div class="b32-face b32-front">CSS</div>
+		<div class="b32-face b32-back">3D</div>
+		<div class="b32-face b32-right">R</div>
+		<div class="b32-face b32-left">L</div>
+		<div class="b32-face b32-top">T</div>
+		<div class="b32-face b32-bottom">B</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 透视网格地面</h4>
+			<p class="desc">一块平铺网格做 <code>rotateX(64deg)</code> 倾斜，<code>transform-origin: center bottom</code> 让它从底边延伸，动画滚动形成飞驰感。</p>
+			<div class="demo-body"><style>
+.b33-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; overflow: hidden; border-radius: 14px; background: linear-gradient(#0b1220, #16233b); }
+.b33-floor { width: 340px; height: 220px; background: repeating-linear-gradient(90deg, rgba(234, 179, 8, .28) 0 1px, transparent 1px 34px), repeating-linear-gradient(0deg, rgba(234, 179, 8, .28) 0 1px, transparent 1px 34px); transform: perspective(320px) rotateX(64deg); transform-origin: center bottom; animation: b33-run 2.6s linear infinite; }
+@keyframes b33-run { to { background-position: 0 34px, 0 34px; } }
+</style>
+<div class="b33-stage">
+	<div class="b33-floor"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 3D 景深卡片</h4>
+			<p class="desc">卡片悬停时整体微转，内部三层文字用不同的 <code>translateZ</code> 前后错开，产生真实视差。</p>
+			<div class="demo-body"><style>
+.b34-stage { perspective: 800px; }
+.b34-card { position: relative; width: 210px; height: 130px; border-radius: 14px; background: linear-gradient(135deg, #eab308, #f59e0b); box-shadow: 0 18px 36px rgba(15, 23, 42, .22); transform-style: preserve-3d; transition: transform .45s ease; }
+.b34-card:hover { transform: rotateY(-12deg) rotateX(8deg) translateZ(20px); }
+.b34-layer { position: absolute; left: 18px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #92400e; font-size: 11px; }
+.b34-l1 { top: 18px; transform: translateZ(10px); }
+.b34-l2 { top: 58px; transform: translateZ(32px); box-shadow: 0 8px 18px rgba(120, 53, 15, .18); }
+.b34-l3 { top: 98px; transform: translateZ(56px); }
+</style>
+<div class="b34-stage">
+	<div class="b34-card">
+		<div class="b34-layer b34-l1">translateZ(10px)</div>
+		<div class="b34-layer b34-l2">translateZ(32px)</div>
+		<div class="b34-layer b34-l3">translateZ(56px)</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 多层视差星空</h4>
+			<p class="desc">两层星点用不同的 <code>background-size</code> 与动画时长平移，近层快、远层慢，形成纵深。</p>
+			<div class="demo-body"><style>
+.b35-scene { position: relative; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; background: linear-gradient(160deg, #0b1220, #1e293b 62%, #334155); }
+.b35-stars,
+.b35-stars2 { position: absolute; top: -20%; right: 0; bottom: -20%; left: 0; background-image: radial-gradient(1.5px 1.5px at 20px 30px, #fde68a, transparent), radial-gradient(1px 1px at 80px 70px, #fff, transparent), radial-gradient(1px 1px at 120px 20px, #fff, transparent); background-size: 140px 140px; animation: b35-drift 14s linear infinite; }
+.b35-stars2 { background-image: radial-gradient(1px 1px at 40px 50px, #e2e8f0, transparent), radial-gradient(1.5px 1.5px at 100px 100px, #fff, transparent); background-size: 90px 90px; opacity: .55; animation-duration: 7s; }
+.b35-planet { position: absolute; top: 26px; right: 46px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fef3c7, #eab308 55%, #92400e); box-shadow: 0 0 26px rgba(234, 179, 8, .45); }
+@keyframes b35-drift { to { background-position: 140px 0; } }
+</style>
+<div class="b35-scene">
+	<div class="b35-stars"></div>
+	<div class="b35-stars2"></div>
+	<div class="b35-planet"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 3D 旋转画廊</h4>
+			<p class="desc">六块面板各自 <code>rotateY</code> 后推出 <code>translateZ(140px)</code>，外圈整体旋转，就得到一个环形画廊。</p>
+			<div class="demo-body"><style>
+.b36-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 200px; overflow: hidden; border-radius: 14px; perspective: 900px; background: radial-gradient(circle at 50% 45%, #1e293b, #0b1220 70%); }
+.b36-ring { position: relative; width: 90px; height: 120px; transform-style: preserve-3d; animation: b36-spin 16s linear infinite; }
+.b36-panel { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(234, 179, 8, .5); background: linear-gradient(160deg, rgba(234, 179, 8, .34), rgba(234, 179, 8, .06)); color: #fef9c3; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+.b36-panel:nth-child(1) { transform: rotateY(0deg) translateZ(140px); }
+.b36-panel:nth-child(2) { transform: rotateY(60deg) translateZ(140px); }
+.b36-panel:nth-child(3) { transform: rotateY(120deg) translateZ(140px); }
+.b36-panel:nth-child(4) { transform: rotateY(180deg) translateZ(140px); }
+.b36-panel:nth-child(5) { transform: rotateY(240deg) translateZ(140px); }
+.b36-panel:nth-child(6) { transform: rotateY(300deg) translateZ(140px); }
+@keyframes b36-spin { to { transform: rotateY(-360deg); } }
+</style>
+<div class="b36-stage">
+	<div class="b36-ring">
+		<div class="b36-panel">01</div>
+		<div class="b36-panel">02</div>
+		<div class="b36-panel">03</div>
+		<div class="b36-panel">04</div>
+		<div class="b36-panel">05</div>
+		<div class="b36-panel">06</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 背景虚化玻璃</h4>
+			<p class="desc">两个 <code>filter: blur(30px)</code> 的色块做氛围光，玻璃卡片再用 <code>backdrop-filter</code> 把它们柔化。</p>
+			<div class="demo-body"><style>
+.b37-stage { position: relative; display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 16px; background: #0f172a; }
+.b37-blob { position: absolute; width: 160px; height: 160px; border-radius: 50%; filter: blur(30px); }
+.b37-b1 { top: -30px; left: 24px; background: #eab308; }
+.b37-b2 { right: 34px; bottom: -44px; background: #f43f5e; }
+.b37-card { position: relative; padding: 16px 22px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 14px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 12px; text-align: center; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+</style>
+<div class="b37-stage">
+	<div class="b37-blob b37-b1"></div>
+	<div class="b37-blob b37-b2"></div>
+	<div class="b37-card">发光色块 + 毛玻璃<br>backdrop-filter: blur(14px)</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 星空背景</h4>
+			<p class="desc">一个 <code>radial-gradient</code> 点阵按 <code>background-size</code> 平铺成星空，再用透明度动画做闪烁，底部叠一道弧形山脊。</p>
+			<div class="demo-body"><style>
+.b38-sky { position: relative; display: grid; place-items: end center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; background: radial-gradient(circle at 72% 24%, rgba(30, 58, 138, .9), transparent 48%), linear-gradient(180deg, #020617, #0f172a 62%, #1e293b); }
+.b38-stars { position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 24px 30px, #fff, transparent), radial-gradient(1.5px 1.5px at 66px 84px, #fef9c3, transparent), radial-gradient(1px 1px at 110px 46px, #e2e8f0, transparent), radial-gradient(2px 2px at 156px 96px, #fff, transparent), radial-gradient(1px 1px at 190px 24px, #fff, transparent); background-size: 220px 150px; animation: b38-twinkle 3.2s ease-in-out infinite alternate; }
+.b38-hill { width: 100%; height: 42px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: #0b1220; }
+@keyframes b38-twinkle { from { opacity: .4; } to { opacity: 1; } }
+</style>
+<div class="b38-sky">
+	<div class="b38-stars"></div>
+	<div class="b38-hill"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 背景与 3D 手册" data-desc="背景叠加与 3D 变换 8 个实例，点击复制完整代码" data-tags="css|background|3d"></script>
+</body>
+
+</html>

@@ -1,928 +1,2234 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>像素鸟复刻版 - 昼夜系统 & 皮肤商店</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
-        }
-        
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: linear-gradient(to bottom, #1a2980, #26d0ce);
-            padding: 20px;
-        }
-        
-        .game-container {
-            display: flex;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>像素鸟 重制版 · Flappy Bird</title>
+<style>
+    :root {
+        --accent: #8ce99a;
+        --accent-dim: rgba(140, 233, 154, .18);
+        --ink: #eaf2f8;
+        --ink-dim: #9fb2c4;
+        --card: rgba(255, 255, 255, .07);
+        --card-brd: rgba(255, 255, 255, .12);
+        --radius: 14px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    }
+
+    body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 24px 16px 40px;
+        background: radial-gradient(1200px 700px at 20% -10%, #1d3b4d 0%, #0f1e2b 45%, #0a141d 100%);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+        width: 100%;
+        max-width: 980px;
+    }
+
+    /* ---------- 页头 ---------- */
+    .hero {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .hero h1 {
+        font-size: clamp(1.6rem, 4.2vw, 2.4rem);
+        font-weight: 800;
+        letter-spacing: .5px;
+        background: linear-gradient(92deg, #fff 10%, var(--accent) 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+        margin-top: 6px;
+        font-size: .92rem;
+        color: var(--ink-dim);
+    }
+
+    .hero code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: .84em;
+        background: rgba(255, 255, 255, .1);
+        padding: 1px 6px;
+        border-radius: 5px;
+    }
+
+    /* ---------- 布局 ---------- */
+    .layout {
+        display: flex;
+        gap: 22px;
+        align-items: flex-start;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .stage-col {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 0 1 auto;
+    }
+
+    .stage {
+        position: relative;
+        width: min(480px, 90vw);
+        border-radius: var(--radius);
+        overflow: hidden;
+        background: #0d1b2a;
+        box-shadow: 0 22px 50px -18px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .09);
+    }
+
+    #gameCanvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 4;
+        touch-action: none;
+        cursor: pointer;
+    }
+
+    .stage-foot {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: .78rem;
+        color: var(--ink-dim);
+        padding: 0 2px;
+    }
+
+    .key {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(255, 255, 255, .07);
+        border: 1px solid rgba(255, 255, 255, .1);
+        padding: 3px 8px;
+        border-radius: 999px;
+    }
+
+    .key b {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+    /* ---------- 覆盖层 ---------- */
+    .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(6, 14, 22, .72);
+        backdrop-filter: blur(3px);
+        z-index: 5;
+    }
+
+    .overlay[hidden] {
+        display: none;
+    }
+
+    .ov-card {
+        width: 100%;
+        max-width: 320px;
+        text-align: center;
+        background: rgba(14, 26, 38, .94);
+        border: 1px solid var(--card-brd);
+        border-radius: 16px;
+        padding: 22px 20px 18px;
+        box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .8);
+    }
+
+    .ov-card h2 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: .5px;
+    }
+
+    .ov-sub {
+        margin-top: 6px;
+        font-size: .86rem;
+        color: var(--ink-dim);
+        line-height: 1.5;
+    }
+
+    .ov-medal {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 10px;
+        font-size: .9rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid rgba(255, 255, 255, .14);
+    }
+
+    .ov-medal[hidden],
+    .ov-stats[hidden],
+    .ov-record[hidden] {
+        display: none;
+    }
+
+    .ov-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin: 16px 0 4px;
+    }
+
+    .ov-stats > div {
+        background: rgba(255, 255, 255, .06);
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 10px;
+        padding: 9px 4px;
+    }
+
+    .ov-stats .k {
+        display: block;
+        font-size: .7rem;
+        color: var(--ink-dim);
+        margin-bottom: 3px;
+    }
+
+    .ov-stats b {
+        font-size: 1.28rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ov-record {
+        margin-top: 10px;
+        font-size: .82rem;
+        font-weight: 700;
+        color: #ffd97a;
+        letter-spacing: .5px;
+        animation: pop .5s ease-out;
+    }
+
+    @keyframes pop {
+        0% { transform: scale(.7); opacity: 0; }
+        60% { transform: scale(1.08); }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .ov-card .btn {
+        width: 100%;
+        margin-top: 16px;
+    }
+
+    .ov-tip {
+        margin-top: 10px;
+        font-size: .72rem;
+        color: #7d8fa0;
+        line-height: 1.6;
+    }
+
+    /* ---------- 提示气泡 ---------- */
+    .toast-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 74px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        pointer-events: none;
+        z-index: 6;
+    }
+
+    .toast {
+        font-size: .8rem;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(10, 20, 30, .9);
+        border: 1px solid rgba(255, 255, 255, .16);
+        animation: toastIn .22s ease-out;
+    }
+
+    .toast.warn {
+        border-color: rgba(255, 146, 110, .55);
+        color: #ffc4a8;
+    }
+
+    @keyframes toastIn {
+        from { transform: translateY(8px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* ---------- 侧栏 ---------- */
+    .panel {
+        width: min(330px, 90vw);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        background: var(--card);
+        border: 1px solid var(--card-brd);
+        border-radius: var(--radius);
+        padding: 16px;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .stat {
+        text-align: center;
+        background: rgba(0, 0, 0, .26);
+        border-radius: 10px;
+        padding: 8px 4px;
+    }
+
+    .stat span {
+        display: block;
+        font-size: .7rem;
+        color: var(--ink-dim);
+        margin-bottom: 2px;
+    }
+
+    .stat b {
+        font-size: 1.3rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .stat b.accent {
+        color: #ffd97a;
+    }
+
+    .btn-row {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 8px;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 10px;
+        padding: 11px 14px;
+        font-size: .92rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform .15s, box-shadow .15s, background .15s;
+        min-height: 44px;
+    }
+
+    .btn:active {
+        transform: translateY(1px) scale(.99);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #ff7a59, #ff9f43);
+        color: #2a1206;
+        box-shadow: 0 8px 18px -8px rgba(255, 122, 89, .9);
+    }
+
+    .btn-primary:hover {
+        box-shadow: 0 12px 24px -8px rgba(255, 122, 89, .95);
+    }
+
+    .btn-ghost {
+        background: rgba(255, 255, 255, .1);
+        color: var(--ink);
+        border: 1px solid rgba(255, 255, 255, .16);
+    }
+
+    .btn-ghost:hover {
+        background: rgba(255, 255, 255, .17);
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .field-label {
+        font-size: .78rem;
+        color: var(--ink-dim);
+    }
+
+    .seg {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        background: rgba(0, 0, 0, .26);
+        padding: 4px;
+        border-radius: 10px;
+    }
+
+    .seg button {
+        border: none;
+        background: transparent;
+        color: var(--ink-dim);
+        font-size: .82rem;
+        font-weight: 600;
+        padding: 8px 4px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all .15s;
+        min-height: 34px;
+    }
+
+    .seg button[aria-pressed="true"] {
+        background: var(--accent-dim);
+        color: var(--accent);
+        box-shadow: inset 0 0 0 1px rgba(140, 233, 154, .35);
+    }
+
+    .switch-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: rgba(0, 0, 0, .22);
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-size: .84rem;
+    }
+
+    .switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 26px;
+        flex: none;
+    }
+
+    .switch input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        cursor: pointer;
+    }
+
+    .slider {
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, .2);
+        border-radius: 999px;
+        transition: background .25s;
+        pointer-events: none;
+    }
+
+    .slider::before {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        left: 3px;
+        top: 3px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .25s;
+    }
+
+    .switch input:checked + .slider {
+        background: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+        transform: translateX(22px);
+    }
+
+    .switch input:focus-visible + .slider {
+        box-shadow: 0 0 0 3px rgba(140, 233, 154, .45);
+    }
+
+    .block-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: .82rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 9px;
+        letter-spacing: .3px;
+    }
+
+    .coin-tag {
+        font-size: .78rem;
+        font-weight: 600;
+        color: #ffd97a;
+        background: rgba(255, 217, 122, .12);
+        border: 1px solid rgba(255, 217, 122, .25);
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .skin-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+
+    .skin-item {
+        background: rgba(255, 255, 255, .06);
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 10px;
+        padding: 9px 4px 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all .15s;
+        min-height: 44px;
+    }
+
+    .skin-item:hover {
+        background: rgba(255, 255, 255, .13);
+        transform: translateY(-2px);
+    }
+
+    .skin-item.selected {
+        border-color: var(--accent);
+        background: var(--accent-dim);
+    }
+
+    .skin-item.locked .skin-preview {
+        filter: grayscale(.75) brightness(.7);
+    }
+
+    .skin-preview {
+        width: 30px;
+        height: 30px;
+        margin: 0 auto 5px;
+        border-radius: 9px 9px 6px 6px;
+        box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .18);
+    }
+
+    .skin-name {
+        font-size: .74rem;
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .skin-price {
+        font-size: .68rem;
+        color: #ffd97a;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .skin-price.owned {
+        color: var(--ink-dim);
+    }
+
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .stat-grid > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(0, 0, 0, .22);
+        border-radius: 9px;
+        padding: 8px 11px;
+        font-size: .78rem;
+        color: var(--ink-dim);
+    }
+
+    .stat-grid b {
+        color: var(--ink);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .help ul {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: .78rem;
+        color: var(--ink-dim);
+        line-height: 1.5;
+    }
+
+    .help li::before {
+        content: "·";
+        margin-right: 7px;
+        color: var(--accent);
+        font-weight: 800;
+    }
+
+    .help .pill {
+        display: inline-block;
+        font-size: .7rem;
+        padding: 0 6px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, .1);
+        color: var(--ink);
+        margin: 0 1px;
+    }
+
+    @media (max-width: 860px) {
+        .layout {
             flex-direction: column;
             align-items: center;
-            gap: 20px;
-            max-width: 900px;
         }
-        
-        .game-header {
-            text-align: center;
-            color: white;
-            padding: 10px;
+
+        .panel {
+            width: min(480px, 90vw);
         }
-        
-        .game-header h1 {
-            font-size: 2.8rem;
-            margin-bottom: 5px;
-            text-shadow: 3px 3px 0 #000;
-        }
-        
-        .game-header p {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
-        
-        .main-area {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .game-section {
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .game-canvas-container {
-            background-color: rgba(0, 0, 0, 0.7);
-            border-radius: 10px;
-            padding: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        #gameCanvas {
-            display: block;
-            background-color: #4ec0ca;
-            border-radius: 5px;
-        }
-        
-        .ui-panel {
-            background-color: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 10px;
-            padding: 20px;
-            min-width: 300px;
-            color: white;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        .score-display {
-            font-size: 1.8rem;
-            text-align: center;
-            margin-bottom: 20px;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px;
-            border-radius: 8px;
-        }
-        
-        .control-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(to right, #ff6b6b, #ff8e53);
-            color: white;
-        }
-        
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
-        }
-        
-        .btn-secondary {
-            background: linear-gradient(to right, #4776E6, #8E54E9);
-            color: white;
-        }
-        
-        .btn-secondary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(71, 118, 230, 0.4);
-        }
-        
-        .day-night-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-        
-        .toggle-label {
-            font-size: 1.1rem;
-        }
-        
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 60px;
-            height: 30px;
-        }
-        
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #1a237e;
-            transition: .4s;
-            border-radius: 34px;
-        }
-        
-        .slider:before {
-            position: absolute;
-            content: "☀";
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 22px;
-            width: 22px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        
-        input:checked + .slider {
-            background-color: #0d47a1;
-        }
-        
-        input:checked + .slider:before {
-            content: "🌙";
-            transform: translateX(30px);
-        }
-        
-        .shop-section {
-            margin-top: 20px;
-        }
-        
-        .shop-title {
-            font-size: 1.5rem;
-            margin-bottom: 15px;
-            text-align: center;
-            color: #FFD700;
-        }
-        
-        .skin-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-        }
-        
-        .skin-item {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .skin-item:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-3px);
-        }
-        
-        .skin-item.selected {
-            background: rgba(255, 215, 0, 0.3);
-            border: 2px solid #FFD700;
-        }
-        
-        .skin-preview {
-            width: 40px;
-            height: 40px;
-            margin: 0 auto 8px;
-            border-radius: 50%;
-        }
-        
-        .skin-name {
-            font-size: 0.9rem;
-            margin-bottom: 5px;
-        }
-        
-        .skin-price {
-            font-size: 0.8rem;
-            color: #FFD700;
-        }
-        
-        .instructions {
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 8px;
-        }
-        
-        .instructions h3 {
-            margin-bottom: 10px;
-            color: #FFD700;
-        }
-        
-        .instructions ul {
-            padding-left: 20px;
-        }
-        
-        .instructions li {
-            margin-bottom: 5px;
-        }
-        
-        .game-status {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.85);
-            color: white;
-            padding: 30px 40px;
-            border-radius: 10px;
-            text-align: center;
-            display: none;
-            z-index: 10;
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
-        }
-        
-        .game-status h2 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color: #FFD700;
-        }
-        
-        .game-status p {
-            font-size: 1.2rem;
-            margin-bottom: 20px;
-        }
-        
-        .coins-display {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-size: 1.3rem;
-            margin-bottom: 15px;
-            color: #FFD700;
-        }
-        
-        @media (max-width: 768px) {
-            .main-area {
-                flex-direction: column;
-            }
-            
-            .ui-panel {
-                width: 100%;
-            }
-        }
-    </style>
+    }
+</style>
 </head>
 <body>
-    <div class="game-container">
-        <div class="game-header">
-            <h1>像素鸟复刻版</h1>
-            <p>带有昼夜切换和皮肤商店的经典游戏</p>
-        </div>
-        
-        <div class="main-area">
-            <div class="game-section">
-                <div class="game-canvas-container">
-                    <canvas id="gameCanvas" width="480" height="640"></canvas>
-                    <div id="gameStatus" class="game-status">
-                        <h2 id="statusTitle">游戏结束</h2>
-                        <p id="statusMessage">你的得分: <span id="finalScore">0</span></p>
-                        <div class="coins-display">
-                            <span>🪙</span>
-                            <span id="coinsCount">0</span>
-                        </div>
-                        <button id="restartBtn" class="btn btn-primary">重新开始</button>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="ui-panel">
-                <div class="score-display">
-                    得分: <span id="score">0</span>
-                </div>
-                
-                <div class="control-buttons">
-                    <button id="startBtn" class="btn btn-primary">开始游戏</button>
-                    <button id="pauseBtn" class="btn btn-secondary">暂停游戏</button>
-                </div>
-                
-                <div class="day-night-toggle">
-                    <span class="toggle-label">昼夜模式</span>
-                    <label class="switch">
-                        <input type="checkbox" id="dayNightToggle">
-                        <span class="slider"></span>
-                    </label>
-                </div>
-                
-                <div class="shop-section">
-                    <h3 class="shop-title">障碍物皮肤商店</h3>
-                    <div class="skin-grid" id="skinGrid">
-                        <!-- 皮肤将通过JavaScript动态生成 -->
-                    </div>
-                </div>
-                
-                <div class="instructions">
-                    <h3>游戏说明</h3>
-                    <ul>
-                        <li>点击屏幕或按空格键让小鸟飞行</li>
-                        <li>避开障碍物，通过每个障碍物得1分</li>
-                        <li>每得5分获得1个金币</li>
-                        <li>使用金币在商店购买新皮肤</li>
-                        <li>昼夜模式会改变游戏背景和难度</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
+<div class="app">
+    <header class="hero">
+        <h1>像素鸟 重制版</h1>
+        <p>固定步长物理 · 高刷屏公平 · 道具与主题皮肤 · 本地存档</p>
+    </header>
 
-    <script>
-        // 游戏状态变量
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        let gameRunning = false;
-        let gamePaused = false;
-        let score = 0;
-        let coins = 50; // 初始金币数量
-        let isDayMode = true;
-        let frames = 0;
-        
-        // 游戏元素
-        let bird = {
-            x: 80,
-            y: canvas.height / 2,
-            width: 40,
-            height: 30,
-            gravity: 0.6,
-            lift: -12,
-            velocity: 0,
-            
-            draw: function() {
-                ctx.fillStyle = '#FFD700';
-                ctx.beginPath();
-                ctx.ellipse(this.x, this.y, this.width/2, this.height/2, 0, 0, Math.PI * 2);
-                ctx.fill();
-                
-                // 鸟嘴
-                ctx.fillStyle = '#FF8C00';
-                ctx.beginPath();
-                ctx.moveTo(this.x + this.width/2, this.y);
-                ctx.lineTo(this.x + this.width/2 + 15, this.y);
-                ctx.lineTo(this.x + this.width/2, this.y + 8);
-                ctx.fill();
-                
-                // 眼睛
-                ctx.fillStyle = 'black';
-                ctx.beginPath();
-                ctx.arc(this.x + 5, this.y - 5, 3, 0, Math.PI * 2);
-                ctx.fill();
-            },
-            
-            flap: function() {
-                this.velocity += this.lift;
-            },
-            
-            update: function() {
-                this.velocity += this.gravity;
-                this.y += this.velocity;
-                
-                // 防止小鸟飞出画布顶部
-                if (this.y <= 0) {
-                    this.y = 0;
-                    this.velocity = 0;
-                }
-                
-                // 防止小鸟掉出画布底部
-                if (this.y + this.height/2 >= canvas.height) {
-                    this.y = canvas.height - this.height/2;
-                    this.velocity = 0;
-                    if (gameRunning) gameOver();
-                }
-            },
-            
-            reset: function() {
-                this.y = canvas.height / 2;
-                this.velocity = 0;
-            }
+    <div class="layout">
+        <div class="stage-col">
+            <div class="stage">
+                <canvas id="gameCanvas" width="480" height="640" aria-label="像素鸟游戏画面"></canvas>
+
+                <div class="overlay" id="overlay">
+                    <div class="ov-card">
+                        <div class="ov-medal" id="ovMedal" hidden><span id="ovMedalIcon">🏅</span><span id="ovMedalName"></span></div>
+                        <h2 id="ovTitle">准备起飞</h2>
+                        <p class="ov-sub" id="ovSub">点击画面或按空格，让小鸟扇翅膀</p>
+                        <div class="ov-stats" id="ovStats" hidden>
+                            <div><span class="k">本局得分</span><b id="ovScore">0</b></div>
+                            <div><span class="k">历史最佳</span><b id="ovBest">0</b></div>
+                            <div><span class="k">本局金币</span><b id="ovCoins">0</b></div>
+                        </div>
+                        <div class="ov-record" id="ovRecord" hidden>🏆 新纪录！</div>
+                        <button class="btn btn-primary" id="ovBtn" aria-label="开始游戏">开始游戏</button>
+                        <p class="ov-tip">空格 / ↑ / W / 点击 = 扇翅膀　P = 暂停</p>
+                    </div>
+                </div>
+
+                <div class="toast-wrap" id="toastWrap"></div>
+            </div>
+
+            <div class="stage-foot">
+                <span class="key"><b>空格</b> 扇翅膀</span>
+                <span class="key"><b>P</b> 暂停</span>
+                <span class="key"><b>Enter</b> 重开</span>
+                <span class="key"><b>M</b> 静音</span>
+            </div>
+        </div>
+
+        <aside class="panel">
+            <div class="stat-row">
+                <div class="stat"><span>本局</span><b id="uiScore">0</b></div>
+                <div class="stat"><span>最佳</span><b id="uiBest">0</b></div>
+                <div class="stat"><span>金币</span><b id="uiCoins" class="accent">0</b></div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" id="startBtn">开始游戏</button>
+                <button class="btn btn-ghost" id="pauseBtn" aria-label="暂停或继续">暂停</button>
+            </div>
+
+            <div class="field">
+                <span class="field-label">难度</span>
+                <div class="seg" id="diffSeg" role="group" aria-label="难度选择">
+                    <button data-diff="easy" aria-pressed="false">轻松</button>
+                    <button data-diff="normal" aria-pressed="true">标准</button>
+                    <button data-diff="hard" aria-pressed="false">硬核</button>
+                </div>
+            </div>
+
+            <div class="switch-row">
+                <span>夜间模式</span>
+                <label class="switch">
+                    <input type="checkbox" id="nightToggle" aria-label="夜间模式">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="switch-row">
+                <span>音效</span>
+                <label class="switch">
+                    <input type="checkbox" id="soundToggle" aria-label="音效开关" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <section>
+                <div class="block-title">主题皮肤 <span class="coin-tag">🪙 <b id="uiShopCoins">0</b></span></div>
+                <div class="skin-grid" id="skinGrid"></div>
+            </section>
+
+            <section>
+                <div class="block-title">战绩</div>
+                <div class="stat-grid">
+                    <div><span>总场次</span><b id="stPlays">0</b></div>
+                    <div><span>累计穿越</span><b id="stPassed">0</b></div>
+                    <div><span>完美穿越</span><b id="stPerfect">0</b></div>
+                    <div><span>奖牌数</span><b id="stMedals">0</b></div>
+                </div>
+            </section>
+
+            <section class="help">
+                <div class="block-title">玩法</div>
+                <ul>
+                    <li>扇翅膀让小鸟穿过管道，碰到管道或落地即结束</li>
+                    <li>从管道<b>正中间</b>穿过算「完美」，额外加分与金币</li>
+                    <li>空中会刷出 🛡护盾 / ⭐双倍分 / ⏱减速，飞过去自动拾取</li>
+                    <li>分数越高管道越快、缝隙越窄，难度同步上涨</li>
+                    <li>成绩、金币、皮肤、设置都会存到本地，刷新不丢</li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    /* =========================================================
+     * 0. 常量 —— 全部用「像素/秒」而不是「像素/帧」
+     *    这样 60Hz / 120Hz / 144Hz 屏幕手感完全一致
+     * ========================================================= */
+    var W = 480, H = 640;                 // 逻辑分辨率
+    var GROUND_H = 56;                    // 地面厚度
+    var SKY_H = H - GROUND_H;             // 可飞行高度 584
+    var STEP = 1 / 120;                   // 固定物理步长（内部 120Hz 时钟）
+    var MAX_SUBSTEPS = 8;                 // 单帧最多补偿步数，防卡顿雪崩
+    var MAX_DT = 0.25;                    // 单帧最大时间增量
+
+    var GRAVITY = 2100;                   // px/s²
+    var FLAP_VY = -660;                   // px/s
+    var MAX_FALL = 820;                   // 终端下落速度
+    var BIRD_X = 118;
+    var BIRD_R = 13;                      // 碰撞半径（视觉 40x30，判定更宽容）
+    var BIRD_VW = 40, BIRD_VH = 30;
+    var START_Y = 300;
+
+    var PIPE_W = 70;
+    var PIPE_CAP_H = 26;
+    var BASE_SPEED = 168;                 // px/s
+    var MAX_SPEED = 262;
+    var SPEED_GAIN = 2.4;                 // 每分加速
+    var SPACING = 268;                    // 相邻管道水平间距（按距离而不是按帧）
+    var GAP_START = 196;
+    var GAP_MIN = 148;
+    var GAP_SHRINK = 0.85;
+    var MARGIN_TOP = 54;                  // 缝隙上边距
+    var MARGIN_BOTTOM = 26;               // 缝隙下边距（不压到地面）
+    var SAFE_FIRST = 92;                  // 第一根管道与出生点的最大高度差
+    var DELTA_BASE = 104;                 // 相邻管道高度差上限（低分）
+    var DELTA_MAX = 152;                  // 相邻管道高度差上限（高分）
+    var PERFECT_RANGE = 24;               // 「完美穿越」判定半宽
+    var SLOW_SCALE = 0.55;                // 减速道具时间倍率
+    var SHIELD_INVUL = 1.1;               // 护盾击穿后的无敌时间
+    var MOVING_FROM = 15;                 // 多少分之后出现上下摆动的管道
+    var STORAGE_KEY = 'lf-test.flappy.profile.v1';
+
+    var DIFFICULTY = {
+        easy:   { label: '轻松', speed: 0.86, gap: 30,  spacing: 302 },
+        normal: { label: '标准', speed: 1.00, gap: 0,   spacing: 268 },
+        hard:   { label: '硬核', speed: 1.14, gap: -20, spacing: 240 }
+    };
+
+    /* 主题皮肤：管道 + 小鸟一起换，比只换管道颜色更有获得感 */
+    var THEMES = {
+        classic: { name: '经典', price: 0,   pipe: '#3f9b4f', pipeDark: '#266132', pipeCap: '#57c268', bird: '#ffd83d', wing: '#f0b400', beak: '#ff8b21', accent: '#8ce99a' },
+        ice:     { name: '寒冰', price: 30,  pipe: '#4aa8d8', pipeDark: '#2b6f96', pipeCap: '#82d3f5', bird: '#d6f2ff', wing: '#8fd3f4', beak: '#ff9f43', accent: '#a5e4ff' },
+        forest:  { name: '森林', price: 50,  pipe: '#2f7d4f', pipeDark: '#1c5233', pipeCap: '#54ac70', bird: '#b6e26b', wing: '#7fbf3f', beak: '#f4a259', accent: '#d7f0a8' },
+        candy:   { name: '糖果', price: 70,  pipe: '#e46a9e', pipeDark: '#ad3f73', pipeCap: '#ff9ec4', bird: '#ffe9f3', wing: '#ffb3d1', beak: '#ff7aa2', accent: '#ffc9e0' },
+        lava:    { name: '熔岩', price: 95,  pipe: '#c0442a', pipeDark: '#822813', pipeCap: '#ec7040', bird: '#ffd0a1', wing: '#e8813a', beak: '#ffd166', accent: '#ffb37a' },
+        neon:    { name: '霓虹', price: 130, pipe: '#5b2ea6', pipeDark: '#331663', pipeCap: '#b07bff', bird: '#9dfaff', wing: '#4dd6e6', beak: '#ff6ec7', accent: '#c9a8ff', glow: true }
+    };
+    var THEME_IDS = Object.keys(THEMES);
+
+    var MEDALS = [
+        { id: 'platinum', min: 60, name: '铂金奖牌', icon: '💎' },
+        { id: 'gold',     min: 40, name: '金奖牌',   icon: '🥇' },
+        { id: 'silver',   min: 25, name: '银奖牌',   icon: '🥈' },
+        { id: 'bronze',   min: 10, name: '铜奖牌',   icon: '🥉' }
+    ];
+
+    /* =========================================================
+     * 1. 工具函数
+     * ========================================================= */
+    function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+    function clampInt(v, lo, hi, dflt) {
+        var n = typeof v === 'number' ? v : parseFloat(v);
+        if (!isFinite(n)) return dflt;
+        n = Math.round(n);
+        return clamp(n, lo, hi);
+    }
+
+    /* mulberry32：可复现的伪随机，方便测试与同一局重放 */
+    function makeRng(seed) {
+        var a = (seed >>> 0) || 1;
+        function next() {
+            a = (a + 0x6D2B79F5) >>> 0;
+            var t = a;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        return {
+            next: next,
+            range: function (lo, hi) { return lo + next() * (hi - lo); },
+            int: function (lo, hi) { return Math.floor(lo + next() * (hi - lo + 1)); },
+            chance: function (p) { return next() < p; }
         };
-        
-        // 障碍物数组
-        let obstacles = [];
-        
-        // 障碍物构造函数
-        function Obstacle(skin) {
-            this.width = 60;
-            this.gap = 180; // 上下障碍物之间的间隙
-            this.x = canvas.width;
-            this.speed = 3;
-            this.skin = skin || 'default';
-            
-            // 随机生成障碍物的位置
-            this.topHeight = Math.floor(Math.random() * (canvas.height - this.gap - 100)) + 50;
-            this.bottomY = this.topHeight + this.gap;
-            
-            // 障碍物颜色（根据皮肤变化）
-            this.getColor = function() {
-                const skinColors = {
-                    'default': isDayMode ? '#2E7D32' : '#1B5E20',
-                    'ice': '#4FC3F7',
-                    'fire': '#FF5722',
-                    'crystal': '#BA68C8',
-                    'forest': '#388E3C',
-                    'desert': '#FF9800'
-                };
-                return skinColors[this.skin] || skinColors['default'];
-            };
-            
-            // 绘制障碍物
-            this.draw = function() {
-                const color = this.getColor();
-                
-                // 绘制上方的障碍物
-                ctx.fillStyle = color;
-                ctx.fillRect(this.x, 0, this.width, this.topHeight);
-                
-                // 绘制下方的障碍物
-                ctx.fillStyle = color;
-                ctx.fillRect(this.x, this.bottomY, this.width, canvas.height - this.bottomY);
-                
-                // 添加装饰（根据皮肤）
-                this.drawDecoration();
-            };
-            
-            // 绘制装饰
-            this.drawDecoration = function() {
-                ctx.fillStyle = isDayMode ? '#81C784' : '#4CAF50';
-                
-                // 上方障碍物的顶部
-                ctx.fillRect(this.x - 5, this.topHeight - 20, this.width + 10, 20);
-                
-                // 下方障碍物的顶部
-                ctx.fillRect(this.x - 5, this.bottomY, this.width + 10, 20);
-                
-                // 皮肤特定装饰
-                if (this.skin === 'ice') {
-                    ctx.fillStyle = '#E1F5FE';
-                    // 冰霜效果
-                    for (let i = 0; i < 5; i++) {
-                        const xPos = this.x + (i * 12);
-                        ctx.fillRect(xPos, this.topHeight - 15, 8, 8);
-                        ctx.fillRect(xPos, this.bottomY + 7, 8, 8);
-                    }
-                } else if (this.skin === 'fire') {
-                    // 火焰效果
-                    const flameGradient = ctx.createLinearGradient(this.x, this.topHeight - 20, this.x, this.topHeight);
-                    flameGradient.addColorStop(0, '#FF9800');
-                    flameGradient.addColorStop(1, '#FF5722');
-                    ctx.fillStyle = flameGradient;
-                    ctx.fillRect(this.x, this.topHeight - 20, this.width, 20);
-                    
-                    const flameGradient2 = ctx.createLinearGradient(this.x, this.bottomY, this.x, this.bottomY + 20);
-                    flameGradient2.addColorStop(0, '#FF9800');
-                    flameGradient2.addColorStop(1, '#FF5722');
-                    ctx.fillStyle = flameGradient2;
-                    ctx.fillRect(this.x, this.bottomY, this.width, 20);
-                }
-            };
-            
-            // 更新障碍物位置
-            this.update = function() {
-                this.x -= this.speed;
-                
-                // 当障碍物移出屏幕时，增加分数
-                if (this.x + this.width < 0 && !this.passed) {
-                    score++;
-                    this.passed = true;
-                    
-                    // 每得5分获得一个金币
-                    if (score % 5 === 0) {
-                        coins++;
-                        updateCoinsDisplay();
-                    }
-                    
-                    // 每得10分增加速度
-                    if (score % 10 === 0) {
-                        this.speed += 0.2;
-                        // 同时增加所有障碍物的速度
-                        obstacles.forEach(obstacle => {
-                            obstacle.speed += 0.2;
-                        });
-                    }
-                }
-                
-                // 检测碰撞
-                this.checkCollision();
-            };
-            
-            // 精确碰撞检测
-            this.checkCollision = function() {
-                // 检测与上方障碍物的碰撞
-                if (bird.x + bird.width/2 > this.x && 
-                    bird.x - bird.width/2 < this.x + this.width && 
-                    bird.y - bird.height/2 < this.topHeight) {
-                    gameOver();
-                }
-                
-                // 检测与下方障碍物的碰撞
-                if (bird.x + bird.width/2 > this.x && 
-                    bird.x - bird.width/2 < this.x + this.width && 
-                    bird.y + bird.height/2 > this.bottomY) {
-                    gameOver();
-                }
-            };
-        }
-        
-        // 皮肤数据
-        const skins = [
-            { id: 'default', name: '默认', price: 0, owned: true },
-            { id: 'ice', name: '寒冰', price: 20, owned: false },
-            { id: 'fire', name: '火焰', price: 30, owned: false },
-            { id: 'crystal', name: '水晶', price: 40, owned: false },
-            { id: 'forest', name: '森林', price: 25, owned: false },
-            { id: 'desert', name: '沙漠', price: 35, owned: false }
-        ];
-        
-        let currentSkin = 'default';
-        
-        // 生成障碍物
-        function generateObstacle() {
-            // 随机决定是否使用当前皮肤
-            const useSkin = Math.random() > 0.7 ? currentSkin : 'default';
-            obstacles.push(new Obstacle(useSkin));
-        }
-        
-        // 绘制背景
-        function drawBackground() {
-            if (isDayMode) {
-                // 白天背景
-                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-                gradient.addColorStop(0, '#87CEEB');
-                gradient.addColorStop(1, '#E0F7FA');
-                ctx.fillStyle = gradient;
-            } else {
-                // 夜晚背景
-                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-                gradient.addColorStop(0, '#0D1B2A');
-                gradient.addColorStop(1, '#1B263B');
-                ctx.fillStyle = gradient;
+    }
+
+    /* =========================================================
+     * 2. 存档：逐字段兜底，坏字段只丢自己而不是整份清空
+     * ========================================================= */
+    var memStore = {};
+    var storageOK = (function () {
+        try {
+            window.localStorage.setItem('__t', '1');
+            window.localStorage.removeItem('__t');
+            return true;
+        } catch (e) { return false; }
+    })();
+
+    function storageGet(k) {
+        try { return storageOK ? window.localStorage.getItem(k) : (k in memStore ? memStore[k] : null); }
+        catch (e) { return null; }
+    }
+
+    function storageSet(k, v) {
+        try {
+            if (storageOK) window.localStorage.setItem(k, v);
+            else memStore[k] = v;
+        } catch (e) { memStore[k] = v; }
+    }
+
+    function defaultProfile() {
+        return {
+            v: 1,
+            best: 0,
+            coins: 30,
+            skins: { classic: true },
+            theme: 'classic',
+            night: false,
+            sound: true,
+            difficulty: 'normal',
+            plays: 0,
+            totalPassed: 0,
+            totalPerfect: 0,
+            medals: { bronze: 0, silver: 0, gold: 0, platinum: 0 }
+        };
+    }
+
+    function sanitizeProfile(raw) {
+        var d = defaultProfile(), out = defaultProfile(), i, id;
+        if (!raw || typeof raw !== 'object') return out;
+
+        out.best = clampInt(raw.best, 0, 100000, d.best);
+        out.coins = clampInt(raw.coins, 0, 1000000, d.coins);
+        out.plays = clampInt(raw.plays, 0, 1000000, d.plays);
+        out.totalPassed = clampInt(raw.totalPassed, 0, 10000000, d.totalPassed);
+        out.totalPerfect = clampInt(raw.totalPerfect, 0, 10000000, d.totalPerfect);
+
+        out.difficulty = (raw.difficulty in DIFFICULTY) ? raw.difficulty : d.difficulty;
+        out.theme = (raw.theme in THEMES) ? raw.theme : d.theme;
+        out.night = raw.night === true || raw.night === 'true';
+        out.sound = !(raw.sound === false || raw.sound === 'false');
+
+        out.skins = { classic: true };
+        if (raw.skins && typeof raw.skins === 'object') {
+            for (i = 0; i < THEME_IDS.length; i++) {
+                id = THEME_IDS[i];
+                if (raw.skins[id] === true || raw.skins[id] === 'true') out.skins[id] = true;
             }
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            // 绘制云朵或星星
-            if (isDayMode) {
-                // 绘制云朵
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-                for (let i = 0; i < 3; i++) {
-                    const x = (frames * 0.5 + i * 200) % (canvas.width + 300) - 150;
-                    const y = 80 + i * 60;
-                    drawCloud(x, y, 40);
+        }
+        if (!out.skins[out.theme]) out.theme = 'classic';
+
+        if (raw.medals && typeof raw.medals === 'object') {
+            for (i = 0; i < MEDALS.length; i++) {
+                out.medals[MEDALS[i].id] = clampInt(raw.medals[MEDALS[i].id], 0, 100000, 0);
+            }
+        }
+        return out;
+    }
+
+    function loadProfile() {
+        var raw = null;
+        try { raw = JSON.parse(storageGet(STORAGE_KEY) || 'null'); }
+        catch (e) { raw = null; }
+        return sanitizeProfile(raw);
+    }
+
+    function saveProfile() {
+        try { storageSet(STORAGE_KEY, JSON.stringify(profile)); } catch (e) { /* 忽略写入失败 */ }
+    }
+
+    var profile = loadProfile();
+    saveProfile();   // 无条件回写一次，让脏存档自愈
+
+    /* =========================================================
+     * 3. 音效：WebAudio 现场合成，零音频文件依赖
+     * ========================================================= */
+    var sfx = (function () {
+        var AC = window.AudioContext || window.webkitAudioContext || null;
+        var ac = null;
+        var counts = { flap: 0, score: 0, perfect: 0, coin: 0, power: 0, hit: 0, buy: 0, deny: 0 };
+
+        function ensure() {
+            if (ac || !AC) return ac;
+            try { ac = new AC(); } catch (e) { ac = null; }
+            return ac;
+        }
+
+        function tone(o) {
+            if (!profile.sound) return;
+            var c = ensure();
+            if (!c) return;
+            try {
+                var t0 = c.currentTime + (o.delay || 0);
+                var osc = c.createOscillator();
+                var g = c.createGain();
+                osc.type = o.type || 'sine';
+                osc.frequency.setValueAtTime(o.freq, t0);
+                if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t0 + o.dur);
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.exponentialRampToValueAtTime(o.gain || 0.05, t0 + 0.012);
+                g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+                osc.connect(g);
+                g.connect(c.destination);
+                osc.start(t0);
+                osc.stop(t0 + o.dur + 0.03);
+            } catch (e) { /* 音频异常绝不影响游戏 */ }
+        }
+
+        return {
+            counts: counts,
+            supported: !!AC,
+            unlock: function () {
+                var c = ensure();
+                if (c && c.state === 'suspended' && typeof c.resume === 'function') {
+                    try { c.resume(); } catch (e) { /* noop */ }
                 }
+            },
+            flap:    function () { counts.flap++;    tone({ freq: 480, to: 720, dur: 0.08, type: 'square', gain: 0.035 }); },
+            score:   function () { counts.score++;   tone({ freq: 660, dur: 0.07, type: 'triangle', gain: 0.05 }); tone({ freq: 990, dur: 0.09, type: 'triangle', gain: 0.045, delay: 0.07 }); },
+            perfect: function () { counts.perfect++; tone({ freq: 1050, to: 1560, dur: 0.14, type: 'sine', gain: 0.055 }); },
+            coin:    function () { counts.coin++;    tone({ freq: 1320, dur: 0.06, type: 'sine', gain: 0.045 }); },
+            power:   function () { counts.power++;   tone({ freq: 520, dur: 0.08, type: 'square', gain: 0.04 }); tone({ freq: 780, dur: 0.08, type: 'square', gain: 0.04, delay: 0.08 }); tone({ freq: 1040, dur: 0.12, type: 'square', gain: 0.04, delay: 0.16 }); },
+            hit:     function () { counts.hit++;     tone({ freq: 220, to: 55, dur: 0.34, type: 'sawtooth', gain: 0.075 }); },
+            buy:     function () { counts.buy++;     tone({ freq: 700, to: 1200, dur: 0.16, type: 'triangle', gain: 0.05 }); },
+            deny:    function () { counts.deny++;    tone({ freq: 200, to: 140, dur: 0.16, type: 'square', gain: 0.04 }); }
+        };
+    })();
+
+    /* =========================================================
+     * 4. DOM 引用
+     * ========================================================= */
+    function $(id) { return document.getElementById(id); }
+
+    var canvas = $('gameCanvas');
+    var ctx = canvas && typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+
+    var el = {
+        overlay: $('overlay'), ovTitle: $('ovTitle'), ovSub: $('ovSub'), ovBtn: $('ovBtn'),
+        ovStats: $('ovStats'), ovScore: $('ovScore'), ovBest: $('ovBest'), ovCoins: $('ovCoins'),
+        ovMedal: $('ovMedal'), ovMedalIcon: $('ovMedalIcon'), ovMedalName: $('ovMedalName'),
+        ovRecord: $('ovRecord'), toastWrap: $('toastWrap'),
+        uiScore: $('uiScore'), uiBest: $('uiBest'), uiCoins: $('uiCoins'), uiShopCoins: $('uiShopCoins'),
+        startBtn: $('startBtn'), pauseBtn: $('pauseBtn'), diffSeg: $('diffSeg'),
+        nightToggle: $('nightToggle'), soundToggle: $('soundToggle'), skinGrid: $('skinGrid'),
+        stPlays: $('stPlays'), stPassed: $('stPassed'), stPerfect: $('stPerfect'), stMedals: $('stMedals')
+    };
+
+    /* =========================================================
+     * 5. 游戏状态
+     * ========================================================= */
+    var game = {
+        phase: 'ready',            // ready | playing | paused | over
+        score: 0,
+        passed: 0,
+        perfect: 0,
+        runCoins: 0,
+        time: 0,
+        scroll: 0,
+        shake: 0,
+        pipeCount: 0,
+        nextCenter: START_Y,
+        seed: 20261003,
+        rng: makeRng(20261003),
+        bird: { y: START_Y, vy: 0, rot: 0, wing: 0 },
+        effects: { shield: false, starT: 0, slowT: 0, invulT: 0 },
+        pipes: [],
+        pickups: [],
+        particles: [],
+        texts: []
+    };
+
+    var view = { stars: null, clouds: null, hills: null, skyKey: null, skyGrad: null, groundGrad: null };
+    var overlayMode = 'ready';
+    var isNewRecord = false;
+    var hudCache = { score: -1, coins: -1, best: -1 };
+
+    function activeTheme() { return THEMES[profile.theme] || THEMES.classic; }
+    function difficulty() { return DIFFICULTY[profile.difficulty] || DIFFICULTY.normal; }
+
+    function currentSpeed() {
+        var base = Math.min(BASE_SPEED + game.score * SPEED_GAIN, MAX_SPEED);
+        return base * difficulty().speed;
+    }
+
+    function currentGap() {
+        return clamp(GAP_START + difficulty().gap - game.score * GAP_SHRINK, GAP_MIN, 262);
+    }
+
+    function currentSpacing() {
+        // 后期轻微收紧间距，避免速度与缝隙都到顶之后难度彻底躺平
+        var shrink = Math.min(36, Math.max(0, game.score - 45) * 1.2);
+        return difficulty().spacing - shrink;
+    }
+
+    function gapRange(gap) {
+        return { lo: MARGIN_TOP + gap / 2, hi: SKY_H - MARGIN_BOTTOM - gap / 2 };
+    }
+
+    /* =========================================================
+     * 6. 画布与场景
+     * ========================================================= */
+    function fitCanvas() {
+        if (!canvas) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        if (canvas.style) canvas.style.aspectRatio = W + ' / ' + H;
+        if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        view.skyGrad = null;          // 尺寸变了，缓存梯度失效
+        view.groundGrad = null;
+        view.skyKey = null;
+    }
+
+    function buildScenery() {
+        var rng = makeRng(77), i;
+        var stars = [];
+        for (i = 0; i < 46; i++) {
+            stars.push({ x: rng.range(0, W), y: rng.range(10, SKY_H - 90), r: rng.range(0.7, 1.9), ph: rng.range(0, 6.28) });
+        }
+        var clouds = [];
+        for (i = 0; i < 4; i++) {
+            clouds.push({ x: rng.range(0, W + 200), y: 52 + i * 62, s: rng.range(26, 44), sp: rng.range(0.10, 0.22) });
+        }
+        var hills = [];
+        for (i = 0; i < 9; i++) {
+            hills.push({ x: i * 96 + rng.range(-18, 18), r: rng.range(52, 92) });
+        }
+        view.stars = stars;
+        view.clouds = clouds;
+        view.hills = hills;
+    }
+
+    /* =========================================================
+     * 7. 绘制辅助
+     * ========================================================= */
+    function rr(x, y, w, h, r) {          // 自绘圆角矩形，不依赖 ctx.roundRect
+        var rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.arcTo(x + w, y, x + w, y + rad, rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+        ctx.lineTo(x + rad, y + h);
+        ctx.arcTo(x, y + h, x, y + h - rad, rad);
+        ctx.lineTo(x, y + rad);
+        ctx.arcTo(x, y, x + rad, y, rad);
+        ctx.closePath();
+    }
+
+    function textOut(text, x, y, size, color, align, strokeColor) {
+        ctx.font = '800 ' + size + 'px "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.textAlign = align || 'left';
+        ctx.textBaseline = 'alphabetic';
+        if (strokeColor) {
+            ctx.lineWidth = Math.max(3, size * 0.16);
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = strokeColor;
+            ctx.strokeText(text, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(text, x, y);
+    }
+
+    function coinIcon(x, y, r) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#f0b429';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.74, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd97a';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x - r * 0.24, y - r * 0.24, r * 0.22, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.fill();
+    }
+
+    function starShape(cx, cy, r, spikes, color) {
+        ctx.beginPath();
+        for (var i = 0; i < spikes * 2; i++) {
+            var rad = i % 2 === 0 ? r : r * 0.45;
+            var ang = (Math.PI / spikes) * i - Math.PI / 2;
+            var px = cx + Math.cos(ang) * rad;
+            var py = cy + Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    /* =========================================================
+     * 8. 背景与地面
+     * ========================================================= */
+    function drawSky() {
+        var key = profile.night ? 'night' : 'day';
+        if (view.skyKey !== key || !view.skyGrad) {
+            var g = ctx.createLinearGradient(0, 0, 0, SKY_H);
+            if (profile.night) {
+                g.addColorStop(0, '#0a1420');
+                g.addColorStop(0.55, '#14263a');
+                g.addColorStop(1, '#20405c');
             } else {
-                // 绘制星星
-                ctx.fillStyle = 'white';
-                for (let i = 0; i < 50; i++) {
-                    const x = (i * 37) % canvas.width;
-                    const y = (i * 19) % canvas.height;
-                    const size = Math.sin(frames * 0.05 + i) * 1.5 + 1.5;
-                    ctx.beginPath();
-                    ctx.arc(x, y, size, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                
-                // 绘制月亮
-                ctx.fillStyle = '#F5F5F5';
+                g.addColorStop(0, '#79c7e8');
+                g.addColorStop(0.6, '#a8dcef');
+                g.addColorStop(1, '#e2f4f9');
+            }
+            view.skyGrad = g;
+            view.skyKey = key;
+        }
+        ctx.fillStyle = view.skyGrad;
+        ctx.fillRect(0, 0, W, SKY_H);
+
+        var i;
+        if (profile.night) {
+            for (i = 0; i < view.stars.length; i++) {
+                var s = view.stars[i];
+                ctx.globalAlpha = 0.55 + 0.45 * Math.sin(game.time * 1.6 + s.ph);
+                ctx.fillStyle = '#ffffff';
                 ctx.beginPath();
-                ctx.arc(canvas.width - 80, 80, 30, 0, Math.PI * 2);
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fill();
             }
-            
-            // 绘制地面
-            ctx.fillStyle = isDayMode ? '#8BC34A' : '#37474F';
-            ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
-            
-            // 绘制草地纹理
-            ctx.fillStyle = isDayMode ? '#7CB342' : '#263238';
-            for (let i = 0; i < canvas.width; i += 20) {
-                ctx.fillRect(i, canvas.height - 40, 10, 5);
-            }
-        }
-        
-        // 绘制云朵
-        function drawCloud(x, y, size) {
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#f4f7d6';
             ctx.beginPath();
-            ctx.arc(x, y, size, 0, Math.PI * 2);
-            ctx.arc(x + size * 0.8, y - size * 0.3, size * 0.8, 0, Math.PI * 2);
-            ctx.arc(x + size * 1.5, y, size * 0.9, 0, Math.PI * 2);
-            ctx.arc(x + size * 1.2, y + size * 0.3, size * 0.7, 0, Math.PI * 2);
+            ctx.arc(W - 74, 74, 30, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = view.skyGrad;
+            ctx.beginPath();
+            ctx.arc(W - 88, 64, 27, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillStyle = 'rgba(255,255,255,.9)';
+            for (i = 0; i < view.clouds.length; i++) {
+                var cl = view.clouds[i];
+                var cx = ((cl.x - game.scroll * cl.sp) % (W + 260) + W + 260) % (W + 260) - 130;
+                cloud(cx, cl.y, cl.s);
+            }
+            ctx.fillStyle = 'rgba(255,236,150,.95)';
+            ctx.beginPath();
+            ctx.arc(W - 70, 68, 26, 0, Math.PI * 2);
             ctx.fill();
         }
-        
-        // 绘制游戏元素
-        function draw() {
-            // 清空画布
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // 绘制背景
-            drawBackground();
-            
-            // 绘制障碍物
-            obstacles.forEach(obstacle => obstacle.draw());
-            
-            // 绘制小鸟
-            bird.draw();
-            
-            // 绘制分数
-            ctx.fillStyle = isDayMode ? '#000' : '#FFF';
-            ctx.font = 'bold 36px Arial';
-            ctx.textAlign = 'left';
-            ctx.fillText(`分数: ${score}`, 20, 50);
-            
-            // 绘制金币
-            ctx.fillStyle = '#FFD700';
-            ctx.font = 'bold 24px Arial';
-            ctx.fillText(`🪙 ${coins}`, 20, 90);
-            
-            // 绘制当前皮肤
-            ctx.fillStyle = isDayMode ? '#000' : '#FFF';
-            ctx.font = 'bold 18px Arial';
-            const skinName = skins.find(s => s.id === currentSkin).name;
-            ctx.fillText(`皮肤: ${skinName}`, 20, 120);
-            
-            // 如果游戏暂停，显示暂停文字
-            if (gamePaused) {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                
-                ctx.fillStyle = '#FFF';
-                ctx.font = 'bold 48px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('游戏暂停', canvas.width / 2, canvas.height / 2 - 30);
-                
-                ctx.font = '24px Arial';
-                ctx.fillText('点击"继续游戏"按钮继续', canvas.width / 2, canvas.height / 2 + 30);
+    }
+
+    function cloud(x, y, s) {
+        ctx.beginPath();
+        ctx.arc(x, y, s * 0.62, 0, Math.PI * 2);
+        ctx.arc(x + s * 0.62, y - s * 0.26, s * 0.5, 0, Math.PI * 2);
+        ctx.arc(x + s * 1.16, y, s * 0.56, 0, Math.PI * 2);
+        ctx.arc(x + s * 0.58, y + s * 0.22, s * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    function drawHills() {
+        var i, off1 = (game.scroll * 0.18) % 96;
+        ctx.fillStyle = profile.night ? 'rgba(28,58,74,.85)' : 'rgba(120,196,160,.55)';
+        for (i = 0; i < view.hills.length; i++) {
+            ctx.beginPath();
+            ctx.arc(view.hills[i].x - off1, SKY_H + 18, view.hills[i].r, Math.PI, 0);
+            ctx.fill();
+        }
+        var off2 = (game.scroll * 0.34) % 96;
+        ctx.fillStyle = profile.night ? 'rgba(18,40,52,.9)' : 'rgba(92,176,138,.6)';
+        for (i = 0; i < view.hills.length; i++) {
+            ctx.beginPath();
+            ctx.arc(view.hills[i].x + 40 - off2, SKY_H + 26, view.hills[i].r * 0.74, Math.PI, 0);
+            ctx.fill();
+        }
+    }
+
+    function drawGround() {
+        var top = SKY_H;
+        if (!view.groundGrad) {
+            var g = ctx.createLinearGradient(0, top, 0, H);
+            if (profile.night) {
+                g.addColorStop(0, '#2c3d4d');
+                g.addColorStop(0.14, '#22303d');
+                g.addColorStop(1, '#161f28');
+            } else {
+                g.addColorStop(0, '#8ed46b');
+                g.addColorStop(0.14, '#6fbc4e');
+                g.addColorStop(0.16, '#dcc08a');
+                g.addColorStop(1, '#c2a370');
+            }
+            view.groundGrad = g;
+        }
+        ctx.fillStyle = view.groundGrad;
+        ctx.fillRect(0, top, W, GROUND_H);
+
+        ctx.fillStyle = profile.night ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)';
+        var off = game.scroll % 36;
+        for (var x = -off; x < W; x += 36) {
+            ctx.beginPath();
+            ctx.moveTo(x, top + 22);
+            ctx.lineTo(x + 16, top + 22);
+            ctx.lineTo(x + 11, top + 30);
+            ctx.lineTo(x - 5, top + 30);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(255,255,255,.28)';
+        ctx.fillRect(0, top, W, 3);
+    }
+
+    /* =========================================================
+     * 9. 前景元素绘制
+     * ========================================================= */
+    function drawPipeBody(x, y, w, h, isTop) {
+        if (h <= 0) return;
+        var t = activeTheme();
+        var g = ctx.createLinearGradient(x, 0, x + w, 0);
+        g.addColorStop(0, t.pipeDark);
+        g.addColorStop(0.28, t.pipe);
+        g.addColorStop(0.6, t.pipe);
+        g.addColorStop(1, t.pipeDark);
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+
+        ctx.fillStyle = 'rgba(255,255,255,.22)';       // 高光条
+        ctx.fillRect(x + w * 0.17, y, w * 0.11, h);
+
+        var capY = isTop ? y + h - PIPE_CAP_H : y;     // 管口
+        ctx.fillStyle = t.pipeCap;
+        rr(x - 5, capY, w + 10, PIPE_CAP_H, 6);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.16)';
+        ctx.fillRect(x - 5, capY + PIPE_CAP_H - 4, w + 10, 4);
+    }
+
+    function drawPipes() {
+        var t = activeTheme();
+        for (var i = 0; i < game.pipes.length; i++) {
+            var p = game.pipes[i];
+            var botY = p.gapTop + p.gap;
+            if (t.glow) { ctx.shadowColor = t.pipeCap; ctx.shadowBlur = 14; }
+            drawPipeBody(p.x, 0, PIPE_W, p.gapTop, true);
+            drawPipeBody(p.x, botY, PIPE_W, SKY_H - botY, false);
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    function drawPickups() {
+        for (var i = 0; i < game.pickups.length; i++) {
+            var k = game.pickups[i];
+            var y = k.y + Math.sin(game.time * 4 + k.x * 0.05) * 3;
+            if (k.type === 'coin') {
+                coinIcon(k.x, y, 11);
+            } else if (k.type === 'shield') {
+                ctx.beginPath();
+                ctx.moveTo(k.x, y - 14);
+                ctx.lineTo(k.x + 13, y - 7);
+                ctx.lineTo(k.x + 13, y + 4);
+                ctx.quadraticCurveTo(k.x, y + 16, k.x - 13, y + 4);
+                ctx.lineTo(k.x - 13, y - 7);
+                ctx.closePath();
+                ctx.fillStyle = '#5ac8fa';
+                ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,.78)';
+                ctx.fillRect(k.x - 1.5, y - 8, 3, 14);
+                ctx.fillRect(k.x - 7, y - 2.5, 14, 3);
+            } else if (k.type === 'star') {
+                starShape(k.x, y, 14, 5, '#ffd54a');
+            } else if (k.type === 'slow') {
+                ctx.beginPath();
+                ctx.arc(k.x, y, 13, 0, Math.PI * 2);
+                ctx.fillStyle = '#a78bfa';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,.85)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(k.x, y - 7);
+                ctx.lineTo(k.x, y + 1);
+                ctx.lineTo(k.x + 6, y + 5);
+                ctx.stroke();
             }
         }
-        
-        // 更新游戏状态
-        function update() {
-            if (!gameRunning || gamePaused) return;
-            
-            frames++;
-            
-            // 更新小鸟
-            bird.update();
-            
-            // 每100帧生成一个新障碍物
-            if (frames % 100 === 0) {
-                generateObstacle();
+    }
+
+    function drawBird() {
+        var b = game.bird, t = activeTheme();
+        ctx.save();
+        ctx.translate(BIRD_X, b.y);
+        ctx.rotate(b.rot);
+
+        if (game.effects.shield) {                     // 护盾光环
+            ctx.beginPath();
+            ctx.arc(0, 0, BIRD_R + 11, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(90,200,250,.9)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, BIRD_R + 16, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(90,200,250,.25)';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+        }
+        if (game.effects.starT > 0 && Math.floor(game.time * 12) % 2 === 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, BIRD_R + 9, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,213,74,.85)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+        }
+
+        ctx.globalAlpha = (game.effects.invulT > 0 && Math.floor(game.time * 18) % 2 === 0) ? 0.45 : 1;
+
+        ctx.fillStyle = t.wing;                        // 尾巴
+        ctx.beginPath();
+        ctx.moveTo(-16, -2);
+        ctx.lineTo(-27, -8);
+        ctx.lineTo(-27, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = t.bird;                        // 身体
+        ctx.beginPath();
+        ctx.ellipse(0, 0, BIRD_VW / 2, BIRD_VH / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,.42)';       // 肚皮
+        ctx.beginPath();
+        ctx.ellipse(1, 5, 12, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        var flapPh = Math.sin(b.wing);                 // 翅膀（扇动）
+        ctx.fillStyle = t.wing;
+        ctx.beginPath();
+        ctx.ellipse(-3, 1 + flapPh * 3, 10, 7.5, flapPh * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,.16)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';                     // 眼白
+        ctx.beginPath();
+        ctx.arc(8, -6, 6.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1b2733';                     // 瞳孔
+        ctx.beginPath();
+        ctx.arc(10, -6, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        ctx.beginPath();
+        ctx.arc(11.4, -7.4, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = t.beak;                        // 嘴
+        ctx.beginPath();
+        ctx.moveTo(17, -2);
+        ctx.lineTo(30, 2.5);
+        ctx.lineTo(17, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.2)';
+        ctx.beginPath();
+        ctx.moveTo(17, 2.6);
+        ctx.lineTo(30, 2.5);
+        ctx.lineTo(17, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
+        ctx.restore();
+    }
+
+    function drawParticles() {
+        for (var i = 0; i < game.particles.length; i++) {
+            var p = game.particles[i];
+            var a = clamp(p.life / p.max, 0, 1);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = p.color;
+            if (p.shape === 'dot') {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * (0.4 + a * 0.6), 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                ctx.restore();
             }
-            
-            // 更新障碍物
-            obstacles.forEach((obstacle, index) => {
-                obstacle.update();
-                
-                // 移除已经移出屏幕的障碍物
-                if (obstacle.x + obstacle.width < 0) {
-                    obstacles.splice(index, 1);
-                }
-            });
-            
-            // 更新分数显示
-            document.getElementById('score').textContent = score;
         }
-        
-        // 游戏循环
-        function gameLoop() {
-            update();
-            draw();
-            requestAnimationFrame(gameLoop);
+        ctx.globalAlpha = 1;
+    }
+
+    function drawTexts() {
+        for (var i = 0; i < game.texts.length; i++) {
+            var t = game.texts[i];
+            ctx.globalAlpha = clamp(t.life / t.max, 0, 1);
+            textOut(t.text, t.x, t.y, t.size, t.color, 'center', 'rgba(8,16,24,.7)');
         }
-        
-        // 开始游戏
-        function startGame() {
-            if (gameRunning) return;
-            
-            gameRunning = true;
-            gamePaused = false;
-            score = 0;
-            obstacles = [];
-            bird.reset();
-            frames = 0;
-            
-            document.getElementById('startBtn').textContent = '重新开始';
-            document.getElementById('gameStatus').style.display = 'none';
+        ctx.globalAlpha = 1;
+    }
+
+    function drawHud() {
+        textOut(String(game.score), W / 2, 74, 50, '#ffffff', 'center', 'rgba(12,22,32,.55)');
+
+        coinIcon(30, 34, 10);
+        textOut(String(profile.coins + game.runCoins), 46, 40, 19, '#ffe9a8', 'left', 'rgba(12,22,32,.6)');
+
+        if (profile.best > 0) {
+            textOut('最佳 ' + profile.best, W - 18, 40, 15, 'rgba(255,255,255,.82)', 'right', 'rgba(12,22,32,.5)');
         }
-        
-        // 暂停/继续游戏
-        function togglePause() {
-            if (!gameRunning) return;
-            
-            gamePaused = !gamePaused;
-            document.getElementById('pauseBtn').textContent = gamePaused ? '继续游戏' : '暂停游戏';
+
+        var px = 16, py = 58;
+        var all = [];
+        if (game.effects.shield) all.push(['护盾', 1, '#5ac8fa']);
+        if (game.effects.starT > 0) all.push(['双倍 ' + game.effects.starT.toFixed(1), game.effects.starT / 6, '#ffd54a']);
+        if (game.effects.slowT > 0) all.push(['减速 ' + game.effects.slowT.toFixed(1), game.effects.slowT / 4, '#a78bfa']);
+
+        for (var i = 0; i < all.length; i++) {
+            var w = 76, h = 14;
+            ctx.fillStyle = 'rgba(10,20,30,.55)';
+            rr(px, py, w, h, 7);
+            ctx.fill();
+            ctx.fillStyle = all[i][2];
+            rr(px + 1.5, py + 1.5, Math.max(4, (w - 3) * clamp(all[i][1], 0, 1)), h - 3, 5.5);
+            ctx.fill();
+            textOut(all[i][0], px + w / 2, py + 10.5, 9.5, '#ffffff', 'center');
+            px += w + 7;
         }
-        
-        // 游戏结束
-        function gameOver() {
-            gameRunning = false;
-            
-            // 显示游戏结束界面
-            document.getElementById('statusTitle').textContent = '游戏结束';
-            document.getElementById('statusMessage').innerHTML = `你的得分: <span id="finalScore">${score}</span>`;
-            document.getElementById('finalScore').textContent = score;
-            document.getElementById('coinsCount').textContent = coins;
-            document.getElementById('gameStatus').style.display = 'block';
+    }
+
+    function render() {
+        if (!ctx) return;
+        ctx.save();
+        if (game.shake > 0.4) {
+            ctx.translate((Math.random() - 0.5) * game.shake, (Math.random() - 0.5) * game.shake);
         }
-        
-        // 切换昼夜模式
-        function toggleDayNight() {
-            isDayMode = !isDayMode;
-            
-            // 夜间模式增加难度（障碍物移动更快）
-            obstacles.forEach(obstacle => {
-                if (isDayMode) {
-                    obstacle.speed = Math.max(3, obstacle.speed - 0.5);
-                } else {
-                    obstacle.speed += 0.5;
-                }
-            });
+        drawSky();
+        drawHills();
+        drawPipes();
+        drawPickups();
+        drawBird();
+        drawParticles();
+        drawTexts();
+        drawGround();
+        ctx.restore();
+        drawHud();
+        syncHudText();
+    }
+
+    /* =========================================================
+     * 10. 特效池
+     * ========================================================= */
+    function addParticle(x, y, vx, vy, life, size, color, grav, shape) {
+        if (game.particles.length >= 260) return;
+        game.particles.push({
+            x: x, y: y, vx: vx, vy: vy,
+            life: life, max: life, size: size, color: color,
+            grav: grav == null ? 900 : grav,
+            rot: Math.random() * 6.28, rotSp: (Math.random() - 0.5) * 10,
+            shape: shape || 'dot'
+        });
+    }
+
+    function burst(x, y, n, color, power) {
+        for (var i = 0; i < n; i++) {
+            var a = Math.random() * Math.PI * 2;
+            var sp = power * (0.35 + Math.random() * 0.85);
+            addParticle(x, y, Math.cos(a) * sp, Math.sin(a) * sp,
+                0.45 + Math.random() * 0.5, 3 + Math.random() * 4, color, 700, 'dot');
         }
-        
-        // 购买/选择皮肤
-        function selectSkin(skinId) {
-            const skin = skins.find(s => s.id === skinId);
-            
-            if (!skin.owned) {
-                if (coins >= skin.price) {
-                    coins -= skin.price;
-                    skin.owned = true;
-                    updateCoinsDisplay();
-                } else {
-                    alert('金币不足！');
+    }
+
+    function addText(x, y, text, color, size) {
+        game.texts.push({ x: x, y: y, text: text, color: color, life: 1.05, max: 1.05, size: size || 20 });
+        if (game.texts.length > 12) game.texts.shift();
+    }
+
+    function updateParticles(dt) {
+        for (var i = game.particles.length - 1; i >= 0; i--) {
+            var p = game.particles[i];
+            p.vy += p.grav * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.rotSp * dt;
+            p.life -= dt;
+            if (p.life <= 0) game.particles.splice(i, 1);
+        }
+    }
+
+    function updateTexts(dt) {
+        for (var i = game.texts.length - 1; i >= 0; i--) {
+            var t = game.texts[i];
+            t.y -= 34 * dt;
+            t.life -= dt;
+            if (t.life <= 0) game.texts.splice(i, 1);
+        }
+    }
+
+    /* =========================================================
+     * 11. 小鸟物理
+     * ========================================================= */
+    function updateBird(dt) {
+        var b = game.bird;
+        b.vy = Math.min(b.vy + GRAVITY * dt, MAX_FALL);
+        b.y += b.vy * dt;
+
+        // 天花板：撞顶不死，但会被顶住（比原版宽容）
+        if (b.y - BIRD_R < 0) {
+            b.y = BIRD_R;
+            if (b.vy < 0) b.vy = 0;
+        }
+
+        // 落地判定与地面视觉完全一致（原版会陷进草地里）
+        if (b.y + BIRD_R >= SKY_H) {
+            b.y = SKY_H - BIRD_R;
+            b.vy = 0;
+            gameOver('ground');
+            return;
+        }
+
+        var target = clamp(b.vy / 900, -0.5, 1.25);   // 上升抬头、下落低头
+        b.rot += (target - b.rot) * Math.min(1, dt * 9);
+        b.wing += dt * (b.vy < 0 ? 17 : 6.5);
+    }
+
+    /* =========================================================
+     * 12. 管道生成与更新
+     * ========================================================= */
+    function spawnPipe() {
+        var gap = currentGap();
+        var r = gapRange(gap);
+        var center;
+
+        if (game.pipeCount === 0) {
+            center = clamp(START_Y + game.rng.range(-SAFE_FIRST, SAFE_FIRST), r.lo, r.hi);
+        } else {
+            var limit = game.pipeCount < 3 ? 96 : Math.min(DELTA_MAX, DELTA_BASE + game.score * 2);
+            center = clamp(game.nextCenter + game.rng.range(-limit, limit), r.lo, r.hi);
+        }
+        game.nextCenter = center;
+
+        var p = {
+            x: W,
+            gap: gap,
+            gapTop: center - gap / 2,
+            baseC: center,
+            center: center,
+            amp: 0,
+            freq: 0,
+            phase: 0,
+            passed: false
+        };
+
+        // 高分后偶发上下摆动的管道，幅度受缝隙余量约束；越往后越常见
+        if (game.score >= MOVING_FROM) {
+            var chance = Math.min(0.45, 0.28 + (game.score - MOVING_FROM) * 0.004);
+            if (game.rng.chance(chance)) {
+                // 摆幅同时受「余量」和「当前缝隙」约束：缝隙越窄摆得越小，
+                // 否则后期窄缝 + 大幅摆动会变成运气游戏
+                var room = Math.min(center - r.lo, r.hi - center);
+                var byGap = Math.max(0, gap - 100) * 0.28;
+                p.amp = Math.min(30, room, byGap);
+                p.freq = game.rng.range(1.5, 2.3);
+                p.phase = game.rng.range(0, 6.28);
+            }
+        }
+
+        game.pipes.push(p);
+        game.pipeCount++;
+
+        // 缝隙里放金币 / 道具
+        var roll = game.rng.next();
+        if (roll < 0.1 && game.score >= 4) {
+            var kinds = ['shield', 'star', 'slow'];
+            game.pickups.push({ type: kinds[game.rng.int(0, 2)], x: W + PIPE_W / 2, y: center, r: 15, spin: 0 });
+        } else if (roll < 0.66) {
+            var off = game.rng.range(-1, 1) * Math.max(0, gap / 2 - 40);
+            game.pickups.push({ type: 'coin', x: W + PIPE_W / 2, y: center + off, r: 11, spin: 0 });
+        }
+    }
+
+    function circleHitsRect(cx, cy, cr, rx, ry, rw, rh) {
+        var nx = clamp(cx, rx, rx + rw);
+        var ny = clamp(cy, ry, ry + rh);
+        var dx = cx - nx, dy = cy - ny;
+        return dx * dx + dy * dy < cr * cr;
+    }
+
+    function updatePipes(dt) {
+        var speed = currentSpeed();
+        var b = game.bird;
+
+        for (var i = game.pipes.length - 1; i >= 0; i--) {
+            var p = game.pipes[i];
+
+            if (p.amp > 0) {
+                p.phase += dt * p.freq;
+                p.center = p.baseC + Math.sin(p.phase) * p.amp;
+                p.gapTop = p.center - p.gap / 2;
+            }
+
+            p.x -= speed * dt;
+
+            if (game.effects.invulT <= 0) {
+                var botY = p.gapTop + p.gap;
+                var hitTop = p.gapTop > 0 && circleHitsRect(BIRD_X, b.y, BIRD_R, p.x, 0, PIPE_W, p.gapTop);
+                var hitBot = botY < SKY_H && circleHitsRect(BIRD_X, b.y, BIRD_R, p.x, botY, PIPE_W, SKY_H - botY);
+                if (hitTop || hitBot) {
+                    if (game.effects.shield) {
+                        shatter(p);
+                        game.pipes.splice(i, 1);
+                        continue;
+                    }
+                    gameOver('pipe');
                     return;
                 }
             }
-            
-            currentSkin = skinId;
-            updateSkinDisplay();
+
+            if (!p.passed && p.x + PIPE_W < BIRD_X - BIRD_R) {
+                p.passed = true;
+                onPass(p);
+            }
+
+            if (p.x + PIPE_W + 30 < 0) game.pipes.splice(i, 1);
         }
-        
-        // 更新皮肤显示
-        function updateSkinDisplay() {
-            const skinGrid = document.getElementById('skinGrid');
-            skinGrid.innerHTML = '';
-            
-            skins.forEach(skin => {
-                const skinItem = document.createElement('div');
-                skinItem.className = `skin-item ${skin.owned ? 'owned' : ''} ${skin.id === currentSkin ? 'selected' : ''}`;
-                skinItem.onclick = () => selectSkin(skin.id);
-                
-                // 创建皮肤预览
-                const preview = document.createElement('div');
-                preview.className = 'skin-preview';
-                
-                // 根据皮肤ID设置颜色
-                const skinColors = {
-                    'default': isDayMode ? '#2E7D32' : '#1B5E20',
-                    'ice': '#4FC3F7',
-                    'fire': '#FF5722',
-                    'crystal': '#BA68C8',
-                    'forest': '#388E3C',
-                    'desert': '#FF9800'
-                };
-                
-                preview.style.backgroundColor = skinColors[skin.id] || skinColors['default'];
-                
-                // 皮肤名称
-                const skinName = document.createElement('div');
-                skinName.className = 'skin-name';
-                skinName.textContent = skin.name;
-                
-                // 皮肤价格/已拥有
-                const skinPrice = document.createElement('div');
-                skinPrice.className = 'skin-price';
-                skinPrice.textContent = skin.owned ? (skin.id === currentSkin ? '使用中' : '已拥有') : `🪙 ${skin.price}`;
-                
-                skinItem.appendChild(preview);
-                skinItem.appendChild(skinName);
-                skinItem.appendChild(skinPrice);
-                
-                skinGrid.appendChild(skinItem);
-            });
+
+        // 按「距离」生成而不是按「帧」，速度变化时管间距恒定
+        var last = game.pipes.length ? game.pipes[game.pipes.length - 1].x : -Infinity;
+        if (game.pipes.length === 0 || last <= W - currentSpacing()) spawnPipe();
+    }
+
+    function onPass(p) {
+        game.passed++;
+        game.score += (game.effects.starT > 0 ? 2 : 1);
+        game.runCoins += 1;
+
+        if (Math.abs(game.bird.y - p.center) <= PERFECT_RANGE) {
+            game.perfect++;
+            game.score += 1;
+            game.runCoins += 2;
+            addText(BIRD_X + 52, p.center - 26, '完美 +1', '#ffd97a', 22);
+            burst(BIRD_X + 18, game.bird.y, 12, '#ffd97a', 190);
+            sfx.perfect();
+        } else {
+            sfx.score();
         }
-        
-        // 更新金币显示
-        function updateCoinsDisplay() {
-            document.getElementById('coinsCount').textContent = coins;
+
+        if (game.score > 0 && game.score % 10 === 0) {
+            addText(W / 2, 152, game.score + ' 分！', '#9dfaff', 26);
         }
-        
-        // 初始化商店
-        function initShop() {
-            updateSkinDisplay();
-            updateCoinsDisplay();
+    }
+
+    function updatePickups(dt) {
+        var speed = currentSpeed();
+        var b = game.bird;
+        for (var i = game.pickups.length - 1; i >= 0; i--) {
+            var k = game.pickups[i];
+            k.x -= speed * dt;
+            k.spin += dt * 3;
+
+            var dx = k.x - BIRD_X, dy = k.y - b.y, reach = k.r + BIRD_R + 4;
+            if (dx * dx + dy * dy < reach * reach) {
+                collect(k);
+                game.pickups.splice(i, 1);
+                continue;
+            }
+            if (k.x < -40) game.pickups.splice(i, 1);
         }
-        
-        // 事件监听
-        function initEventListeners() {
-            // 开始游戏按钮
-            document.getElementById('startBtn').addEventListener('click', startGame);
-            
-            // 暂停游戏按钮
-            document.getElementById('pauseBtn').addEventListener('click', togglePause);
-            
-            // 重新开始按钮
-            document.getElementById('restartBtn').addEventListener('click', startGame);
-            
-            // 昼夜切换
-            document.getElementById('dayNightToggle').addEventListener('change', toggleDayNight);
-            
-            // 键盘控制
-            document.addEventListener('keydown', (e) => {
-                if (e.code === 'Space' || e.key === ' ') {
-                    if (gameRunning && !gamePaused) {
-                        bird.flap();
-                    }
-                    e.preventDefault();
-                }
-                
-                // 按P键暂停/继续
-                if (e.code === 'KeyP') {
-                    togglePause();
-                }
-                
-                // 按Enter键开始/重新开始
-                if (e.code === 'Enter' && !gameRunning) {
-                    startGame();
-                }
-            });
-            
-            // 鼠标/触摸控制
-            canvas.addEventListener('click', () => {
-                if (gameRunning && !gamePaused) {
-                    bird.flap();
-                }
-            });
-            
-            canvas.addEventListener('touchstart', (e) => {
-                if (gameRunning && !gamePaused) {
-                    bird.flap();
-                }
+    }
+
+    function collect(k) {
+        if (k.type === 'coin') {
+            game.runCoins += 2;
+            addText(k.x, k.y - 16, '+2', '#ffd97a', 17);
+            burst(k.x, k.y, 9, '#ffd97a', 150);
+            sfx.coin();
+            return;
+        }
+        if (k.type === 'shield') {
+            game.effects.shield = true;
+            addText(k.x, k.y - 18, '护盾就绪', '#7fd8ff', 19);
+        } else if (k.type === 'star') {
+            game.effects.starT = 6;
+            addText(k.x, k.y - 18, '双倍得分 6s', '#ffd54a', 19);
+        } else if (k.type === 'slow') {
+            game.effects.slowT = 4;
+            addText(k.x, k.y - 18, '子弹时间 4s', '#c4b5fd', 19);
+        }
+        burst(k.x, k.y, 16, '#ffffff', 210);
+        sfx.power();
+    }
+
+    function shatter(p) {
+        game.effects.shield = false;
+        game.effects.invulT = SHIELD_INVUL;
+        game.shake = 12;
+        burst(p.x + PIPE_W / 2, game.bird.y, 26, activeTheme().pipeCap, 320);
+        addText(BIRD_X + 44, game.bird.y - 30, '护盾抵消！', '#7fd8ff', 22);
+        sfx.hit();
+    }
+
+    function doFlap() {
+        if (game.phase === 'ready') { startRun(); return; }
+        if (game.phase !== 'playing') return;
+        game.bird.vy = FLAP_VY;
+        game.bird.wing = 0;
+        sfx.flap();
+        for (var i = 0; i < 4; i++) {
+            addParticle(BIRD_X - 20, game.bird.y + 6, -60 - Math.random() * 90, 40 + Math.random() * 90,
+                0.4 + Math.random() * 0.35, 4 + Math.random() * 3, 'rgba(255,255,255,.75)', 500, 'dot');
+        }
+    }
+
+    /* =========================================================
+     * 13. 固定步长主循环
+     * ========================================================= */
+    function tickSim(dt) {
+        game.time += dt;
+        // 暂停时不推世界，背景也一并冻住，避免「画面还在动却说暂停了」
+        if (game.phase === 'ready' || game.phase === 'playing') {
+            game.scroll += (game.phase === 'ready' ? 120 : currentSpeed()) * dt;
+        }
+        updateParticles(dt);
+        updateTexts(dt);
+        if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 46);
+
+        if (game.phase === 'ready') {
+            game.bird.y = START_Y + Math.sin(game.time * 3.2) * 9;
+            game.bird.rot = Math.sin(game.time * 3.2) * 0.08;
+            game.bird.wing += dt * 7;
+            return;
+        }
+        if (game.phase !== 'playing') return;
+
+        // 道具计时走真实时间，减速只影响世界推进
+        if (game.effects.starT > 0) game.effects.starT = Math.max(0, game.effects.starT - dt);
+        if (game.effects.slowT > 0) game.effects.slowT = Math.max(0, game.effects.slowT - dt);
+        if (game.effects.invulT > 0) game.effects.invulT = Math.max(0, game.effects.invulT - dt);
+
+        var scaled = dt * (game.effects.slowT > 0 ? SLOW_SCALE : 1);
+        updateBird(scaled);
+        if (game.phase !== 'playing') return;   // 已在本步内结束
+        updatePipes(scaled);
+        if (game.phase !== 'playing') return;
+        updatePickups(scaled);
+    }
+
+    var acc = 0, lastTs = -1, running = false;
+
+    function loop(ts) {
+        if (running) requestAnimationFrame(loop);
+        if (lastTs < 0) lastTs = ts;
+        var dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        if (!isFinite(dt) || dt < 0) dt = 0;
+        if (dt > MAX_DT) dt = MAX_DT;            // 切标签页回来不追帧
+        advance(dt);
+        render();
+    }
+
+    function advance(dt) {
+        acc += dt;
+        var n = 0;
+        while (acc >= STEP && n < MAX_SUBSTEPS) {
+            tickSim(STEP);
+            acc -= STEP;
+            n++;
+        }
+        if (n >= MAX_SUBSTEPS) acc = 0;          // 补偿不过来就丢弃，避免雪崩
+        return n;
+    }
+
+    function startLoop() {
+        if (running) return;
+        running = true;
+        lastTs = -1;
+        requestAnimationFrame(loop);
+    }
+
+    function stopLoop() { running = false; }
+
+    /* =========================================================
+     * 14. 局面控制
+     * ========================================================= */
+    function resetRun(seed) {
+        game.score = 0;
+        game.passed = 0;
+        game.perfect = 0;
+        game.runCoins = 0;
+        game.pipes = [];
+        game.pickups = [];
+        game.particles = [];
+        game.texts = [];
+        game.pipeCount = 0;
+        game.nextCenter = START_Y;
+        game.shake = 0;
+        game.effects = { shield: false, starT: 0, slowT: 0, invulT: 0 };
+        game.bird.y = START_Y;
+        game.bird.vy = 0;
+        game.bird.rot = 0;
+        game.bird.wing = 0;
+        acc = 0;
+        game.seed = (typeof seed === 'number' && isFinite(seed)) ? (seed >>> 0) : ((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
+        game.rng = makeRng(game.seed);
+        isNewRecord = false;
+    }
+
+    function startRun(seed) {
+        resetRun(seed);
+        game.phase = 'playing';
+        hideOverlay();
+        sfx.unlock();
+        syncUi();
+        refreshStartBtn();
+    }
+
+    function togglePause(force) {
+        if (game.phase === 'playing') {
+            game.phase = 'paused';
+            showOverlay('paused');
+        } else if (game.phase === 'paused' && force !== false) {
+            game.phase = 'playing';
+            hideOverlay();
+        }
+        refreshStartBtn();
+        syncUi();
+    }
+
+    function gameOver(reason) {
+        if (game.phase !== 'playing') return;
+        game.phase = 'over';
+        sfx.hit();
+        game.shake = reason === 'ground' ? 9 : 16;
+        burst(BIRD_X, game.bird.y, 22, '#ffffff', 260);
+        burst(BIRD_X, game.bird.y, 10, activeTheme().wing, 200);
+
+        profile.plays += 1;
+        profile.totalPassed += game.passed;
+        profile.totalPerfect += game.perfect;
+        profile.coins += game.runCoins;
+
+        if (game.score > profile.best) {
+            profile.best = game.score;
+            if (game.score > 0) isNewRecord = true;
+        }
+        var medal = medalFor(game.score);
+        if (medal) profile.medals[medal.id] = clampInt(profile.medals[medal.id], 0, 100000, 0) + 1;
+
+        saveProfile();
+        refreshShop();
+        syncUi();
+        showOverlay('over');
+        refreshStartBtn();
+    }
+
+    function medalFor(score) {
+        for (var i = 0; i < MEDALS.length; i++) if (score >= MEDALS[i].min) return MEDALS[i];
+        return null;
+    }
+
+    /* =========================================================
+     * 15. 覆盖层与提示
+     * ========================================================= */
+    function showOverlay(mode) {
+        overlayMode = mode;
+        if (!el.overlay) return;
+        var medal = medalFor(game.score);
+
+        if (mode === 'paused') {
+            el.ovTitle.textContent = '已暂停';
+            el.ovSub.textContent = '按 P 继续，或点下面的按钮';
+            el.ovStats.hidden = true;
+            el.ovRecord.hidden = true;
+            el.ovMedal.hidden = true;
+            el.ovBtn.textContent = '继续游戏';
+        } else if (mode === 'over') {
+            el.ovTitle.textContent = game.score > 0 ? '本局结束' : '没飞起来';
+            el.ovSub.textContent = game.score > 0 ? '穿过 ' + game.passed + ' 根管道，其中完美 ' + game.perfect + ' 次' : '再来一次吧';
+            el.ovStats.hidden = false;
+            el.ovScore.textContent = game.score;
+            el.ovBest.textContent = profile.best;
+            el.ovCoins.textContent = '+' + game.runCoins;
+            el.ovRecord.hidden = !isNewRecord;
+            el.ovMedal.hidden = !medal;
+            if (medal) {
+                el.ovMedalIcon.textContent = medal.icon;
+                el.ovMedalName.textContent = medal.name;
+            }
+            el.ovBtn.textContent = '再来一局';
+        } else {
+            el.ovTitle.textContent = '准备起飞';
+            el.ovSub.textContent = '点击画面或按空格，让小鸟扇翅膀';
+            el.ovStats.hidden = true;
+            el.ovRecord.hidden = true;
+            el.ovMedal.hidden = true;
+            el.ovBtn.textContent = '开始游戏';
+        }
+        el.overlay.hidden = false;
+        el.ovBtn.focus();
+    }
+
+    function hideOverlay() {
+        if (el.overlay) el.overlay.hidden = true;
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
+    }
+
+    function toast(msg, warn) {
+        if (!el.toastWrap) return;
+        var d = document.createElement('div');
+        d.className = 'toast' + (warn ? ' warn' : '');
+        d.textContent = msg;
+        el.toastWrap.appendChild(d);
+        setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1700);
+    }
+
+    /* =========================================================
+     * 16. UI 同步
+     * ========================================================= */
+    function setText(node, value) { if (node && node.textContent !== String(value)) node.textContent = String(value); }
+
+    function syncHudText() {
+        if (hudCache.score !== game.score) { setText(el.uiScore, game.score); hudCache.score = game.score; }
+        var coins = profile.coins + game.runCoins;
+        if (hudCache.coins !== coins) { setText(el.uiCoins, coins); setText(el.uiShopCoins, profile.coins); hudCache.coins = coins; }
+        if (hudCache.best !== profile.best) { setText(el.uiBest, profile.best); hudCache.best = profile.best; }
+    }
+
+    function syncUi() {
+        hudCache.score = -1;
+        hudCache.coins = -1;
+        hudCache.best = -1;
+        syncHudText();
+
+        setText(el.stPlays, profile.plays);
+        setText(el.stPassed, profile.totalPassed);
+        setText(el.stPerfect, profile.totalPerfect);
+        var medals = 0;
+        for (var i = 0; i < MEDALS.length; i++) medals += profile.medals[MEDALS[i].id] || 0;
+        setText(el.stMedals, medals);
+
+        if (el.nightToggle) el.nightToggle.checked = profile.night;
+        if (el.soundToggle) el.soundToggle.checked = profile.sound;
+
+        var btns = el.diffSeg ? el.diffSeg.querySelectorAll('button[data-diff]') : [];
+        for (var j = 0; j < btns.length; j++) {
+            btns[j].setAttribute('aria-pressed', btns[j].getAttribute('data-diff') === profile.difficulty ? 'true' : 'false');
+        }
+        try {
+            document.documentElement.style.setProperty('--accent', activeTheme().accent);
+            document.documentElement.style.setProperty('--accent-dim', hexToRgba(activeTheme().accent, 0.18));
+        } catch (e) { /* 极老浏览器不支持自定义属性，忽略即可 */ }
+    }
+
+    function hexToRgba(hex, a) {
+        var m = /^#([0-9a-f]{6})$/i.exec(hex || '');
+        if (!m) return 'rgba(255,255,255,' + a + ')';
+        var n = parseInt(m[1], 16);
+        return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+    }
+
+    function refreshStartBtn() {
+        if (!el.startBtn) return;
+        if (game.phase === 'playing') el.startBtn.textContent = '重新开始';
+        else if (game.phase === 'paused') el.startBtn.textContent = '重新开始';
+        else if (game.phase === 'over') el.startBtn.textContent = '再来一局';
+        else el.startBtn.textContent = '开始游戏';
+        if (el.pauseBtn) {
+            el.pauseBtn.textContent = game.phase === 'paused' ? '继续' : '暂停';
+            el.pauseBtn.disabled = game.phase !== 'playing' && game.phase !== 'paused';
+        }
+    }
+
+    /* =========================================================
+     * 17. 皮肤商店
+     * ========================================================= */
+    function refreshShop() {
+        if (!el.skinGrid) return;
+        el.skinGrid.textContent = '';
+        for (var i = 0; i < THEME_IDS.length; i++) {
+            var id = THEME_IDS[i], t = THEMES[id];
+            var owned = !!profile.skins[id];
+            var item = document.createElement('div');
+            item.className = 'skin-item' + (owned ? '' : ' locked') + (id === profile.theme ? ' selected' : '');
+            item.setAttribute('data-skin', id);
+            item.setAttribute('role', 'button');
+            item.setAttribute('tabindex', '0');
+            item.setAttribute('aria-label', t.name + (owned ? '（已拥有）' : '，售价 ' + t.price + ' 金币'));
+
+            var pv = document.createElement('div');
+            pv.className = 'skin-preview';
+            pv.style.background = 'linear-gradient(135deg,' + t.pipeCap + ',' + t.pipe + ')';
+
+            var nm = document.createElement('div');
+            nm.className = 'skin-name';
+            nm.textContent = t.name;
+
+            var pr = document.createElement('div');
+            pr.className = 'skin-price' + (owned ? ' owned' : '');
+            pr.textContent = owned ? (id === profile.theme ? '使用中' : '已拥有') : '🪙 ' + t.price;
+
+            item.appendChild(pv);
+            item.appendChild(nm);
+            item.appendChild(pr);
+            el.skinGrid.appendChild(item);
+        }
+        setText(el.uiShopCoins, profile.coins);
+    }
+
+    function selectSkin(id) {
+        var t = THEMES[id];
+        if (!t) return false;
+        if (!profile.skins[id]) {
+            if (profile.coins < t.price) {
+                toast('金币不足，还差 ' + (t.price - profile.coins) + ' 枚', true);
+                sfx.deny();
+                return false;
+            }
+            profile.coins -= t.price;
+            profile.skins[id] = true;
+            sfx.buy();
+            toast('已解锁「' + t.name + '」');
+        } else if (profile.theme !== id) {
+            sfx.buy();
+        }
+        profile.theme = id;
+        saveProfile();
+        refreshShop();
+        syncUi();
+        return true;
+    }
+
+    /* =========================================================
+     * 18. 事件绑定
+     * ========================================================= */
+    function isTypingTarget(node) {
+        if (!node || !node.tagName) return false;
+        var tag = node.tagName.toLowerCase();
+        return tag === 'input' || tag === 'textarea' || tag === 'select' || node.isContentEditable === true;
+    }
+
+    function onKeyDown(e) {
+        if (e.isComposing || e.keyCode === 229) return;
+
+        var k = e.key || '';
+        var code = e.code || '';
+
+        if (k === ' ' || k === 'Spacebar' || code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
+            if (isTypingTarget(e.target)) return;
+            e.preventDefault();
+            doFlap();
+            return;
+        }
+        if (code === 'KeyP' || code === 'Escape') {
+            e.preventDefault();
+            if (game.phase === 'playing') togglePause();
+            else if (game.phase === 'paused') togglePause();
+            return;
+        }
+        if (code === 'KeyM') {
+            profile.sound = !profile.sound;
+            saveProfile();
+            syncUi();
+            toast(profile.sound ? '音效已开启' : '音效已关闭');
+            return;
+        }
+        if ((code === 'Enter' || code === 'NumpadEnter') && !isTypingTarget(e.target)) {
+            if (game.phase === 'over' || game.phase === 'ready') {
                 e.preventDefault();
+                startRun();
+            }
+        }
+    }
+
+    function bindEvents() {
+        document.addEventListener('keydown', onKeyDown);
+
+        if (canvas) {
+            // 只认一种事件源：同时监听 pointerdown 和 touchstart 会让一次点击扇两下
+            if (window.PointerEvent) {
+                canvas.addEventListener('pointerdown', function () { doFlap(); });
+            } else {
+                canvas.addEventListener('touchstart', function (e) { e.preventDefault(); doFlap(); }, { passive: false });
+                canvas.addEventListener('mousedown', function () { doFlap(); });
+            }
+        }
+
+        if (el.startBtn) {
+            el.startBtn.addEventListener('click', function () {
+                startRun();
+                el.startBtn.blur();
             });
         }
-        
-        // 初始化游戏
-        function init() {
-            initEventListeners();
-            initShop();
-            gameLoop();
-            
-            // 显示开始提示
-            document.getElementById('statusTitle').textContent = '像素鸟复刻版';
-            document.getElementById('statusMessage').innerHTML = '点击"开始游戏"按钮开始<br>按空格键或点击屏幕让小鸟飞行';
-            document.getElementById('coinsCount').textContent = coins;
-            document.getElementById('gameStatus').style.display = 'block';
+        if (el.pauseBtn) {
+            el.pauseBtn.addEventListener('click', function () {
+                togglePause();
+                el.pauseBtn.blur();
+            });
         }
-        
-        // 启动游戏
-        window.onload = init;
-    </script>
+        if (el.ovBtn) {
+            el.ovBtn.addEventListener('click', function () {
+                sfx.unlock();
+                if (overlayMode === 'paused') togglePause();
+                else startRun();
+            });
+        }
+        if (el.skinGrid) {
+            el.skinGrid.addEventListener('click', function (e) {
+                var node = e.target && e.target.closest ? e.target.closest('[data-skin]') : null;
+                if (node) selectSkin(node.getAttribute('data-skin'));
+            });
+            el.skinGrid.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' && e.key !== ' ') return;
+                var node = e.target && e.target.closest ? e.target.closest('[data-skin]') : null;
+                if (!node) return;
+                e.preventDefault();
+                selectSkin(node.getAttribute('data-skin'));
+            });
+        }
+        if (el.diffSeg) {
+            el.diffSeg.addEventListener('click', function (e) {
+                var node = e.target && e.target.closest ? e.target.closest('[data-diff]') : null;
+                if (!node) return;
+                var d = node.getAttribute('data-diff');
+                if (!(d in DIFFICULTY)) return;
+                profile.difficulty = d;
+                saveProfile();
+                syncUi();
+                toast('难度：' + DIFFICULTY[d].label);
+            });
+        }
+        if (el.nightToggle) {
+            el.nightToggle.addEventListener('change', function () {
+                profile.night = !!el.nightToggle.checked;
+                saveProfile();
+                view.skyKey = null;
+                view.groundGrad = null;
+            });
+        }
+        if (el.soundToggle) {
+            el.soundToggle.addEventListener('change', function () {
+                profile.sound = !!el.soundToggle.checked;
+                saveProfile();
+                if (profile.sound) { sfx.unlock(); sfx.flap(); }
+            });
+        }
+
+        // 切走自动暂停，回来不会一头撞死
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden && game.phase === 'playing') togglePause();
+        });
+        window.addEventListener('blur', function () {
+            if (game.phase === 'playing') togglePause();
+        });
+        window.addEventListener('resize', function () {
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (Math.round(W * dpr) !== canvas.width) fitCanvas();
+        });
+    }
+
+    /* =========================================================
+     * 19. 启动
+     * ========================================================= */
+    function init() {
+        fitCanvas();
+        buildScenery();
+        bindEvents();
+        refreshShop();
+        syncUi();
+        refreshStartBtn();
+        showOverlay('ready');
+        startLoop();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+    /* 测试与调试出口：顶层 let/const 不会挂到 window，必须显式暴露 */
+    window.__bird = {
+        W: W, H: H, SKY_H: SKY_H, GROUND_H: GROUND_H, STEP: STEP, PIPE_W: PIPE_W,
+        BIRD_X: BIRD_X, BIRD_R: BIRD_R, PERFECT_RANGE: PERFECT_RANGE,
+        GRAVITY: GRAVITY, FLAP_VY: FLAP_VY, MAX_FALL: MAX_FALL, START_Y: START_Y,
+        DIFFICULTY: DIFFICULTY, THEMES: THEMES, THEME_IDS: THEME_IDS, MEDALS: MEDALS,
+        STORAGE_KEY: STORAGE_KEY,
+        state: game,
+        sfx: sfx,
+        get profile() { return profile; },
+        start: startRun,
+        flap: doFlap,
+        pause: togglePause,
+        over: function () { gameOver('debug'); },
+        advance: advance,
+        render: render,
+        selectSkin: selectSkin,
+        setDifficulty: function (d) { if (d in DIFFICULTY) { profile.difficulty = d; saveProfile(); syncUi(); } },
+        setNight: function (v) { profile.night = !!v; saveProfile(); view.skyKey = null; view.groundGrad = null; syncUi(); },
+        setSound: function (v) { profile.sound = !!v; saveProfile(); syncUi(); },
+        grantCoins: function (n) { profile.coins = clampInt(profile.coins + n, 0, 1000000, profile.coins); saveProfile(); syncUi(); refreshShop(); },
+        sanitizeProfile: sanitizeProfile,
+        currentSpeed: currentSpeed,
+        currentGap: currentGap,
+        currentSpacing: currentSpacing,
+        pipes: function () {
+            return game.pipes.map(function (p) {
+                return { x: p.x, gapTop: p.gapTop, gap: p.gap, center: p.center, passed: p.passed, amp: p.amp };
+            });
+        },
+        pickups: function () {
+            return game.pickups.map(function (k) { return { type: k.type, x: k.x, y: k.y, r: k.r }; });
+        }
+    };
+})();
+
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="像素鸟 重制版" data-desc="Flappy Bird：固定步长物理 + 道具 + 主题皮肤 + 本地存档" data-tags="game|canvas|raf|physics"></script>
 </body>
 </html>

@@ -1,100 +1,871 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <title>Swiper demo</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1" />
-    <!-- Link Swiper's CSS -->
+<html lang="zh-CN">
 
-    <!-- Demo styles -->
-  </head>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>WebGL 与 Three.js 渲染手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
 
-  <body></body>
-  <script>
-    const canvas = document.createElement('canvas');
-    canvas.width = 300;
-    canvas.height = 300;
-    document.body.append(canvas); // 创建和将 canvas 加入页面
+<body class="theme-webgl">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEBGL · CANVAS / SHADERS</p>
+				<h1>WebGL 与 Three.js 渲染手册</h1>
+				<p class="sub">从原生 <code>canvas.getContext('webgl')</code> 的着色器与缓冲区开始，到 Three.js 的场景四件套、旋转动画、自适应与资源销毁。6 个实例全部使用 canvas，WebGL 不可用时自动降级提示。</p>
+				<div class="hero-tags"><span>WebGL 1.0</span><span>GLSL</span><span>drawArrays</span><span>Three.js</span><span>ResizeObserver</span><span>dispose</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-    const gl = canvas.getContext('webgl');
-    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-    // 告诉 webgl 如何将 0 到 1 坐标 变为屏幕上的坐标
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 渲染管线与坐标系</h3>
+			<pre class="syntax">// 1. 获取上下文（WebGL 1）
+const canvas = document.querySelector('#c');
+const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
 
-    const vertexShader = gl.createShader(gl.VERTEX_SHADER);
-    // 创建一个顶点着色器
-    gl.shaderSource(
-      vertexShader,
-      `
-  attribute vec4 a_position;
+// 2. 编译着色器 → 链接成 program
+const vs = gl.createShader(gl.VERTEX_SHADER);
+gl.shaderSource(vs, `attribute vec2 a_position;
+uniform float uTime;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0); // 裁剪空间坐标
+}`);
+gl.compileShader(vs);
+// 片元着色器同理，最后 attachShader + linkProgram + useProgram
 
-  void main() {
-    gl_Position = a_position; // 设置顶点位置
-  }
-`
-    ); // 编写顶点着色器代码
-    gl.compileShader(vertexShader); // 编译着色器代码
+// 3. 顶点数据写入 GPU 缓冲区
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...]), gl.STATIC_DRAW);
 
-    const fragmentShader = gl.createShader(gl.FRAGMENT_SHADER);
-    // 创建一个片元着色器
-    gl.shaderSource(
-      fragmentShader,
-      `
-  precision mediump float;
-  uniform vec4 u_color;
+// 4. 告诉 attribute 如何读取缓冲区
+const loc = gl.getAttribLocation(program, 'a_position');
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+gl.enableVertexAttribArray(loc);
 
-  void main() {
-    gl_FragColor = u_color; // 设置片元颜色
-  }
-`
-    ); // 编写片元着色器代码
-    gl.compileShader(fragmentShader); // 编译着色器代码
+// 5. 每帧清屏并绘制
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    const program = gl.createProgram(); // 创建一个程序
-    gl.attachShader(program, vertexShader); // 添加顶点着色器
-    gl.attachShader(program, fragmentShader); // 添加片元着色器
-    gl.linkProgram(program); // 连接 program 中的着色器
+// 6. 停止动画并释放 GPU 资源
+cancelAnimationFrame(rafId);
+gl.deleteBuffer(buf);
+gl.deleteProgram(program);</pre>
+			<p><b>坐标系：</b><code>gl_Position</code> 使用裁剪空间，x / y 范围都是 <code>[-1, 1]</code>，原点在画布中心，<code>+y</code> 朝上；z 表示深度，范围同为 <code>[-1, 1]</code>。画布不是正方形时，x / y 方向的一个单位对应的像素数不同，图形会被拉伸。Three.js 则使用右手坐标系（y 朝上、z 朝向观察者），相机默认看向 -z。</p>
 
-    gl.useProgram(program); // 告诉 webgl 用这个 program 进行渲染
+			<h3>2. 常用概念对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>概念 / API</th><th>取值 / 形式</th><th>说明</th></tr>
+					<tr><td><code>gl_Position</code></td><td>vec4，裁剪空间</td><td>顶点着色器必须写入；w 分量用于透视除法</td></tr>
+					<tr><td><code>attribute</code></td><td>每顶点一份</td><td>缓冲区数据，只能在顶点着色器读取</td></tr>
+					<tr><td><code>uniform</code></td><td>每次绘制一份</td><td>时间、颜色、矩阵等全局参数，CPU 通过 <code>uniform*</code> 更新</td></tr>
+					<tr><td><code>varying</code></td><td>顶点 → 片元</td><td>光栅化阶段自动插值，用于传颜色/UV</td></tr>
+					<tr><td><code>gl.drawArrays</code></td><td>TRIANGLES / POINTS / LINES…</td><td>按顶点数组顺序绘制图元</td></tr>
+					<tr><td><code>Scene / Camera / Renderer</code></td><td>Three.js 四件套</td><td>场景装物体、相机定视角、渲染器输出到 canvas、Mesh 绑定几何体与材质</td></tr>
+					<tr><td><code>ResizeObserver</code></td><td>元素尺寸变化回调</td><td>配合 <code>renderer.setSize</code> 与 <code>camera.aspect</code> 做自适应</td></tr>
+				</table>
+			</div>
 
-    const colorLocation = gl.getUniformLocation(program, 'u_color');
-    // 获取 u_color 变量位置
-    gl.uniform4f(colorLocation, 0.93, 0, 0.56, 1); // 设置它的值
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>canvas 同时设置 <code>width / height</code>（绘制缓冲分辨率）与 CSS 尺寸（显示大小）；只改 CSS 会模糊。</li>
+				<li>动画只保留一个 <code>requestAnimationFrame</code> 循环，停止时 <code>cancelAnimationFrame</code>；页面隐藏或卸载时也要停。</li>
+				<li>Buffer、Texture、Program、RenderTarget 不会被垃圾回收，停止/销毁时调用 <code>gl.delete*</code> 或 Three.js 的 <code>dispose()</code>。</li>
+				<li>WebGL 1 的片元着色器必须声明 <code>precision mediump float;</code>；<code>gl_PointSize</code> 受设备上限限制。</li>
+				<li>先检测上下文是否可用，不可用时显示友好提示，再考虑降级到 2D canvas 或静态图。</li>
+				<li>Three.js 示例使用本地 <code>assets/lib/three.min.js</code>（r85）；复制出去的代码需自行引入该库。</li>
+			</ul>
 
-    const positionLocation = gl.getAttribLocation(program, 'a_position');
-    // 获取 a_position 位置
-    const positionBuffer = gl.createBuffer();
-    // 创建一个顶点缓冲对象，返回其 ID，用来放三角形顶点数据，
-    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
-    // 将这个顶点缓冲对象绑定到 gl.ARRAY_BUFFER
-    // 后续对 gl.ARRAY_BUFFER 的操作都会映射到这个缓存
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([0, 0.5, 0.5, 0, -0.5, -0.5]), // 三角形的三个顶点
-      // 因为会将数据发送到 GPU，为了省去数据解析，这里使用 Float32Array 直接传送数据
-      gl.STATIC_DRAW // 表示缓冲区的内容不会经常更改
-    );
-    // 将顶点数据加入的刚刚创建的缓存对象
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
 
-    gl.vertexAttribPointer(
-      // 告诉 OpenGL 如何从 Buffer 中获取数据
-      positionLocation, // 顶点属性的索引
-      2, // 组成数量，必须是1，2，3或4。我们只提供了 x 和 y
-      gl.FLOAT, // 每个元素的数据类型
-      false, // 是否归一化到特定的范围，对 FLOAT 类型数据设置无效
-      0, // stride 步长 数组中一行长度，0 表示数据是紧密的没有空隙，让OpenGL决定具体步长
-      0 // offset 字节偏移量，必须是类型的字节长度的倍数。
-    );
-    gl.enableVertexAttribArray(positionLocation);
-    // 开启 attribute 变量额，使顶点着色器能够访问缓冲区数据
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">全部示例使用本地 canvas，不依赖网络；WebGL 不可用时会显示降级说明，不会中断页面。Three.js 相关示例需先加载同目录的本地库。</p>
 
-    gl.clearColor(0, 1, 1, 1); // 设置清空颜色缓冲时的颜色值
-    gl.clear(gl.COLOR_BUFFER_BIT); // 清空颜色缓冲区，也就是清空画布
+		<section class="demo" id="wg1">
+			<h4>1. 原生 WebGL 三角形</h4>
+			<p class="desc">最小渲染闭环：编译顶点/片元着色器、写入顶点缓冲区、绑定 <code>attribute</code>、设置 <code>uniform</code>，最后 <code>drawArrays(gl.TRIANGLES, 0, 3)</code>。裁剪空间中三角形三个顶点、原点与 y 轴方向如下方提示。</p>
+			<div class="demo-body is-block">
+				<div class="wg1-stage">
+					<canvas id="wg1-canvas" class="wg1-canvas" width="480" height="320"></canvas>
+					<p class="wg1-note" id="wg1-note">裁剪空间：x / y ∈ [-1, 1]，原点 (0, 0) 在画布中心，+y 朝上。画布为 480×320，非正方形，因此同一数值在横向与纵向对应的像素长度不同。</p>
+					<p class="wg1-err" id="wg1-err" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
 
-    gl.drawArrays(
-      // 从数组中绘制图元
-      gl.TRIANGLES, // 画三角形
-      0, // 从哪个点开始画
-      3 // 需要用到多少个点
-    );
-  </script>
+		<section class="demo" id="wg2">
+			<h4>2. 着色器 uniform 动画</h4>
+			<p class="desc">用 <code>uniform float uTime</code> 把时间送进顶点着色器：旋转、水平位移与颜色都由时间计算，JavaScript 只负责每帧更新 uniform 并重绘。</p>
+			<div class="demo-body is-block">
+				<div class="wg2-stage">
+					<div class="wg2-actions">
+						<button type="button" class="jd-btn" id="wg2-toggle">停止</button>
+						<span class="wg2-state" id="wg2-state">运行中：uTime 随时间递增</span>
+					</div>
+					<canvas id="wg2-canvas" class="wg2-canvas" width="480" height="320"></canvas>
+					<p class="wg2-err" id="wg2-err" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="wg3">
+			<h4>3. 点阵图元与逐顶点颜色</h4>
+			<p class="desc">用 <code>gl.POINTS</code> 一次绘制几十个圆点，<code>gl_PointSize</code> 控制大小，第二个 <code>attribute</code> 为每个点传入不同颜色，片元着色器用 <code>gl_PointCoord</code> 裁成圆。</p>
+			<div class="demo-body is-block">
+				<div class="wg3-stage">
+					<div class="wg3-actions">
+						<button type="button" class="jd-btn" id="wg3-shuffle">换一组点</button>
+						<span class="wg3-state">gl.POINTS · 逐顶点颜色</span>
+					</div>
+					<canvas id="wg3-canvas" class="wg3-canvas" width="480" height="320"></canvas>
+					<p class="wg3-note">点大小由设备限制（常见上限约 63 px）；示例固定为 9 px，缩小窗口时画布按 CSS 等比缩放。</p>
+					<p class="wg3-err" id="wg3-err" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="wg4">
+			<h4>4. Three.js 场景四件套</h4>
+			<p class="desc"><code>Scene</code> 装载物体与灯光，<code>PerspectiveCamera</code> 决定视角，<code>WebGLRenderer</code> 输出到 canvas，<code>Mesh</code> 组合几何体与材质。该示例只渲染一次，适合看清四件套的分工。</p>
+			<div class="demo-body is-block">
+				<div class="wg4-stage">
+					<canvas id="wg4-canvas" class="wg4-canvas" width="480" height="320"></canvas>
+					<p class="wg4-note">TorusKnotGeometry + MeshPhongMaterial + 环境光/平行光/点光源，单次 <code>renderer.render(scene, camera)</code>。</p>
+					<p class="wg4-err" id="wg4-err" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="wg5">
+			<h4>5. Three.js 旋转立方体</h4>
+			<p class="desc">材质与光照决定立方体的明暗，动画循环每帧修改 <code>mesh.rotation</code> 后重绘。按钮控制开始/停止，停止时立即取消 rAF，不在后台空转。</p>
+			<div class="demo-body is-block">
+				<div class="wg5-stage">
+					<div class="wg5-actions">
+						<button type="button" class="jd-btn" id="wg5-toggle">停止</button>
+						<span class="wg5-state" id="wg5-state">运行中：每帧旋转</span>
+					</div>
+					<canvas id="wg5-canvas" class="wg5-canvas" width="480" height="320"></canvas>
+					<p class="wg5-note">复制出去的示例需自行引入 <code>three.min.js</code>；真实项目还要在停止时调用 <code>cancelAnimationFrame</code>。</p>
+					<p class="wg5-err" id="wg5-err" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="wg6">
+			<h4>6. 自适应与销毁<span class="jd-tag">ResizeObserver</span></h4>
+			<p class="desc">监听容器宽度变化，同步 <code>renderer.setSize</code> 与 <code>camera.aspect</code>；停止时取消动画，销毁时 <code>dispose</code> 几何体、材质、渲染器并移除 canvas，重建则重新创建上下文。</p>
+			<div class="demo-body is-block">
+				<div class="wg6-stage" id="wg6-stage">
+					<canvas id="wg6-canvas" class="wg6-canvas" width="480" height="320"></canvas>
+				</div>
+				<div class="wg6-actions">
+					<button type="button" class="jd-btn primary" id="wg6-start">开始动画</button>
+					<button type="button" class="jd-btn" id="wg6-stop" disabled>停止</button>
+					<button type="button" class="jd-btn" id="wg6-destroy">销毁</button>
+					<button type="button" class="jd-btn" id="wg6-rebuild" disabled>重建</button>
+				</div>
+				<p class="wg6-state" id="wg6-state">初始化中…</p>
+				<p class="wg6-note">把容器拖窄（或缩放窗口）可观察画布随宽度变化；销毁后 canvas 会被移除，重建会创建新的 WebGL 上下文。</p>
+				<p class="wg6-err" id="wg6-err" hidden></p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="wg1">
+		.wg1-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+		.wg1-canvas { display: block; width: 480px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.wg1-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.wg1-err { margin: 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<style data-for="wg2">
+		.wg2-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+		.wg2-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.wg2-state { color: #64748b; font-size: 12.5px; }
+		.wg2-canvas { display: block; width: 480px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.wg2-err { margin: 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<style data-for="wg3">
+		.wg3-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+		.wg3-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.wg3-state { color: #64748b; font-size: 12.5px; }
+		.wg3-canvas { display: block; width: 480px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.wg3-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.wg3-err { margin: 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<style data-for="wg4">
+		.wg4-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+		.wg4-canvas { display: block; width: 480px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.wg4-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.wg4-err { margin: 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<style data-for="wg5">
+		.wg5-stage { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; }
+		.wg5-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.wg5-state { color: #64748b; font-size: 12.5px; }
+		.wg5-canvas { display: block; width: 480px; max-width: 100%; height: auto; border-radius: 10px; background: #0f172a; }
+		.wg5-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.wg5-err { margin: 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<style data-for="wg6">
+		.wg6-stage { width: 100%; padding: 8px; border: 1px dashed #cbd5e1; border-radius: 10px; background: #fff; }
+		.wg6-canvas { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 8px; background: #0f172a; }
+		.wg6-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+		.wg6-state { margin: 10px 0 0; color: #0f766e; font-size: 12.5px; }
+		.wg6-note { margin: 6px 0 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.wg6-err { margin: 10px 0 0; padding: 12px 14px; border-left: 3px solid #ef4444; border-radius: 0 8px 8px 0; background: #fef2f2; color: #991b1b; font-size: 13px; }
+	</style>
+
+	<script type="text/js-demo" data-for="wg1">
+		(function () {
+			var canvas = document.getElementById('wg1-canvas');
+			var err = document.getElementById('wg1-err');
+			var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+
+			function fail(msg) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = msg;
+			}
+			if (!gl) {
+				fail('当前浏览器不支持 WebGL 或已禁用 GPU 加速，示例已降级为文字说明。可尝试更换浏览器、开启硬件加速或改用 2D canvas。');
+				return;
+			}
+
+			function compile(type, source) {
+				var shader = gl.createShader(type);
+				gl.shaderSource(shader, source);
+				gl.compileShader(shader);
+				if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+					throw new Error(gl.getShaderInfoLog(shader));
+				}
+				return shader;
+			}
+
+			try {
+				var vs = compile(gl.VERTEX_SHADER, `attribute vec2 a_position;
+uniform vec4 u_color;
+varying vec4 v_color;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0);
+  v_color = u_color;
+}`);
+				var fs = compile(gl.FRAGMENT_SHADER, `precision mediump float;
+varying vec4 v_color;
+void main() {
+  gl_FragColor = v_color;
+}`);
+
+				var program = gl.createProgram();
+				gl.attachShader(program, vs);
+				gl.attachShader(program, fs);
+				gl.linkProgram(program);
+				if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+					throw new Error(gl.getProgramInfoLog(program));
+				}
+				gl.useProgram(program);
+
+				var buffer = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+					0.0, 0.65,
+					-0.55, -0.45,
+					0.55, -0.45
+				]), gl.STATIC_DRAW);
+
+				var positionLoc = gl.getAttribLocation(program, 'a_position');
+				gl.enableVertexAttribArray(positionLoc);
+				gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+				var colorLoc = gl.getUniformLocation(program, 'u_color');
+				gl.uniform4f(colorLoc, 0.23, 0.74, 0.97, 1.0);
+
+				gl.viewport(0, 0, canvas.width, canvas.height);
+				gl.clearColor(0.059, 0.09, 0.164, 1.0);
+				gl.clear(gl.COLOR_BUFFER_BIT);
+				gl.drawArrays(gl.TRIANGLES, 0, 3);
+			} catch (e) {
+				fail('WebGL 初始化失败：' + (e.message || e));
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="wg2">
+		(function () {
+			var canvas = document.getElementById('wg2-canvas');
+			var toggle = document.getElementById('wg2-toggle');
+			var state = document.getElementById('wg2-state');
+			var err = document.getElementById('wg2-err');
+			var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+			var running = false;
+			var rafId = 0;
+			var startTime = 0;
+
+			if (!gl) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = '当前浏览器不支持 WebGL，动画示例已降级。';
+				toggle.disabled = true;
+				state.textContent = '不可用';
+				return;
+			}
+
+			function compile(type, source) {
+				var shader = gl.createShader(type);
+				gl.shaderSource(shader, source);
+				gl.compileShader(shader);
+				if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+					throw new Error(gl.getShaderInfoLog(shader));
+				}
+				return shader;
+			}
+
+			try {
+				var vs = compile(gl.VERTEX_SHADER, `attribute vec2 a_position;
+uniform float uTime;
+varying vec3 vColor;
+void main() {
+  float c = cos(uTime);
+  float s = sin(uTime);
+  vec2 p = vec2(a_position.x * c - a_position.y * s,
+                a_position.x * s + a_position.y * c);
+  p.x += sin(uTime * 0.7) * 0.22;
+  gl_Position = vec4(p, 0.0, 1.0);
+  vColor = vec3(0.5 + 0.5 * sin(uTime), 0.72, 0.5 + 0.5 * cos(uTime * 0.8));
+}`);
+				var fs = compile(gl.FRAGMENT_SHADER, `precision mediump float;
+varying vec3 vColor;
+void main() {
+  gl_FragColor = vec4(vColor, 1.0);
+}`);
+
+				var program = gl.createProgram();
+				gl.attachShader(program, vs);
+				gl.attachShader(program, fs);
+				gl.linkProgram(program);
+				if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+					throw new Error(gl.getProgramInfoLog(program));
+				}
+				gl.useProgram(program);
+
+				var buffer = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+				gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+					0.0, 0.62,
+					-0.55, -0.44,
+					0.55, -0.44
+				]), gl.STATIC_DRAW);
+
+				var positionLoc = gl.getAttribLocation(program, 'a_position');
+				gl.enableVertexAttribArray(positionLoc);
+				gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0);
+
+				var timeLoc = gl.getUniformLocation(program, 'uTime');
+				gl.viewport(0, 0, canvas.width, canvas.height);
+				gl.clearColor(0.059, 0.09, 0.164, 1.0);
+
+				function frame(now) {
+					if (!running) return;
+					gl.uniform1f(timeLoc, (now - startTime) / 1000);
+					gl.clear(gl.COLOR_BUFFER_BIT);
+					gl.drawArrays(gl.TRIANGLES, 0, 3);
+					rafId = requestAnimationFrame(frame);
+				}
+
+				function start() {
+					if (running) return;
+					running = true;
+					startTime = performance.now();
+					toggle.textContent = '停止';
+					state.textContent = '运行中：uTime 随时间递增';
+					rafId = requestAnimationFrame(frame);
+				}
+
+				function stop() {
+					if (!running) return;
+					running = false;
+					cancelAnimationFrame(rafId);
+					rafId = 0;
+					toggle.textContent = '开始';
+					state.textContent = '已暂停，画布保留最后一帧';
+				}
+
+				toggle.addEventListener('click', function () {
+					if (running) stop(); else start();
+				});
+				window.addEventListener('pagehide', stop);
+				start();
+			} catch (e) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = 'WebGL 初始化失败：' + (e.message || e);
+				toggle.disabled = true;
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="wg3">
+		(function () {
+			var canvas = document.getElementById('wg3-canvas');
+			var shuffle = document.getElementById('wg3-shuffle');
+			var err = document.getElementById('wg3-err');
+			var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+			var COUNT = 90;
+
+			if (!gl) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = '当前浏览器不支持 WebGL，点阵示例已降级为文字说明。';
+				shuffle.disabled = true;
+				return;
+			}
+
+			function compile(type, source) {
+				var shader = gl.createShader(type);
+				gl.shaderSource(shader, source);
+				gl.compileShader(shader);
+				if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+					throw new Error(gl.getShaderInfoLog(shader));
+				}
+				return shader;
+			}
+
+			try {
+				var vs = compile(gl.VERTEX_SHADER, `attribute vec2 a_position;
+attribute vec3 a_color;
+varying vec3 vColor;
+void main() {
+  gl_Position = vec4(a_position, 0.0, 1.0);
+  gl_PointSize = 9.0;
+  vColor = a_color;
+}`);
+				var fs = compile(gl.FRAGMENT_SHADER, `precision mediump float;
+varying vec3 vColor;
+void main() {
+  vec2 d = gl_PointCoord - vec2(0.5);
+  if (dot(d, d) > 0.25) discard;
+  gl_FragColor = vec4(vColor, 1.0);
+}`);
+
+				var program = gl.createProgram();
+				gl.attachShader(program, vs);
+				gl.attachShader(program, fs);
+				gl.linkProgram(program);
+				if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+					throw new Error(gl.getProgramInfoLog(program));
+				}
+				gl.useProgram(program);
+
+				var posBuffer = gl.createBuffer();
+				var colorBuffer = gl.createBuffer();
+				var posLoc = gl.getAttribLocation(program, 'a_position');
+				var colorLoc = gl.getAttribLocation(program, 'a_color');
+
+				gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+				gl.enableVertexAttribArray(posLoc);
+				gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+				gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+				gl.enableVertexAttribArray(colorLoc);
+				gl.vertexAttribPointer(colorLoc, 3, gl.FLOAT, false, 0, 0);
+
+				gl.viewport(0, 0, canvas.width, canvas.height);
+				gl.clearColor(0.059, 0.09, 0.164, 1.0);
+
+				function draw() {
+					var positions = new Float32Array(COUNT * 2);
+					var colors = new Float32Array(COUNT * 3);
+					for (var i = 0; i < COUNT; i++) {
+						var x = Math.random() * 1.84 - 0.92;
+						var y = Math.random() * 1.84 - 0.92;
+						positions[i * 2] = x;
+						positions[i * 2 + 1] = y;
+						colors[i * 3] = 0.3 + 0.65 * ((x + 1) / 2);
+						colors[i * 3 + 1] = 0.45 + 0.45 * ((y + 1) / 2);
+						colors[i * 3 + 2] = 0.75 + 0.25 * Math.random();
+					}
+					gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+					gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+					gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+					gl.bufferData(gl.ARRAY_BUFFER, colors, gl.STATIC_DRAW);
+					gl.clear(gl.COLOR_BUFFER_BIT);
+					gl.drawArrays(gl.POINTS, 0, COUNT);
+				}
+
+				shuffle.addEventListener('click', draw);
+				draw();
+			} catch (e) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = 'WebGL 初始化失败：' + (e.message || e);
+				shuffle.disabled = true;
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="wg4">
+		(function () {
+			var canvas = document.getElementById('wg4-canvas');
+			var err = document.getElementById('wg4-err');
+
+			function fail(msg) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = msg;
+			}
+			if (typeof THREE === 'undefined') {
+				fail('未找到 THREE，请确认已引入本地 assets/lib/three.min.js（本页使用 r85）。');
+				return;
+			}
+
+			try {
+				var scene = new THREE.Scene();
+				scene.background = new THREE.Color(0x0f172a);
+
+				var camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 100);
+				camera.position.set(0, 1.1, 4.4);
+				camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+				var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+				renderer.setSize(canvas.width, canvas.height, false);
+
+				var geometry = new THREE.TorusKnotGeometry(0.82, 0.25, 100, 20);
+				var material = new THREE.MeshPhongMaterial({
+					color: 0x38bdf8,
+					emissive: 0x082f49,
+					specular: 0xffffff,
+					shininess: 80
+				});
+				var mesh = new THREE.Mesh(geometry, material);
+				scene.add(mesh);
+
+				scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+				var dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+				dirLight.position.set(3, 4, 5);
+				scene.add(dirLight);
+				var pointLight = new THREE.PointLight(0x22d3ee, 0.8, 20);
+				pointLight.position.set(-3, -1, 2);
+				scene.add(pointLight);
+
+				renderer.render(scene, camera);
+			} catch (e) {
+				fail('Three.js 初始化失败：' + (e.message || e));
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="wg5">
+		(function () {
+			var canvas = document.getElementById('wg5-canvas');
+			var toggle = document.getElementById('wg5-toggle');
+			var state = document.getElementById('wg5-state');
+			var err = document.getElementById('wg5-err');
+			var running = false;
+			var rafId = 0;
+
+			function fail(msg) {
+				canvas.style.display = 'none';
+				err.hidden = false;
+				err.textContent = msg;
+				toggle.disabled = true;
+				state.textContent = '不可用';
+			}
+			if (typeof THREE === 'undefined') {
+				fail('未找到 THREE，请确认已引入本地 assets/lib/three.min.js（本页使用 r85）。');
+				return;
+			}
+
+			try {
+				var scene = new THREE.Scene();
+				scene.background = new THREE.Color(0x0f172a);
+
+				var camera = new THREE.PerspectiveCamera(45, canvas.width / canvas.height, 0.1, 100);
+				camera.position.set(2.4, 2.0, 3.4);
+				camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+				var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+				renderer.setSize(canvas.width, canvas.height, false);
+
+				var geometry = new THREE.BoxGeometry(1.35, 1.35, 1.35);
+				var material = new THREE.MeshPhongMaterial({
+					color: 0x38bdf8,
+					emissive: 0x082f49,
+					specular: 0xffffff,
+					shininess: 100
+				});
+				var mesh = new THREE.Mesh(geometry, material);
+				scene.add(mesh);
+
+				scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+				var dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
+				dirLight.position.set(3, 4, 5);
+				scene.add(dirLight);
+				var pointLight = new THREE.PointLight(0x0ea5e9, 0.9, 20);
+				pointLight.position.set(-3, -2, 2);
+				scene.add(pointLight);
+
+				function frame() {
+					if (!running) return;
+					mesh.rotation.x += 0.008;
+					mesh.rotation.y += 0.014;
+					renderer.render(scene, camera);
+					rafId = requestAnimationFrame(frame);
+				}
+
+				function start() {
+					if (running) return;
+					running = true;
+					toggle.textContent = '停止';
+					state.textContent = '运行中：每帧旋转';
+					rafId = requestAnimationFrame(frame);
+				}
+
+				function stop() {
+					if (!running) return;
+					running = false;
+					cancelAnimationFrame(rafId);
+					rafId = 0;
+					toggle.textContent = '开始';
+					state.textContent = '已停止：动画循环已取消';
+				}
+
+				toggle.addEventListener('click', function () {
+					if (running) stop(); else start();
+				});
+				window.addEventListener('pagehide', stop);
+				start();
+			} catch (e) {
+				fail('Three.js 初始化失败：' + (e.message || e));
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="wg6">
+		(function () {
+			var stage = document.getElementById('wg6-stage');
+			var canvasEl = document.getElementById('wg6-canvas');
+			var startBtn = document.getElementById('wg6-start');
+			var stopBtn = document.getElementById('wg6-stop');
+			var destroyBtn = document.getElementById('wg6-destroy');
+			var rebuildBtn = document.getElementById('wg6-rebuild');
+			var stateEl = document.getElementById('wg6-state');
+			var errEl = document.getElementById('wg6-err');
+
+			var scene = null;
+			var camera = null;
+			var renderer = null;
+			var mesh = null;
+			var geometry = null;
+			var material = null;
+			var rafId = 0;
+			var running = false;
+			var observer = null;
+			var windowResize = false;
+			var destroyed = false;
+
+			function setState(text) {
+				stateEl.textContent = text;
+			}
+			function setControls() {
+				startBtn.disabled = destroyed || running || !renderer;
+				stopBtn.disabled = !running;
+				destroyBtn.disabled = destroyed || !renderer;
+				rebuildBtn.disabled = !destroyed;
+			}
+			function fail(msg) {
+				errEl.hidden = false;
+				errEl.textContent = msg;
+				startBtn.disabled = true;
+				stopBtn.disabled = true;
+				destroyBtn.disabled = true;
+				rebuildBtn.disabled = true;
+				setState('不可用');
+			}
+
+			function renderOnce() {
+				if (renderer && scene && camera) renderer.render(scene, camera);
+			}
+
+			function resize() {
+				if (!renderer || !camera || !canvasEl) return;
+				var width = Math.max(240, Math.round(stage.clientWidth || canvasEl.width || 480));
+				renderer.setSize(width, 320, false);
+				canvasEl.style.width = '100%';
+				canvasEl.style.height = 'auto';
+				camera.aspect = width / 320;
+				camera.updateProjectionMatrix();
+				if (!running) renderOnce();
+			}
+
+			function observe() {
+				if (observer || windowResize) return;
+				if (typeof ResizeObserver !== 'undefined') {
+					observer = new ResizeObserver(function () {
+						resize();
+					});
+					observer.observe(stage);
+				} else {
+					windowResize = true;
+					window.addEventListener('resize', resize);
+				}
+			}
+
+			function frame() {
+				if (!running || !renderer || !mesh) return;
+				mesh.rotation.x += 0.008;
+				mesh.rotation.y += 0.013;
+				renderer.render(scene, camera);
+				rafId = requestAnimationFrame(frame);
+			}
+
+			function start() {
+				if (running || destroyed || !renderer) return;
+				running = true;
+				setState('运行中：ResizeObserver 监听容器宽度');
+				setControls();
+				rafId = requestAnimationFrame(frame);
+			}
+
+			function stop() {
+				if (!running) return;
+				running = false;
+				cancelAnimationFrame(rafId);
+				rafId = 0;
+				renderOnce();
+				setState('已停止：rAF 已取消，资源仍在');
+				setControls();
+			}
+
+			function destroy() {
+				if (destroyed) return;
+				running = false;
+				if (rafId) {
+					cancelAnimationFrame(rafId);
+					rafId = 0;
+				}
+				if (observer) {
+					observer.disconnect();
+					observer = null;
+				}
+				if (windowResize) {
+					window.removeEventListener('resize', resize);
+					windowResize = false;
+				}
+				if (geometry && geometry.dispose) geometry.dispose();
+				if (material && material.dispose) material.dispose();
+				if (renderer && renderer.dispose) renderer.dispose();
+				if (canvasEl && canvasEl.parentNode) canvasEl.parentNode.removeChild(canvasEl);
+
+				scene = null;
+				camera = null;
+				renderer = null;
+				mesh = null;
+				geometry = null;
+				material = null;
+				destroyed = true;
+				setState('已销毁：动画停止，几何体/材质/渲染器已 dispose，canvas 已移除');
+				setControls();
+			}
+
+			function init() {
+				if (typeof THREE === 'undefined') {
+					fail('未找到 THREE，请确认已引入本地 assets/lib/three.min.js（本页使用 r85）。');
+					return;
+				}
+				if (renderer) return;
+				errEl.hidden = true;
+
+				if (!canvasEl || !canvasEl.parentNode) {
+					canvasEl = document.createElement('canvas');
+					canvasEl.id = 'wg6-canvas';
+					canvasEl.className = 'wg6-canvas';
+					canvasEl.width = 480;
+					canvasEl.height = 320;
+					stage.appendChild(canvasEl);
+				}
+
+				try {
+					scene = new THREE.Scene();
+					scene.background = new THREE.Color(0x0f172a);
+
+					camera = new THREE.PerspectiveCamera(45, canvasEl.width / canvasEl.height, 0.1, 100);
+					camera.position.set(2.2, 1.8, 3.4);
+					camera.lookAt(new THREE.Vector3(0, 0, 0));
+
+					renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true });
+					renderer.setSize(canvasEl.width, canvasEl.height, false);
+
+					geometry = new THREE.BoxGeometry(1.1, 1.1, 1.1);
+					material = new THREE.MeshPhongMaterial({
+						color: 0x0ea5e9,
+						emissive: 0x082f49,
+						specular: 0xffffff,
+						shininess: 90
+					});
+					mesh = new THREE.Mesh(geometry, material);
+					scene.add(mesh);
+
+					scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+					var dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+					dirLight.position.set(3, 4, 5);
+					scene.add(dirLight);
+					var pointLight = new THREE.PointLight(0x22d3ee, 0.8, 20);
+					pointLight.position.set(-3, -1, 2);
+					scene.add(pointLight);
+
+					destroyed = false;
+					running = false;
+					resize();
+					observe();
+					renderOnce();
+					setState('已创建（未播放）· 拖动容器宽度可观察自适应');
+					setControls();
+				} catch (e) {
+					renderer = null;
+					scene = null;
+					camera = null;
+					fail('Three.js 初始化失败：' + (e.message || e));
+				}
+			}
+
+			startBtn.addEventListener('click', start);
+			stopBtn.addEventListener('click', stop);
+			destroyBtn.addEventListener('click', destroy);
+			rebuildBtn.addEventListener('click', function () {
+				destroyed = false;
+				init();
+			});
+			window.addEventListener('pagehide', function () {
+				if (!destroyed) destroy();
+			});
+
+			init();
+			setControls();
+		})();
+	</script>
+
+	<script src="../assets/lib/three.min.js"></script>
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="WebGL 与 Three.js 渲染手册" data-desc="原生着色器 / uniform 动画 / 点阵 / Three.js 场景与生命周期，6 个实例" data-tags="webgl|three|canvas"></script>
+</body>
+
 </html>

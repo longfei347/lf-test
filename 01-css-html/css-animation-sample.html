@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 创意动画手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 蒸汽波场景 ===== */
+	.ca1-scene { position: relative; width: 100%; max-width: 460px; height: 200px; overflow: hidden; border-radius: 14px; perspective: 220px; background: linear-gradient(#241052, #43256b 55%, #d733b3); }
+	.ca1-sun { position: absolute; top: 12%; left: 50%; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #f97246, #f33434 70%); mask: linear-gradient(to top, #000 0 8%, transparent 8% 12%, #000 12% 22%, transparent 22% 25%, #000 25% 40%, transparent 40% 42%, #000 42% 100%); }
+	.ca1-grid { position: absolute; left: -100%; bottom: -40%; width: 300%; height: 90%; background: repeating-linear-gradient(rgba(122, 162, 248, .7), rgba(122, 162, 248, .7) 1px, transparent 1px, transparent 16px), repeating-linear-gradient(90deg, rgba(122, 162, 248, .7), rgba(122, 162, 248, .7) 1px, transparent 1px, transparent 16px); transform: rotateX(84deg); transform-origin: 50% 0; animation: ca1-move 3s linear infinite; }
+	@keyframes ca1-move { from { background-position: 0 0, 0 0; } to { background-position: 0 16px, 0 0; } }
+	.ca1-mountain { position: absolute; left: 0; right: 0; bottom: 24%; height: 40%; }
+	.ca1-mountain::before { content: ""; position: absolute; left: 12%; bottom: 0; width: 46px; height: 46px; background: #011d3f; transform: rotate(-45deg); box-shadow: -2.4em -2.4em 0 .6em #011d3f, 3em 3em 0 1em #011d3f, 7em 7em 0 .2em #011d3f, 11em 11em 0 1.4em #011d3f; }
+	/* ===== 2. 打字机 ===== */
+	.ca2-line { overflow: hidden; border-right: 2px solid #e11d48; color: #334155; font: 700 17px/1.6 Consolas, monospace; white-space: nowrap; width: 0; animation: ca2-type 3s steps(18) forwards, ca2-caret .8s step-end infinite; }
+	@keyframes ca2-type { to { width: 18ch; } }
+	@keyframes ca2-caret { 50% { border-color: transparent; } }
+	/* ===== 3. 负延迟加载点 ===== */
+	.ca3-dots { display: flex; gap: 8px; }
+	.ca3-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e11d48; animation: ca3-pulse 1s ease-in-out infinite; }
+	.ca3-dots i:nth-child(2) { animation-delay: -.75s; }
+	.ca3-dots i:nth-child(3) { animation-delay: -.5s; }
+	.ca3-dots i:nth-child(4) { animation-delay: -.25s; }
+	@keyframes ca3-pulse { 50% { transform: scale(.4); opacity: .3; } }
+	/* ===== 4. 逐字波浪 ===== */
+	.ca4-wave span { display: inline-block; color: #be123c; font: 800 22px Georgia, serif; animation: ca4-jump 1.4s ease-in-out infinite; }
+	.ca4-wave span:nth-child(2) { animation-delay: .08s; }
+	.ca4-wave span:nth-child(3) { animation-delay: .16s; }
+	.ca4-wave span:nth-child(4) { animation-delay: .24s; }
+	.ca4-wave span:nth-child(5) { animation-delay: .32s; }
+	.ca4-wave span:nth-child(6) { animation-delay: .4s; }
+	.ca4-wave span:nth-child(7) { animation-delay: .48s; }
+	@keyframes ca4-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+	/* ===== 5. 路径动画 ===== */
+	.ca5-stage { position: relative; width: 280px; height: 110px; }
+	.ca5-track { position: absolute; inset: 0; border-bottom: 2px dashed #fda4af; border-radius: 0 0 140px 140px; }
+	.ca5-ball { width: 18px; height: 18px; border-radius: 50%; background: #e11d48; offset-path: path("M 10 90 Q 140 -30 270 90"); animation: ca5-run 2.4s ease-in-out infinite alternate; }
+	@keyframes ca5-run { to { offset-distance: 100%; } }
+	/* ===== 6. 扫光文字 ===== */
+	.ca6-shine { background: linear-gradient(100deg, #9f1239 40%, #fff1f2 50%, #9f1239 60%) 0 0 / 220% 100%; color: transparent; -webkit-background-clip: text; background-clip: text; font: 800 24px Georgia, serif; animation: ca6-sweep 2.2s linear infinite; }
+	@keyframes ca6-sweep { to { background-position: -220% 0; } }
+	/* ===== 7. 旋转光环 ===== */
+	.ca7-loader { position: relative; width: 74px; height: 74px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 10%, #e11d48); animation: ca7-spin 1s linear infinite; }
+	.ca7-loader::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #f8fafc; }
+	@keyframes ca7-spin { to { transform: rotate(1turn); } }
+	/* ===== 8. 果冻按钮 ===== */
+	.ca8-btn { padding: 12px 30px; border: 0; border-radius: 12px; background: #e11d48; color: #fff; font: 700 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	.ca8-btn:hover { animation: ca8-jelly .7s cubic-bezier(.34, 1.8, .5, 1); }
+	@keyframes ca8-jelly { 0% { transform: scale(1); } 30% { transform: scale(1.2, .8); } 50% { transform: scale(.88, 1.12); } 70% { transform: scale(1.06, .94); } 100% { transform: scale(1); } }
+	/* ===== 9. 无限滚动 ===== */
+	.ca9-belt { width: 300px; overflow: hidden; border-radius: 10px; background: #fff1f2; mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+	.ca9-inner { display: flex; width: max-content; animation: ca9-roll 9s linear infinite; }
+	.ca9-inner span { flex: none; padding: 10px 18px; color: #9f1239; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+	@keyframes ca9-roll { to { transform: translateX(-50%); } }
+	/* ===== 10. 3D 立方体 ===== */
+	.ca10-stage { display: grid; place-items: center; height: 180px; perspective: 600px; }
+	.ca10-cube { position: relative; width: 74px; height: 74px; transform-style: preserve-3d; animation: ca10-tumble 6s linear infinite; }
+	.ca10-cube i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(225, 29, 72, .6); background: rgba(225, 29, 72, .22); color: #9f1239; font: 700 13px Georgia, serif; }
+	.ca10-cube i:nth-child(1) { transform: translateZ(37px); }
+	.ca10-cube i:nth-child(2) { transform: rotateY(180deg) translateZ(37px); }
+	.ca10-cube i:nth-child(3) { transform: rotateY(90deg) translateZ(37px); }
+	.ca10-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(37px); }
+	.ca10-cube i:nth-child(5) { transform: rotateX(90deg) translateZ(37px); }
+	.ca10-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(37px); }
+	@keyframes ca10-tumble { to { transform: rotateX(360deg) rotateY(720deg); } }
+	</style>
+</head>
+
+<body class="theme-creative">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · CREATIVE ANIMATION</p>
+				<h1>CSS 创意动画手册</h1>
+				<p class="sub">不止位移与旋转。<code>steps()</code>、负 <code>animation-delay</code>、<code>offset-path</code>、<code>mask</code>、<code>conic-gradient</code>、SVG 滤镜叠加起来，可以写出场景级动画。10 个复杂实例。</p>
+				<div class="hero-tags"><span>steps()</span><span>负延迟</span><span>offset-path</span><span>mask</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">animation: 名称 时长 时间函数 延迟 次数 方向 填充模式 播放状态;
+animation: move 3s steps(18) forwards;          /* 逐帧 */
+animation: pulse 1s ease-in-out -.5s infinite;  /* 负延迟：从动画中段开始 */
+animation-timing-function: cubic-bezier(.34, 1.8, .5, 1);  /* 过冲回弹 */
+offset-path: path("M 0 0 Q 100 -60 200 0");     /* 沿路径运动 */
+animation-play-state: paused;                   /* 暂停 / 播放 */</pre>
+			<p>复杂动画的本质是<b>组合</b>：一个元素可以同时挂多个 <code>animation</code>（逗号分隔），还可以叠加 <code>mask</code>、<code>filter</code>、渐变背景一起动。</p>
+
+			<h3>2. 进阶用法说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>技巧</th><th>作用</th><th>典型场景</th></tr>
+					<tr><td><code>steps(n)</code></td><td>把动画切成 n 帧，无过渡</td><td>打字机、精灵图、跳帧数字</td></tr>
+					<tr><td>负 <code>animation-delay</code></td><td>让动画从中间开始播放</td><td>一组元素相位错开</td></tr>
+					<tr><td>多 animation 叠加</td><td>逗号分隔同时运行</td><td>打字 + 光标闪烁</td></tr>
+					<tr><td><code>cubic-bezier</code> 过冲</td><td>y 值超过 0~1 产生回弹</td><td>果冻、弹出、Q 弹按钮</td></tr>
+					<tr><td><code>offset-path</code></td><td>元素沿 SVG 路径移动</td><td>抛物线、巡线小车</td></tr>
+					<tr><td><code>mask</code> + 动画</td><td>遮罩形状参与动画</td><td>条纹太阳、扫光、揭示</td></tr>
+					<tr><td><code>background-clip: text</code></td><td>背景裁剪到文字</td><td>流光、渐变文字动画</td></tr>
+					<tr><td><code>translateX(-50%)</code> 循环</td><td>内容复制一份后平移一半</td><td>无缝跑马灯</td></tr>
+					<tr><td>SVG <code>feTurbulence</code></td><td>噪声置换扭曲图形</td><td>水面、山体、故障艺术</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>steps() 改变节奏：</b><code>steps(18)</code> 让宽度一格一格跳，配合 <code>ch</code> 单位刚好逐字显示。</li>
+				<li><b>负延迟不占开头时间：</b><code>animation-delay: -.5s</code> 表示动画已经跑了一半，用来让一组相同动画错开相位。</li>
+				<li><b>无缝滚动靠复制：</b>把内容复制一份，容器 <code>width: max-content</code>，平移 <code>-50%</code> 恰好回到起点。</li>
+				<li><b>扫光本质是背景位移动画：</b>文字用 <code>background-clip: text</code> 染色，动画只动 <code>background-position</code>。</li>
+				<li><b>transform 与 opacity 最便宜：</b>动画尽量只用这两个属性；必须动布局属性时控制范围，避免大面积重排。</li>
+				<li><b>尊重减弱动态偏好：</b>生产环境用 <code>@media (prefers-reduced-motion: reduce)</code> 关掉非必要动画。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">从逐帧打字到蒸汽波场景，难度递增。</p>
+
+		<div class="demo">
+			<h4>1. 蒸汽波场景（合成）</h4>
+			<p class="desc">透视网格 + <code>mask</code> 条纹太阳 + <code>box-shadow</code> 群山组合成一个场景，网格用背景位移动画无限推进。</p>
+			<div class="demo-body"><style>
+.ca1-scene { position: relative; width: 100%; max-width: 460px; height: 200px; overflow: hidden; border-radius: 14px; perspective: 220px; background: linear-gradient(#241052, #43256b 55%, #d733b3); }
+.ca1-sun { position: absolute; top: 12%; left: 50%; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #f97246, #f33434 70%); mask: linear-gradient(to top, #000 0 8%, transparent 8% 12%, #000 12% 22%, transparent 22% 25%, #000 25% 40%, transparent 40% 42%, #000 42% 100%); }
+.ca1-grid { position: absolute; left: -100%; bottom: -40%; width: 300%; height: 90%; background: repeating-linear-gradient(rgba(122, 162, 248, .7), rgba(122, 162, 248, .7) 1px, transparent 1px, transparent 16px), repeating-linear-gradient(90deg, rgba(122, 162, 248, .7), rgba(122, 162, 248, .7) 1px, transparent 1px, transparent 16px); transform: rotateX(84deg); transform-origin: 50% 0; animation: ca1-move 3s linear infinite; }
+@keyframes ca1-move { from { background-position: 0 0, 0 0; } to { background-position: 0 16px, 0 0; } }
+.ca1-mountain { position: absolute; left: 0; right: 0; bottom: 24%; height: 40%; }
+.ca1-mountain::before { content: ""; position: absolute; left: 12%; bottom: 0; width: 46px; height: 46px; background: #011d3f; transform: rotate(-45deg); box-shadow: -2.4em -2.4em 0 .6em #011d3f, 3em 3em 0 1em #011d3f, 7em 7em 0 .2em #011d3f, 11em 11em 0 1.4em #011d3f; }
+</style>
+<div class="ca1-scene">
+	<div class="ca1-sun"></div>
+	<div class="ca1-grid"></div>
+	<div class="ca1-mountain"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 打字机（steps + 双动画）</h4>
+			<p class="desc">宽度从 <code>0</code> 到 <code>18ch</code> 用 <code>steps(18)</code> 逐字跳出，光标用第二个动画 <code>step-end</code> 闪烁。</p>
+			<div class="demo-body"><style>
+.ca2-line { overflow: hidden; border-right: 2px solid #e11d48; color: #334155; font: 700 17px/1.6 Consolas, monospace; white-space: nowrap; width: 0; animation: ca2-type 3s steps(18) forwards, ca2-caret .8s step-end infinite; }
+@keyframes ca2-type { to { width: 18ch; } }
+@keyframes ca2-caret { 50% { border-color: transparent; } }
+</style>
+<p class="ca2-line">animation 创意手册</p></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 负延迟呼吸点</h4>
+			<p class="desc">四个点共用同一个动画，用负 <code>animation-delay</code> 让它们从不同相位开始，无需写四份 keyframes。</p>
+			<div class="demo-body"><style>
+.ca3-dots { display: flex; gap: 8px; }
+.ca3-dots i { width: 14px; height: 14px; border-radius: 50%; background: #e11d48; animation: ca3-pulse 1s ease-in-out infinite; }
+.ca3-dots i:nth-child(2) { animation-delay: -.75s; }
+.ca3-dots i:nth-child(3) { animation-delay: -.5s; }
+.ca3-dots i:nth-child(4) { animation-delay: -.25s; }
+@keyframes ca3-pulse { 50% { transform: scale(.4); opacity: .3; } }
+</style>
+<div class="ca3-dots"><i></i><i></i><i></i><i></i></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 逐字波浪</h4>
+			<p class="desc">每个字包一个 <code>span</code>，<code>animation-delay</code> 逐个递增，文字就像波浪一样起伏。</p>
+			<div class="demo-body"><style>
+.ca4-wave span { display: inline-block; color: #be123c; font: 800 22px Georgia, serif; animation: ca4-jump 1.4s ease-in-out infinite; }
+.ca4-wave span:nth-child(2) { animation-delay: .08s; }
+.ca4-wave span:nth-child(3) { animation-delay: .16s; }
+.ca4-wave span:nth-child(4) { animation-delay: .24s; }
+.ca4-wave span:nth-child(5) { animation-delay: .32s; }
+.ca4-wave span:nth-child(6) { animation-delay: .4s; }
+.ca4-wave span:nth-child(7) { animation-delay: .48s; }
+@keyframes ca4-jump { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+</style>
+<div class="ca4-wave"><span>L</span><span>O</span><span>A</span><span>D</span><span>I</span><span>N</span><span>G</span></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 路径动画（offset-path）</h4>
+			<p class="desc">小球沿 <code>path()</code> 定义的抛物线运动，<code>offset-distance</code> 从 0 到 100%，替代手写 translate 关键帧。</p>
+			<div class="demo-body"><style>
+.ca5-stage { position: relative; width: 280px; height: 110px; }
+.ca5-track { position: absolute; inset: 0; border-bottom: 2px dashed #fda4af; border-radius: 0 0 140px 140px; }
+.ca5-ball { width: 18px; height: 18px; border-radius: 50%; background: #e11d48; offset-path: path("M 10 90 Q 140 -30 270 90"); animation: ca5-run 2.4s ease-in-out infinite alternate; }
+@keyframes ca5-run { to { offset-distance: 100%; } }
+</style>
+<div class="ca5-stage">
+	<div class="ca5-track"></div>
+	<div class="ca5-ball"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 扫光文字</h4>
+			<p class="desc">文字用 <code>background-clip: text</code> 染上渐变色，动画移动 <code>background-position</code>，高光从左扫到右。</p>
+			<div class="demo-body"><style>
+.ca6-shine { background: linear-gradient(100deg, #9f1239 40%, #fff1f2 50%, #9f1239 60%) 0 0 / 220% 100%; color: transparent; -webkit-background-clip: text; background-clip: text; font: 800 24px Georgia, serif; animation: ca6-sweep 2.2s linear infinite; }
+@keyframes ca6-sweep { to { background-position: -220% 0; } }
+</style>
+<div class="ca6-shine">Shining Text</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 锥形渐变加载环</h4>
+			<p class="desc"><code>conic-gradient</code> 画一个从透明到实色的扇形，整体旋转；中间用伪元素挖空就是加载环。</p>
+			<div class="demo-body"><style>
+.ca7-loader { position: relative; width: 74px; height: 74px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 10%, #e11d48); animation: ca7-spin 1s linear infinite; }
+.ca7-loader::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #f8fafc; }
+@keyframes ca7-spin { to { transform: rotate(1turn); } }
+</style>
+<div class="ca7-loader"></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 果冻按钮（cubic-bezier 过冲）</h4>
+			<p class="desc">贝塞尔曲线的 y 值超过 1 会产生过冲回弹，配合 <code>scale</code> 的非对称压缩拉伸，按钮像果冻一样晃。</p>
+			<div class="demo-body"><style>
+.ca8-btn { padding: 12px 30px; border: 0; border-radius: 12px; background: #e11d48; color: #fff; font: 700 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+.ca8-btn:hover { animation: ca8-jelly .7s cubic-bezier(.34, 1.8, .5, 1); }
+@keyframes ca8-jelly { 0% { transform: scale(1); } 30% { transform: scale(1.2, .8); } 50% { transform: scale(.88, 1.12); } 70% { transform: scale(1.06, .94); } 100% { transform: scale(1); } }
+</style>
+<button class="ca8-btn" type="button">悬停我试试</button></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>9. 无缝跑马灯</h4>
+			<p class="desc">内容复制一份，容器 <code>width: max-content</code>，平移 <code>-50%</code> 时第二份正好补位；两端用 <code>mask</code> 做渐隐。</p>
+			<div class="demo-body"><style>
+.ca9-belt { width: 300px; overflow: hidden; border-radius: 10px; background: #fff1f2; mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.ca9-inner { display: flex; width: max-content; animation: ca9-roll 9s linear infinite; }
+.ca9-inner span { flex: none; padding: 10px 18px; color: #9f1239; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+@keyframes ca9-roll { to { transform: translateX(-50%); } }
+</style>
+<div class="ca9-belt">
+	<div class="ca9-inner">
+		<span>CSS</span><span>ANIMATION</span><span>KEYFRAMES</span><span>STEPS</span><span>BEZIER</span><span>TRANSFORM</span>
+		<span>CSS</span><span>ANIMATION</span><span>KEYFRAMES</span><span>STEPS</span><span>BEZIER</span><span>TRANSFORM</span>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>10. 3D 翻滚立方体</h4>
+			<p class="desc"><code>preserve-3d</code> 保留空间，X 轴转 360° 的同时 Y 轴转 720°，两个轴向叠加出翻滚效果。</p>
+			<div class="demo-body"><style>
+.ca10-stage { display: grid; place-items: center; height: 180px; perspective: 600px; }
+.ca10-cube { position: relative; width: 74px; height: 74px; transform-style: preserve-3d; animation: ca10-tumble 6s linear infinite; }
+.ca10-cube i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(225, 29, 72, .6); background: rgba(225, 29, 72, .22); color: #9f1239; font: 700 13px Georgia, serif; }
+.ca10-cube i:nth-child(1) { transform: translateZ(37px); }
+.ca10-cube i:nth-child(2) { transform: rotateY(180deg) translateZ(37px); }
+.ca10-cube i:nth-child(3) { transform: rotateY(90deg) translateZ(37px); }
+.ca10-cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(37px); }
+.ca10-cube i:nth-child(5) { transform: rotateX(90deg) translateZ(37px); }
+.ca10-cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(37px); }
+@keyframes ca10-tumble { to { transform: rotateX(360deg) rotateY(720deg); } }
+</style>
+<div class="ca10-stage">
+	<div class="ca10-cube"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 创意动画手册" data-desc="steps / 负延迟 / offset-path / mask 等 10 个复杂动画实例，点击复制" data-tags="css|animation|创意"></script>
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>跳一跳</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="wrap">
+      <canvas id="game" width="420" height="640"></canvas>
+
+      <!-- 静音按钮(持久化到 localStorage) -->
+      <button id="btn-mute" aria-label="声音开关" title="声音开关">
+        <svg class="ic ic-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9v6h4l5 4V5L7 9H3z"></path>
+          <path class="wave" d="M16 8.5a5 5 0 0 1 0 7"></path>
+          <path class="wave" d="M18.6 6a8.6 8.6 0 0 1 0 12"></path>
+        </svg>
+        <svg class="ic ic-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9v6h4l5 4V5L7 9H3z"></path>
+          <path class="wave" d="M16.2 9.2l5.2 5.6M21.4 9.2l-5.2 5.6"></path>
+        </svg>
+      </button>
+
+      <!-- 开始面板 -->
+      <div id="ov-start" class="overlay">
+        <div class="card">
+          <div class="guy"><i></i></div>
+          <h1>跳一跳</h1>
+          <p class="sub">按住蓄力,松开起跳<br>落在靶心可获得连击加分</p>
+          <button id="btn-start" class="btn">开始游戏</button>
+          <p class="best-line">最高分 <span id="best-start">0</span></p>
+        </div>
+      </div>
+
+      <!-- 结束面板 -->
+      <div id="ov-over" class="overlay hidden">
+        <div class="card">
+          <h1>游戏结束</h1>
+          <p id="record-tag" class="record hidden">新纪录!</p>
+          <div class="final"><span id="final-score">0</span><small>分</small></div>
+          <p class="best-line">最高分 <span id="best-over">0</span></p>
+          <button id="btn-retry" class="btn">再来一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="跳一跳" data-desc="伪等轴测 + 蓄力跳跃 + 完美落点连击" data-tags="game|canvas|物理"></script>
+</body>
+</html>

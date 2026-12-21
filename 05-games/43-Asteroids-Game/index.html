@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小行星射击 · Asteroids</title>
+
+    <!-- 原版来自 https://www.github.com/he-is-talha ，中文化并加入粒子特效、飘分与波次横幅 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>🚀 小行星射击</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度开局</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">🌙 简单</span>
+            <span class="level-desc">5 生命 · 3 波 · 慢速 · 3 次超空间 · 无 UFO</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">☄️ 中等</span>
+            <span class="level-desc">3 生命 · 5 波 · 标准 · 1 次超空间 · 第 3 波起 UFO</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">🔥 困难</span>
+            <span class="level-desc">2 生命 · 7 波 · 高速 · 无超空间 · 第 2 波起 UFO</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>🚀 小行星射击</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+            <button type="button" id="newGameBtn" class="btn">重新开始</button>
+          </div>
+        </header>
+
+        <div class="hud-bar">
+          <span>🏆 得分 <strong id="scoreText">0</strong></span>
+          <span>🛸 生命 <strong id="livesText">5</strong></span>
+          <span>🌊 波次 <strong id="waveText">1/3</strong></span>
+          <span>🌀 超空间 <strong id="hsText">3</strong></span>
+        </div>
+
+        <canvas id="gameCanvas" width="480" height="560"></canvas>
+        <div class="touch-controls">
+          <button type="button" id="rotLeftBtn" class="ctrl-btn" aria-label="左转">↺</button>
+          <button type="button" id="rotRightBtn" class="ctrl-btn" aria-label="右转">↻</button>
+          <button type="button" id="thrustBtn" class="ctrl-btn" aria-label="推进">▲</button>
+          <button type="button" id="fireBtn" class="ctrl-btn fire" aria-label="射击">射击</button>
+          <button type="button" id="hyperspaceBtn" class="ctrl-btn hs" aria-label="超空间">🌀</button>
+        </div>
+        <p class="key-hint">键盘:← → 旋转 · ↑ 推进 · 空格射击(可按住) · Shift 超空间</p>
+
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal">
+        <div class="help-header">
+          <h2>怎么玩?</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p><strong>目标:</strong>在限定波次内击碎所有小行星即通关。大岩石会裂成两块中等岩石,中等再裂成小块——越小的岩石<strong>分越高</strong>,但也越难打中。</p>
+          <p><strong>得分:</strong>大岩石 +20 · 中岩石 +50 · 小岩石 +100 · UFO +200。</p>
+          <p><strong>操作:</strong></p>
+          <ul>
+            <li><kbd>←</kbd> <kbd>→</kbd> 或 <kbd>A</kbd> <kbd>D</kbd> —— 旋转飞船</li>
+            <li><kbd>↑</kbd> 或 <kbd>W</kbd> —— 点燃引擎推进(有惯性,注意漂移)</li>
+            <li><kbd>空格</kbd> —— 射击,按住可连发(有射速冷却)</li>
+            <li><kbd>Shift</kbd> —— 超空间跳跃,随机传送躲避险情(次数有限,跳跃失败也会消耗)</li>
+            <li>触屏设备用画面下方的按钮,「射击」同样可以按住连发</li>
+          </ul>
+          <p><strong>生存技巧:</strong>被击毁后重生自带 <strong>2 秒无敌</strong>(飞船闪烁);从第若干波起会出现会射击的 <strong>UFO</strong>,优先击落;飞出画面任何一边会从对侧绕回,善用这一点逃命。</p>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="小行星射击" data-desc="矢量绘制、惯性运动与岩石分裂" data-tags="game|canvas"></script>
+</body>
+</html>

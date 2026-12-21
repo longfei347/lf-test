@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竹知了 · 搓搓飞</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: 
+      radial-gradient(ellipse at top, #87ceeb 0%, #b8e0f0 40%, #d4ebf5 70%, #f5e6c8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+  }
+
+  /* 云朵 */
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50px;
+    animation: cloudFloat 30s linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+  }
+  .cloud1 {
+    width: 120px; height: 35px;
+    top: 12%; left: -150px;
+    animation-duration: 45s;
+  }
+  .cloud1::before { width: 50px; height: 50px; top: -25px; left: 20px; }
+  .cloud1::after { width: 40px; height: 40px; top: -20px; left: 60px; }
+
+  .cloud2 {
+    width: 100px; height: 28px;
+    top: 25%; left: -120px;
+    animation-duration: 55s;
+    animation-delay: -15s;
+    opacity: 0.7;
+  }
+  .cloud2::before { width: 40px; height: 40px; top: -20px; left: 15px; }
+  .cloud2::after { width: 35px; height: 35px; top: -15px; left: 50px; }
+
+  .cloud3 {
+    width: 150px; height: 40px;
+    top: 8%; left: -200px;
+    animation-duration: 60s;
+    animation-delay: -30s;
+    opacity: 0.6;
+  }
+  .cloud3::before { width: 60px; height: 60px; top: -30px; left: 30px; }
+  .cloud3::after { width: 50px; height: 50px; top: -25px; left: 80px; }
+
+  @keyframes cloudFloat {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(100vw + 300px)); }
+  }
+
+  /* 太阳 */
+  .sun {
+    position: absolute;
+    top: 60px;
+    right: 80px;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #fff5a0 0%, #ffdd44 60%, #ffaa00 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 60px rgba(255, 200, 50, 0.6);
+    animation: sunPulse 3s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%, 100% { box-shadow: 0 0 60px rgba(255, 200, 50, 0.6); }
+    50% { box-shadow: 0 0 80px rgba(255, 200, 50, 0.8); }
+  }
+
+  /* 草地 */
+  .ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 120px;
+    background: linear-gradient(180deg, #7cb342 0%, #558b2f 100%);
+    z-index: 1;
+  }
+  .ground::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: 
+      radial-gradient(ellipse at 10% 100%, #7cb342 30%, transparent 31%),
+      radial-gradient(ellipse at 30% 100%, #8bc34a 25%, transparent 26%),
+      radial-gradient(ellipse at 50% 100%, #7cb342 35%, transparent 36%),
+      radial-gradient(ellipse at 70% 100%, #8bc34a 28%, transparent 29%),
+      radial-gradient(ellipse at 90% 100%, #7cb342 32%, transparent 33%);
+  }
+
+  /* 小草 */
+  .grass {
+    position: absolute;
+    bottom: 100px;
+    z-index: 2;
+  }
+  .grass-blade {
+    position: absolute;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(to top, #558b2f, #8bc34a);
+    border-radius: 50% 50% 0 0;
+    transform-origin: bottom center;
+    animation: grassSway 2s ease-in-out infinite;
+  }
+  @keyframes grassSway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  /* 标题 */
+  .title {
+    position: absolute;
+    top: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 100;
+  }
+  .title h1 {
+    font-size: 36px;
+    color: #4a7c3f;
+    letter-spacing: 8px;
+    text-shadow: 2px 2px 4px rgba(255,255,255,0.8);
+    font-weight: bold;
+  }
+  .title p {
+    font-size: 14px;
+    color: #5a8c4f;
+    margin-top: 6px;
+    letter-spacing: 2px;
+  }
+
+  /* 游戏区域 */
+  .game-area {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    z-index: 10;
+  }
+
+  /* 竹知了整体 */
+  .bamboo-copter {
+    position: absolute;
+    bottom: 180px;
+    left: 50%;
+    transform: translateX(-50%);
+    cursor: grab;
+    z-index: 50;
+    transition: left 0.1s;
+  }
+  .bamboo-copter.flying {
+    cursor: default;
+  }
+  .bamboo-copter:active {
+    cursor: grabbing;
+  }
+
+  /* 螺旋桨/翅膀 */
+  .rotor {
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 14px;
+    z-index: 5;
+  }
+  .rotor-blade {
+    position: absolute;
+    top: 50%;
+    width: 95px;
+    height: 10px;
+    background: linear-gradient(180deg, #a8d8a8 0%, #6ba36b 50%, #4a7c4a 100%);
+    border-radius: 50% 10% 10% 50%;
+    transform-origin: right center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .rotor-blade.left {
+    left: 0;
+    transform-origin: right center;
+    border-radius: 50% 10% 10% 50%;
+  }
+  .rotor-blade.right {
+    right: 0;
+    transform-origin: left center;
+    border-radius: 10% 50% 50% 10%;
+  }
+  .rotor-blade::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: rgba(0,0,0,0.2);
+  }
+
+  /* 旋转状态的翅膀（模糊效果） */
+  .rotor.spinning .rotor-blade {
+    background: radial-gradient(ellipse, rgba(168, 216, 168, 0.6) 0%, rgba(168, 216, 168, 0.2) 70%, transparent 100%);
+    box-shadow: 0 0 20px rgba(168, 216, 168, 0.5);
+  }
+
+  .rotor.spinning .rotor-blade.left {
+    animation: spinLeft 0.1s linear infinite;
+  }
+  .rotor.spinning .rotor-blade.right {
+    animation: spinRight 0.1s linear infinite;
+  }
+
+  @keyframes spinLeft {
+    0% { transform: rotate(0deg) scaleX(1); }
+    25% { transform: rotate(90deg) scaleX(0.3); }
+    50% { transform: rotate(180deg) scaleX(1); }
+    75% { transform: rotate(270deg) scaleX(0.3); }
+    100% { transform: rotate(360deg) scaleX(1); }
+  }
+  @keyframes spinRight {
+    0% { transform: rotate(0deg) scaleX(1); }
+    25% { transform: rotate(90deg) scaleX(0.3); }
+    50% { transform: rotate(180deg) scaleX(1); }
+    75% { transform: rotate(270deg) scaleX(0.3); }
+    100% { transform: rotate(360deg) scaleX(1); }
+  }
+
+  /* 知了身体 */
+  .cicada-body {
+    position: relative;
+    width: 80px;
+    height: 110px;
+    margin: 0 auto;
+  }
+
+  /* 知了 SVG */
+  .cicada-svg {
+    width: 80px;
+    height: 110px;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.3));
+  }
+
+  /* 竹棍 */
+  .bamboo-stick {
+    position: absolute;
+    bottom: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 200px;
+    background: linear-gradient(90deg, 
+      #7a5a2a 0%, 
+      #a88248 20%, 
+      #d4a85a 50%, 
+      #a88248 80%, 
+      #7a5a2a 100%);
+    border-radius: 4px;
+    z-index: -1;
+  }
+  .bamboo-stick::before {
+    content: '';
+    position: absolute;
+    top: 30%;
+    left: -3px;
+    right: -3px;
+    height: 6px;
+    background: linear-gradient(180deg, #5a3a1a, #7a5a2a, #5a3a1a);
+    border-radius: 2px;
+  }
+  .bamboo-stick::after {
+    content: '';
+    position: absolute;
+    top: 65%;
+    left: -3px;
+    right: -3px;
+    height: 6px;
+    background: linear-gradient(180deg, #5a3a1a, #7a5a2a, #5a3a1a);
+    border-radius: 2px;
+  }
+
+  /* 搓动提示 */
+  .rub-hint {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 100;
+    pointer-events: none;
+    transition: opacity 0.5s;
+  }
+  .rub-hint.hide {
+    opacity: 0;
+  }
+  .rub-hint .hands {
+    font-size: 48px;
+    margin-bottom: 8px;
+    animation: handRub 0.8s ease-in-out infinite;
+    display: inline-block;
+  }
+  @keyframes handRub {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(10deg); }
+  }
+  .rub-hint p {
+    color: #fff;
+    font-size: 16px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    font-weight: bold;
+  }
+  .rub-hint .sub {
+    font-size: 13px;
+    opacity: 0.9;
+    font-weight: normal;
+    margin-top: 4px;
+  }
+
+  /* 搓动区域 */
+  .rub-area {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 280px;
+    z-index: 60;
+    cursor: grab;
+    touch-action: none;
+  }
+  .rub-area:active {
+    cursor: grabbing;
+  }
+
+  /* 转速/能量条 */
+  .power-bar {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 14px;
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.8);
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .power-bar.show {
+    opacity: 1;
+  }
+  .power-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffeb3b, #ff9800, #f44336);
+    border-radius: 8px;
+    transition: width 0.1s;
+  }
+  .power-label {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 12px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    font-weight: bold;
+  }
+
+  /* 飞行高度指示 */
+  .height-indicator {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 300px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    border: 2px solid rgba(255,255,255,0.6);
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+  }
+  .height-indicator.show {
+    display: block;
+  }
+  .height-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(0deg, #4caf50, #8bc34a, #cddc39);
+    transition: height 0.1s;
+  }
+  .height-marker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed rgba(255,255,255,0.6);
+    color: #fff;
+    font-size: 10px;
+    text-align: right;
+    padding-right: 4px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  /* 分数 */
+  .score-panel {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    text-align: right;
+    z-index: 100;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .score-panel .score {
+    font-size: 36px;
+    font-weight: bold;
+    color: #ffeb3b;
+  }
+  .score-panel .label {
+    font-size: 14px;
+    margin-top: -4px;
+  }
+  .best-score {
+    font-size: 14px;
+    color: #fff;
+    margin-top: 6px;
+    opacity: 0.9;
+  }
+
+  /* 小鸟 */
+  .bird {
+    position: absolute;
+    font-size: 30px;
+    z-index: 5;
+    animation: birdFly 15s linear infinite;
+  }
+  .bird1 { top: 20%; animation-duration: 18s; left: -50px; }
+  .bird2 { top: 35%; animation-duration: 22s; animation-delay: -8s; left: -50px; font-size: 24px; }
+
+  @keyframes birdFly {
+    0% { transform: translateX(0) translateY(0); }
+    25% { transform: translateX(25vw) translateY(-20px); }
+    50% { transform: translateX(50vw) translateY(10px); }
+    75% { transform: translateX(75vw) translateY(-15px); }
+    100% { transform: translateX(110vw) translateY(5px); }
+  }
+
+  /* 重新开始按钮 */
+  .restart-btn {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 36px;
+    background: linear-gradient(135deg, #4caf50, #8bc34a);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+    z-index: 200;
+    display: none;
+    transition: all 0.3s;
+    font-family: inherit;
+  }
+  .restart-btn.show {
+    display: block;
+    animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+  .restart-btn:hover {
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+  }
+  @keyframes popIn {
+    0% { transform: translateX(-50%) scale(0); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  /* 飞行时的风线 */
+  .wind-lines {
+    position: absolute;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .wind-lines.show {
+    opacity: 1;
+  }
+  .wind-line {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+    border-radius: 2px;
+    animation: windLine 0.8s linear infinite;
+  }
+  @keyframes windLine {
+    0% { transform: translateY(-20px); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(80px); opacity: 0; }
+  }
+
+  /* 飘落的叶子 */
+  .falling-leaf {
+    position: absolute;
+    font-size: 20px;
+    z-index: 5;
+    animation: leafFall linear infinite;
+  }
+  @keyframes leafFall {
+    0% { 
+      transform: translateY(-50px) rotate(0deg); 
+      opacity: 0;
+    }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { 
+      transform: translateY(110vh) rotate(720deg); 
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .title h1 { font-size: 24px; letter-spacing: 4px; }
+    .sun { width: 50px; height: 50px; top: 80px; right: 20px; }
+    .score-panel { top: 80px; right: 20px; }
+    .score-panel .score { font-size: 28px; }
+    .height-indicator { right: 10px; width: 30px; height: 200px; }
+    .bamboo-copter { bottom: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 太阳 -->
+<div class="sun"></div>
+
+<!-- 云朵 -->
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="cloud cloud3"></div>
+
+<!-- 小鸟 -->
+<div class="bird bird1">🐦</div>
+<div class="bird bird2">🕊️</div>
+
+<!-- 落叶 -->
+<div id="leaves"></div>
+
+<!-- 草地 -->
+<div class="ground"></div>
+<div class="grass" id="grass"></div>
+
+<!-- 标题 -->
+<div class="title">
+  <h1>🪁 竹知了</h1>
+  <p>搓一搓，飞起来！</p>
+</div>
+
+<!-- 分数 -->
+<div class="score-panel">
+  <div class="score" id="score">0</div>
+  <div class="label">最高高度</div>
+  <div class="best-score">🏆 记录: <span id="bestScore">0</span> m</div>
+</div>
+
+<!-- 高度指示器 -->
+<div class="height-indicator" id="heightIndicator">
+  <div class="height-fill" id="heightFill"></div>
+  <div class="height-marker" style="bottom: 25%;">25m</div>
+  <div class="height-marker" style="bottom: 50%;">50m</div>
+  <div class="height-marker" style="bottom: 75%;">75m</div>
+  <div class="height-marker" style="bottom: 95%;">100m</div>
+</div>
+
+<!-- 风线 -->
+<div class="wind-lines" id="windLines"></div>
+
+<!-- 游戏区 -->
+<div class="game-area" id="gameArea">
+  <!-- 竹知了 -->
+  <div class="bamboo-copter" id="copter">
+    <!-- 翅膀 -->
+    <div class="rotor" id="rotor">
+      <div class="rotor-blade left"></div>
+      <div class="rotor-blade right"></div>
+    </div>
+    
+    <!-- 知了身体 SVG -->
+    <div class="cicada-body">
+      <svg class="cicada-svg" viewBox="0 0 80 110" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bodyG" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#5a3a1a"/>
+            <stop offset="30%" style="stop-color:#a88248"/>
+            <stop offset="50%" style="stop-color:#d4a85a"/>
+            <stop offset="70%" style="stop-color:#a88248"/>
+            <stop offset="100%" style="stop-color:#5a3a1a"/>
+          </linearGradient>
+          <linearGradient id="headG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#c49a5a"/>
+            <stop offset="100%" style="stop-color:#6a4a1a"/>
+          </linearGradient>
+          <radialGradient id="eyeG" cx="30%" cy="30%" r="70%">
+            <stop offset="0%" style="stop-color:#fff"/>
+            <stop offset="30%" style="stop-color:#4a2a0a"/>
+            <stop offset="100%" style="stop-color:#1a0a00"/>
+          </radialGradient>
+          <linearGradient id="wingG" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" style="stop-color:#8bc34a;stop-opacity:0.9"/>
+            <stop offset="100%" style="stop-color:#558b2f;stop-opacity:0.95"/>
+          </linearGradient>
+        </defs>
+
+        <!-- 翅膀（小） -->
+        <ellipse cx="15" cy="50" rx="18" ry="30" fill="url(#wingG)" stroke="#4a7c3f" stroke-width="1" transform="rotate(-20 15 50)"/>
+        <ellipse cx="65" cy="50" rx="18" ry="30" fill="url(#wingG)" stroke="#4a7c3f" stroke-width="1" transform="rotate(20 65 50)"/>
+
+        <!-- 身体 -->
+        <ellipse cx="40" cy="60" rx="18" ry="38" fill="url(#bodyG)" stroke="#4a2a0a" stroke-width="1.2"/>
+        
+        <!-- 腹部分节 -->
+        <line x1="25" y1="50" x2="55" y2="50" stroke="#4a2a0a" stroke-width="0.8" opacity="0.5"/>
+        <line x1="24" y1="65" x2="56" y2="65" stroke="#4a2a0a" stroke-width="0.8" opacity="0.5"/>
+        <line x1="25" y1="80" x2="55" y2="80" stroke="#4a2a0a" stroke-width="0.8" opacity="0.5"/>
+
+        <!-- 中线 -->
+        <line x1="40" y1="25" x2="40" y2="95" stroke="#3a1a00" stroke-width="1" opacity="0.6"/>
+
+        <!-- 头部 -->
+        <ellipse cx="40" cy="22" rx="16" ry="14" fill="url(#headG)" stroke="#3a1a00" stroke-width="1.2"/>
+        
+        <!-- 眼睛 -->
+        <ellipse cx="28" cy="22" rx="6" ry="7" fill="url(#eyeG)"/>
+        <ellipse cx="52" cy="22" rx="6" ry="7" fill="url(#eyeG)"/>
+        <circle cx="26" cy="19" r="2" fill="#fff" opacity="0.8"/>
+        <circle cx="54" cy="19" r="2" fill="#fff" opacity="0.8"/>
+
+        <!-- 触角 -->
+        <path d="M33,10 Q28,2 24,0" fill="none" stroke="#3a1a00" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M47,10 Q52,2 56,0" fill="none" stroke="#3a1a00" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- 腿 -->
+        <path d="M28,55 Q18,60 15,75" fill="none" stroke="#4a2a0a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M52,55 Q62,60 65,75" fill="none" stroke="#4a2a0a" stroke-width="2" stroke-linecap="round"/>
+        <path d="M27,75 Q15,80 12,95" fill="none" stroke="#4a2a0a" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M53,75 Q65,80 68,95" fill="none" stroke="#4a2a0a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- 竹棍 -->
+    <div class="bamboo-stick"></div>
+  </div>
+
+  <!-- 搓动区域 -->
+  <div class="rub-area" id="rubArea"></div>
+</div>
+
+<!-- 能量条 -->
+<div class="power-bar" id="powerBar">
+  <div class="power-label" id="powerLabel">动力: 0%</div>
+  <div class="power-fill" id="powerFill"></div>
+</div>
+
+<!-- 搓动提示 -->
+<div class="rub-hint" id="rubHint">
+  <div class="hands">🤚✋</div>
+  <p>上下搓动竹棍！</p>
+  <p class="sub">（鼠标上下拖动 / 手指上下滑动）</p>
+</div>
+
+<!-- 重新开始按钮 -->
+<button class="restart-btn" id="restartBtn" onclick="resetGame()">🔄 再来一次</button>
+
+<script>
+  // DOM 元素
+  const copter = document.getElementById('copter');
+  const rotor = document.getElementById('rotor');
+  const rubArea = document.getElementById('rubArea');
+  const powerBar = document.getElementById('powerBar');
+  const powerFill = document.getElementById('powerFill');
+  const powerLabel = document.getElementById('powerLabel');
+  const rubHint = document.getElementById('rubHint');
+  const restartBtn = document.getElementById('restartBtn');
+  const scoreEl = document.getElementById('score');
+  const bestScoreEl = document.getElementById('bestScore');
+  const heightIndicator = document.getElementById('heightIndicator');
+  const heightFill = document.getElementById('heightFill');
+  const windLines = document.getElementById('windLines');
+  const gameArea = document.getElementById('gameArea');
+
+  // 状态
+  let isFlying = false;
+  let power = 0; // 0-100
+  let height = 0; // 当前高度 (px)
+  let velocity = 0; // 垂直速度
+  let rotationSpeed = 0; // 转速
+  let maxHeight = 0;
+  let score = 0;
+  let bestScore = parseInt(localStorage.getItem('bambooCopterBest') || '0');
+  bestScoreEl.textContent = bestScore;
+
+  // 搓动相关
+  let isRubbing = false;
+  let lastY = 0;
+  let lastRubTime = 0;
+  let rubSpeed = 0;
+
+  // 小草
+  function initGrass() {
+    const grassContainer = document.getElementById('grass');
+    for (let i = 0; i < 40; i++) {
+      const blade = document.createElement('div');
+      blade.className = 'grass-blade';
+      const h = 15 + Math.random() * 25;
+      blade.style.height = h + 'px';
+      blade.style.left = (Math.random() * 100) + '%';
+      blade.style.animationDelay = (Math.random() * 2) + 's';
+      blade.style.animationDuration = (1.5 + Math.random() * 1) + 's';
+      grassContainer.appendChild(blade);
+    }
+  }
+
+  // 落叶
+  function initLeaves() {
+    const container = document.getElementById('leaves');
+    const leaves = ['🍃', '🍂', '🌿'];
+    for (let i = 0; i < 8; i++) {
+      const leaf = document.createElement('div');
+      leaf.className = 'falling-leaf';
+      leaf.textContent = leaves[Math.floor(Math.random() * leaves.length)];
+      leaf.style.left = (Math.random() * 100) + '%';
+      leaf.style.animationDuration = (8 + Math.random() * 8) + 's';
+      leaf.style.animationDelay = (Math.random() * 10) + 's';
+      leaf.style.fontSize = (16 + Math.random() * 12) + 'px';
+      container.appendChild(leaf);
+    }
+  }
+
+  // 风线
+  function initWindLines() {
+    for (let i = 0; i < 8; i++) {
+      const line = document.createElement('div');
+      line.className = 'wind-line';
+      line.style.width = (40 + Math.random() * 60) + 'px';
+      line.style.left = (10 + Math.random() * 80) + '%';
+      line.style.top = (Math.random() * 100) + '%';
+      line.style.animationDelay = (Math.random() * 0.8) + 's';
+      windLines.appendChild(line);
+    }
+  }
+
+  // 搓动开始
+  function startRub(e) {
+    if (isFlying) return;
+    isRubbing = true;
+    lastY = getY(e);
+    lastRubTime = Date.now();
+    rubHint.classList.add('hide');
+    powerBar.classList.add('show');
+  }
+
+  // 搓动中
+  function moveRub(e) {
+    if (!isRubbing || isFlying) return;
+    e.preventDefault();
+    
+    const currentY = getY(e);
+    const deltaY = Math.abs(currentY - lastY);
+    const now = Date.now();
+    const deltaTime = now - lastRubTime;
+
+    if (deltaTime > 0) {
+      // 计算搓动速度
+      const speed = deltaY / deltaTime * 10;
+      rubSpeed = speed;
+      
+      // 增加能量
+      if (deltaY > 5) {
+        power = Math.min(100, power + speed * 0.8);
+        updatePower();
+        
+        // 翅膀转动速度随能量增加
+        rotationSpeed = power / 100;
+        updateRotorSpeed();
+      }
+    }
+
+    lastY = currentY;
+    lastRubTime = now;
+  }
+
+  // 搓动结束
+  function endRub() {
+    if (!isRubbing) return;
+    isRubbing = false;
+    
+    // 如果能量足够，起飞！
+    if (power > 15) {
+      takeOff();
+    }
+  }
+
+  function getY(e) {
+    if (e.touches && e.touches[0]) {
+      return e.touches[0].clientY;
+    }
+    return e.clientY;
+  }
+
+  // 更新能量条
+  function updatePower() {
+    powerFill.style.width = power + '%';
+    powerLabel.textContent = '动力: ' + Math.round(power) + '%';
+  }
+
+  // 更新翅膀转速
+  function updateRotorSpeed() {
+    if (rotationSpeed > 0.1) {
+      rotor.classList.add('spinning');
+      // 调整动画时长
+      const duration = 0.3 / rotationSpeed;
+      document.querySelectorAll('.rotor-blade').forEach(el => {
+        el.style.animationDuration = duration + 's';
+      });
+    } else {
+      rotor.classList.remove('spinning');
+    }
+  }
+
+  // 起飞
+  function takeOff() {
+    isFlying = true;
+    height = 0;
+    maxHeight = 0;
+    
+    // 初始速度由动力决定
+    velocity = power * 0.8;
+    rotationSpeed = power / 100;
+    
+    powerBar.classList.remove('show');
+    heightIndicator.classList.add('show');
+    windLines.classList.add('show');
+    
+    // 隐藏竹棍（飞起来就不需要了）
+    const stick = copter.querySelector('.bamboo-stick');
+    if (stick) stick.style.display = 'none';
+    
+    animateFlight();
+  }
+
+  // 飞行动画
+  let animationId = null;
+  function animateFlight() {
+    if (!isFlying) return;
+
+    // 物理模拟
+    const gravity = 0.15; // 重力
+    const lift = rotationSpeed * 0.4; // 升力（由转速决定）
+    const airResistance = 0.01; // 空气阻力
+
+    // 转速逐渐衰减
+    rotationSpeed *= 0.995;
+    if (rotationSpeed < 0.05) rotationSpeed = 0;
+
+    // 速度变化：升力 - 重力 - 阻力
+    velocity += (lift - gravity) - (velocity > 0 ? velocity * airResistance : 0);
+    
+    // 更新高度
+    height += velocity;
+    
+    // 地面碰撞
+    if (height <= 0) {
+      height = 0;
+      velocity = 0;
+      land();
+      return;
+    }
+
+    // 更新最高高度
+    if (height > maxHeight) {
+      maxHeight = height;
+      // 转换为"米"（大概10px = 1m）
+      score = Math.round(maxHeight / 10);
+      scoreEl.textContent = score;
+    }
+
+    // 更新位置
+    const baseBottom = 180;
+    copter.style.bottom = (baseBottom + height) + 'px';
+    
+    // 更新高度指示器
+    const maxH = 800; // 最大显示高度
+    const pct = Math.min(100, (height / maxH) * 100);
+    heightFill.style.height = pct + '%';
+
+    // 更新翅膀转速
+    updateRotorSpeed();
+
+    // 左右摆动
+    const sway = Math.sin(Date.now() / 500) * 15 * (1 - height / 1000);
+    copter.style.transform = `translateX(calc(-50% + ${sway}px))`;
+
+    // 身体旋转（模拟旋转感）
+    copter.querySelector('.cicada-body').style.transform = 
+      `rotate(${Math.sin(Date.now() / 100) * 3 * rotationSpeed}deg)`;
+
+    animationId = requestAnimationFrame(animateFlight);
+  }
+
+  // 降落
+  function land() {
+    isFlying = false;
+    cancelAnimationFrame(animationId);
+    
+    // 显示竹棍
+    const stick = copter.querySelector('.bamboo-stick');
+    if (stick) stick.style.display = 'block';
+    
+    // 重置翅膀
+    rotor.classList.remove('spinning');
+    copter.style.transform = 'translateX(-50%)';
+    copter.querySelector('.cicada-body').style.transform = '';
+    
+    windLines.classList.remove('show');
+    
+    // 更新最高分
+    if (score > bestScore) {
+      bestScore = score;
+      localStorage.setItem('bambooCopterBest', bestScore.toString());
+      bestScoreEl.textContent = bestScore;
+    }
+    
+    // 显示重新开始按钮
+    setTimeout(() => {
+      restartBtn.classList.add('show');
+      heightIndicator.classList.remove('show');
+    }, 500);
+  }
+
+  // 重置游戏
+  function resetGame() {
+    power = 0;
+    rotationSpeed = 0;
+    height = 0;
+    velocity = 0;
+    score = 0;
+    maxHeight = 0;
+    
+    scoreEl.textContent = '0';
+    copter.style.bottom = '180px';
+    copter.style.transform = 'translateX(-50%)';
+    
+    restartBtn.classList.remove('show');
+    rubHint.classList.remove('hide');
+    powerBar.classList.remove('show');
+    heightIndicator.classList.remove('show');
+    
+    updatePower();
+  }
+
+  // 事件监听 - 搓动区域
+  rubArea.addEventListener('mousedown', startRub);
+  rubArea.addEventListener('mousemove', moveRub);
+  document.addEventListener('mouseup', endRub);
+
+  // 触摸事件
+  rubArea.addEventListener('touchstart', startRub, { passive: false });
+  rubArea.addEventListener('touchmove', moveRub, { passive: false });
+  document.addEventListener('touchend', endRub);
+
+  // 也可以直接在知了上搓
+  copter.addEventListener('mousedown', (e) => {
+    if (!isFlying) {
+      e.preventDefault();
+      startRub(e);
+    }
+  });
+  copter.addEventListener('touchstart', (e) => {
+    if (!isFlying) {
+      e.preventDefault();
+      startRub(e);
+    }
+  }, { passive: false });
+
+  // 全局移动（拖动时可能移出区域）
+  document.addEventListener('mousemove', (e) => {
+    if (isRubbing) moveRub(e);
+  });
+  document.addEventListener('touchmove', (e) => {
+    if (isRubbing) moveRub(e);
+  }, { passive: false });
+
+  // 键盘控制（空格键也可以搓）
+  let spacePressed = false;
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !isFlying) {
+      e.preventDefault();
+      if (!spacePressed) {
+        spacePressed = true;
+        power = Math.min(100, power + 8);
+        rotationSpeed = power / 100;
+        updatePower();
+        updateRotorSpeed();
+        rubHint.classList.add('hide');
+        powerBar.classList.add('show');
+        
+        // 快速连按时的效果
+        setTimeout(() => {
+          if (power > 15 && !isFlying) {
+            // 继续按就继续加力
+          }
+        }, 100);
+      }
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') {
+      spacePressed = false;
+      // 松开后如果有能量就飞
+      if (power > 15 && !isFlying && !isRubbing) {
+        takeOff();
+      }
+    }
+  });
+
+  // 初始化
+  initGrass();
+  initLeaves();
+  initWindLines();
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="竹知了 · 搓搓飞" data-desc="搓杆升空的空气阻力与旋转动画模拟" data-tags="css|动画|raf"></script>
+</body>
+</html>

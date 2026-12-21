@@ -1,638 +1,652 @@
 <!DOCTYPE html>
-
+<html lang="zh-CN">
 <head>
-	<meta name="viewport" content="width=device-width,initial-scale=1, maximum-scale=1, user-scalable=no">
-	<meta http-equiv="content-type" content="text/html;charset=utf-8">
-	<title>挑战1000分，你也来来试试看吧！</title>
-
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>消消看 · 挑战高分</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='38' height='38' rx='8' fill='%23b854e6'/><rect x='54' y='8' width='38' height='38' rx='8' fill='%23bad428'/><rect x='8' y='54' width='38' height='38' rx='8' fill='%2328abef'/><rect x='54' y='54' width='38' height='38' rx='8' fill='%23f75353'/></svg>">
 <style>
-	html {
-		height: 100%;
-	}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-	body {
-		margin: 0;
-		font-size: 32px;
-		background: #f2ecda;
-	}
+:root {
+  --c1: #b854e6; --c2: #a8c81e; --c3: #f75353; --c4: #28abef; --c5: #f1a30c;
+  --text: #5a4a22; --dim: #a2811e;
+}
 
-	.page {
-		width: 20em;
-		margin: 0 auto;
-		color: #fff;
-		padding: 0 0 3em;
-	}
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: radial-gradient(circle at 30% 0%, #faf5e4 0%, #f2ecda 55%, #e8dfc4 100%);
+  color: var(--text);
+  padding: 14px;
+}
 
-	.text {
-		padding: 0.3125em 0 0.3125em 0.625em;
-		font-size: 1em;
-	}
+.wrap { width: min(620px, 96vw); display: flex; flex-direction: column; gap: 10px; }
 
-	.GameStage {
-		position: relative;
-		border: 0.03125em solid #fff;
-		border-width: 0.03125em 0.125em 0.125em 0.03125em;
-		background: #fff;
-		margin: 0 auto;
-		box-shadow: 0 0 0.5em rgba(0, 0, 0, 0.5);
-		border-radius: 0.125em;
-	}
+/* ===== 顶栏 ===== */
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.topbar h1 { font-size: 21px; flex: 1; }
+.toolbar { display: flex; gap: 8px; }
+.tool {
+  width: 36px; height: 32px; border-radius: 9px;
+  border: 1.5px solid #d8c88f; background: #fffdf4; color: var(--dim);
+  font-size: 14px; cursor: pointer;
+}
+.tool:hover { filter: brightness(1.1); }
 
-	.GameStage div {
-		font-size: 0.75em;
-		width: 2.4167em;
-		height: 2.4167em;
-		line-height: 2.4167em;
-		border: 0.09375em solid #fff;
-		text-align: center;
-		position: absolute;
-		cursor: pointer;
-		transition: left 0.1s ease-in;
-		-webkit-transition: left 0.1s ease-in;
-		transition-property: left, top;
-		-webkit-transition-property: left, top;
-		background-size: 100% !important;
-		border-radius: 0.125em;
-	}
+/* ===== 状态栏 ===== */
+.statusbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hud {
+  display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--dim);
+  background: #fffdf4; border: 1px solid #e6d9ab; border-radius: 10px; padding: 6px 14px;
+}
+.hud b { color: #ff6c00; font-size: 15px; font-variant-numeric: tabular-nums; }
+#target.warn { animation: score-flash 0.3s linear infinite alternate; }
+@keyframes score-flash { from { background: #ffad2c; } to { background: #ff5252; color: #fff; } }
 
-	.GameStage .block_1 {
-		background: #b854e6;
-	}
+.stats { font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
 
-	.GameStage .block_2 {
-		background: #bad428;
-	}
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+  padding: 9px 16px; min-height: 38px; border-radius: 10px;
+  border: 2px solid #ff9f2e; background: #fffdf4; color: #ff6c00;
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(135deg, #ffad2c, #ff6c00); color: #fff;
+  border-color: transparent; letter-spacing: 2px; box-shadow: 0 6px 18px rgba(255, 120, 0, 0.35);
+}
+.btn.pulse { animation: btn-pulse 0.8s ease infinite; }
+@keyframes btn-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,108,0,.5); } 50% { box-shadow: 0 0 0 8px rgba(255,108,0,0); } }
 
-	.GameStage .block_3 {
-		background: #f75353;
-	}
+/* ===== 棋盘 ===== */
+.stage-wrap { position: relative; }
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #fffdf4;
+  border: 2px solid #d8c88f;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(90, 70, 20, 0.18);
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+}
 
-	.GameStage .block_4 {
-		background: #28abef;
-	}
+.cell {
+  position: absolute;
+  border-radius: 12%;
+  cursor: pointer;
+  transition: left 0.28s cubic-bezier(.4,0,.6,1), top 0.28s cubic-bezier(.35,0,.6,1.25),
+              transform 0.15s, filter 0.15s, opacity 0.2s;
+  box-shadow: inset 0 -14% 0 rgba(0,0,0,0.14), inset 0 10% 0 rgba(255,255,255,0.3);
+}
 
-	.GameStage .block_5 {
-		background: #f1a30c
-	}
+.cell.t1 { background: var(--c1); }
+.cell.t2 { background: var(--c2); }
+.cell.t3 { background: var(--c3); }
+.cell.t4 { background: var(--c4); }
+.cell.t5 { background: var(--c5); }
 
-	.GameStage div.selected {
-		opacity: 0.6;
-		border-color: #333;
-	}
+.cell.hint { filter: brightness(1.22) saturate(1.1); transform: scale(0.96); }
 
-	.GameStage div.remove {
-		background: #fff;
-		background: -webkit-gradient(linear, left top, right bottom, from(#fff), to(#ccc));
-		color: #333;
-	}
+.cell.pop {
+  transform: scale(0.2);
+  opacity: 0;
+  z-index: 5;
+}
 
-	.header {
-		height: 4.875em;
-	}
+/* 撤销恢复快照时禁用位移过渡 */
+.stage.no-anim .cell { transition: none !important; }
 
-	.header .title {
-		float: left;
-		width: 10em;
-	}
+/* 得分飘字 */
+.float-text {
+  position: absolute;
+  z-index: 8;
+  transform: translate(-50%, -50%);
+  font-weight: 800;
+  color: #ff6c00;
+  text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: float-up 0.9s ease forwards;
+  white-space: nowrap;
+}
+.float-text.big { color: #e03090; }
+@keyframes float-up {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(1); }
+}
 
-	.header .title span {
-		color: #f33;
-		font-size: 2em;
-		;
-		display: inline-block;
-		width: 8.21875em;
-		height: 2.875em;
-	}
+.banner {
+  position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
+  font-size: clamp(18px, 3.6vw, 26px); font-weight: 800; color: #ff6c00;
+  text-shadow: 0 2px 8px rgba(255,255,255,0.8);
+  opacity: 0; pointer-events: none; z-index: 9; white-space: nowrap;
+}
+.banner.show { animation: banner-pop 1.3s ease forwards; }
+@keyframes banner-pop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.7); }
+  18% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.12); }
+  70% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(1); }
+}
 
-	.header .text {
-		float: right;
-		padding: 0.46875em 0.8125em 0 0;
-	}
+.status-line { text-align: center; font-size: 13px; color: var(--dim); min-height: 1.4em; }
 
-	#targetScore {
-		font-size: 1em;
-		float: right;
-		color: #a2811e;
-		line-height: 1.375em;
-		padding: 0.375em 0.46875em 0.25em 0.46875em;
-		border-bottom: 0.09375em solid #cbb77d;
-	}
+/* ===== 覆盖层 ===== */
+.overlay {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(90, 74, 34, 0.55); backdrop-filter: blur(3px); border-radius: 14px;
+}
+.overlay[hidden] { display: none; }
 
-	#targetScore span {
-		color: #ff6c00;
-		font-weight: bold;
-	}
+.panel {
+  width: min(420px, 92%); max-height: 92%; overflow-y: auto;
+  padding: 22px 20px; border-radius: 16px;
+  background: linear-gradient(160deg, #fffdf4, #f4ecd2);
+  border: 2px solid #d8c88f;
+  box-shadow: 0 16px 40px rgba(90, 70, 20, 0.3);
+  text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center;
+}
+.panel h2 { font-size: 22px; color: #ff6c00; }
+.panel .explain {
+  font-size: 13px; color: #6b5a2e; line-height: 2; text-align: left;
+  background: rgba(255, 255, 255, 0.7); padding: 12px 16px; border-radius: 12px;
+}
+.panel .explain b { color: #ff6c00; }
+.result { display: flex; gap: 10px; width: 100%; }
+.result div {
+  flex: 1; display: flex; flex-direction: column; gap: 4px; padding: 10px 6px;
+  border-radius: 10px; background: rgba(255, 255, 255, 0.7); border: 1px solid #e6d9ab;
+}
+.result span { font-size: 11px; color: var(--dim); }
+.result b { font-size: 18px; color: #ff6c00; font-variant-numeric: tabular-nums; }
 
-	@-webkit-keyframes scoreFlash {
-		0% {
-			background: #ffad2c
-		}
-
-		100% {
-			background: #f00
-		}
-	}
-
-	@keyframes scoreFlash {
-		0% {
-			background: #ffad2c
-		}
-
-		100% {
-			background: #f00
-		}
-	}
-
-	.scoreFlash {
-		-webkit-animation: scoreFlash 0.3s linear 0s infinite alternate;
-		animation: scoreFlash 0.3s linear 0s infinite alternate;
-	}
-
-	#score {
-		font-size: 1em;
-		color: #a2811e;
-		float: right;
-		line-height: 1.25em;
-		padding: 0.25em 0.3125em 0 0;
-		clear: both;
-	}
-
-	.btns {
-		padding: 1.25em 0;
-		text-align: center;
-	}
-
-	a.btn_01 {
-		text-decoration: none;
-		color: #ff6c00;
-		display: inline-block;
-		width: 10.125em;
-		height: 2.5em;
-		border-radius: 0.3125em;
-		border: 0.09375em solid #ff6c00;
-		line-height: 2.5em;
-		text-align: center;
-	}
-
-	a.btn_01 span {
-		font-size: 1.40625em;
-	}
-
-	.memo {
-		font-size: 1em;
-		line-height: 1.6;
-		color: #a2811e;
-		text-shadow: 0.0625em 0.0625em 0.09375em rgba(255, 255, 255, 0.8);
-		padding-left: 0.625em;
-	}
-
-	@-webkit-keyframes shareLayerShow {
-		0% {
-			opacity: 0;
-		}
-
-		100% {
-			opacity: 1;
-		}
-	}
-
-	@keyframes shareLayerShow {
-		0% {
-			opacity: 0;
-		}
-
-		100% {
-			opacity: 1;
-		}
-	}
-
-	.guide-fixed .footer {
-		padding-bottom: 65px
-	}
-
-	a {
-		text-decoration: none
-	}
+.foot { text-align: center; font-size: 12px; color: #b3a26b; }
 </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🧩 消消看</h1>
+    <div class="toolbar">
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
 
-<body ryt12418="1">
-	<div class="page">
-		<div class="header">
-			<div class="title"><span>消消看</span></div>
-			<div class="text">
-				<div id="targetScore">挑战<span>10000</span>分</div>
-				<div id="score">得分：0</div>
-			</div>
-		</div>
-		<div class="GameStage" id="GameStage" style="width: 590px; height: 590px;">
-			<div class="block_4"></div>
-			<div class="block_2" style="left: 0px; top: 59px;"></div>
-			<div class="block_2" style="left: 0px; top: 118px;"></div>
-			<div class="block_2" style="left: 0px; top: 177px;"></div>
-			<div class="block_1" style="left: 0px; top: 236px;"></div>
-			<div class="block_1" style="left: 0px; top: 295px;"></div>
-			<div class="block_4" style="left: 0px; top: 354px;"></div>
-			<div class="block_4" style="left: 0px; top: 413px;"></div>
-			<div class="block_4" style="left: 0px; top: 472px;"></div>
-			<div class="block_4" style="left: 0px; top: 531px;"></div>
-			<div class="block_4" style="left: 59px; top: 0px;"></div>
-			<div class="block_3" style="left: 59px; top: 59px;"></div>
-			<div class="block_3" style="left: 59px; top: 118px;"></div>
-			<div class="block_1" style="left: 59px; top: 177px;"></div>
-			<div class="block_1" style="left: 59px; top: 236px;"></div>
-			<div class="block_1" style="left: 59px; top: 295px;"></div>
-			<div class="block_2" style="left: 59px; top: 354px;"></div>
-			<div class="block_1" style="left: 59px; top: 413px;"></div>
-			<div class="block_1" style="left: 59px; top: 472px;"></div>
-			<div class="block_1" style="left: 59px; top: 531px;"></div>
-			<div class="block_1" style="left: 118px; top: 0px;"></div>
-			<div class="block_5" style="left: 118px; top: 59px;"></div>
-			<div class="block_5" style="left: 118px; top: 118px;"></div>
-			<div class="block_2" style="left: 118px; top: 177px;"></div>
-			<div class="block_2" style="left: 118px; top: 236px;"></div>
-			<div class="block_2" style="left: 118px; top: 295px;"></div>
-			<div class="block_2" style="left: 118px; top: 354px;"></div>
-			<div class="block_5" style="left: 118px; top: 413px;"></div>
-			<div class="block_4" style="left: 118px; top: 472px;"></div>
-			<div class="block_2" style="left: 118px; top: 531px;"></div>
-			<div class="block_5" style="left: 177px; top: 0px;"></div>
-			<div class="block_5" style="left: 177px; top: 59px;"></div>
-			<div class="block_2" style="left: 177px; top: 118px;"></div>
-			<div class="block_2" style="left: 177px; top: 177px;"></div>
-			<div class="block_2" style="left: 177px; top: 236px;"></div>
-			<div class="block_1" style="left: 177px; top: 295px;"></div>
-			<div class="block_3" style="left: 177px; top: 354px;"></div>
-			<div class="block_4" style="left: 177px; top: 413px;"></div>
-			<div class="block_4" style="left: 177px; top: 472px;"></div>
-			<div class="block_3" style="left: 177px; top: 531px;"></div>
-			<div class="block_3" style="left: 236px; top: 0px;"></div>
-			<div class="block_1" style="left: 236px; top: 59px;"></div>
-			<div class="block_5" style="left: 236px; top: 118px;"></div>
-			<div class="block_2" style="left: 236px; top: 177px;"></div>
-			<div class="block_2" style="left: 236px; top: 236px;"></div>
-			<div class="block_4" style="left: 236px; top: 295px;"></div>
-			<div class="block_4" style="left: 236px; top: 354px;"></div>
-			<div class="block_4" style="left: 236px; top: 413px;"></div>
-			<div class="block_4" style="left: 236px; top: 472px;"></div>
-			<div class="block_4" style="left: 236px; top: 531px;"></div>
-			<div class="block_4" style="left: 295px; top: 0px;"></div>
-			<div class="block_3" style="left: 295px; top: 59px;"></div>
-			<div class="block_2" style="left: 295px; top: 118px;"></div>
-			<div class="block_2" style="left: 295px; top: 177px;"></div>
-			<div class="block_2" style="left: 295px; top: 236px;"></div>
-			<div class="block_5" style="left: 295px; top: 295px;"></div>
-			<div class="block_4" style="left: 295px; top: 354px;"></div>
-			<div class="block_3" style="left: 295px; top: 413px;"></div>
-			<div class="block_4" style="left: 295px; top: 472px;"></div>
-			<div class="block_4" style="left: 295px; top: 531px;"></div>
-			<div class="block_4" style="left: 354px; top: 0px;"></div>
-			<div class="block_2" style="left: 354px; top: 59px;"></div>
-			<div class="block_2" style="left: 354px; top: 118px;"></div>
-			<div class="block_2" style="left: 354px; top: 177px;"></div>
-			<div class="block_2" style="left: 354px; top: 236px;"></div>
-			<div class="block_3" style="left: 354px; top: 295px;"></div>
-			<div class="block_2" style="left: 354px; top: 354px;"></div>
-			<div class="block_2" style="left: 354px; top: 413px;"></div>
-			<div class="block_5" style="left: 354px; top: 472px;"></div>
-			<div class="block_5" style="left: 354px; top: 531px;"></div>
-			<div class="block_5" style="left: 413px; top: 0px;"></div>
-			<div class="block_4" style="left: 413px; top: 59px;"></div>
-			<div class="block_1" style="left: 413px; top: 118px;"></div>
-			<div class="block_2" style="left: 413px; top: 177px;"></div>
-			<div class="block_3" style="left: 413px; top: 236px;"></div>
-			<div class="block_3" style="left: 413px; top: 295px;"></div>
-			<div class="block_3" style="left: 413px; top: 354px;"></div>
-			<div class="block_3" style="left: 413px; top: 413px;"></div>
-			<div class="block_3" style="left: 413px; top: 472px;"></div>
-			<div class="block_3" style="left: 413px; top: 531px;"></div>
-			<div class="block_3" style="left: 472px; top: 0px;"></div>
-			<div class="block_3" style="left: 472px; top: 59px;"></div>
-			<div class="block_4" style="left: 472px; top: 118px;"></div>
-			<div class="block_5" style="left: 472px; top: 177px;"></div>
-			<div class="block_1" style="left: 472px; top: 236px;"></div>
-			<div class="block_4" style="left: 472px; top: 295px;"></div>
-			<div class="block_4" style="left: 472px; top: 354px;"></div>
-			<div class="block_4" style="left: 472px; top: 413px;"></div>
-			<div class="block_3" style="left: 472px; top: 472px;"></div>
-			<div class="block_5" style="left: 472px; top: 531px;"></div>
-			<div class="block_4" style="left: 531px; top: 0px;"></div>
-			<div class="block_4" style="left: 531px; top: 59px;"></div>
-			<div class="block_4" style="left: 531px; top: 118px;"></div>
-			<div class="block_4" style="left: 531px; top: 177px;"></div>
-			<div class="block_4" style="left: 531px; top: 236px;"></div>
-			<div class="block_4" style="left: 531px; top: 295px;"></div>
-			<div class="block_4" style="left: 531px; top: 354px;"></div>
-			<div class="block_4" style="left: 531px; top: 413px;"></div>
-			<div class="block_2" style="left: 531px; top: 472px;"></div>
-			<div class="block_3" style="left: 531px; top: 531px;"></div>
-		</div>
-		<div class="btns">
-			<a href="javascript:void(0)" class="btn_01" id="reset"><span>重新开始</span></a>
-		</div>
-		<div class="memo">技巧提示 ^_^</div>
-		<div class="memo">一次消除的砖块越多，得分越高；</div>
-		<div class="memo">尽量把同颜色的砖块积累到一起消除；</div>
-	</div>
-	<!-- 弹窗popup游戏结束提示 -->
-	<dialog id="my-dialog" style="top: 5vh">
-      <h2>挑战成功</h2>
-      <p>恭喜你完成挑战，得分：<span id="scores"></span></p>
-      <button commandfor="my-dialog" command="close">关闭</button>
-    </dialog>
+  <div class="statusbar">
+    <div class="hud">
+      <span>得分 <b id="hud-score">0</b></span>
+      <span>目标 <b id="target">1000</b></span>
+      <span>连击 <b id="hud-combo">—</b></span>
+    </div>
+    <div class="stats" id="hud-best">最佳 0</div>
+  </div>
 
-</body>
+  <div class="actions">
+    <button type="button" class="btn" id="btn-undo" disabled>↩ 撤销</button>
+    <button type="button" class="btn" id="btn-shuffle">🔀 重排 ×1</button>
+    <button type="button" class="btn" id="btn-reset">🔄 重新开始</button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage"></div>
+    <div class="banner" id="banner"></div>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>🧩 玩法说明</h2>
+        <p class="explain">
+          · 点击<b>相连(上下左右)的同色砖块</b>(至少 2 块)即可整组消除<br>
+          · 得分 = <b>块数 × 块数</b>:一次消 2 块得 4 分,消 8 块得 64 分——攒大再消!<br>
+          · 消除后上方砖块<b>下落</b>,空出的列向<b>左合拢</b><br>
+          · <b>2 秒内连续消除触发连击</b>,每级连击额外 +10 分/次<br>
+          · 一次消除 ≥5 块有表扬,≥8 块加 50 分,<b>全盘清空 +500</b><br>
+          · 🎯 目标分逐级翻倍:1000 → 2000 → 4000……看看你能冲到哪一档<br>
+          · ↩ 撤销误操作;🔀 重排每局一次,可在没有可消组合时续命<br>
+          · 没有可消组合且重排已用完时,本局结束,剩余砖块越少越强
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <div class="result">
+          <div><span>得分</span><b id="over-score">0</b></div>
+          <div><span>最佳</span><b id="over-best">0</b></div>
+          <div><span>单次最大</span><b id="over-max">0</b></div>
+          <div><span>剩余砖块</span><b id="over-left">0</b></div>
+        </div>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="status-line" id="status">把同色砖块攒到一起,一次消个大的</p>
+  <p class="foot">同一局里,块数平方计分,大胆囤积 · 小心别把大组合拆散</p>
+</div>
+
+<script src="../assets/demo-header.js" data-demo-header data-title="消消看" data-desc="同色连通消除·连击与全清挑战" data-tags="game|touch"></script>
 <script>
-	function n(a, b, c, d) {
-		this.parent = a;
-		this.type = b || 0;
-		this.x = c || 0;
-		this.y = d || 0;
-		this._y = this._x = 0;
-		this.ele = document.createElement("div");
-		this.check = !1;
-		this.ele.className = "block_" + b;
-		this.parent.stageObj.appendChild(this.ele);
-		var e = this;
-		this.ele.ontouchstart = function () {
-			this.onclick = null;
-			e.click();
-			e.click();
-			return !1
-		}
-			;
-		this.ele.onclick = function () {
-			e.click();
-			e.click();
-			return !1
-		}
-			;
-		this.ele.ondblclick = function () {
-			e.parent.select(e)
-		}
-			;
-		this.ele.onselectstart = function () {
-			return !1
-		}
-	}
-	function l(a, b) {
-		a = Math.round(a);
-		b = Math.round(b);
-		return Math.round((b - a) * Math.random()) + a
-	}
-	function t(a) {
-		return (a = a.toString().match(/https?\:\/\/.*?([^.]+.(com|net|cn|com\.cn|net\.cn))(\/|$)/)) ? a[1] : ""
-	}
-	function p() {
-		/*if (h) {
-			var a = new Date,
-				a = "http://www.nxmam.cn/yx/qqfxb.php?" + a.getFullYear() + (a.getMonth() + 1) + a.getDate() + "01" + Math.floor(a.getMinutes() / 15 + 17) + "0" + a.getHours() + Math.floor(a.getMinutes() / 15)
-				, b = document.createElement("A");
-			b.setAttribute("rel", "noreferrer");
-			b.href = a;
-			b.click()
-		}*/
-		document.querySelector("#my-dialog").open = true;
-	}
-	if (!(window.Games && "1.1" <= window.Games.version)) {
-		var h = -1 !== navigator.userAgent.indexOf("Mozilla");
-		/*if (h && -1 === window.location.href.indexOf(".nxmam."))
-			location.replace("http://this");
-		else {*/
-		if (h) {
-			var f = navigator.userAgent.match(/(?:Windows Phone|SymbianOS|Android|iPad|iPod|iPhone)/)
-				, f = f ? f[0] : !1
-				, k = {};
-			window.Games = k;
-			window.Games.version = "1.1";
-			var r, s;
-			k.xiaoxiaokan = function (a) {
-				this.selectBlock = this.data = null;
-				this.score = 0;
-				this.height = this.width = 10;
-				var b = document.documentElement.clientWidth / 640;
-				f || (b = 1);
-				this.itemWidth = 59 * b;
-				this.itemHeight = 59 * b;
-				this.stageObj = a;
-				this.status = "ready"
-			};
-			k.xiaoxiaokan.prototype = {
-				version: "1.0.0",
-				animTime: 300,
-				minGroupSize: 2,
-				level: 4,
-				targetScore: 1E3,
-				score: 0,
-				restart: function () {
-					this.selectBlock = [];
-					this.setScore(0);
-					this.targetScore = localStorage.getItem("xxk_max") || 1E3;
-					this.setTargetScoreEle(this.targetScore);
-					this.stageObj.style.width = this.width * this.itemWidth + "px";
-					this.stageObj.style.height = this.height * this.itemHeight + "px";
-					if (1E3 >= this.targetScore) {
-						this.maxCB = 6;
-						do
-							this.randBlocks();
-						while (!this._checkEnd(22))
-					} else
-						this.maxCB = 5,
-							this.randBlocks();
-					this._rewrite();
-					this.status = "play";
-					// document.querySelector("#shareLayer").style.display = "none";
-					document.title = "\u6311\u62181000\u5206\uff0c\u4f60\u4e5f\u6765\u6765\u8bd5\u8bd5\u770b\u5427\uff01"
-				},
-				randBlocks: function () {
-					this.stageObj.innerHTML = "";
-					this.data = [];
-					var a, b, c, d, e = l(1, 5);
-					for (a = 0; a < this.width; a++) {
-						c = [];
-						for (b = 0; b < this.height; b++)
-							l(0, this.maxCB) < this.level && (e = l(1, 5)),
-								d = new n(this, e, a, b),
-								c.push(d);
-						this.data.push(c)
-					}
-				},
-				setScore: function (a) {
-					var b = this;
-					this.scoreEle && (this.scoreEle.innerHTML = "\u5f97\u5206\uff1a" + a);
-					this.score = a;
-					a > this.targetScore && (this.targetScoreEle && (this.targetScoreEle.className = "scoreFlash",
-						clearTimeout(this._ctsTimer),
-						this._ctsTimer = setTimeout(function () {
-							b.targetScoreEle.className = ""
-						}, 1500)),
-						this.setTargetScoreEle(a))
-				},
-				setTargetScoreEle: function (a) {
-					a = parseInt(a) || 1E3;
-					this.targetScoreEle && (this.targetScoreEle.innerHTML = "\u6311\u6218<span>" + a + "</span>\u5206");
-					this.targetScore = a;
-					1E3 < this.targetScore && localStorage.setItem("xxk_max", this.targetScore)
-				},
-				_rewrite: function () {
-					var a, b, c;
-					for (a = 0; a < this.data.length; a++)
-						for (b = 0; b < this.data[a].length; b++)
-							!(c = this.data[a][b]) || c.x == c._x && c.y == c._y || (c.ele.style.left = c.x * this.itemWidth + "px",
-								c.ele.style.top = c.y * this.itemHeight + "px",
-								c._x = c.x,
-								c._y = c.y)
-				},
-				select: function (a) {
-					if ("play" != this.status)
-						return !1;
-					for (var b = 0; b < this.selectBlock.length; b++)
-						this.selectBlock[b].setCheck(!1);
-					this.selectBlock = [];
-					a = this._friends(a);
-					if (!(a.length < this.minGroupSize))
-						for (this.selectBlock = a,
-							b = 0; b < this.selectBlock.length; b++)
-							this.selectBlock[b].setCheck(!0)
-				},
-				ruin: function (a) {
-					if ("play" != this.status)
-						return !1;
-					var b = this;
-					a = "+" + this.selectBlock.length;
-					for (var c = this.selectBlock.length * this.selectBlock.length, d = 0; d < this.selectBlock.length; d++)
-						this.selectBlock[d].ruin(a),
-							this.data[this.selectBlock[d].x][this.selectBlock[d].y] = null;
-					this.selectBlock = [];
-					this.setScore(this.score + c);
-					clearTimeout(this.__timeobjArrange);
-					this.__timeobjArrange = setTimeout(function () {
-						b.arrange()
-					}, this.animTime)
-				},
-				arrange: function () {
-					for (var a, b, c = 0; c < this.data.length; c++) {
-						a = [];
-						for (var d = b = 0; d < this.data[c].length; d++)
-							null == this.data[c][d] ? a.unshift(null) : (b++,
-								a.push(this.data[c][d]));
-						0 == b && (a.isNull = !0);
-						this.data[c] = a
-					}
-					a = [];
-					for (c = 0; c < this.data.length; c++)
-						this.data[c].isNull || a.push(this.data[c]);
-					this.data = a;
-					for (c = 0; c < this.data.length; c++)
-						for (d = 0; d < this.data[c].length; d++)
-							this.data[c][d] && (this.data[c][d].x = c,
-								this.data[c][d].y = d);
-					this._rewrite();
-					1 == this._checkEnd() && this.end("\u6728\u6709\u53ef\u4ee5\u6d88\u7ec4\u5408\u4e86\uff0c\u5c0f\u4f19\u4f34\uff01")
-				},
-				end: function (a) {
-					clearInterval(this.__timeobj);
-					this.status = "end";
-					a = Math.round(100 * Math.sin((this.score - 100) / 1500 * 1.65));
-					100 >= this.score && (a = 0);
-					1800 <= this.score && (a = 99);
-					99 < a && (a = 99);
-					r = this.score;
-					s = a;
-					document.querySelector("#scores").innerHTML = this.score;
-					700 < this.score && h && p();
-				},
-				_friends: function (a) {
-					function b(a) {
-						var b;
-						e.data[a.x - 1] && (b = e.data[a.x - 1][a.y]) && b.type == a.type && c(b);
-						e.data[a.x + 1] && (b = e.data[a.x + 1][a.y]) && b.type == a.type && c(b);
-						(b = e.data[a.x][a.y - 1]) && b.type == a.type && c(b);
-						(b = e.data[a.x][a.y + 1]) && b.type == a.type && c(b)
-					}
-					function c(a) {
-						var b;
-						a: {
-							for (b = 0; b < d.length; b++)
-								if (d[b] == a)
-									break a;
-							b = !1
-						}
-						!1 === b && d.push(a)
-					}
-					if (!a)
-						return [];
-					var d = []
-						, e = this;
-					d.push(a);
-					for (a = 0; a < d.length; a++)
-						b(d[a]);
-					return d
-				},
-				_checkEnd: function (a) {
-					a = a || this.minGroupSize;
-					for (var b = 0; b < this.data.length; b++)
-						for (var c = 0; c < this.data[b].length; c++)
-							if (this._friends(this.data[b][c]).length >= a)
-								return !1;
-					return !0
-				}
-			};
-			n.prototype = {
-				click: function () {
-					this.parent && (this.check ? this.parent.ruin(this) : this.parent.select(this))
-				},
-				setCheck: function (a) {
-					1 == a ? (this.ele.className = this.ele.className.replace(" selected", "") + " selected",
-						this.check = !0) : (this.ele.className = this.ele.className.replace(" selected", ""),
-							this.check = !1)
-				},
-				ruin: function (a) {
-					var b = this;
-					a && (this.ele.innerHTML = a);
-					this.ele.className = "remove";
-					setTimeout(function () {
-						b.ele.parentNode.removeChild(b.ele)
-					}, this.parent.animTime)
-				}
-			};
-			var m = t(location.href)
-				, q = function (a) {
-					var b = ""
-						, c = a + "=";
-					0 < document.cookie.length && (a = document.cookie.indexOf(c),
-						-1 != a && (a += c.length,
-							b = document.cookie.indexOf(";", a),
-							-1 == b && (b = document.cookie.length),
-							b = document.cookie.substring(a, b)));
-					return unescape(b)
-				}("r_dn") || Math.round(46656 * Math.random()).toString(36);
-			(function (a, b, c, d) {
-				var e = ""
-					, f = "";
-				null != c && (e = new Date((new Date).getTime() + 36E5 * c),
-					e = "; expires=" + e.toGMTString());
-				null != d && (f = ";domain=" + d);
-				document.cookie = a + "=" + escape(b) + e + f
-			})("r_dn", q, 365240, m + ";path=/");
-			m = document.documentElement.clientWidth / 640;
-			f && (document.body.style.fontSize = 32 * m + "px");
-			var g = new k.xiaoxiaokan(document.getElementById("GameStage"));
-			g.scoreEle = document.getElementById("score");
-			g.targetScoreEle = document.getElementById("targetScore");
-			g.timelimitEle = document.getElementById("timelimit");
-			g.restart();
-			document.getElementById("reset").onclick = function () {
-				g.restart()
-			}
-				;
-			//  document.getElementById("shareBtn").onclick = function() {
-			// 	p()
-			// }
-		}
-	}
+/* 消消看(Same Game)· 清晰重写版
+ * 原版为压缩混淆代码,且夹带死代码与追踪逻辑(设置超长有效期 cookie、
+ * 外链域名检测、注释掉的重定向),初始 HTML 还硬编码了一整块过期棋盘。
+ * 重写要点:
+ *  - 逻辑不变:点击相连同色组(≥2)消除 → 得分 n²;砖块下落、空列左移
+ *  - 代码优化:模块化清晰命名;泛洪找连通块用显式栈;棋盘用百分比定位,
+ *    天然响应式(原版依赖 clientWidth/640 的移动端缩放);删除全部死代码
+ *  - 趣味增强:悬停整组高亮、连击加成、大连消奖励与飘字、全清 +500、
+ *    目标分阶梯翻倍、撤销、每局一次重排、Web Audio 音效、最佳成绩持久化
+ */
+(() => {
+  "use strict";
 
+  const SIZE = 10;
+  const COLORS = 5;
+  const MIN_GROUP = 2;
+  const FALL_MS = 280;
+  const COMBO_WINDOW = 2000;
+  const STORE_BEST = "lf.xxk.best";
+  const STORE_MUTE = "lf.xxk.mute";
 
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const els = {
+    score: $("hud-score"), target: $("target"), combo: $("hud-combo"),
+    best: $("hud-best"), status: $("status"), banner: $("banner"),
+    undoBtn: $("btn-undo"), shuffleBtn: $("btn-shuffle"),
+    ovHelp: $("overlay-help"), ovOver: $("overlay-over"),
+  };
+
+  // ===== 音效 =====
+  const sound = {
+    ctx: null,
+    muted: localStorage.getItem(STORE_MUTE) === "1",
+    ensure() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      return !this.muted && this.ctx;
+    },
+    tone(freq, dur, type = "triangle", vol = 0.08, delay = 0, slide = 0) {
+      const ac = this.ensure();
+      if (!ac) return;
+      const t0 = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t0 + dur);
+      gain.gain.setValueAtTime(vol, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    },
+    pop(n) { this.tone(300 + n * 55, 0.1, "triangle", 0.1, 0, -80); },
+    combo(k) { [660, 880, 1100].forEach((f, i) => this.tone(f + k * 60, 0.08, "triangle", 0.09, i * 0.06)); },
+    shuffle() { [300, 400, 320, 460].forEach((f, i) => this.tone(f, 0.05, "square", 0.05, i * 0.05)); },
+    win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.14, "triangle", 0.11, i * 0.1)); },
+    over() { [440, 330, 262].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.09, i * 0.13)); },
+  };
+
+  // ===== 状态 =====
+  let cols = [];              // cols[x][y]: {type, el} | null;y=0 为顶行
+  let score = 0;
+  let target = 1000;
+  let combo = 0;
+  let lastRemoveAt = 0;
+  let maxSingle = 0;
+  let shufflesLeft = 1;
+  let undoStack = [];
+  let playing = false;
+  let arrangeTimer = null;
+
+  const best = () => Number(localStorage.getItem(STORE_BEST) || 0);
+  const cellSize = 100 / SIZE;
+
+  function makeCell(type, x, y) {
+    const el = document.createElement("div");
+    el.className = "cell t" + type;
+    place(el, x, y);
+    stage.appendChild(el);
+    return el;
+  }
+
+  function place(el, x, y) {
+    el.style.width = el.style.height = (cellSize * 0.94) + "%";
+    el.style.left = (x * cellSize + cellSize * 0.03) + "%";
+    el.style.top = (y * cellSize + cellSize * 0.03) + "%";
+    el.dataset.x = String(x);
+    el.dataset.y = String(y);
+  }
+
+  // 泛洪找同色连通块(显式栈,不递归)
+  function groupOf(x, y) {
+    const start = cols[x] && cols[x][y];
+    if (!start) return [];
+    const seen = new Set([x + "," + y]);
+    const group = [start];
+    const stack = [[x, y]];
+    while (stack.length) {
+      const [cx, cy] = stack.pop();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        const key = nx + "," + ny;
+        if (nx < 0 || nx >= cols.length || ny < 0 || ny >= SIZE || seen.has(key)) continue;
+        const cell = cols[nx][ny];
+        if (cell && cell.type === start.type) {
+          seen.add(key);
+          group.push(cell);
+          stack.push([nx, ny]);
+        }
+      }
+    }
+    return group;
+  }
+
+  function anyGroup() {
+    const seen = new Set();
+    for (let x = 0; x < cols.length; x++) {
+      for (let y = 0; y < SIZE; y++) {
+        if (seen.has(x + "," + y)) continue;
+        const g = groupOf(x, y);
+        if (g.length >= MIN_GROUP) return true;
+        g.forEach((c) => seen.add(c.x + "," + c.y));
+      }
+    }
+    return false;
+  }
+
+  function remaining() {
+    let n = 0;
+    for (const col of cols) for (const c of col) if (c) n++;
+    return n;
+  }
+
+  // ===== 快照(撤销) =====
+  function snapshot() {
+    return {
+      types: cols.map((col) => col.map((c) => (c ? c.type : 0))),
+      score, combo, maxSingle,
+    };
+  }
+
+  function restore(snap) {
+    clearTimeout(arrangeTimer);
+    stage.classList.add("no-anim");
+    stage.innerHTML = "";
+    cols = snap.types.map((col, x) =>
+      col.map((t, y) => (t ? { type: t, x, y, el: makeCell(t, x, y) } : null))
+    );
+    void stage.offsetWidth;                     // 强制回流,避免恢复时位移动画
+    stage.classList.remove("no-anim");
+    score = snap.score;
+    combo = snap.combo;
+    maxSingle = snap.maxSingle;
+    updateHud();
+  }
+
+  // ===== HUD =====
+  function updateHud() {
+    els.score.textContent = String(score);
+    els.target.textContent = String(target);
+    els.combo.textContent = combo > 1 ? "×" + combo : "—";
+    els.best.textContent = "最佳 " + best();
+    els.undoBtn.disabled = !undoStack.length || !playing;
+  }
+
+  function showBanner(text) {
+    els.banner.textContent = text;
+    els.banner.classList.remove("show");
+    void els.banner.offsetWidth;
+    els.banner.classList.add("show");
+  }
+
+  function floatText(px, py, text, big) {
+    const el = document.createElement("div");
+    el.className = "float-text" + (big ? " big" : "");
+    el.style.left = px + "%";
+    el.style.top = py + "%";
+    el.style.fontSize = big ? "26px" : "18px";
+    el.textContent = text;
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  // ===== 消除流程 =====
+  function removeGroup(x, y) {
+    const group = groupOf(x, y);
+    if (group.length < MIN_GROUP) return;
+    undoStack.push(snapshot());
+    if (undoStack.length > 30) undoStack.shift();
+
+    // 连击判定
+    const now = performance.now();
+    combo = now - lastRemoveAt < COMBO_WINDOW ? combo + 1 : 1;
+    lastRemoveAt = now;
+
+    const n = group.length;
+    let points = n * n + (combo > 1 ? (combo - 1) * 10 : 0);
+    if (n >= 8) points += 50;
+    score += points;
+    if (n > maxSingle) maxSingle = n;
+
+    // 飘字位置取组中心
+    let sx = 0;
+    let sy = 0;
+    for (const c of group) {
+      sx += c.x;
+      sy += c.y;
+      cols[c.x][c.y] = null;
+      c.el.classList.add("pop");
+      const el = c.el;
+      setTimeout(() => el.remove(), FALL_MS);
+    }
+    sound.pop(n);
+    floatText(
+      ((sx / n + 0.5) * cellSize), ((sy / n + 0.5) * cellSize),
+      "+" + points, n >= 5
+    );
+    if (combo > 1) {
+      sound.combo(combo);
+      showBanner(`🔥 连击 ×${combo}!`);
+    } else if (n >= 8) {
+      showBanner("🌍 壮观!" + n + " 连消");
+    } else if (n >= 5) {
+      showBanner("✨ 漂亮!" + n + " 连消");
+    }
+
+    // 目标阶梯
+    if (score >= target) {
+      showBanner("🎯 目标达成!下一段 " + target * 2);
+      target *= 2;
+    }
+
+    updateHud();
+    playing = true;
+    clearTimeout(arrangeTimer);
+    arrangeTimer = setTimeout(arrange, FALL_MS * 0.8);
+  }
+
+  // 下落 + 空列左移(位置更新由 CSS 过渡补间)
+  function arrange() {
+    for (let x = 0; x < cols.length; x++) {
+      const kept = [];
+      let nulls = 0;
+      for (let y = 0; y < SIZE; y++) {
+        if (cols[x][y]) kept.push(cols[x][y]);
+        else nulls++;
+      }
+      const newCol = Array(nulls).fill(null).concat(kept);
+      newCol.forEach((c, y) => { if (c) { c.y = y; place(c.el, c.x, y); } });
+      cols[x] = newCol;
+    }
+    cols = cols.filter((col) => col.some((c) => c));
+    cols.forEach((col, x) => {
+      col.forEach((c, y) => { if (c) { c.x = x; place(c.el, x, y); } });
+    });
+
+    if (remaining() === 0) {
+      score += 500;
+      showBanner("🏆 全盘清空 +500!");
+      sound.win();
+      updateHud();
+      return endGame(true);
+    }
+    if (!anyGroup()) {
+      if (shufflesLeft > 0) {
+        els.status.textContent = "没有可消组合了 —— 点「🔀 重排」续命,或就此结算";
+        els.shuffleBtn.classList.add("pulse");
+        return;
+      }
+      endGame(false);
+    }
+  }
+
+  function endGame(cleared) {
+    playing = false;
+    clearTimeout(arrangeTimer);
+    const isNew = score > best();
+    if (isNew) localStorage.setItem(STORE_BEST, String(score));
+    $("over-title").textContent = cleared ? "🏆 全清通关!" : isNew ? "🎉 新纪录!" : "本局结束";
+    $("over-score").textContent = String(score);
+    $("over-best").textContent = String(best());
+    $("over-max").textContent = String(maxSingle);
+    $("over-left").textContent = String(remaining());
+    if (!cleared) sound.over();
+    updateHud();
+    setTimeout(() => { els.ovOver.hidden = false; }, cleared ? 1200 : 600);
+  }
+
+  // ===== 重排(每局一次) =====
+  function reshuffle() {
+    if (!shufflesLeft) return;
+    const alive = [];
+    for (const col of cols) for (const c of col) if (c) alive.push(c);
+    if (alive.length < MIN_GROUP) return;
+    do {
+      for (const c of alive) {
+        c.type = 1 + Math.floor(Math.random() * COLORS);
+        c.el.className = "cell t" + c.type;
+      }
+    } while (!anyGroup());
+    shufflesLeft--;
+    els.shuffleBtn.textContent = "🔀 已用完";
+    els.shuffleBtn.disabled = true;
+    els.shuffleBtn.classList.remove("pulse");
+    els.status.textContent = "重排完成,继续冲!";
+    sound.shuffle();
+  }
+
+  // ===== 交互:悬停高亮 + 点击消除 =====
+  function cellFromEvent(e) {
+    const el = e.target.closest(".cell");
+    if (!el) return null;
+    return { x: Number(el.dataset.x), y: Number(el.dataset.y) };
+  }
+
+  let hovered = [];
+  function clearHover() {
+    hovered.forEach((c) => c.el.classList.remove("hint"));
+    hovered = [];
+  }
+
+  stage.addEventListener("mouseover", (e) => {
+    if (!playing) return;
+    const hit = cellFromEvent(e);
+    if (!hit) return;
+    clearHover();
+    const group = groupOf(hit.x, hit.y);
+    if (group.length >= MIN_GROUP) {
+      hovered = group;
+      group.forEach((c) => c.el.classList.add("hint"));
+    }
+  });
+  stage.addEventListener("mouseleave", clearHover);
+  stage.addEventListener("click", (e) => {
+    const hit = cellFromEvent(e);
+    if (!hit || !playing) return;
+    clearHover();
+    removeGroup(hit.x, hit.y);
+  });
+
+  // ===== 流程 =====
+  function restart() {
+    clearTimeout(arrangeTimer);
+    undoStack = [];
+    score = 0;
+    combo = 0;
+    lastRemoveAt = 0;
+    maxSingle = 0;
+    target = 1000;
+    shufflesLeft = 1;
+    els.shuffleBtn.textContent = "🔀 重排 ×1";
+    els.shuffleBtn.disabled = false;
+    els.shuffleBtn.classList.remove("pulse");
+    els.ovOver.hidden = true;
+    els.status.textContent = "把同色砖块攒到一起,一次消个大的";
+    stage.innerHTML = "";
+
+    // 生成保证开局有多个可消组合
+    do {
+      stage.innerHTML = "";
+      cols = [];
+      for (let x = 0; x < SIZE; x++) {
+        const col = [];
+        for (let y = 0; y < SIZE; y++) {
+          const type = 1 + Math.floor(Math.random() * COLORS);
+          col.push({ type, x, y, el: makeCell(type, x, y) });
+        }
+        cols.push(col);
+      }
+    } while (!anyGroup());
+
+    playing = true;
+    updateHud();
+  }
+
+  function undo() {
+    if (!playing || !undoStack.length) return;
+    restore(undoStack.pop());
+    els.status.textContent = "已撤销一步";
+  }
+
+  // ===== 事件 =====
+  $("btn-reset").addEventListener("click", restart);
+  $("btn-again").addEventListener("click", restart);
+  els.undoBtn.addEventListener("click", undo);
+  els.shuffleBtn.addEventListener("click", reshuffle);
+  $("btn-help").addEventListener("click", () => { els.ovHelp.hidden = false; });
+  $("btn-help-close").addEventListener("click", () => { els.ovHelp.hidden = true; });
+  $("btn-mute").addEventListener("click", () => {
+    sound.muted = !sound.muted;
+    localStorage.setItem(STORE_MUTE, sound.muted ? "1" : "0");
+    $("btn-mute").textContent = sound.muted ? "🔇" : "🔊";
+  });
+  $("btn-mute").textContent = sound.muted ? "🔇" : "🔊";
+
+  // ===== 启动 =====
+  restart();
+})();
 </script>
-
+</body>
 </html>

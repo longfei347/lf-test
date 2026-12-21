@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D 骰子擂台 · Dice Roll</title>
+
+    <!-- 原版来自 https://www.github.com/he-is-talha ，升级为真 3D 立方体骰子 + 押大小玩法 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>🎲 3D 骰子擂台</h1>
+
+    <div class="stage">
+      <div class="scene" id="scene"></div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">骰子</span>
+        <div class="seg" id="countSeg">
+          <button type="button" data-count="1">1 颗</button>
+          <button type="button" data-count="2" class="active">2 颗</button>
+          <button type="button" data-count="3">3 颗</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <span class="control-label">押注</span>
+        <div class="seg" id="betSeg">
+          <button type="button" data-bet="small">押小</button>
+          <button type="button" data-bet="none" class="active">不押</button>
+          <button type="button" data-bet="big">押大</button>
+        </div>
+      </div>
+      <button id="roll-button" class="roll-btn">🎯 掷骰子</button>
+    </div>
+    <p class="tip">按 空格 或点击骰子也能掷 · 押中得分,平局退还</p>
+
+    <div class="stats">
+      <div class="stat"><span class="stat-label">胜场</span><span class="stat-value" id="wins">0</span></div>
+      <div class="stat"><span class="stat-label">🔥 连胜</span><span class="stat-value" id="streak">0</span></div>
+      <div class="stat"><span class="stat-label">🏆 最佳连胜</span><span class="stat-value" id="best">0</span></div>
+      <div class="stat"><span class="stat-label">掷骰次数</span><span class="stat-value" id="rolls">0</span></div>
+    </div>
+
+    <div class="banner" id="banner"></div>
+    <div class="history-wrap">
+      <span class="history-label">最近:</span>
+      <div class="history" id="history"></div>
+    </div>
+    <p class="rule-note" id="ruleNote"></p>
+
+    <script src="index.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="3D 骰子擂台" data-desc="CSS 立方体骰子 + 押大小玩法" data-tags="game|3D"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>贪吃蛇 · Neon Snake</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🐍 贪吃蛇</h1>
+    <div class="stats">
+      <div class="stat"><span class="label">分数</span><span id="score" class="value">0</span></div>
+      <div class="stat"><span class="label">最高分</span><span id="best" class="value">0</span></div>
+      <div class="stat"><span class="label">长度</span><span id="length" class="value">3</span></div>
+    </div>
+  </header>
+
+  <div class="board-wrap">
+    <canvas id="board" width="504" height="504"></canvas>
+
+    <div class="overlay" id="overlay">
+      <!-- 开始界面 -->
+      <div class="panel" id="panel-start">
+        <h2>🐍 贪吃蛇</h2>
+        <p class="tip">方向键 / WASD 移动 · 空格暂停<br>手机可滑动屏幕或用方向盘</p>
+        <div class="field">
+          <span class="field-label">难度</span>
+          <div class="segment" id="difficulty">
+            <button data-value="easy">🐢 简单</button>
+            <button data-value="normal" class="active">🙂 普通</button>
+            <button data-value="hard">🔥 困难</button>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">模式</span>
+          <div class="segment" id="wrap-mode">
+            <button data-value="wall" class="active">🧱 撞墙死</button>
+            <button data-value="wrap">🌀 可穿墙</button>
+          </div>
+        </div>
+        <button class="btn primary" id="btn-start">开 始 游 戏</button>
+      </div>
+      <!-- 暂停界面 -->
+      <div class="panel" id="panel-pause" hidden>
+        <h2>⏸ 已暂停</h2>
+        <p class="tip">按空格或点击按钮继续</p>
+        <button class="btn primary" id="btn-resume">继 续</button>
+        <button class="btn" id="btn-restart-p">重新开始</button>
+      </div>
+      <!-- 结束界面 -->
+      <div class="panel" id="panel-over" hidden>
+        <h2 id="over-title">💀 游戏结束</h2>
+        <div class="result">
+          <div class="result-item"><span>本局分数</span><b id="over-score">0</b></div>
+          <div class="result-item"><span>蛇身长度</span><b id="over-len">3</b></div>
+          <div class="result-item"><span>最高分</span><b id="over-best">0</b></div>
+        </div>
+        <p class="new-record" id="new-record" hidden>🎉 新纪录!</p>
+        <button class="btn primary" id="btn-restart">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="tool" id="btn-pause" title="空格">⏸ 暂停</button>
+    <button class="tool" id="btn-mute">🔊</button>
+    <button class="tool" id="btn-home">⚙ 设置</button>
+  </div>
+
+  <div class="dpad">
+    <button class="dp up" data-dir="up" aria-label="上">▲</button>
+    <button class="dp left" data-dir="left" aria-label="左">◀</button>
+    <button class="dp right" data-dir="right" aria-label="右">▶</button>
+    <button class="dp down" data-dir="down" aria-label="下">▼</button>
+  </div>
+
+  <p class="foot">🔴 普通食物 +1 分 · ⭐ 金色食物 +5 分(限时 6 秒) · 速度随分数提升</p>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="贪吃蛇 重制版" data-desc="Canvas 插值渲染 + 方向队列 + 金色限时奖励 + 穿墙模式 + 音效" data-tags="game|canvas|物理"></script>
+</body>
+</html>

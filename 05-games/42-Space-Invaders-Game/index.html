@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>太空侵略者 · Space Invaders</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>">
+<link rel="stylesheet" href="style.css?v=2026-10-25">
+</head>
+<body>
+<div class="wrapper">
+  <div id="levelScreen" class="level-screen">
+    <div class="level-header">
+      <h1>👾 太空侵略者</h1>
+      <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">❓</button>
+    </div>
+    <p>选择难度</p>
+    <div class="level-buttons">
+      <button type="button" data-level="easy" class="level-btn">
+        <span class="level-name">简单</span>
+        <span class="level-desc">3×8 · 慢速 · 3 条命</span>
+        <span class="level-best" data-best="easy">尚无纪录</span>
+      </button>
+      <button type="button" data-level="medium" class="level-btn">
+        <span class="level-name">中等</span>
+        <span class="level-desc">4×10 · 中速 · 3 条命</span>
+        <span class="level-best" data-best="medium">尚无纪录</span>
+      </button>
+      <button type="button" data-level="hard" class="level-btn">
+        <span class="level-name">困难</span>
+        <span class="level-desc">5×11 · 快速 · 2 条命</span>
+        <span class="level-best" data-best="hard">尚无纪录</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="game-screen hidden">
+    <header class="header">
+      <h1>👾 太空侵略者</h1>
+      <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">❓</button>
+      <span class="level-badge" id="levelBadge">简单</span>
+      <div class="header-actions">
+        <span id="hud" class="hud">得分 0 · 生命 ❤❤❤ · 波次 1</span>
+        <button type="button" id="soundBtn" class="help-btn" aria-label="音效开关">🔊</button>
+        <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+        <button type="button" id="newGameBtn" class="btn">新游戏</button>
+      </div>
+    </header>
+    <canvas id="gameCanvas" width="480" height="560"></canvas>
+    <div class="touch-controls">
+      <button type="button" id="leftBtn" class="ctrl-btn">◀</button>
+      <button type="button" id="fireBtn" class="ctrl-btn fire">开火</button>
+      <button type="button" id="rightBtn" class="ctrl-btn">▶</button>
+    </div>
+    <div id="resultOverlay" class="result-overlay hidden">
+      <div class="result-box">
+        <h2 id="resultTitle"></h2>
+        <p id="resultMsg"></p>
+        <p id="recordLine" class="record-line hidden">🎉 新纪录!</p>
+        <div class="result-actions">
+          <button type="button" id="playAgainBtn" class="btn btn-large"></button>
+          <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">切换难度</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="helpOverlay" class="help-overlay hidden">
+  <div class="help-modal">
+    <div class="help-header">
+      <h2>玩法说明</h2>
+      <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+    </div>
+    <div class="help-body">
+      <p>外星人编队左右横移、触边下压,全部击落即可进入更快的一波。掩体会被双方子弹逐渐打坏,别在外面硬扛。</p>
+      <ul>
+        <li>移动:← → 或 A / D,也可用屏幕按钮</li>
+        <li>射击:空格键或「开火」按钮</li>
+        <li>越靠上的外星人分值越高;被击中后有短暂无敌闪烁</li>
+        <li>各难度最高分分别保存,终局刷新纪录会有 🎉 提示</li>
+      </ul>
+    </div>
+  </div>
+</div>
+<script src="script.js?v=2026-10-25"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="太空侵略者" data-desc="编队移动与弹幕碰撞,三档难度、掩体、多波次与各难度最高分纪录" data-tags="game|canvas"></script>
+</body>
+</html>

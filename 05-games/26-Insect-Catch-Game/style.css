@@ -1,0 +1,408 @@
+@import url("https://fonts.googleapis.com/css?family=Press+Start+2P&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 25%, #6d7bff 0%, #4253d8 65%, #32409f 100%);
+  font-family: "Press Start 2P", "Microsoft YaHei", sans-serif;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+h1 {
+  line-height: 1.4;
+  font-size: 26px;
+  margin: 0 0 24px;
+}
+
+.btn {
+  border: 0;
+  background-color: #fff;
+  color: #4253d8;
+  padding: 14px 22px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 8px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+.btn:hover {
+  opacity: 0.92;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.btn:focus {
+  outline: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+}
+
+/* ---------------- 屏幕切换 ---------------- */
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  padding: 20px;
+  transition: margin 0.5s ease-out;
+}
+
+.screen.up {
+  margin-top: -100vh;
+}
+
+/* ---------------- 游戏说明 ---------------- */
+.help {
+  width: 460px;
+  max-width: 92vw;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 26px;
+  text-align: left;
+}
+
+.help-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.help-toggle {
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 11px;
+  font-family: inherit;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.help-body {
+  margin: 10px 0 2px;
+  padding-left: 20px;
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 2;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* ---------------- 难度选择 ---------------- */
+.diff-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.diff-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  width: 170px;
+  height: 150px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 12px;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.diff-btn:hover {
+  background: rgba(255, 255, 255, 0.92);
+  color: #4253d8;
+  transform: translateY(-4px);
+}
+
+.diff-name {
+  font-size: 18px;
+}
+
+.diff-desc {
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.diff-btn:hover .diff-desc {
+  color: #4253d8;
+}
+
+/* ---------------- 游戏屏与 HUD ---------------- */
+.game-container {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-item.score {
+  color: #ffd23f;
+  font-size: 14px;
+}
+
+#combo {
+  color: rgba(255, 255, 255, 0.65);
+  transition: transform 0.1s ease;
+}
+
+#combo.on {
+  color: #ffd23f;
+  animation: comboPulse 0.4s ease infinite alternate;
+}
+
+@keyframes comboPulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.15); }
+}
+
+#timeBox.urgent {
+  color: #ff6b6b;
+  animation: blink 0.5s step-end infinite alternate;
+}
+
+@keyframes blink {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+.mute-btn {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+/* ---------------- 虫子 ---------------- */
+.insect {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  cursor: pointer;
+  z-index: 5;
+  will-change: left, top;
+}
+
+.insect .wob {
+  display: inline-block;
+  animation: bob 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(4px); }
+}
+
+.insect .emo {
+  display: inline-block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+
+.insect.bee .emo {
+  filter: drop-shadow(0 0 7px rgba(255, 70, 70, 0.95));
+}
+
+.insect.golden .emo {
+  filter: drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 14px #ffb700);
+  animation: gold 0.4s ease infinite alternate;
+}
+
+@keyframes gold {
+  to { filter: drop-shadow(0 0 10px #ffd23f) drop-shadow(0 0 24px #ff9d00); }
+}
+
+.insect.caught {
+  animation: popOut 0.3s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes popOut {
+  to { transform: translate(-50%, -50%) scale(0) rotate(60deg); }
+}
+
+.insect.escape {
+  animation: fadeUp 0.4s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes fadeUp {
+  to { transform: translate(-50%, -50%) translateY(-40px) scale(0.6); opacity: 0; }
+}
+
+/* ---------------- 加分飘字 ---------------- */
+.pop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  z-index: 15;
+  pointer-events: none;
+  animation: rise 0.8s ease forwards;
+  white-space: nowrap;
+}
+
+.pop.plus { color: #b6ffcd; }
+.pop.minus { color: #ff8a8a; }
+.pop.break { color: rgba(255, 255, 255, 0.6); font-weight: 400; }
+.pop.gold { color: #ffd23f; font-size: 17px; }
+
+@keyframes rise {
+  to { transform: translate(-50%, -130%) scale(1.15); opacity: 0; }
+}
+
+/* ---------------- 蜜蜂红闪 ---------------- */
+.flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  box-shadow: inset 0 0 120px rgba(255, 0, 0, 0.55);
+}
+
+.flash.on {
+  animation: sting 0.4s ease;
+}
+
+@keyframes sting {
+  0% { opacity: 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------------- 结算弹层 ---------------- */
+.end-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 14, 50, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.end-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.end-panel {
+  background: linear-gradient(180deg, #3a49c2, #2b3696);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  padding: 30px 36px;
+  min-width: 300px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  transform: scale(0.85);
+  transition: transform 0.3s ease;
+}
+
+.end-overlay.show .end-panel {
+  transform: scale(1);
+}
+
+.end-panel h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.end-score {
+  font-size: 44px;
+  color: #ffd23f;
+  margin-bottom: 8px;
+}
+
+.new-record {
+  display: none;
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #ffd23f;
+  font-size: 14px;
+  margin-bottom: 10px;
+  animation: comboPulse 0.4s ease infinite alternate;
+}
+
+.new-record.show {
+  display: block;
+}
+
+.end-stats {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  font-family: "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  line-height: 2.1;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.end-btns {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+}
+
+/* ---------------- 移动端 ---------------- */
+@media screen and (max-width: 530px) {
+  h1 { font-size: 18px; }
+  .diff-btn { width: 132px; height: 120px; }
+  .hud { gap: 8px 14px; font-size: 10px; }
+  .hud-item.score { font-size: 12px; }
+  .end-panel { padding: 22px; min-width: 260px; }
+  .end-score { font-size: 34px; }
+}

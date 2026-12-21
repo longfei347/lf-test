@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>井字棋 · 人机对战</title>
+
+    <!-- 原版双人对战来自 https://www.github.com/he-is-talha ，在此基础上加入 AI 对手与计分 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>井字棋</h1>
+
+    <div class="settings">
+        <div class="setting-row">
+            <span class="label">模式</span>
+            <div class="seg" id="modeSeg">
+                <button type="button" data-mode="pve" class="active">人机对战</button>
+                <button type="button" data-mode="pvp">双人对战</button>
+            </div>
+        </div>
+        <div class="setting-row" id="difficultyRow">
+            <span class="label">难度</span>
+            <div class="seg" id="diffSeg">
+                <button type="button" data-diff="easy">简单</button>
+                <button type="button" data-diff="medium" class="active">中等</button>
+                <button type="button" data-diff="hard">大师</button>
+            </div>
+        </div>
+        <div class="setting-row" id="sideRow">
+            <span class="label">执子</span>
+            <div class="seg" id="sideSeg">
+                <button type="button" data-side="X" class="active">X（先手）</button>
+                <button type="button" data-side="O">O（后手）</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="container">
+        <div data-index="0" class="box"></div>
+        <div data-index="1" class="box"></div>
+        <div data-index="2" class="box"></div>
+        <div data-index="3" class="box"></div>
+        <div data-index="4" class="box"></div>
+        <div data-index="5" class="box"></div>
+        <div data-index="6" class="box"></div>
+        <div data-index="7" class="box"></div>
+        <div data-index="8" class="box"></div>
+    </div>
+
+    <div class="scoreboard">
+        <div class="score"><span class="score-num" id="scoreYou">0</span><span class="score-label" id="labelYou">你 (X)</span></div>
+        <div class="score draw"><span class="score-num" id="scoreDraw">0</span><span class="score-label">平局</span></div>
+        <div class="score"><span class="score-num" id="scoreOpp">0</span><span class="score-label" id="labelOpp">电脑 (O)</span></div>
+    </div>
+
+    <div class="actions">
+        <button type="button" class="restartBtn btn primary">重新开始</button>
+        <button type="button" class="resetScoreBtn btn">清空比分</button>
+    </div>
+
+    <script src="index.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="井字棋" data-desc="Minimax AI 对手 + 胜负线检测" data-tags="game|棋类|算法"></script>
+</body>
+
+</html>

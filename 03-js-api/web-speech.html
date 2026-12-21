@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Web Speech 语音交互手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-speech">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · SPEECH</p>
+				<h1>Web Speech 语音交互手册</h1>
+				<p class="sub"><code>SpeechRecognition</code> 负责听，<code>speechSynthesis</code> 负责说，<code>getUserMedia + AnalyserNode</code> 负责把声音画出来。6 个实例覆盖识别状态机、语音指令与麦克风可视化。</p>
+				<div class="hero-tags"><span>SpeechRecognition</span><span>speechSynthesis</span><span>getUserMedia</span><span>语音指令</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 最小可用代码</h3>
+			<pre class="syntax">// 识别（Chrome/Edge 需要 webkit 前缀）
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const rec = new SR();
+rec.lang = 'zh-CN';
+rec.continuous = true;        // 连续识别
+rec.interimResults = true;    // 返回临时结果
+rec.onresult = e =&gt; {
+  for (let i = e.resultIndex; i &lt; e.results.length; i++) {
+    const r = e.results[i];
+    console.log(r.isFinal, r[0].transcript, r[0].confidence);
+  }
+};
+rec.start();  // 必须在用户手势后调用
+rec.stop();
+
+// 合成
+const u = new SpeechSynthesisUtterance('你好');
+u.lang = 'zh-CN';
+u.rate = 1;      // 0.1 – 10
+u.pitch = 1;     // 0 – 2
+u.volume = 1;    // 0 – 1
+speechSynthesis.speak(u);
+
+// 麦克风电平
+const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+const ac = new AudioContext();
+const src = ac.createMediaStreamSource(stream);
+const analyser = ac.createAnalyser();
+src.connect(analyser);</pre>
+
+			<h3>2. 识别事件与状态</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>事件 / 属性</th><th>触发时机</th><th>用途</th></tr>
+					<tr><td><code>onstart</code> / <code>onend</code></td><td>开始监听 / 结束监听</td><td>切换按钮状态；<code>end</code> 后可决定是否重启</td></tr>
+					<tr><td><code>onresult</code></td><td>拿到识别片段</td><td><code>results</code> 是类数组，<code>isFinal=false</code> 为临时结果</td></tr>
+					<tr><td><code>onerror</code></td><td>权限、网络、无语音等</td><td><code>no-speech / not-allowed / network / aborted</code></td></tr>
+					<tr><td><code>onnomatch</code></td><td>语法不匹配</td><td>JSGF 语法场景下使用（已逐步废弃）</td></tr>
+					<tr><td><code>onaudiostart</code> / <code>onaudioend</code></td><td>采集到声音</td><td>驱动麦克风波形提示</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li><code>SpeechRecognition</code> 依赖浏览器自带的语音服务，Chrome 多数场景需要联网；Firefox 不支持识别但支持合成。</li>
+				<li><code>start()</code> 必须由用户手势触发，否则抛 <code>InvalidStateError</code>；重复 <code>start()</code> 也会报错。</li>
+				<li><code>continuous + interimResults</code> 下结果会持续增长，用 <code>resultIndex</code> 只处理新增部分。</li>
+				<li>合成语音列表是异步加载的，监听 <code>onvoiceschanged</code> 再填充下拉框。</li>
+				<li>麦克风与识别都需要安全上下文（https 或 localhost）；本页用 <code>file://</code> 打开时可能被拦截。</li>
+			</ul>
+
+			<p class="copy-hint">代码块点击即复制完整 HTML；识别类示例需要麦克风权限，首次点击按钮时浏览器会弹窗询问。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">建议佩戴耳机，避免识别到扬声器播放的合成语音。</p>
+
+		<section class="demo" id="ws1">
+			<h4>1. 语音识别基础</h4>
+			<p class="desc">最小闭环：点击开始 → 授权麦克风 → 说话 → 识别结果写入文本框。结束时会自动把临时结果定稿。</p>
+			<div class="demo-body is-block">
+				<div class="ws1-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="ws1-toggle">开始识别</button>
+						<span class="ws1-state" id="ws1-state">待启动</span>
+					</div>
+					<div class="ws1-result" id="ws1-result">识别结果会显示在这里…</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ws2">
+			<h4>2. 临时结果 / 最终结果与事件日志</h4>
+			<p class="desc">临时结果用于实时上屏（灰色），最终结果定稿（黑色）。右侧日志展示 <code>start / result / end / error</code> 的触发顺序。</p>
+			<div class="demo-body is-block">
+				<div class="ws2-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="ws2-toggle">开始连续识别</button>
+						<button class="jd-btn" id="ws2-clear">清空</button>
+					</div>
+					<div class="ws2-grid">
+						<div class="ws2-panel">
+							<b>识别文本</b>
+							<div class="ws2-text" id="ws2-text"><span class="ws2-final"></span><span class="ws2-interim"></span></div>
+						</div>
+						<div class="ws2-panel">
+							<b>事件日志</b>
+							<div class="ws2-log" id="ws2-log"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ws3">
+			<h4>3. 文本转语音（TTS）</h4>
+			<p class="desc">选择音色并调节语速、音调。合成在本地完成，多数系统离线可用。</p>
+			<div class="demo-body is-block">
+				<div class="ws3-box">
+					<textarea class="ws3-text" id="ws3-text">你好，这是 Web Speech 的语音合成示例。</textarea>
+					<div class="jd-row" style="justify-content:flex-start">
+						<select class="jd-select" id="ws3-voice"><option value="">默认音色</option></select>
+						<label class="ws3-range">语速 <input id="ws3-rate" type="range" min="0.5" max="2" step="0.1" value="1"><b id="ws3-rate-v">1.0</b></label>
+						<label class="ws3-range">音调 <input id="ws3-pitch" type="range" min="0" max="2" step="0.1" value="1"><b id="ws3-pitch-v">1.0</b></label>
+					</div>
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="ws3-speak">朗读</button>
+						<button class="jd-btn" id="ws3-pause">暂停 / 继续</button>
+						<button class="jd-btn" id="ws3-stop">停止</button>
+						<span class="ws3-state" id="ws3-state">就绪</span>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ws4">
+			<h4>4. 语音指令控制</h4>
+			<p class="desc">把识别文本当命令解析：说“加一 / 减一 / 重置 / 变红”即可控制计数与颜色。适合无手操作的演示场景。</p>
+			<div class="demo-body is-block">
+				<div class="ws4-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="ws4-toggle">开始听指令</button>
+						<span class="ws4-state" id="ws4-state">待启动</span>
+					</div>
+					<div class="ws4-card" id="ws4-card">
+						<span class="ws4-num" id="ws4-num">0</span>
+						<span class="ws4-hint">可说：加一 / 减一 / 重置 / 变红 / 变蓝</span>
+					</div>
+					<div class="ws4-heard" id="ws4-heard">最近听到：—</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ws5">
+			<h4>5. 麦克风电平可视化<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc"><code>AnalyserNode.getByteFrequencyData</code> 取频谱，用 canvas 画出柱状图。停止时关闭所有轨道并断开音频节点。</p>
+			<div class="demo-body is-block">
+				<div class="ws5-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="ws5-toggle">打开麦克风</button>
+						<span class="ws5-state" id="ws5-state">未启动</span>
+					</div>
+					<canvas id="ws5-canvas" class="jd-canvas" width="480" height="110"></canvas>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ws6">
+			<h4>6. JSGF 语法约束<span class="jd-tag warn">已废弃</span></h4>
+			<p class="desc"><code>SpeechGrammarList</code> 曾用于限定识别词表，目前 Chrome 默认不支持，示例改为能力检测与等价方案（关键词匹配）。</p>
+			<div class="demo-body is-block">
+				<div class="ws6-box">
+					<pre class="ws6-code">#JSGF V1.0;
+grammar commands;
+public &lt;command&gt; = (打开 | 关闭) &lt;device&gt;;
+&lt;device&gt; = 灯 | 空调 | 窗帘;</pre>
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn" id="ws6-check">检测语法支持</button>
+						<span class="ws6-state" id="ws6-state">点击检测</span>
+					</div>
+					<div class="jd-note" id="ws6-detail">现代替代方案：识别后自己用词表 / 正则过滤，命中率更高也更可控。</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="ws1">
+		.ws1-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws1-state { color: #64748b; font-size: 12.5px; }
+		.ws1-result { min-height: 64px; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font-size: 14px; line-height: 1.8; }
+	</style>
+	<style data-for="ws2">
+		.ws2-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		@media (max-width: 620px) { .ws2-grid { grid-template-columns: 1fr; } }
+		.ws2-panel { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; }
+		.ws2-panel b { display: block; margin-bottom: 6px; color: #64748b; font-size: 12px; font-weight: 600; }
+		.ws2-text { min-height: 90px; font-size: 14px; line-height: 1.8; }
+		.ws2-final { color: #1e293b; }
+		.ws2-interim { color: #94a3b8; }
+		.ws2-log { height: 110px; overflow: auto; color: #475569; font: 11.5px/1.7 Consolas, monospace; white-space: pre-wrap; }
+	</style>
+	<style data-for="ws3">
+		.ws3-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws3-text { width: 100%; min-height: 70px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; resize: vertical; font: 13px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif; color: #1e293b; }
+		.ws3-range { display: flex; align-items: center; gap: 6px; color: #475569; font-size: 12.5px; }
+		.ws3-range input { width: 96px; }
+		.ws3-range b { color: #ec4899; font-family: Consolas, monospace; }
+		.ws3-state { color: #64748b; font-size: 12.5px; }
+	</style>
+	<style data-for="ws4">
+		.ws4-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws4-state { color: #64748b; font-size: 12.5px; }
+		.ws4-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px; border-radius: 12px; background: #fff; border: 1px solid #e2e8f0; }
+		.ws4-num { font: 700 40px/1 Georgia, serif; color: #ec4899; }
+		.ws4-hint { color: #94a3b8; font-size: 12px; text-align: center; }
+		.ws4-heard { color: #64748b; font-size: 12.5px; }
+	</style>
+	<style data-for="ws5">
+		.ws5-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws5-state { color: #64748b; font-size: 12.5px; }
+		.ws5-box canvas { width: 100%; height: 110px; background: #101826; }
+	</style>
+	<style data-for="ws6">
+		.ws6-box { display: flex; flex-direction: column; gap: 10px; }
+		.ws6-code { margin: 0; padding: 12px 14px; border-radius: 8px; background: #18202e; color: #d7e0ea; font: 12px/1.7 Consolas, monospace; overflow: auto; }
+		.ws6-state { color: #64748b; font-size: 12.5px; }
+	</style>
+
+	<script type="text/js-demo" data-for="ws1">
+		(function () {
+			var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+			var btn = document.getElementById('ws1-toggle');
+			var state = document.getElementById('ws1-state');
+			var out = document.getElementById('ws1-result');
+			if (!SR) {
+				state.textContent = '当前浏览器不支持语音识别，可改用 Chrome / Edge。';
+				btn.disabled = true;
+				return;
+			}
+			var rec = new SR();
+			rec.lang = 'zh-CN';
+			rec.continuous = false;
+			rec.interimResults = false;
+			var running = false;
+			btn.addEventListener('click', function () {
+				if (running) { rec.stop(); return; }
+				out.textContent = '';
+				try { rec.start(); } catch (e) { state.textContent = '启动失败：' + e.name; }
+			});
+			rec.onstart = function () { running = true; btn.textContent = '停止识别'; state.textContent = '正在聆听…'; };
+			rec.onend = function () { running = false; btn.textContent = '开始识别'; state.textContent = '已结束'; };
+			rec.onerror = function (e) { state.textContent = '识别错误：' + e.error; };
+			rec.onresult = function (e) {
+				var text = '';
+				for (var i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+				out.textContent = text;
+				state.textContent = '置信度 ' + (e.results[e.results.length - 1][0].confidence || 0).toFixed(2);
+			};
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ws2">
+		(function () {
+			var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+			var btn = document.getElementById('ws2-toggle');
+			var clear = document.getElementById('ws2-clear');
+			var finalEl = document.querySelector('#ws2-text .ws2-final');
+			var interimEl = document.querySelector('#ws2-text .ws2-interim');
+			var logEl = document.getElementById('ws2-log');
+			var rec = null, running = false;
+			if (!SR) {
+				logEl.textContent = '浏览器不支持 SpeechRecognition';
+				btn.disabled = true;
+				return;
+			}
+			function log(msg) {
+				var t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+				logEl.textContent += '[' + t + '] ' + msg + '\n';
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+			btn.addEventListener('click', function () {
+				if (running) { rec.stop(); return; }
+				rec = new SR();
+				rec.lang = 'zh-CN';
+				rec.continuous = true;
+				rec.interimResults = true;
+				rec.onstart = function () { running = true; btn.textContent = '停止识别'; log('start'); };
+				rec.onend = function () { running = false; btn.textContent = '开始连续识别'; log('end'); };
+				rec.onerror = function (e) { log('error: ' + e.error); };
+				rec.onresult = function (e) {
+					var finals = '', interim = '';
+					for (var i = e.resultIndex; i < e.results.length; i++) {
+						if (e.results[i].isFinal) finals += e.results[i][0].transcript;
+						else interim += e.results[i][0].transcript;
+					}
+					if (finals) {
+						finalEl.textContent += finals;
+						log('result(final): ' + finals);
+					}
+					interimEl.textContent = interim;
+					if (interim) log('result(interim): ' + interim);
+				};
+				try { rec.start(); } catch (err) { log('启动失败：' + err.name); }
+			});
+			clear.addEventListener('click', function () {
+				finalEl.textContent = '';
+				interimEl.textContent = '';
+				logEl.textContent = '';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ws3">
+		(function () {
+			var synth = window.speechSynthesis;
+			var voiceSel = document.getElementById('ws3-voice');
+			var text = document.getElementById('ws3-text');
+			var rate = document.getElementById('ws3-rate');
+			var pitch = document.getElementById('ws3-pitch');
+			var rateV = document.getElementById('ws3-rate-v');
+			var pitchV = document.getElementById('ws3-pitch-v');
+			var state = document.getElementById('ws3-state');
+			var speak = document.getElementById('ws3-speak');
+			var pause = document.getElementById('ws3-pause');
+			var stop = document.getElementById('ws3-stop');
+			if (!synth) {
+				state.textContent = '当前浏览器不支持 speechSynthesis';
+				speak.disabled = pause.disabled = stop.disabled = true;
+				return;
+			}
+			function fillVoices() {
+				var voices = synth.getVoices();
+				var keep = voiceSel.value;
+				voiceSel.innerHTML = '<option value="">默认音色</option>';
+				voices.forEach(function (v, i) {
+					if (v.lang.indexOf('zh') !== 0 && voices.some(function (x) { return x.lang.indexOf('zh') === 0; })) return;
+					var opt = document.createElement('option');
+					opt.value = String(i);
+					opt.textContent = v.name + ' · ' + v.lang;
+					voiceSel.appendChild(opt);
+				});
+				if (keep) voiceSel.value = keep;
+			}
+			fillVoices();
+			synth.onvoiceschanged = fillVoices;
+			rate.addEventListener('input', function () { rateV.textContent = Number(rate.value).toFixed(1); });
+			pitch.addEventListener('input', function () { pitchV.textContent = Number(pitch.value).toFixed(1); });
+			speak.addEventListener('click', function () {
+				if (!text.value.trim()) return;
+				synth.cancel();
+				var u = new SpeechSynthesisUtterance(text.value);
+				u.lang = 'zh-CN';
+				u.rate = Number(rate.value);
+				u.pitch = Number(pitch.value);
+				var all = synth.getVoices();
+				if (voiceSel.value) u.voice = all[Number(voiceSel.value)] || null;
+				u.onstart = function () { state.textContent = '朗读中…'; };
+				u.onend = function () { state.textContent = '朗读结束'; };
+				u.onerror = function (e) { state.textContent = '合成错误：' + e.error; };
+				synth.speak(u);
+			});
+			pause.addEventListener('click', function () {
+				if (synth.paused) { synth.resume(); state.textContent = '继续朗读'; }
+				else { synth.pause(); state.textContent = '已暂停'; }
+			});
+			stop.addEventListener('click', function () { synth.cancel(); state.textContent = '已停止'; });
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ws4">
+		(function () {
+			var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+			var btn = document.getElementById('ws4-toggle');
+			var state = document.getElementById('ws4-state');
+			var num = document.getElementById('ws4-num');
+			var heard = document.getElementById('ws4-heard');
+			var card = document.getElementById('ws4-card');
+			var rec = null, running = false, value = 0;
+			if (!SR) {
+				state.textContent = '浏览器不支持语音识别';
+				btn.disabled = true;
+				return;
+			}
+			function render() { num.textContent = value; }
+			function run(cmd) {
+				if (cmd.indexOf('加一') > -1 || cmd.indexOf('增加') > -1) value++;
+				else if (cmd.indexOf('减一') > -1 || cmd.indexOf('减少') > -1) value--;
+				else if (cmd.indexOf('重置') > -1) value = 0;
+				else if (cmd.indexOf('变红') > -1) card.style.background = '#fee2e2';
+				else if (cmd.indexOf('变蓝') > -1) card.style.background = '#dbeafe';
+				else return false;
+				render();
+				return true;
+			}
+			btn.addEventListener('click', function () {
+				if (running) { rec.stop(); return; }
+				rec = new SR();
+				rec.lang = 'zh-CN';
+				rec.continuous = true;
+				rec.interimResults = false;
+				rec.onstart = function () { running = true; btn.textContent = '停止听指令'; state.textContent = '正在聆听指令…'; };
+				rec.onend = function () { running = false; btn.textContent = '开始听指令'; state.textContent = '已结束'; };
+				rec.onerror = function (e) { state.textContent = '识别错误：' + e.error; };
+				rec.onresult = function (e) {
+					for (var i = e.resultIndex; i < e.results.length; i++) {
+						if (!e.results[i].isFinal) continue;
+						var cmd = e.results[i][0].transcript.trim();
+						heard.textContent = '最近听到：' + cmd;
+						if (run(cmd)) state.textContent = '已执行：' + cmd;
+					}
+				};
+				try { rec.start(); } catch (err) { state.textContent = '启动失败：' + err.name; }
+			});
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ws5">
+		(function () {
+			var btn = document.getElementById('ws5-toggle');
+			var state = document.getElementById('ws5-state');
+			var canvas = document.getElementById('ws5-canvas');
+			var ctx = canvas.getContext('2d');
+			var ac = null, analyser = null, stream = null, raf = 0, running = false;
+			function draw() {
+				raf = requestAnimationFrame(draw);
+				var n = analyser.frequencyBinCount;
+				var data = new Uint8Array(n);
+				analyser.getByteFrequencyData(data);
+				ctx.clearRect(0, 0, canvas.width, canvas.height);
+				var bars = 44;
+				var w = canvas.width / bars;
+				for (var i = 0; i < bars; i++) {
+					var v = data[Math.floor(i * n / bars)] / 255;
+					var h = Math.max(2, v * canvas.height * 0.9);
+					ctx.fillStyle = 'hsl(' + (330 - i * 3) + ',80%,' + (50 + v * 20) + '%)';
+					ctx.fillRect(i * w + 1, canvas.height - h, w - 2, h);
+				}
+			}
+			function stop() {
+				running = false;
+				cancelAnimationFrame(raf);
+				if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+				if (ac) ac.close();
+				stream = ac = analyser = null;
+				ctx.clearRect(0, 0, canvas.width, canvas.height);
+				btn.textContent = '打开麦克风';
+				state.textContent = '已关闭';
+			}
+			btn.addEventListener('click', async function () {
+				if (running) { stop(); return; }
+				try {
+					stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+					ac = new (window.AudioContext || window.webkitAudioContext)();
+					var src = ac.createMediaStreamSource(stream);
+					analyser = ac.createAnalyser();
+					analyser.fftSize = 512;
+					src.connect(analyser);
+					running = true;
+					btn.textContent = '关闭麦克风';
+					state.textContent = '采集中，对着麦克风说话';
+					draw();
+				} catch (err) {
+					state.textContent = '无法访问麦克风：' + err.name + '（需要 https 或 localhost）';
+				}
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ws6">
+		(function () {
+			var btn = document.getElementById('ws6-check');
+			var state = document.getElementById('ws6-state');
+			var detail = document.getElementById('ws6-detail');
+			btn.addEventListener('click', function () {
+				var hasList = 'SpeechGrammarList' in window || 'webkitSpeechGrammarList' in window;
+				var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+				state.textContent = hasList ? '检测到语法列表接口' : '当前浏览器未暴露 SpeechGrammarList';
+				if (hasList) {
+					var rec = new SR();
+					try {
+						var list = new (window.SpeechGrammarList || window.webkitSpeechGrammarList)();
+						list.addFromString('#JSGF V1.0; grammar commands; public <command> = 打开 灯;', 1);
+						rec.grammars = list;
+						detail.textContent = '语法的实际解析由浏览器语音服务决定，Chrome 通常忽略 grammars。建议识别后用关键词表过滤。';
+					} catch (e) {
+						detail.textContent = '赋值失败：' + e.message;
+					}
+				} else {
+					detail.textContent = 'JSGF 语法未被支持。替代方案：recognition.onresult 里用 includes / 正则匹配命令词。';
+				}
+			});
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="Web Speech 语音交互手册" data-desc="识别状态机 / TTS / 语音指令 / 麦克风可视化 / JSGF，6 个实例" data-tags="speech|audio|api"></script>
+</body>
+
+</html>

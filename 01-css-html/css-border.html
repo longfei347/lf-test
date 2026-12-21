@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 花式边框手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 邮票齿孔 ===== */
+	.cb1-stamp { padding: 8px; border-radius: 4px; background: radial-gradient(circle, #94a3b8 3.5px, transparent 4px) 0 0 / 14px 14px; }
+	.cb1-inner { padding: 18px 24px; background: #fff; border-radius: 2px; color: #0f766e; font-size: 12px; text-align: center; }
+	.cb1-inner b { display: block; font-size: 15px; }
+	/* ===== 2. 双线框 ===== */
+	.cb2-card { padding: 16px 24px; border: 3px solid #0d9488; outline: 1px solid #5eead4; outline-offset: 5px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+	.cb2-card b { display: block; color: #0f766e; font-size: 14px; }
+	/* ===== 3. 四角括号 ===== */
+	.cb3-box { position: relative; width: 220px; padding: 26px 20px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+	.cb3-box::before,
+	.cb3-box::after { content: ""; position: absolute; width: 26px; height: 26px; }
+	.cb3-box::before { top: -1px; left: -1px; border-top: 3px solid #0d9488; border-left: 3px solid #0d9488; border-radius: 6px 0 0 0; }
+	.cb3-box::after { right: -1px; bottom: -1px; border-right: 3px solid #0d9488; border-bottom: 3px solid #0d9488; border-radius: 0 0 6px 0; }
+	/* ===== 4. 渐变边框 ===== */
+	.cb4-card { width: 240px; padding: 18px 20px; border: 4px solid transparent; border-radius: 14px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #0d9488, #4f6ef7) border-box; color: #475569; font-size: 12px; text-align: center; box-shadow: 0 10px 22px rgba(13, 148, 136, .16); }
+	.cb4-btn { margin-top: 18px; padding: 9px 18px; border: 2px solid transparent; border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #0d9488, #4f6ef7) border-box; color: #0f766e; font: 600 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+	/* ===== 5. 流光边框 ===== */
+	.cb5-ring { position: relative; padding: 3px; overflow: hidden; border-radius: 14px; }
+	.cb5-ring::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(#0d9488, #4f6ef7, #22d3ee, #0d9488); animation: cb5-spin 4s linear infinite; }
+	.cb5-face { position: relative; padding: 16px 22px; border-radius: 11px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+	@keyframes cb5-spin { to { transform: rotate(1turn); } }
+	/* ===== 6. 票券缺口 ===== */
+	.cb6-ticket { position: relative; display: flex; align-items: center; gap: 14px; width: 260px; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; font-size: 11.5px; }
+	.cb6-ticket::before,
+	.cb6-ticket::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border: 1px solid #e2e8f0; border-radius: 50%; background: #f8fafc; }
+	.cb6-ticket::before { left: -9px; }
+	.cb6-ticket::after { right: -9px; }
+	.cb6-price { padding-right: 14px; border-right: 1px dashed #cbd5e1; color: #0d9488; font: 700 26px Georgia, serif; }
+	/* ===== 7. 画中画相框 ===== */
+	.cb7-frame { padding: 10px; background: #fff; box-shadow: 0 0 0 1px #e2e8f0, 0 12px 26px rgba(15, 23, 42, .12); }
+	.cb7-art { width: 170px; height: 112px; background: linear-gradient(140deg, #0d9488, #4f6ef7 60%, #a855f7); outline: 1px solid rgba(255, 255, 255, .7); outline-offset: -7px; display: grid; place-items: center; color: #fff; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: 2px; }
+	/* ===== 8. 有机边框 ===== */
+	.cb8-blob { display: grid; place-items: center; width: 150px; height: 150px; border: 3px solid #0d9488; border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%; background: #ccfbf1; color: #0f766e; font-size: 12px; text-align: center; animation: cb8-morph 7s ease-in-out infinite alternate; }
+	@keyframes cb8-morph { to { border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%; } }
+	</style>
+</head>
+
+<body class="theme-border">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · BORDER</p>
+				<h1>CSS 花式边框手册</h1>
+				<p class="sub"><code>border</code> 不只描边。透明边框 + 渐变背景可以画渐变线，伪元素能补出角标与缺口，<code>border-radius</code> 还能做出有机形状。8 个可直接复用的边框实例。</p>
+				<div class="hero-tags"><span>border</span><span>outline</span><span>border-image</span><span>border-radius</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">border: 1px solid #0d9488;                 /* 宽度 样式 颜色 */
+border-style: dashed / dotted / double / solid;
+border-radius: 12px;                       /* 圆角 */
+border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%;   /* 斜杠分椭圆半径 */
+outline: 1px solid #5eead4; outline-offset: 5px;    /* 外描边，不占空间 */
+border: 4px solid transparent;
+background: linear-gradient(#fff, #fff) padding-box,
+            linear-gradient(135deg, #0d9488, #4f6ef7) border-box;  /* 渐变边框 */</pre>
+			<p><b>关键点：</b>渐变边框的思路是「两层背景」——<code>padding-box</code> 画主体，<code>border-box</code> 画边框，边框本身设为透明，于是渐变从边框缝隙透出来。</p>
+
+			<h3>2. 常用属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性 / 值</th><th>作用</th><th>典型场景</th></tr>
+					<tr><td><code>border-style: dashed</code></td><td>虚线边框</td><td>标签、占位框、票券</td></tr>
+					<tr><td><code>border-style: dotted</code></td><td>点线边框</td><td>齿孔、轻量分隔</td></tr>
+					<tr><td><code>border-style: double</code></td><td>双线边框</td><td>证书、报头、装饰卡</td></tr>
+					<tr><td><code>outline</code> + <code>outline-offset</code></td><td>外描边，不影响布局</td><td>双线框、焦点态</td></tr>
+					<tr><td><code>border-image</code></td><td>用图片 / 渐变作边框</td><td>复杂装饰框</td></tr>
+					<tr><td><code>background-clip</code></td><td>限制背景绘制区域</td><td><code>padding-box</code> / <code>border-box</code></td></tr>
+					<tr><td><code>border-radius</code> 斜杠语法</td><td>分别控制水平 / 垂直半径</td><td>叶子、云朵、有机形状</td></tr>
+					<tr><td><code>box-shadow</code> 多层</td><td>用阴影模拟边框</td><td>相框、画中画</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>border 会占布局空间：</b>默认 <code>box-sizing: content-box</code> 时边框撑大盒子，做个 <code>* { box-sizing: border-box }</code> 更省心。</li>
+				<li><b>outline 不占空间：</b>想做「边框外再加一圈」时用 <code>outline</code>，不会挤动周围元素。</li>
+				<li><b>渐变边框必须透明：</b>忘记 <code>border: 4px solid transparent</code>，渐变会被实色边框盖住。</li>
+				<li><b>border-radius 超过一半会被压缩：</b>相邻圆角半径之和大于边长时，浏览器会按比例缩小。</li>
+				<li><b>伪元素定位参照边框盒：</b>角标、缺口这类装饰用 <code>position: absolute</code> 放在边框上，父级记得 <code>position: relative</code>。</li>
+				<li><b>缺口颜色要贴合背景：</b>票券的半圆缺口本质是「画一个背景色的圆」，换背景时要同步改颜色。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">8 种边框写法，从一条虚线到流光动画。</p>
+
+		<div class="demo">
+			<h4>1. 邮票齿孔</h4>
+			<p class="desc">外层铺一层圆点背景，内层白卡盖住中间，只留下四周的点状「齿孔」，成本比 <code>mask</code> 低得多。</p>
+			<div class="demo-body"><style>
+.cb1-stamp { padding: 8px; border-radius: 4px; background: radial-gradient(circle, #94a3b8 3.5px, transparent 4px) 0 0 / 14px 14px; }
+.cb1-inner { padding: 18px 24px; background: #fff; border-radius: 2px; color: #0f766e; font-size: 12px; text-align: center; }
+.cb1-inner b { display: block; font-size: 15px; }
+</style>
+<div class="cb1-stamp">
+	<div class="cb1-inner"><b>POSTAGE</b>2.00 · 齿孔边框</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 双线框</h4>
+			<p class="desc">主体 <code>border</code> 加一圈 <code>outline</code>，<code>outline-offset</code> 控制两线间距，适合证书与报头。</p>
+			<div class="demo-body"><style>
+.cb2-card { padding: 16px 24px; border: 3px solid #0d9488; outline: 1px solid #5eead4; outline-offset: 5px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+.cb2-card b { display: block; color: #0f766e; font-size: 14px; }
+</style>
+<div class="cb2-card"><b>CERTIFICATE</b>border + outline 双线</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 四角括号</h4>
+			<p class="desc">用 <code>::before</code> 与 <code>::after</code> 各画两个角，只保留相邻两条边，中间完全留白。</p>
+			<div class="demo-body"><style>
+.cb3-box { position: relative; width: 220px; padding: 26px 20px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+.cb3-box::before,
+.cb3-box::after { content: ""; position: absolute; width: 26px; height: 26px; }
+.cb3-box::before { top: -1px; left: -1px; border-top: 3px solid #0d9488; border-left: 3px solid #0d9488; border-radius: 6px 0 0 0; }
+.cb3-box::after { right: -1px; bottom: -1px; border-right: 3px solid #0d9488; border-bottom: 3px solid #0d9488; border-radius: 0 0 6px 0; }
+</style>
+<div class="cb3-box">四角括号<br>corner brackets</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 渐变边框</h4>
+			<p class="desc"><code>border</code> 设为透明，用 <code>padding-box</code> 与 <code>border-box</code> 两层背景分别填充内容与边框。</p>
+			<div class="demo-body"><style>
+.cb4-card { width: 240px; padding: 18px 20px; border: 4px solid transparent; border-radius: 14px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #0d9488, #4f6ef7) border-box; color: #475569; font-size: 12px; text-align: center; box-shadow: 0 10px 22px rgba(13, 148, 136, .16); }
+.cb4-btn { margin-top: 18px; padding: 9px 18px; border: 2px solid transparent; border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #0d9488, #4f6ef7) border-box; color: #0f766e; font: 600 12px "Segoe UI", "Microsoft YaHei", sans-serif; }
+</style>
+<div class="cb4-card">渐变边框卡片<button class="cb4-btn" type="button">渐变按钮</button></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 流光边框</h4>
+			<p class="desc">外层只留 3px 内边距，<code>conic-gradient</code> 在 <code>::before</code> 里旋转，内层白卡盖住中间，形成流动光环。</p>
+			<div class="demo-body"><style>
+.cb5-ring { position: relative; padding: 3px; overflow: hidden; border-radius: 14px; }
+.cb5-ring::before { content: ""; position: absolute; inset: -60%; background: conic-gradient(#0d9488, #4f6ef7, #22d3ee, #0d9488); animation: cb5-spin 4s linear infinite; }
+.cb5-face { position: relative; padding: 16px 22px; border-radius: 11px; background: #fff; color: #475569; font-size: 12px; text-align: center; }
+@keyframes cb5-spin { to { transform: rotate(1turn); } }
+</style>
+<div class="cb5-ring">
+	<div class="cb5-face">旋转的 conic-gradient 边框</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 票券缺口</h4>
+			<p class="desc">在左右两侧各放一个与页面同色的圆，配合虚线分隔，就能做出打孔票券的效果。</p>
+			<div class="demo-body"><style>
+.cb6-ticket { position: relative; display: flex; align-items: center; gap: 14px; width: 260px; padding: 16px 20px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #475569; font-size: 11.5px; }
+.cb6-ticket::before,
+.cb6-ticket::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border: 1px solid #e2e8f0; border-radius: 50%; background: #f8fafc; }
+.cb6-ticket::before { left: -9px; }
+.cb6-ticket::after { right: -9px; }
+.cb6-price { padding-right: 14px; border-right: 1px dashed #cbd5e1; color: #0d9488; font: 700 26px Georgia, serif; }
+</style>
+<div class="cb6-ticket">
+	<div class="cb6-price">¥68</div>
+	<div>打孔票券<br>左侧与右侧各一个缺口</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 画中画相框</h4>
+			<p class="desc">白色留白 + 多层 <code>box-shadow</code> 做外框，内部图再用负偏移的 <code>outline</code> 画一条内线，像装裱。</p>
+			<div class="demo-body"><style>
+.cb7-frame { padding: 10px; background: #fff; box-shadow: 0 0 0 1px #e2e8f0, 0 12px 26px rgba(15, 23, 42, .12); }
+.cb7-art { width: 170px; height: 112px; background: linear-gradient(140deg, #0d9488, #4f6ef7 60%, #a855f7); outline: 1px solid rgba(255, 255, 255, .7); outline-offset: -7px; display: grid; place-items: center; color: #fff; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; letter-spacing: 2px; }
+</style>
+<div class="cb7-frame">
+	<div class="cb7-art">FRAME</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 有机边框</h4>
+			<p class="desc">用斜杠语法分别设置水平与垂直半径，再做轻微动画，形状会在两个不规则椭圆之间流动。</p>
+			<div class="demo-body"><style>
+.cb8-blob { display: grid; place-items: center; width: 150px; height: 150px; border: 3px solid #0d9488; border-radius: 60% 40% 55% 45% / 45% 55% 40% 60%; background: #ccfbf1; color: #0f766e; font-size: 12px; text-align: center; animation: cb8-morph 7s ease-in-out infinite alternate; }
+@keyframes cb8-morph { to { border-radius: 40% 60% 45% 55% / 55% 45% 60% 40%; } }
+</style>
+<div class="cb8-blob">有机<br>边框</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 花式边框手册" data-desc="8 种花式边框写法，点击复制完整代码" data-tags="css|border|边框"></script>
+</body>
+
+</html>

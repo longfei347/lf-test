@@ -1,651 +1,556 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="zh-CN">
 
 <head>
 	<meta charset="utf-8">
-	<title>canvas</title>
-	
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Canvas 绘图学习页</title>
+	<style>
+	:root {
+		--bg: #f4f6fa;
+		--card: #fff;
+		--ink: #1b2434;
+		--muted: #667085;
+		--line: #e4e9f1;
+		--accent: #4f6ef7;
+	}
+	*, *::before, *::after { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: var(--bg);
+		color: var(--ink);
+		font: 14px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif;
+	}
+	.wrap {
+		max-width: 1120px;
+		margin: 0 auto;
+		padding: 56px 20px 90px;
+	}
+	/* ===== 顶部横幅 ===== */
+	.hero {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 36px;
+		padding: 38px 42px;
+		border-radius: 20px;
+		color: #fff;
+		background:
+			linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+			linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px) 0 0 / 28px 28px,
+			radial-gradient(circle at 84% 12%, rgba(79, 110, 247, .6), transparent 52%),
+			linear-gradient(135deg, #111a2e, #1c2740);
+		box-shadow: 0 20px 45px rgba(17, 26, 46, .25);
+	}
+	.eyebrow {
+		margin: 0 0 8px;
+		color: #9db2ff;
+		font-size: 11px;
+		letter-spacing: 2.4px;
+		text-transform: uppercase;
+	}
+	.hero h1 {
+		margin: 0 0 10px;
+		font-size: 32px;
+		line-height: 1.3;
+		letter-spacing: .5px;
+	}
+	.sub {
+		margin: 0;
+		max-width: 560px;
+		color: #c7d2e4;
+		font-size: 13.5px;
+		line-height: 1.8;
+	}
+	.hero-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 18px;
+	}
+	.hero-tags span {
+		padding: 3px 10px;
+		border: 1px solid rgba(255, 255, 255, .22);
+		border-radius: 20px;
+		color: #dbe4f5;
+		font-size: 11.5px;
+	}
+	.hero-art {
+		position: relative;
+		flex: none;
+		width: 200px;
+		height: 160px;
+	}
+	.hero-art canvas {
+		position: absolute;
+		inset: 0;
+		width: 200px;
+		height: 160px;
+	}
+	/* ===== 标题 ===== */
+	h2.sec {
+		margin: 38px 0 14px;
+		padding-left: 12px;
+		border-left: 4px solid var(--accent);
+		font-size: 19px;
+		line-height: 1.4;
+	}
+	.section-desc {
+		margin: -4px 0 16px;
+		color: var(--muted);
+		font-size: 13px;
+	}
+	/* ===== 说明卡 ===== */
+	.intro {
+		padding: 22px 24px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+	}
+	.intro h3 {
+		margin: 26px 0 10px;
+		font-size: 14.5px;
+	}
+	.intro h3:first-child { margin-top: 0; }
+	.intro p { margin: 8px 0; color: #344054; }
+	.intro ol { margin: 8px 0; padding-left: 22px; color: #344054; }
+	.intro li { margin: 6px 0; }
+	.intro code,
+	.demo .desc code {
+		padding: 1px 6px;
+		border-radius: 4px;
+		background: #eef2fa;
+		color: #2b4bd0;
+		font: 12px/1.6 Consolas, "Courier New", monospace;
+	}
+	.syntax {
+		margin: 10px 0 12px;
+		padding: 14px 16px;
+		overflow: auto;
+		border: 1px dashed #cfd9ea;
+		border-radius: 8px;
+		background: #f6f8fc;
+		color: #243b6b;
+		font: 12.5px/1.8 Consolas, "Courier New", monospace;
+		white-space: pre;
+	}
+	.table-scroll { overflow-x: auto; }
+	.intro table {
+		width: 100%;
+		min-width: 620px;
+		border-collapse: collapse;
+		font-size: 12.5px;
+	}
+	.intro th,
+	.intro td {
+		padding: 8px 10px;
+		border: 1px solid var(--line);
+		text-align: left;
+		vertical-align: top;
+	}
+	.intro th {
+		background: #f5f8fd;
+		font-weight: 600;
+		color: #344054;
+	}
+	.intro td:first-child {
+		white-space: nowrap;
+		font-weight: 600;
+		color: #243b6b;
+	}
+	.copy-hint {
+		margin-top: 18px !important;
+		padding: 9px 13px;
+		border-left: 3px solid var(--accent);
+		border-radius: 0 6px 6px 0;
+		background: #f0f5ff;
+		color: #2f4a8f !important;
+		font-size: 13px;
+	}
+	/* ===== 实例卡片 ===== */
+	.demo {
+		margin-bottom: 20px;
+		padding: 18px 20px 20px;
+		background: var(--card);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+	}
+	.demo-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 6px;
+	}
+	.demo h4 {
+		margin: 0;
+		font-size: 15.5px;
+	}
+	.demo-tools {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.btn {
+		padding: 5px 13px;
+		border: 1px solid #cfd9ea;
+		border-radius: 20px;
+		background: #fff;
+		color: #475467;
+		font: 12.5px/1.4 "Segoe UI", "Microsoft YaHei", sans-serif;
+		cursor: pointer;
+		transition: all .18s;
+	}
+	.btn:hover { border-color: var(--accent); color: var(--accent); }
+	.btn.primary {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: #fff;
+	}
+	.btn.primary:hover { background: #3f5ce3; color: #fff; }
+	.demo .desc {
+		margin: 0 0 14px;
+		color: var(--muted);
+		font-size: 12.8px;
+		line-height: 1.7;
+	}
+	.demo-body {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 18px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #f8fafc;
+		overflow-x: auto;
+	}
+	.demo-body canvas {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		border-radius: 10px;
+		background: #fff;
+		box-shadow: 0 4px 16px rgba(15, 23, 42, .09);
+	}
+	.demo-body canvas.redraw { cursor: pointer; }
+	/* ===== 代码块 ===== */
+	.codebox {
+		position: relative;
+		max-height: 300px;
+		margin: 14px 0 0;
+		padding: 12px 14px;
+		overflow: auto;
+		border-radius: 9px;
+		background: #18202e;
+		color: #d7e0ea;
+		font: 12px/1.65 Consolas, "Courier New", monospace;
+		white-space: pre;
+		cursor: pointer;
+		transition: box-shadow .2s;
+	}
+	.codebox::after {
+		content: '复制';
+		position: absolute;
+		top: 8px;
+		right: 8px;
+		padding: 2px 9px;
+		border-radius: 10px;
+		background: #2f3b50;
+		color: #aab8c8;
+		font: 11px/1.5 "Microsoft YaHei", sans-serif;
+	}
+	.codebox:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+	.codebox:hover::after { background: var(--accent); color: #fff; }
+	.codebox code { font: inherit; color: inherit; }
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		z-index: 9999;
+		padding: 9px 20px;
+		transform: translateX(-50%);
+		border-radius: 22px;
+		background: rgba(23, 32, 48, .92);
+		color: #fff;
+		font-size: 13px;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .25s;
+	}
+	@media (max-width: 760px) {
+		.wrap { padding: 56px 14px 70px; }
+		.hero { display: block; padding: 28px 24px; }
+		.hero-art { display: none; }
+		.hero h1 { font-size: 26px; }
+		.demo { padding: 14px 14px 16px; }
+		.demo-body { padding: 10px; }
+	}
+	</style>
 </head>
 
 <body>
-	<canvas id="my_canvas" width="800" height="600" style="background-color: grey"></canvas>
-</body>
+<div class="wrap">
+	<header class="hero">
+		<div>
+			<p class="eyebrow">LF / CANVAS LAB</p>
+			<h1>Canvas 2D 绘图学习页</h1>
+			<p class="sub">从取画笔、落笔到动画，把 canvas 常用的绘图 API 走一遍。每个实例都能<b>一键重绘</b>，也能<b>点击代码块复制</b>成一份完整可运行的 HTML。</p>
+			<div class="hero-tags">
+				<span>getContext('2d')</span>
+				<span>路径 / 弧线</span>
+				<span>渐变 / 像素</span>
+				<span>transform</span>
+				<span>requestAnimationFrame</span>
+			</div>
+		</div>
+		<div class="hero-art"><canvas id="hero-canvas" width="400" height="320"></canvas></div>
+	</header>
+
+	<h2 class="sec">使用说明</h2>
+	<p class="section-desc">先搞清 canvas 的“三件套”和坐标规则，再看下面的实例会顺畅很多。</p>
+
+	<section class="intro">
+		<h3>1. 最小可用三件套</h3>
+		<p><code>&lt;canvas&gt;</code> 只是一张空白画布，真正的绘图能力来自 2D 上下文（context）。整个流程固定为三步：</p>
+		<pre class="syntax">&lt;canvas id="cv" width="400" height="200"&gt;&lt;/canvas&gt;
+
+&lt;script&gt;
+  var cv  = document.getElementById('cv');
+  var ctx = cv.getContext('2d');     // 取出 2D 画笔
+  ctx.fillStyle = '#4f6ef7';         // 设置填充色
+  ctx.fillRect(20, 20, 120, 80);     // 画矩形（立即生效）
+&lt;/script&gt;</pre>
+
+		<h3>2. 坐标与尺寸规则</h3>
+		<ol>
+			<li>坐标原点在<b>左上角</b>，x 向右增大、y 向下增大，单位是像素。</li>
+			<li><code>width</code> / <code>height</code> <b>属性</b>是画布的真实像素分辨率；CSS 里的宽高只是显示尺寸，两者不一致会拉伸变形。</li>
+			<li>重新给 <code>cv.width</code> 赋值会<b>清空整张画布</b>，同时重置所有画笔状态，这常被用来做“清屏”。</li>
+			<li>所有角度都是弧度：<code>Math.PI</code> 是 180°，一整圈是 <code>Math.PI * 2</code>。</li>
+		</ol>
+
+		<h3>3. 两类绘制 API（重要区别）</h3>
+		<div class="table-scroll">
+			<table>
+				<tr><th>类型</th><th>代表方法</th><th>特点</th></tr>
+				<tr><td>立即绘制</td><td><code>fillRect</code> <code>strokeRect</code> <code>clearRect</code> <code>drawImage</code> <code>fillText</code></td><td>传坐标就立刻画上去，不用管理路径</td></tr>
+				<tr><td>路径绘制</td><td><code>beginPath</code> <code>moveTo</code> <code>lineTo</code> <code>arc</code> <code>bezierCurveTo</code> <code>rect</code></td><td>先“记下”一段路径，最后统一 <code>fill()</code> 或 <code>stroke()</code></td></tr>
+			</table>
+		</div>
+		<p>路径类 API 的两个常见坑：忘记 <code>beginPath()</code> 会让新路径和旧路径连在一起；<code>closePath()</code> 才会自动把终点连回起点。</p>
+
+		<h3>4. 常用 API 速查</h3>
+		<div class="table-scroll">
+			<table>
+				<tr><th>分类</th><th>常用 API</th><th>说明</th></tr>
+				<tr><td>样式</td><td><code>fillStyle</code> <code>strokeStyle</code> <code>lineWidth</code> <code>lineCap</code> <code>lineJoin</code> <code>globalAlpha</code> <code>setLineDash</code></td><td>颜色支持 #hex、rgb()、rgba()、hsl()，也可以是渐变对象或图案</td></tr>
+				<tr><td>矩形</td><td><code>fillRect</code> <code>strokeRect</code> <code>clearRect</code></td><td>参数统一为 (x, y, 宽, 高)</td></tr>
+				<tr><td>路径</td><td><code>beginPath</code> <code>moveTo</code> <code>lineTo</code> <code>arc</code> <code>ellipse</code> <code>rect</code> <code>closePath</code> <code>fill</code> <code>stroke</code></td><td>画线、圆、多边形等自由图形</td></tr>
+				<tr><td>曲线</td><td><code>quadraticCurveTo</code> <code>bezierCurveTo</code></td><td>二次 / 三次贝塞尔曲线</td></tr>
+				<tr><td>渐变</td><td><code>createLinearGradient</code> <code>createRadialGradient</code> <code>createPattern</code></td><td>返回渐变对象，赋给 fillStyle / strokeStyle 使用</td></tr>
+				<tr><td>文字</td><td><code>font</code> <code>fillText</code> <code>strokeText</code> <code>measureText</code> <code>textAlign</code> <code>textBaseline</code></td><td>font 写法与 CSS 一致，但字号和字体都必填</td></tr>
+				<tr><td>图像</td><td><code>drawImage</code> <code>clip</code></td><td>裁剪要先 clip() 再画，配合 save/restore 限定范围</td></tr>
+				<tr><td>像素</td><td><code>getImageData</code> <code>putImageData</code> <code>createImageData</code></td><td>读写像素数组，每 4 个值是一组 RGBA</td></tr>
+				<tr><td>变换</td><td><code>translate</code> <code>rotate</code> <code>scale</code> <code>transform</code> <code>setTransform</code> <code>resetTransform</code></td><td>改变坐标系，会影响之后所有绘制</td></tr>
+				<tr><td>状态</td><td><code>save</code> <code>restore</code></td><td>把样式与变换压栈 / 出栈，必须成对使用</td></tr>
+				<tr><td>合成</td><td><code>globalCompositeOperation</code></td><td>控制新图元与已有像素的叠加方式</td></tr>
+			</table>
+		</div>
+
+		<h3>5. 动画与高清屏</h3>
+		<p>动画的套路是“每帧清屏 → 重画 → 预约下一帧”，用 <code>requestAnimationFrame</code> 而不是 <code>setInterval</code>，它能自动跟随屏幕刷新并节省后台开销。</p>
+		<pre class="syntax">function frame() {
+  ctx.clearRect(0, 0, cv.width, cv.height);   // 清屏
+  // ... 在新位置重画 ...
+  requestAnimationFrame(frame);                // 预约下一帧
+}
+requestAnimationFrame(frame);</pre>
+		<p>在 Retina / 高分屏上，画布像素要按 <code>devicePixelRatio</code> 放大，再把坐标系缩回去，这样文字和线条才不会发虚：</p>
+		<pre class="syntax">var dpr = window.devicePixelRatio || 1;
+cv.width  = 400 * dpr;
+cv.height = 200 * dpr;
+cv.style.width  = '400px';
+cv.style.height = '200px';
+ctx.scale(dpr, dpr);        // 之后仍按 CSS 像素的坐标来画</pre>
+
+		<p class="copy-hint">下面的实例由 <code>canvas-study.demos.js</code> 提供代码：点“重新绘制”可清屏重跑，点“复制代码”会复制一份包含 canvas 元素的完整 HTML，保存为 .html 即可运行。</p>
+	</section>
+
+	<h2 class="sec">常用实例</h2>
+	<p class="section-desc">共 13 个实例，覆盖线条、路径、弧线、渐变、变换、文字、图片、像素、合成与动画。点击画布也能重绘。</p>
+	<div id="demos"></div>
+</div>
+
+<div id="toast"></div>
+<script src="canvas-study.demos.js"></script>
 <script>
-var ctx = document.getElementById('my_canvas').getContext('2d');
-function drawLineJoin() {
-	var line_join = ['miter', 'round', 'bevel'];
-	ctx.lineWidth = 15;
-	for (i = 0; i < line_join.length; i++) {
-		ctx.lineJoin = line_join[i];
-		ctx.beginPath();
-		ctx.moveTo(5, 5 + i * 40);
-		ctx.lineTo(45, 65 + i * 40);
-		ctx.lineTo(95, 5 + i * 40);
-		ctx.lineTo(145, 65 + i * 40);
-		ctx.lineTo(195, 5 + i * 40);
-		ctx.stroke();
+(function () {
+	'use strict';
+
+	var DEMOS = window.CANVAS_DEMOS;
+	var host = document.getElementById('demos');
+	if (!host) return;
+	if (!DEMOS || !DEMOS.length) {
+		host.innerHTML = '<p class="intro">实例数据加载失败，请确认 canvas-study.demos.js 与本页在同一目录。</p>';
+		return;
 	}
-}
 
-function drawLineCap() {
-	var line_cap = ['butt', 'round', 'square'];
-	// Draw guides
-	ctx.strokeStyle = '#09f';
-	ctx.beginPath();
-	ctx.moveTo(30, 20);
-	ctx.lineTo(30, 180);
-	ctx.moveTo(210, 20);
-	ctx.lineTo(210, 180);
-	ctx.stroke();
+	/* 复制出去的完整文档：自带 canvas 元素与基础样式，保存为 .html 就能跑 */
+	var PREAMBLE = "var cv = document.getElementById('cv');\nvar ctx = cv.getContext('2d');\n";
 
-	// Draw lines
-	ctx.strokeStyle = 'black';
-	ctx.lineWidth = 15;
-	for (i = 0; i < line_cap.length; i++) {
-		ctx.lineCap = line_cap[i];
-		ctx.beginPath();
-		ctx.moveTo(30, 40 + i * 40);
-		ctx.lineTo(210, 40 + i * 40);
-		ctx.stroke();
+	function buildDoc(demo, code) {
+		return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
+			'<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+			'<title>canvas 实例 · ' + demo.title + '</title>\n<style>\n' +
+			'* { box-sizing: border-box; }\n' +
+			'body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #f8fafc; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }\n' +
+			'canvas { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(15, 23, 42, .12); }\n' +
+			'</style>\n</head>\n<body>\n' +
+			'<canvas id="cv" width="' + demo.w + '" height="' + demo.h + '"></canvas>\n' +
+			'<script>\n' + code + '\n</' + 'script>\n</body>\n</html>';
 	}
-	/*
-	ctx.beginPath();
-	ctx.arc(110,70,30,0,Math.PI,true);
 
-	//ctx.fill();
-	//ctx.beginPath();
-	ctx.arc(210,70,30,Math.PI,2*Math.PI,true);
-	ctx.fill();*/
-}
-function smile() {
-	ctx.beginPath();
-	//画圆
-	ctx.arc(500, 300, 200, 0, 2 * Math.PI);
-	var grd = ctx.createRadialGradient(500, 300, 140, 500, 300, 200);
-	grd.addColorStop(0, "#f0e720");
-	grd.addColorStop(1, "#ffca3c");
-	ctx.fillStyle = grd;
-	ctx.fill();
-	//画的笑脸
-	ctx.beginPath();
-	ctx.arc(500, 300, 140, 0, 2 * Math.PI);
-	ctx.fillStyle = "#7f2e00";
-	ctx.fill();
-	ctx.beginPath();
-	ctx.arc(500, 290, 140, 0, 2 * Math.PI);
-	ctx.fillStyle = "#f0e720";
-	ctx.fill();
-	//左眉毛
-	ctx.beginPath();
-	ctx.moveTo(430, 170);
-	ctx.quadraticCurveTo(390, 90, 350, 150);
-	ctx.moveTo(350, 150);
-	ctx.quadraticCurveTo(386, 120, 430, 170);
-	ctx.fillStyle = "#0c0c0e"
-	ctx.fill();
-	//右眉毛
-	ctx.beginPath();
-	ctx.moveTo(560, 170);
-	ctx.quadraticCurveTo(620, 90, 650, 150);
-	ctx.moveTo(650, 150);
-	ctx.quadraticCurveTo(616, 120, 560, 170);
-	ctx.fillStyle = "#0c0c0e"
-	ctx.fill();
-	//左眼睛
-	ctx.beginPath();
-	ctx.moveTo(310, 210);
-	ctx.quadraticCurveTo(410, 170, 470, 215);
-	ctx.quadraticCurveTo(469, 225, 460, 235);
-	ctx.quadraticCurveTo(417, 200, 315, 230);
-	ctx.quadraticCurveTo(310, 225, 310, 210);
-	ctx.lineWidth = 3;
-	ctx.strokeStyle = "#7b3f00"
-	ctx.stroke();
-	ctx.fillStyle = "#fff";
-	ctx.fill();
-	//右眼睛
-	ctx.beginPath();
-	ctx.moveTo(520, 205);
-	ctx.quadraticCurveTo(620, 170, 690, 212);
-	ctx.quadraticCurveTo(689, 222, 680, 232);
-	ctx.quadraticCurveTo(627, 200, 530, 227);
-	ctx.quadraticCurveTo(525, 222, 520, 205);
-	ctx.lineWidth = 3;
-	ctx.strokeStyle = "#7b3f00"
-	ctx.stroke();
-	ctx.fillStyle = "#fff";
-	ctx.fill();
-	//眼珠
-	ctx.beginPath();
-	ctx.arc(340, 210, 14, 0, 2 * Math.PI)
-	ctx.fillStyle = "#000";
-	ctx.fill();
-	ctx.beginPath();
-	ctx.arc(550, 210, 14, 0, 2 * Math.PI)
-	ctx.fillStyle = "#000";
-	ctx.fill();
-	//画椭圆脸蛋
-	ctx.beginPath();
-	var grd1 = ctx.createRadialGradient(395, 250, 24, 395, 250, 12);
-	var grd2 = ctx.createRadialGradient(600, 250, 24, 395, 250, 12);
-	grd1.addColorStop(0, "#f5b201");
-	grd1.addColorStop(1, "#fc9900");
-	ctx.fillStyle = grd1;
-	ctx.shadowBlur = 10;
-	ctx.shadowColor = "#fe9b00";
-	grd2.addColorStop(0, "#f5b201");
-	grd2.addColorStop(1, "#fc9900");
-	ctx.fillStyle = grd2;
-	ctx.shadowBlur = 10;
-	ctx.shadowColor = "#fe9b00";
-	var EllipseTwo = function(context, x, y, a, b) {
-		context.save();
-		var r = (a > b) ? a : b;
-		var ratioX = a / r;
-		var ratioY = b / r;
-		context.scale(ratioX, ratioY);
-		context.beginPath();
-		context.arc(x / ratioX, y / ratioY, r, 0, 2 * Math.PI, false);
-		context.closePath();
-		context.restore();
-		context.fill();
-	}
-	EllipseTwo(ctx, 395, 250, 24, 12);
-	EllipseTwo(ctx, 600, 250, 24, 12)
-}
-function drawGraph() {
-	var data_arr = [30, 50, 90, 20, 80, 40, 70];
-	var max = 90;
-	var canvas_h = 250;
-	var canvas_w = 600;
-	var col_w = 30;
-	var space = 30;
-	//===坐标轴
-	ctx.beginPath();
-	ctx.moveTo(20, canvas_h - 30);
-	ctx.lineTo(canvas_w - 20, canvas_h - 30);
-	ctx.moveTo(canvas_w - 30, canvas_h - 25);
-	ctx.lineTo(canvas_w - 20, canvas_h - 30);
-	ctx.lineTo(canvas_w - 30, canvas_h - 35); //ctx.stroke();
-	//
-	ctx.moveTo(20, canvas_h - 30);
-	ctx.lineTo(20, 20);
-	ctx.moveTo(15, 30);
-	ctx.lineTo(20, 20);
-	ctx.lineTo(25, 30);
-	ctx.stroke();
-	//
-	var i = 0,
-		col_h = 0;
-	var ax = 250 - 30; //水平轴
-	var ay = 20; //竖轴
-	ctx.fillStyle = "#6633CC";
-	for (i = 0; i < data_arr.length; i++) {
-		col_h = data_arr[i] / max * 200;
-		ctx.fillRect(ay + i * (col_w + space) + 30, ax - col_h, col_w, col_h);
-	}
-}
+	DEMOS.forEach(function (demo, index) {
+		var card = document.createElement('article');
+		card.className = 'demo';
+		card.innerHTML =
+			'<div class="demo-head">' +
+				'<h4>' + (index + 1) + '. ' + demo.title + '</h4>' +
+				'<div class="demo-tools">' +
+					'<button class="btn primary" type="button" data-act="draw">重新绘制</button>' +
+					'<button class="btn" type="button" data-act="copy">复制代码</button>' +
+				'</div>' +
+			'</div>' +
+			'<p class="desc">' + demo.desc + '</p>' +
+			'<div class="demo-body"><canvas width="' + demo.w + '" height="' + demo.h + '"></canvas></div>' +
+			'<pre class="codebox" title="点击复制完整代码"><code></code></pre>';
+		host.appendChild(card);
 
-function drawArc() {
-	ctx.strokeStyle = '#0099ff';
-	ctx.fillStyle = '#0099ff';
+		var cv = card.querySelector('canvas');
+		var ctx = cv.getContext('2d');
+		var displayCode = PREAMBLE + demo.code.trim();
+		card.querySelector('code').textContent = displayCode;
 
-	for (i = 0; i < 4; i++) {
-		for (j = 1; j < 7; j++) {
-			ctx.beginPath();
-			var x = 20 + (j - 1) * 50;
-			var y = 20 + i * 50;
-			var radius = 20;
-			var start_angle = 0;
-			var end_angle = (Math.PI * j) / 3;
-			//false偶数行逆时针绘制,奇数行顺时针绘制
-			var anticlockwise = i % 2 == 0 ? false : true;
+		/* 收集实例内部用到的 requestAnimationFrame，重绘前统一取消，避免动画越跑越多 */
+		var rafIds = [];
+		function raf(fn) {
+			var id = window.requestAnimationFrame(fn);
+			rafIds.push(id);
+			return id;
+		}
 
-			ctx.arc(x, y, radius, start_angle, end_angle, anticlockwise);
-			//第0、1行勾画得到弧线，第2、3行填充
-			if (i > 1) {
-				ctx.fill();
-			} else {
-				ctx.stroke();
+		function resetCanvas() {
+			rafIds.forEach(function (id) { window.cancelAnimationFrame(id); });
+			rafIds = [];
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.globalAlpha = 1;
+			ctx.globalCompositeOperation = 'source-over';
+			ctx.setLineDash([]);
+			ctx.textAlign = 'left';
+			ctx.textBaseline = 'alphabetic';
+			ctx.clearRect(0, 0, cv.width, cv.height);
+		}
+
+		function run() {
+			resetCanvas();
+			try {
+				new Function('cv', 'ctx', 'requestAnimationFrame', demo.code)(cv, ctx, raf);
+			} catch (err) {
+				ctx.fillStyle = '#ef4444';
+				ctx.font = '13px Consolas, monospace';
+				ctx.fillText('运行出错：' + err.message, 20, 30);
 			}
 		}
-	}
-}
 
-function drawRect() {
-	ctx.fillStyle = "#FFCC33";
-	ctx.strokeStyle = "#FF99FF";
-	ctx.lineWidth = "4";
-	ctx.fillRect(30,10,300,100);
-	ctx.clearRect(50,30,260,60);
-	//ctx.strokeRect(70,50,220,20);
-}
-
-function drawImage() {
-	//===微笑
-	//ctx.moveTo(500,200)
-	ctx.beginPath();
-	ctx.arc(75, 75, 50, 0, Math.PI * 2, true);
-	ctx.moveTo(110, 75);
-	ctx.arc(75, 75, 35, 0, Math.PI, false);
-	ctx.moveTo(65, 65);
-	ctx.arc(60, 65, 5, 0, Math.PI, true); // 左眼
-	ctx.moveTo(95, 65);
-	ctx.arc(90, 65, 5, 0, Math.PI, true); // 右眼
-	ctx.lineWidth = 3;
-	ctx.strokeStyle = "#FF6600";
-	ctx.stroke();
-	//===Music
-	ctx.beginPath();
-	ctx.arc(240, 75, 40, 0, Math.PI * 2, true);
-	ctx.fillStyle = "#FF9933";
-	ctx.fill();
-	//外环
-	ctx.beginPath();
-	ctx.moveTo(192, 90);
-	ctx.lineTo(192, 70);
-	ctx.arc(240, 75, 48, Math.PI, 0, false);
-	ctx.lineTo(288, 90);
-	ctx.strokeStyle = "#FF9933";
-	ctx.lineWidth = 5;
-	ctx.stroke();
-	//耳朵
-	ctx.beginPath();
-	ctx.arc(188, 75, 10, Math.PI / 2, 3 * Math.PI / 2, false);
-	ctx.fill();
-	ctx.beginPath();
-	ctx.arc(292, 75, 10, 3 * Math.PI / 2, Math.PI / 2, false);
-	ctx.fill();
-	//===八卦
-	//黑色部分
-	ctx.beginPath();
-	ctx.arc(400, 75, 50, 3 * Math.PI / 2, Math.PI / 2, false);
-	ctx.arc(400, 50, 25, 3 * Math.PI / 2, Math.PI / 2, true);
-	ctx.fillStyle = "black";
-	ctx.fill();
-	//
-	ctx.beginPath();
-	ctx.arc(400, 100, 25, 0, Math.PI * 2, true);
-	ctx.fillStyle = "white";
-	ctx.fill();
-	//上边白色小圆
-	ctx.beginPath();
-	ctx.arc(400, 50, 8, 0, Math.PI * 2, true);
-	ctx.fillStyle = "white";
-	ctx.fill();
-	//下边黑色小圆
-	ctx.beginPath();
-	ctx.arc(400, 100, 8, 0, Math.PI * 2, true);
-	ctx.fillStyle = "black";
-	ctx.fill();
-	//外围圆周
-	ctx.beginPath();
-	ctx.arc(400, 75, 50, 0, Math.PI * 2, true);
-	ctx.strokeStyle = "black";
-	ctx.lineWidth = 2;
-	ctx.stroke();
-	//===箭头
-	for (var i = 0; i < 5; i++) {
-		ctx.beginPath();
-		ctx.moveTo(500, 30 + i * (20 + i));
-		ctx.lineTo(570, 30 + i * (20 + i));
-		ctx.moveTo(560, 30 + i * (20 + i) - 5);
-		ctx.lineTo(570, 30 + i * (20 + i));
-		ctx.lineTo(560, 30 + i * (20 + i) + 5);
-		ctx.lineWidth = 2 + i;
-		ctx.stroke();
-	}
-}
-
-function drawGradient() {
-	//===stroke
-	ctx.beginPath();
-	ctx.moveTo(20, 30);
-	ctx.lineTo(300, 30);
-	//垂直的线性渐变
-	line_gra = ctx.createLinearGradient(20, 25, 20, 35);
-	line_gra.addColorStop(0, "#663300");
-	line_gra.addColorStop(0.5, "white");
-	line_gra.addColorStop(1, "#663300");
-	ctx.strokeStyle = line_gra;
-	ctx.lineWidth = 10;
-	ctx.stroke();
-	//===矩形渐变
-	line_gra2 = ctx.createLinearGradient(400, 25, 400, 125);
-	line_gra2.addColorStop(0, "#33CC00");
-	line_gra2.addColorStop(0.5, "white");
-	line_gra2.addColorStop(0.5, "#663300");
-	line_gra2.addColorStop(1.0, "#99FFFF");
-	ctx.fillStyle = line_gra2;
-	ctx.fillRect(420, 25, 100, 100);
-	//===圆形按钮
-	ctx.beginPath();
-	ctx.arc(600, 100, 70, 0, Math.PI * 2, true);
-	line_gra3 = ctx.createLinearGradient(20, 30, 20, 170);
-	line_gra3.addColorStop(0, "#333333");
-	line_gra3.addColorStop(1, "#DDDDDD");
-	ctx.fillStyle = line_gra3;
-	ctx.fill();
-	ctx.beginPath();
-	ctx.arc(600, 100, 60, 0, Math.PI * 2, true);
-	line_gra4 = ctx.createLinearGradient(20, 40, 20, 160);
-	line_gra4.addColorStop(0, "#DDDDDD");
-	line_gra4.addColorStop(1, "#333333");
-	ctx.fillStyle = line_gra4;
-	ctx.fill();
-	//===放射形渐变
-	ctx.beginPath();
-	ctx.arc(50, 70, 30, 0, Math.PI * 2, true);
-	rad_gra = ctx.createRadialGradient(40, 50, 3, 50, 70, 30);
-	rad_gra.addColorStop(0, "rgba(255,255,255,0.4)"); //定义透明色
-	rad_gra.addColorStop(1, "#FF9900");
-	ctx.fillStyle = rad_gra;
-	ctx.fill();
-	ctx.beginPath();
-	ctx.arc(100, 100, 40, 0, Math.PI * 2, true);
-	rad_gra2 = ctx.createRadialGradient(110, 110, 5, 100, 100, 40);
-	rad_gra2.addColorStop(0, "#99FFFF");
-	rad_gra2.addColorStop(0.95, "#3333FF");
-	rad_gra2.addColorStop(1, "rgba(51,51,255,0.2)"); //定义透明色
-	ctx.fillStyle = rad_gra2;
-	ctx.fill();
-	//===
-	ctx.beginPath();
-	ctx.arc(300, 300, 200, 0, Math.PI, true);
-	ctx.lineTo(120, 300);
-	ctx.arc(300, 300, 150, Math.PI, 0, false);
-	ctx.lineTo(475, 300);
-	rad_gra3 = ctx.createRadialGradient(300, 300, 150, 300, 300, 200);
-	rad_gra3.addColorStop(0, "rgba(255,0,0,0.1)"); //定义透明色
-	rad_gra3.addColorStop(0.2, "rgba(255,255,0,0.7)");
-	rad_gra3.addColorStop(0.4, "rgba(255,0,0,0.6)");
-	rad_gra3.addColorStop(0.7, "rgba(51,200,255,0.6)");
-	rad_gra3.addColorStop(0.9, "rgba(255,218,0,0.6)");
-	rad_gra3.addColorStop(1, "rgba(255,218,0,0.2)");
-	ctx.fillStyle = rad_gra3;
-	ctx.fill();
-}
-
-function drawGradientRect() {
-	for (i = 0; i < 6; i++) {
-		for (j = 0; j < 12; j++) {
-			ctx.fillStyle = 'rgb(' + Math.floor(255 - 20 * i) + ',' +
-				Math.floor(255 - 20 * j) + ',0)';
-			ctx.fillRect(j * 25, i * 25, 25, 25);
+		function copyDemo() {
+			copyText(buildDoc(demo, displayCode), function () {
+				showToast('已复制完整代码，保存为 .html 即可运行');
+			});
 		}
-	}
-}
 
-function drawOpacityRect() {
-	let i,j;
-	ctx.fillStyle = 'rgb(255,221,0)';
-	ctx.fillRect(0, 0, 200, 40);
-	ctx.fillStyle = 'rgb(102,204,0)';
-	ctx.fillRect(0, 40, 200, 40);
-	ctx.fillStyle = 'rgb(0,153,255)';
-	ctx.fillRect(200, 0, 200, 40);
-	ctx.fillStyle = 'rgb(255,51,0)';
-	ctx.fillRect(200, 40, 200, 40);
-	//透明矩形
-	for (i = 0; i < 10; i++) {
-		ctx.fillStyle = 'rgba(255,255,255,' + (i + 1) / 10 + ')';
-		for (j = 0; j < 2; j++) {
-			ctx.fillRect(5 + i * 19, 5 + j * 40, 19, 30);
-			ctx.fillRect(200 + 5 + i * 19, 5 + j * 40, 19, 30);
-		}
-	}
-}
-
-function drawPath() {
-	ctx.beginPath();
-	ctx.strokeStyle = "red";
-	ctx.moveTo(20, 20);
-	ctx.lineTo(20, 100);
-	ctx.lineTo(90, 50);
-	ctx.moveTo(100, 120);
-	ctx.lineTo(30, 100);
-	ctx.lineTo(160, 10);
-	//ctx.arc(200,100,30,0,Math.Pi,true);
-	//ctx.closePath();
-	//ctx.stroke();
-	//ctx.strokeRect(60,60,60,60);
-	//ctx.fill();
-	//ctx.lineTo(190,90);
-	//ctx.lineTo(210,120);
-	ctx.lineWidth = 3;
-	ctx.stroke();
-	ctx.lineTo(200, 30);
-	ctx.lineTo(280, 50);
-	ctx.stroke();
-
-}
-
-function drawLine() {
-	let left = 10,i;
-	ctx.beginPath();
-
-	for (i = 0; i < 8; i++) {
-		//上方线条
-		ctx.moveTo(left + i * (40 + 32), 60);
-		ctx.lineTo(left + i * (40 + 32), 40);
-		ctx.lineTo(left + i * (40 + 32) + 40, 40);
-		ctx.lineTo(left + i * (40 + 32) + 40, 60);
-		//下方线条
-		ctx.moveTo(left + 32 + i * (40 + 32), 40);
-		ctx.lineTo(left + 32 + i * (40 + 32), 60);
-		ctx.lineTo(left + 32 + i * (40 + 32) + 48, 60);
-		ctx.lineTo(left + 32 + i * (40 + 32) + 48, 40);
-	}
-	ctx.strokeStyle = "#000066";
-	ctx.stroke();
-}
-
-function drawLinearGradient() {
-	var grad_h = ctx.createLinearGradient(0, 0, 120, 0);
-	grad_h.addColorStop(0, "green");
-	grad_h.addColorStop(0.8, "#ff0");
-	grad_h.addColorStop(1.0, "red");
-	ctx.fillStyle = grad_h;
-	ctx.fillRect(0, 0, 120, 100);
-	var grad_v = ctx.createLinearGradient(0, 0, 0, 100);
-	grad_v.addColorStop(0, "white");
-	grad_v.addColorStop(0.5, "blue");
-	grad_v.addColorStop(1.0, "red");
-	ctx.fillStyle = grad_v;
-	ctx.fillRect(140, 0, 100, 100);
-	var grad = ctx.createLinearGradient(260, 0, 360, 100);
-	grad.addColorStop(0, "white");
-	grad.addColorStop(0.5, "blue");
-	grad.addColorStop(1.0, "red");
-	ctx.fillStyle = grad;
-	ctx.fillRect(260, 0, 100, 100);
-	ctx.fillRect(365, 0, 100, 100);
-}
-
-function drawPolygon() {
-	let i;
-	ctx.fillStyle = "#663300";
-	ctx.fillRect(0, 0, 150, 70);
-	ctx.fillStyle = "#FFCC00";
-	ctx.fillRect(25, 25, 150, 70);
-	//透明矩形
-	ctx.fillStyle = "#9966FF";
-	ctx.globalAlpha = 0.4; //设置透明度
-	ctx.fillRect(50, 50, 150, 70);
-	//透明三角形
-	ctx.beginPath();
-	ctx.arc(55, 95, 20, 0, Math.PI * 2, true);
-	ctx.arc(170, 95, 20, 0, Math.PI * 2, true);
-	ctx.fillStyle = "#99FF00";
-	ctx.fill();
-
-	ctx.globalAlpha = 1.0; //不透明
-	ctx.fillStyle = '#FD0';
-	ctx.fillRect(300, 0, 75, 75);
-	ctx.fillStyle = '#6C0';
-	ctx.fillRect(375, 0, 75, 75);
-	ctx.fillStyle = '#09F';
-	ctx.fillRect(300, 75, 75, 75);
-	ctx.fillStyle = '#F30';
-	ctx.fillRect(375, 75, 75, 75);
-	ctx.fillStyle = '#FFF';
-	// 透明
-	ctx.globalAlpha = 0.2;
-	// 关透明圆
-	for (i = 0; i < 7; i++) {
-		ctx.beginPath();
-		ctx.arc(375, 75, 10 + 10 * i, 0, Math.PI * 2, true);
-		ctx.fill();
-	}
-}
-
-function drawCirclePercent() {
-	//移动到圆心位置(100,100)
-	ctx.translate(150, 100); //状态一
-	//绘制扇形
-	ctx.beginPath();
-	ctx.moveTo(0, 0);
-	ctx.lineTo(80, 0);
-	ctx.arc(0, 0, 80, 0, (60 / 180) * Math.PI, false);
-	ctx.lineTo(0, 0);
-	ctx.fillStyle = "red";
-	ctx.fill();
-	ctx.stroke();
-	//存储状态一,目的是存储坐标系
-	ctx.save();
-	//旋转坐标,角度为这前所有扇形弧度之和
-	ctx.rotate((60 / 180) * Math.PI);
-	ctx.beginPath();
-	ctx.moveTo(0, 0);
-	ctx.lineTo(80, 0);
-	ctx.arc(0, 0, 80, 0, (80 / 180) * Math.PI, false);
-	ctx.lineTo(0, 0);
-	ctx.fillStyle = "blue";
-	ctx.fill();
-	ctx.stroke();
-	//
-	ctx.restore(); //恢复状态一
-	ctx.save(); //存储状态一
-	//旋转坐标,角度为这前所有扇形弧度之和
-	ctx.rotate(((60 + 80) / 180) * Math.PI);
-	ctx.beginPath();
-	ctx.moveTo(0, 0);
-	ctx.lineTo(80, 0);
-	ctx.arc(0, 0, 80, 0, (120 / 180) * Math.PI, false);
-	ctx.lineTo(0, 0);
-	ctx.fillStyle = "purple";
-	ctx.fill();
-	ctx.stroke();
-	//
-	ctx.restore(); //恢复状态一
-	ctx.save();
-	//旋转坐标,角度为这前所有扇形弧度之和
-	ctx.rotate(((60 + 80 + 120) / 180) * Math.PI);
-	ctx.beginPath();
-	ctx.moveTo(0, 0);
-	ctx.lineTo(80, 0);
-	ctx.arc(0, 0, 80, 0, (100 / 180) * Math.PI, false);
-	ctx.lineTo(0, 0);
-	ctx.fillStyle = "yellow";
-	ctx.fill();
-	ctx.stroke();
-}
-
-function drawFromImage() {
-	var pat_img = new Image();
-	pat_img.src = "../assets/img/kefu2.jpg";
-	var pat = ctx.createPattern(pat_img, 'repeat');
-	ctx.fillStyle = pat;
-	ctx.fillRect(0, 0, 300, 100);
-}
-
-function drawRadialGradient() {
-	var rad_grad = ctx.createRadialGradient(50, 50, 20, 50, 50, 60);
-	rad_grad.addColorStop(0, "#000000");
-	rad_grad.addColorStop(0.2, "#99CCFF");
-	rad_grad.addColorStop(0.4, "#FFCC33");
-	rad_grad.addColorStop(0.6, "#99FF33");
-	rad_grad.addColorStop(0.8, "#CC66FF");
-	rad_grad.addColorStop(1.0, "#FF3300");
-	ctx.fillStyle = rad_grad;
-	ctx.fillRect(0, 0, 130, 130);
-	var rad_grad2 = ctx.createRadialGradient(200, 50, 20, 200, 70, 60);
-	rad_grad2.addColorStop(0, "#FFFFCC");
-	rad_grad2.addColorStop(0.2, "#99CCFF");
-	rad_grad2.addColorStop(0.4, "#FFCC33");
-	rad_grad2.addColorStop(0.6, "#99FF33");
-	rad_grad2.addColorStop(0.8, "#CC66FF");
-	rad_grad2.addColorStop(1.0, "#FF3300");
-	ctx.fillStyle = rad_grad2;
-	ctx.fillRect(150, 0, 140, 140);
-}
-
-function drawSmallGraph() {
-	var drawSpirograph = function(ctx, R, r, O) {
-			var x1 = R - O;
-			var y1 = 0;
-			var i = 1;
-			ctx.beginPath();
-			ctx.moveTo(x1, y1);
-			do {
-				if (i > 20000) break;
-				var x2 = (R + r) * Math.cos(i * Math.PI / 72) - (r + O) * Math.cos(((R + r) / r) * (i * Math.PI / 72))
-				var y2 = (R + r) * Math.sin(i * Math.PI / 72) - (r + O) * Math.sin(((R + r) / r) * (i * Math.PI / 72))
-				ctx.lineTo(x2, y2);
-				//x1 = x2;
-				//y1 = y2;
-				i++;
-			} while (x2 != R - O && y2 != 0);
-			ctx.stroke();
-		};
-	ctx.fillRect(0, 0, 300, 300);
-	for (var i = 0; i < 3; i++) {
-		for (var j = 0; j < 3; j++) {
-			ctx.save();
-			ctx.strokeStyle = "#9CFF00";
-			ctx.translate(50 + j * 100, 50 + i * 100);
-			drawSpirograph(ctx, 20 * (j + 2) / (j + 1), -8 * (i + 3) / (i + 1), 10);
-			ctx.restore();
-		}
-	}
-}
-
-function drawLinearGradient() {
-	ctx.font = "20px Georgia";
-	ctx.strokeText("Hello World!", 10, 50);
-
-	ctx.font = "30px Verdana";
-	// 创建渐变
-	var gradient = ctx.createLinearGradient(0, 0, 800, 0);
-	gradient.addColorStop("0", "magenta");
-	gradient.addColorStop("0.5", "blue");
-	gradient.addColorStop("1.0", "red");
-	// 用渐变填色
-	ctx.strokeStyle = gradient;
-	ctx.strokeText("w3school.com.cn", 10, 90);
-
-}
-function drawText() {
-	let letters = Array(255).fill(1),
-		textArr = ["朱", "晓", "芬", "我", "爱", "你"];
-	// ctx.canvas.style.width = screen.width + "px"; TODO为何有style样式定义,字体大小有变化
-	ctx.canvas.width = screen.width;
-	// ctx.canvas.style.height = screen.height + "px";
-	ctx.canvas.height = screen.height;
-	// ctx.font = "14px Microsoft Yahei";
-	function draw() {
-		ctx.fillStyle = 'rgba(0,0,0,.05)';
-		ctx.fillRect(0, 0, screen.width, screen.height);
-		ctx.fillStyle = '#0F0';
-		letters.map(function(y_pos, index) {
-			//text = String.fromCharCode(3e4+Math.random()*33);
-			text = textArr[Math.round(Math.random() * 5)];
-			x_pos = index * 14;
-			ctx.fillText(text, x_pos, y_pos);
-			letters[index] = (y_pos > 300 + Math.random() * 1e4) ? 0 : y_pos + 14;
+		card.addEventListener('click', function (e) {
+			var act = e.target.getAttribute('data-act');
+			if (act === 'draw') run();
+			if (act === 'copy') copyDemo();
 		});
-	};
-	setInterval(draw, 333);
-}
+		card.querySelector('.codebox').addEventListener('click', copyDemo);
+
+		if (!demo.interactive) {
+			cv.classList.add('redraw');
+			cv.title = '点击重新绘制';
+			cv.addEventListener('click', run);
+		}
+
+		run();
+	});
+
+	/* 顶部横幅里的小装饰：同心圆环 + 渐变圆弧 */
+	(function heroArt() {
+		var hcv = document.getElementById('hero-canvas');
+		if (!hcv) return;
+		var h = hcv.getContext('2d');
+		var g = h.createLinearGradient(0, 0, 400, 320);
+		g.addColorStop(0, '#7aa2ff');
+		g.addColorStop(1, '#c084fc');
+
+		h.lineWidth = 3;
+		h.strokeStyle = 'rgba(255,255,255,.16)';
+		[40, 68, 96, 124, 152].forEach(function (r) {
+			h.beginPath();
+			h.arc(200, 160, r, 0, Math.PI * 2);
+			h.stroke();
+		});
+
+		h.beginPath();
+		h.arc(200, 160, 88, -Math.PI / 2, Math.PI * 0.55);
+		h.lineWidth = 10;
+		h.strokeStyle = g;
+		h.stroke();
+
+		for (var i = 0; i < 8; i++) {
+			var a = i * Math.PI / 4;
+			h.beginPath();
+			h.arc(200 + Math.cos(a) * 120, 160 + Math.sin(a) * 120, 5, 0, Math.PI * 2);
+			h.fillStyle = 'rgba(255,255,255,' + (0.22 + i * 0.075) + ')';
+			h.fill();
+		}
+	})();
+
+	/* ===== 提示与复制工具 ===== */
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1600);
+	}
+
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
+	}
+
+	function copyText(text, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+		} else {
+			legacyCopy(text);
+			done();
+		}
+	}
+})();
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="Canvas 绘图学习页" data-desc="使用说明 + 13 个图表实例，支持一键重绘与复制代码" data-tags="canvas|绘图|学习"></script>
+</body>
+
 </html>

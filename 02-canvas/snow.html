@@ -3,13 +3,20 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Document</title>
+  <title>Canvas 飘雪动画</title>
   <style>
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
   body {
     background-color: #333;
+    overflow: hidden;
   }
 
   #canvas {
+    display: block;
     width: 100%;
     height: 100%;
   }
@@ -19,6 +26,7 @@
 <body>
   <canvas id="canvas"></canvas>
   <!-- <script src="canvasDrop.js"></script> -->
+<script src="../assets/demo-header.js" data-demo-header data-title="Canvas 飘雪动画" data-desc="粒子模拟雪花下落" data-tags="canvas|raf|粒子"></script>
 </body>
 <script>
 // todo
@@ -31,8 +39,8 @@ var drops = [],
 var gravity = 0.2;
 
 
-var speed_x_x, //横向加速度
-  speed_x_y, //纵向加速度
+var speed_x, //横向速度分量
+  speed_y, //纵向速度分量
   wind_anger; //风向
 //画布的像素宽高
 var canvasWidth,
@@ -106,9 +114,8 @@ var Drop = function() {
   speed_x = this.speed * Math.cos(wind_anger);
   //获得纵向加速度
   speed_y = -this.speed * Math.sin(wind_anger);
-  //绑定一个速度实例
-  // this.vel = new Vector(wind_x, wind_y);
-  this.vel = this.pos;
+  //绑定一个速度实例（必须是独立的 Vector，不能与 pos 引用同一对象，否则坐标会被累加翻倍）
+  this.vel = new Vector(speed_x, speed_y);
 
 };
 Drop.prototype.update = function() {
@@ -191,11 +198,11 @@ function update() {
         while (n--)
           bounces.push(new Bounce(drop.pos.x, canvas.height));
       }
-      //如果drop实例下降到底部，则需要在drops数组中清楚该实例对象
+      //如果drop实例下降到底部，则需要在drops数组中清除该实例对象
       drops.splice(i, 1);
+    } else {
+      drop.draw();
     }
-
-    drop.draw();
   }
   //如果需要回弹
   if (OPTS.hasBounce) {
@@ -253,18 +260,16 @@ function init(opts) {
   }
 }
 init({
-  type: "rain", // drop类型，有rain or snow
+  type: "snow", // drop类型，有rain or snow
   speed: [0.4, 2.5], //速度范围
   size_range: [0.5, 1.5], //大小半径范围
   hasBounce: true, //是否有反弹效果or false,
-  wind_direction: -105, //角度
-  hasGravity: true //是否有重力考虑
+  wind_direction: -100, //角度（-90 为垂直下落，略偏左更有飘落感）
+  hasGravity: true, //是否有重力考虑
+  maxNum: 120, //同屏最多雪花数
+  numLevel: 3 //每次生成的数量
 });
-for (let i=0;i<5;i++) {
-  drops.push(new Drop())
-  bounces.push(new Bounce())
-}
-update()
+update();
 </script>
 
 </html>

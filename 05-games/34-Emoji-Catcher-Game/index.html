@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>表情捕捉机 · Emoji Catcher</title>
+
+    <!-- 原版来自 https://www.github.com/he-is-talha ，重做为多类型表情 + 连击 + 排行榜玩法 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>🎯 表情捕捉机</h1>
+      <button type="button" id="howToPlayBtn" title="玩法说明" aria-label="玩法说明">?</button>
+    </header>
+
+    <div class="hud">
+      <div class="stat"><span class="stat-label">🏆 得分</span><span class="stat-value" id="score">0</span></div>
+      <div class="stat"><span class="stat-label">⏱ 时间</span><span class="stat-value" id="time-left">60</span></div>
+      <div class="stat"><span class="stat-label">🔥 连击</span><span class="stat-value" id="combo">0</span></div>
+      <div class="stat"><span class="stat-label">🎯 捕捉</span><span class="stat-value" id="hits">0</span></div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="grid" id="grid"></div>
+
+      <div class="overlay" id="start-overlay">
+        <h2>准备好了吗?</h2>
+        <p>60 秒内捕捉尽可能多的表情,小心炸弹!</p>
+        <button type="button" id="start-btn" class="primary">🚀 开始游戏</button>
+        <button type="button" id="start-help-btn" class="ghost-btn">先看玩法说明</button>
+      </div>
+
+      <div class="overlay hidden" id="end-overlay">
+        <h2 id="end-title">⏰ 时间到!</h2>
+        <p class="end-score">本局得分 <span id="end-score">0</span></p>
+        <p class="end-detail" id="end-detail"></p>
+        <p class="new-record hidden" id="new-record">🏆 新纪录!</p>
+        <button type="button" id="restart-btn" class="primary">再来一局</button>
+      </div>
+    </div>
+
+    <div class="rank-panel">
+      <h3>🏅 排行榜 TOP 5</h3>
+      <ol id="rank-list"></ol>
+      <button type="button" id="clear-rank" class="ghost-btn small">清空排行</button>
+    </div>
+
+    <!-- 玩法说明弹窗 -->
+    <div id="howToPlayOverlay" class="how-to-play-overlay hidden" aria-hidden="true">
+      <div class="how-to-play-modal" role="dialog" aria-labelledby="howToPlayTitle" aria-modal="true">
+        <div class="how-to-play-header">
+          <h2 id="howToPlayTitle">怎么玩?</h2>
+          <button type="button" id="howToPlayClose" class="how-to-play-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="how-to-play-body">
+          <p><strong>目标:</strong>60 秒内点击冒出来的表情拿分,分数越高名次越高!</p>
+          <p><strong>表情分值:</strong></p>
+          <ul>
+            <li>😊 常见表情 —— <strong>+1 分</strong></li>
+            <li>👻 幽灵 —— <strong>+3 分</strong>,但一闪而过,手要快!</li>
+            <li>💎 稀有宝物 —— <strong>+5 分</strong>,可遇不可求</li>
+            <li>💣 炸弹 —— <strong>−3 分</strong>并清空连击,千万别点!</li>
+          </ul>
+          <p><strong>连击加成:</strong>连续捕捉不间断,每 5 连击得分加成一档(×2、×3……);点空不断连,只有点到炸弹才会清空连击。</p>
+          <p><strong>节奏:</strong>时间越少表情换位越快,最后 10 秒进入疯狂模式——经常两个表情同时出现!时间不多时会变红并滴答提示。</p>
+          <p>结束后的成绩会自动进入排行榜,和自己的最高纪录一较高下。</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="表情捕捉机" data-desc="限时捕捉多类型表情与连击排行" data-tags="game|反应"></script>
+</body>
+</html>

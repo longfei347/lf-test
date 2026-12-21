@@ -1,48 +1,976 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
-  </head>
-  <body>
-    <ul id="ul"></ul>
-  </body>
-  <script>
-    //生成li元素
-    function createLi(data) {
-      let li = document.createElement('li')
-      li.innerHTML = String(data.message)
-      return li
-    }
+<html lang="zh-CN">
 
-    //判断当前浏览器是否支持SSE
-    let source = ''
-    if (!!window.EventSource) {
-      source = new EventSource('http://localhost:8088/sse/')
-    } else {
-      throw new Error('当前浏览器不支持SSE')
-    }
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>SSE 服务端推送手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
 
-    //对于建立链接的监听
-    source.onopen = function (event) {
-      console.log(source.readyState)
-      console.log('长连接打开')
-    }
+<body class="theme-sse">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · SERVER-SENT EVENTS</p>
+				<h1>SSE 服务端推送手册</h1>
+				<p class="sub">理解 <code>text/event-stream</code> 的字段与解析规则，用 <code>EventSource</code> 建立长连接，再用 <code>fetch</code> + <code>ReadableStream</code> 手写流式读取；最后对照 WebSocket 与断线重连状态机。</p>
+				<div class="hero-tags"><span>EventSource</span><span>text/event-stream</span><span>ReadableStream</span><span>WebSocket</span><span>指数退避</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-    //对服务端消息的监听
-    source.onmessage = function (event) {
-      console.log(JSON.parse(event.data))
-      console.log('收到长连接信息')
-      let li = createLi(JSON.parse(event.data))
-      document.getElementById('ul').appendChild(li)
-    }
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 消息格式与基本用法</h3>
+			<pre class="syntax">HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-cache
+Connection: keep-alive
 
-    //对断开链接的监听
-    source.onerror = function (event) {
-      console.log(source.readyState)
-      console.log('长连接中断')
-    }
-  </script>
+retry: 3000
+
+id: 1
+event: tick
+data: {"price": 101.2}
+
+id: 2
+data: 第一行
+data: 第二行
+
+// 浏览器端
+const es = new EventSource('/sse');
+es.onopen = () => console.log('open', es.readyState);        // 1
+es.onmessage = (e) => console.log(e.data, e.lastEventId);    // 无 event 字段时
+es.addEventListener('tick', (e) => console.log('tick', e.data));
+es.onerror = () => console.log('error', es.readyState);      // 0 重连中 / 2 已关闭
+es.close();                                                   // readyState = 2
+
+// fetch + ReadableStream 手写读取
+const res = await fetch('/stream', { headers: { Accept: 'text/event-stream' } });
+const reader = res.body.getReader();
+const decoder = new TextDecoder();
+while (true) {
+  const { value, done } = await reader.read();
+  if (done) break;
+  console.log(decoder.decode(value, { stream: true }));
+}</pre>
+
+			<h3>2. 字段与 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>字段 / API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>data:</code></td><td>消息正文</td><td>可写多行，多个 data 用 <code>\n</code> 拼接；一帧以空行结束</td></tr>
+					<tr><td><code>event:</code></td><td>自定义事件名</td><td>有该字段时只触发 <code>addEventListener(type)</code>，不触发 <code>onmessage</code></td></tr>
+					<tr><td><code>id:</code></td><td>事件编号</td><td>写入 <code>event.lastEventId</code>，重连时浏览器发送 <code>Last-Event-ID</code> 请求头</td></tr>
+					<tr><td><code>retry:</code></td><td>重连间隔（毫秒）</td><td>由服务端下发，浏览器据此调整自动重连等待时间</td></tr>
+					<tr><td><code>:</code> 开头</td><td>注释行</td><td>常用作心跳保活，客户端会忽略</td></tr>
+					<tr><td><code>EventSource</code></td><td>接收 SSE</td><td>只支持 GET、不能加自定义请求头；跨域需要 CORS</td></tr>
+					<tr><td><code>readyState</code></td><td>连接状态</td><td>0 CONNECTING / 1 OPEN / 2 CLOSED</td></tr>
+					<tr><td><code>close()</code></td><td>主动断开</td><td>关闭后不会自动重连，需重新创建实例</td></tr>
+				</table>
+			</div>
+
+			<h3>3. SSE / WebSocket / 轮询对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>维度</th><th>SSE</th><th>WebSocket</th><th>轮询（短/长）</th></tr>
+					<tr><td>通信方向</td><td>服务端 → 客户端（单向）</td><td>双向</td><td>客户端发起请求</td></tr>
+					<tr><td>底层协议</td><td>普通 HTTP/1.1（文本）</td><td>握手后升级为独立协议</td><td>普通 HTTP</td></tr>
+					<tr><td>数据形态</td><td>UTF-8 文本</td><td>文本或二进制</td><td>任意</td></tr>
+					<tr><td>自动重连</td><td>浏览器内置（retry + Last-Event-ID）</td><td>无，需自行实现</td><td>天然重复请求</td></tr>
+					<tr><td>连接开销</td><td>一个长连接，逐行推送</td><td>帧开销小，但握手/心跳/重连复杂</td><td>请求头与连接开销大</td></tr>
+					<tr><td>典型场景</td><td>通知、行情、进度、日志</td><td>聊天、协作编辑、游戏</td><td>低频状态、兼容性优先</td></tr>
+					<tr><td>浏览器支持</td><td>现代浏览器均支持（IE 不支持）</td><td>非常广泛</td><td>全部</td></tr>
+				</table>
+			</div>
+
+			<h3>4. 使用规则</h3>
+			<ul class="rules">
+				<li>服务端必须返回 <code>Content-Type: text/event-stream</code>，保持连接不关闭，并关闭代理缓冲（NGINX <code>proxy_buffering off</code>），否则前端看不到逐条消息。</li>
+				<li><code>EventSource</code> 默认只发 GET，不能设置自定义请求头；鉴权依赖 Cookie（<code>withCredentials</code>）或 URL 参数。</li>
+				<li>自动重连由浏览器负责；服务端用 <code>retry:</code> 控制间隔，重连请求会带 <code>Last-Event-ID</code>，可用于补发漏掉的消息。</li>
+				<li>主动结束务必调用 <code>close()</code>；断开后先检查 <code>readyState</code>，不要重复创建实例造成连接泄漏。</li>
+				<li>HTTP/1.1 同源并发连接有限（常见约 6 个），多标签页会互相占用；HTTP/2 可缓解。生产环境建议加心跳注释行防止中间层超时。</li>
+				<li><code>fetch</code> 流式读取要按行解析 <code>data:</code> 前缀并处理跨 chunk 的半行；本页第 3 个示例给出完整写法与本地降级。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">前 1、3、4、5 个示例可完全离线运行；第 2 个真实 <code>EventSource</code> 需要可访问的服务端，地址不可用时会给出错误说明而不会卡死。所有接收日志只保留最近若干条。</p>
+
+		<section class="demo" id="ss1">
+			<h4>1. SSE 消息格式与本地模拟</h4>
+			<p class="desc">用定时器模拟服务端逐帧写入 <code>id / event / retry / data</code> 字段，再通过自定义 message bus 分发。带 <code>event:</code> 的帧只触发同名监听，没写 <code>event:</code> 的帧才走默认 <code>message</code>。</p>
+			<div class="demo-body is-block">
+				<div class="ss1-box">
+					<div class="ss1-actions">
+						<button type="button" class="jd-btn" id="ss1-toggle">暂停</button>
+						<button type="button" class="jd-btn" id="ss1-clear">清空日志</button>
+						<span class="ss1-chip" id="ss1-state">推送中</span>
+					</div>
+					<div class="ss1-grid">
+						<div class="ss1-panel">
+							<div class="ss1-label">原始字节流（text/event-stream）</div>
+							<pre class="ss1-wire" id="ss1-wire"></pre>
+						</div>
+						<div class="ss1-panel">
+							<div class="ss1-label">message bus 解析后的事件</div>
+							<div class="ss1-events" id="ss1-events"></div>
+						</div>
+					</div>
+					<div class="ss1-meta" id="ss1-meta">等待事件…</div>
+					<p class="ss1-note">每帧以空行结束；<code>retry</code> 只在首帧下发。实际浏览器会忽略未知字段，注释行（以冒号开头）可用作心跳。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ss2">
+			<h4>2. 真实 EventSource<span class="jd-tag warn">需服务端</span></h4>
+			<p class="desc">连接可配置的 SSE 地址，展示 <code>open / message / error</code> 与 <code>readyState</code>。默认地址只是占位；连接失败会提示服务端要求，并在连续失败后主动停止自动重连。</p>
+			<div class="demo-body is-block">
+				<div class="ss2-box">
+					<div class="ss2-actions">
+						<input class="jd-input ss2-input" id="ss2-url" value="/sse" placeholder="例如 https://your-host/sse">
+						<button type="button" class="jd-btn primary" id="ss2-open">连接</button>
+						<button type="button" class="jd-btn" id="ss2-close" disabled>断开</button>
+					</div>
+					<div class="ss2-status">
+						<span class="ss2-chip" id="ss2-state">未连接</span>
+						<span id="ss2-ready">readyState: —</span>
+						<span id="ss2-count">消息 0</span>
+					</div>
+					<div class="ss2-log" id="ss2-log"></div>
+					<p class="ss2-note" id="ss2-note">服务端需返回 200 且 <code>Content-Type: text/event-stream</code>；响应不能缓冲，跨域还需 <code>Access-Control-Allow-Origin</code>。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ss3">
+			<h4>3. fetch + ReadableStream 解析流<span class="jd-tag">本地可降级</span></h4>
+			<p class="desc">用 <code>fetch(url).body.getReader()</code> 逐块读取，<code>TextDecoder</code> 解码后按行查找 <code>data:</code>，边读边写入形成打字机效果。地址留空或请求失败时自动切换本地 <code>ReadableStream</code> 模拟。</p>
+			<div class="demo-body is-block">
+				<div class="ss3-box">
+					<div class="ss3-actions">
+						<input class="jd-input ss3-input" id="ss3-url" placeholder="留空使用本地模拟流，也可填 http(s):// 地址">
+						<button type="button" class="jd-btn primary" id="ss3-start">开始解析</button>
+						<button type="button" class="jd-btn" id="ss3-stop" disabled>停止</button>
+						<span class="ss3-state" id="ss3-state">未开始</span>
+					</div>
+					<pre class="ss3-out" id="ss3-out">等待开始…</pre>
+					<div class="ss3-meta" id="ss3-meta">事件 0 · 字节 0</div>
+					<p class="ss3-note">逐块到达取决于服务端是否及时 flush；示例会保留跨 chunk 的半个行，再按 <code>\n</code> 切分。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ss4">
+			<h4>4. WebSocket 对照<span class="jd-tag warn">需服务端</span></h4>
+			<p class="desc">WebSocket 握手后可双向收发文本或二进制，但浏览器不会替你自动重连。连接不可用时显示失败原因，同时提供本地 mock 消息，便于对照消息方向与状态。</p>
+			<div class="demo-body is-block">
+				<div class="ss4-box">
+					<div class="ss4-actions">
+						<input class="jd-input ss4-input" id="ss4-url" value="ws://localhost:8080/ws">
+						<button type="button" class="jd-btn primary" id="ss4-open">连接</button>
+						<button type="button" class="jd-btn" id="ss4-close" disabled>关闭</button>
+						<button type="button" class="jd-btn" id="ss4-mock">本地模拟消息</button>
+					</div>
+					<div class="ss4-status">
+						<span class="ss4-chip" id="ss4-state">未连接</span>
+						<span>readyState 0=CONNECTING / 1=OPEN / 3=CLOSED</span>
+					</div>
+					<div class="ss4-log" id="ss4-log"></div>
+					<p class="ss4-note" id="ss4-note">WebSocket 没有内置重连、Last-Event-ID 或 <code>retry</code>，需要自己实现心跳、退避与断线恢复；SSE 则更适合单向推送。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ss5">
+			<h4>5. 断线重连状态机<span class="jd-tag">本地模拟</span></h4>
+			<p class="desc">模拟 <code>CONNECTING / OPEN / CLOSED</code> 三种状态、错误计数与 1s → 2s → 4s 指数退避重连，停止按钮会清理所有定时器。真实 <code>EventSource</code> 的自动重连逻辑与此类似。</p>
+			<div class="demo-body is-block">
+				<div class="ss5-box">
+					<div class="ss5-actions">
+						<button type="button" class="jd-btn primary" id="ss5-start">开始模拟</button>
+						<button type="button" class="jd-btn" id="ss5-stop" disabled>停止</button>
+						<span class="ss5-chip" id="ss5-state">CLOSED（2）</span>
+						<span class="ss5-meta" id="ss5-meta">未开始</span>
+					</div>
+					<div class="ss5-log" id="ss5-log"></div>
+					<p class="ss5-note">演示用定时器模拟：第 4、5、6 次尝试连续失败，可看到 1s → 2s → 4s 退避后恢复；实际 EventSource 会自动重连并携带 <code>Last-Event-ID</code>。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="ss1">
+		.ss1-box { display: flex; flex-direction: column; gap: 12px; }
+		.ss1-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ss1-chip { padding: 2px 10px; border: 1px solid #a7f3d0; border-radius: 20px; background: #ecfdf5; color: #047857; font-size: 12px; }
+		.ss1-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+		.ss1-panel { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+		.ss1-label { color: #64748b; font-size: 12px; }
+		.ss1-wire { margin: 0; height: 188px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: #0f172a; color: #a7f3d0; font: 11.5px/1.65 Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+		.ss1-events { display: flex; flex-direction: column; gap: 6px; height: 188px; overflow: auto; }
+		.ss1-event { padding: 7px 10px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
+		.ss1-event.is-notice { border-color: #fde68a; background: #fffbeb; }
+		.ss1-event.is-default { border-color: #bfdbfe; background: #eff6ff; }
+		.ss1-event-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; color: #64748b; font-size: 11.5px; }
+		.ss1-event-head b { color: #047857; }
+		.ss1-event code { display: block; color: #334155; font: 11.5px/1.6 Consolas, monospace; word-break: break-all; }
+		.ss1-meta { color: #64748b; font-size: 12.5px; }
+		.ss1-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.ss1-note code { padding: 1px 5px; border-radius: 4px; background: #eef2fa; color: #2b4bd0; font: 12px Consolas, monospace; }
+		@media (max-width: 720px) { .ss1-grid { grid-template-columns: 1fr; } }
+	</style>
+
+	<style data-for="ss2">
+		.ss2-box { display: flex; flex-direction: column; gap: 10px; }
+		.ss2-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ss2-input { flex: 1; min-width: 240px; }
+		.ss2-status { display: flex; flex-wrap: wrap; gap: 14px; color: #64748b; font-size: 12.5px; }
+		.ss2-chip { padding: 2px 10px; border: 1px solid #cbd5e1; border-radius: 20px; background: #f8fafc; color: #475569; font-size: 12px; }
+		.ss2-log { height: 170px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: 11.5px/1.7 Consolas, monospace; color: #334155; }
+		.ss2-log-row.warn { color: #b91c1c; }
+		.ss2-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.ss2-note code { padding: 1px 5px; border-radius: 4px; background: #eef2fa; color: #2b4bd0; font: 12px Consolas, monospace; }
+	</style>
+
+	<style data-for="ss3">
+		.ss3-box { display: flex; flex-direction: column; gap: 10px; }
+		.ss3-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ss3-input { flex: 1; min-width: 260px; }
+		.ss3-state { color: #64748b; font-size: 12.5px; }
+		.ss3-out { position: relative; margin: 0; min-height: 150px; max-height: 190px; overflow: auto; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #0f766e; font: 12.5px/1.8 Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+		.ss3-out.streaming::after { content: '▍'; margin-left: 2px; color: #10b981; animation: ss3-caret 1s steps(1) infinite; }
+		@keyframes ss3-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+		.ss3-meta { color: #64748b; font-size: 12.5px; font-family: Consolas, monospace; }
+		.ss3-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+	</style>
+
+	<style data-for="ss4">
+		.ss4-box { display: flex; flex-direction: column; gap: 10px; }
+		.ss4-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ss4-input { flex: 1; min-width: 240px; }
+		.ss4-status { display: flex; flex-wrap: wrap; gap: 14px; color: #64748b; font-size: 12.5px; }
+		.ss4-chip { padding: 2px 10px; border: 1px solid #cbd5e1; border-radius: 20px; background: #f8fafc; color: #475569; font-size: 12px; }
+		.ss4-log { height: 160px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: 11.5px/1.7 Consolas, monospace; color: #334155; }
+		.ss4-log-row.warn { color: #b91c1c; }
+		.ss4-log-row.mock { color: #0f766e; }
+		.ss4-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.ss4-note code { padding: 1px 5px; border-radius: 4px; background: #eef2fa; color: #2b4bd0; font: 12px Consolas, monospace; }
+	</style>
+
+	<style data-for="ss5">
+		.ss5-box { display: flex; flex-direction: column; gap: 10px; }
+		.ss5-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ss5-chip { padding: 2px 10px; border-radius: 20px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; font-size: 12px; }
+		.ss5-chip.is-open { border-color: #a7f3d0; background: #ecfdf5; color: #047857; }
+		.ss5-chip.is-connecting { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+		.ss5-chip.is-closed { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+		.ss5-meta { color: #64748b; font-size: 12.5px; }
+		.ss5-log { height: 178px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; font: 11.5px/1.75 Consolas, monospace; color: #334155; }
+		.ss5-log-row.warn { color: #b45309; }
+		.ss5-log-row.ok { color: #047857; }
+		.ss5-note { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.7; }
+		.ss5-note code { padding: 1px 5px; border-radius: 4px; background: #eef2fa; color: #2b4bd0; font: 12px Consolas, monospace; }
+	</style>
+
+	<script type="text/js-demo" data-for="ss1">
+		(function () {
+			var toggle = document.getElementById('ss1-toggle');
+			var clearBtn = document.getElementById('ss1-clear');
+			var stateEl = document.getElementById('ss1-state');
+			var wire = document.getElementById('ss1-wire');
+			var events = document.getElementById('ss1-events');
+			var meta = document.getElementById('ss1-meta');
+
+			var bus = {
+				map: Object.create(null),
+				on: function (type, fn) {
+					if (!this.map[type]) this.map[type] = [];
+					this.map[type].push(fn);
+				},
+				emit: function (type, payload) {
+					var list = this.map[type] || [];
+					for (var i = 0; i < list.length; i++) list[i](payload);
+				}
+			};
+
+			var timer = null;
+			var running = false;
+			var seq = 0;
+
+			function renderEvent(type, pkg) {
+				var card = document.createElement('div');
+				var isNotice = type === 'notice';
+				var isDefault = type === 'message';
+				card.className = 'ss1-event' + (isNotice ? ' is-notice' : '') + (isDefault ? ' is-default' : '');
+
+				var head = document.createElement('div');
+				head.className = 'ss1-event-head';
+				var badge = document.createElement('b');
+				badge.textContent = type;
+				var id = document.createElement('span');
+				id.textContent = 'id ' + pkg.id;
+				head.appendChild(badge);
+				head.appendChild(id);
+
+				var code = document.createElement('code');
+				code.textContent = pkg.data;
+
+				card.appendChild(head);
+				card.appendChild(code);
+				events.appendChild(card);
+				while (events.children.length > 8) events.removeChild(events.firstChild);
+				events.scrollTop = events.scrollHeight;
+				meta.textContent = '已接收 ' + seq + ' 条 · lastEventId ' + pkg.id + ' · retry ' + pkg.retry + ' ms';
+			}
+
+			bus.on('tick', function (pkg) { renderEvent('tick', pkg); });
+			bus.on('notice', function (pkg) { renderEvent('notice', pkg); });
+			bus.on('message', function (pkg) { renderEvent('message', pkg); });
+
+			function push() {
+				seq++;
+				var useDefault = seq % 6 === 0;
+				var type = useDefault ? 'message' : (seq % 4 === 0 ? 'notice' : 'tick');
+				var data;
+				if (type === 'tick') {
+					data = '{"seq":' + seq + ',"price":' + (99 + Math.sin(seq) * 2).toFixed(2) + '}';
+				} else if (type === 'notice') {
+					data = '{"seq":' + seq + ',"text":"配置已更新"}';
+				} else {
+					data = '{"seq":' + seq + ',"text":"没有 event 字段的默认消息"}';
+				}
+
+				var frame = '';
+				if (seq === 1) frame += 'retry: 2000\n';
+				frame += 'id: ' + seq + '\n';
+				if (!useDefault) frame += 'event: ' + type + '\n';
+				frame += 'data: ' + data + '\n\n';
+
+				wire.textContent += frame;
+				if (wire.textContent.length > 1600) {
+					wire.textContent = wire.textContent.slice(-1600);
+				}
+				wire.scrollTop = wire.scrollHeight;
+
+				var pkg = { type: type, data: data, id: String(seq), retry: 2000 };
+				bus.emit(type, pkg);
+			}
+
+			function start() {
+				if (running) return;
+				running = true;
+				toggle.textContent = '暂停';
+				stateEl.textContent = '推送中';
+				timer = setInterval(push, 900);
+				push();
+			}
+
+			function stop() {
+				if (!running) return;
+				running = false;
+				clearInterval(timer);
+				timer = null;
+				toggle.textContent = '开始';
+				stateEl.textContent = '已暂停';
+			}
+
+			toggle.addEventListener('click', function () {
+				if (running) stop(); else start();
+			});
+			clearBtn.addEventListener('click', function () {
+				wire.textContent = '';
+				events.innerHTML = '';
+				meta.textContent = '等待事件…';
+			});
+			window.addEventListener('pagehide', stop);
+
+			stateEl.textContent = '准备中';
+			setTimeout(start, 0);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ss2">
+		(function () {
+			var input = document.getElementById('ss2-url');
+			var openBtn = document.getElementById('ss2-open');
+			var closeBtn = document.getElementById('ss2-close');
+			var stateEl = document.getElementById('ss2-state');
+			var readyEl = document.getElementById('ss2-ready');
+			var countEl = document.getElementById('ss2-count');
+			var logEl = document.getElementById('ss2-log');
+			var noteEl = document.getElementById('ss2-note');
+
+			var es = null;
+			var count = 0;
+			var errors = 0;
+
+			if (!('EventSource' in window)) {
+				stateEl.textContent = '不支持';
+				openBtn.disabled = true;
+				noteEl.textContent = '当前浏览器不支持 EventSource（IE 等旧浏览器），可改用 fetch + ReadableStream 或 WebSocket。';
+				return;
+			}
+
+			function log(text, cls) {
+				var row = document.createElement('div');
+				row.className = 'ss2-log-row' + (cls ? ' ' + cls : '');
+				row.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text;
+				logEl.appendChild(row);
+				while (logEl.children.length > 14) logEl.removeChild(logEl.firstChild);
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+
+			function stateName(n) {
+				return n === 0 ? 'CONNECTING' : n === 1 ? 'OPEN' : n === 2 ? 'CLOSED' : '—';
+			}
+
+			function updateReady(src) {
+				if (!src) {
+					readyEl.textContent = 'readyState: —';
+					return;
+				}
+				readyEl.textContent = 'readyState: ' + src.readyState + '（' + stateName(src.readyState) + '）';
+			}
+
+			function closeSource(silent) {
+				if (es) {
+					es.close();
+					if (!silent) log('close() 主动断开连接');
+					es = null;
+				}
+				closeBtn.disabled = true;
+				stateEl.textContent = '已关闭';
+				readyEl.textContent = 'readyState: 2（CLOSED）';
+			}
+
+			openBtn.addEventListener('click', function () {
+				closeSource(true);
+				var url = input.value.trim() || '/sse';
+				if (!/^(https?:\/\/|\/|\.\/|\.\.\/|file:)/i.test(url)) {
+					stateEl.textContent = '地址无效';
+					noteEl.textContent = '请输入以 http://、https:// 或 / 开头的地址。';
+					return;
+				}
+				errors = 0;
+				count = 0;
+				countEl.textContent = '消息 0';
+				stateEl.textContent = '连接中…';
+				log('new EventSource("' + url + '")');
+
+				var src;
+				try {
+					src = new EventSource(url);
+				} catch (err) {
+					stateEl.textContent = '创建失败';
+					log('EventSource 创建失败：' + (err.message || err), 'warn');
+					return;
+				}
+				es = src;
+				closeBtn.disabled = false;
+				updateReady(src);
+
+				src.onopen = function () {
+					errors = 0;
+					stateEl.textContent = '已连接';
+					log('open：连接建立，readyState=1', '');
+					updateReady(src);
+				};
+
+				src.onmessage = function (e) {
+					count++;
+					countEl.textContent = '消息 ' + count;
+					log('message：' + e.data + ' · lastEventId=' + (e.lastEventId || '—'));
+					updateReady(src);
+				};
+
+				src.onerror = function () {
+					errors++;
+					var rs = src.readyState;
+					stateEl.textContent = rs === 2 ? '连接已关闭' : '连接异常（自动重连中）';
+					updateReady(src);
+					log('error：readyState=' + rs + '（' + stateName(rs) + '）', 'warn');
+
+					if (rs === 2) {
+						src.close();
+						if (es === src) es = null;
+						closeBtn.disabled = true;
+						stateEl.textContent = '已关闭（不会自动重连）';
+						noteEl.textContent = '连接失败或服务端已结束响应。请确认服务端返回 200 且 Content-Type: text/event-stream、未开启代理缓冲，跨域时还需 Access-Control-Allow-Origin。';
+						log('readyState=2，浏览器不会自动重连', 'warn');
+						return;
+					}
+
+					if (errors >= 2) {
+						src.close();
+						if (es === src) es = null;
+						closeBtn.disabled = true;
+						stateEl.textContent = '已停止重试';
+						readyEl.textContent = 'readyState: 2（CLOSED）';
+						noteEl.textContent = '连续失败 2 次，已调用 close() 停止自动重连。请检查：服务端是否返回 text/event-stream、是否被代理缓冲、是否允许跨域（CORS）。';
+						log('连续失败 2 次，主动 close() 停止重连', 'warn');
+					}
+				};
+			});
+
+			closeBtn.addEventListener('click', function () {
+				closeSource(false);
+			});
+
+			window.addEventListener('pagehide', function () {
+				if (es) {
+					es.close();
+					es = null;
+				}
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ss3">
+		(function () {
+			var input = document.getElementById('ss3-url');
+			var startBtn = document.getElementById('ss3-start');
+			var stopBtn = document.getElementById('ss3-stop');
+			var stateEl = document.getElementById('ss3-state');
+			var out = document.getElementById('ss3-out');
+			var metaEl = document.getElementById('ss3-meta');
+
+			var encoder = new TextEncoder();
+			var running = false;
+			var abortCtl = null;
+			var reader = null;
+			var bytes = 0;
+			var events = 0;
+			var lastEvent = '—';
+			var runId = 0;
+
+			function updateMeta() {
+				metaEl.textContent = '事件 ' + events + ' · 字节 ' + bytes + ' · last event: ' + lastEvent;
+			}
+
+			function mockStream() {
+				var frames = [
+					'retry: 1500\n\n',
+					'id: 1\nevent: token\ndata: SSE 使用普通 HTTP 连接，\n\n',
+					'id: 2\nevent: token\ndata: 服务端按行写入 data: 字段，\n\n',
+					'id: 3\nevent: token\ndata: 每个事件以空行结束。\n\n',
+					'id: 4\nevent: token\ndata: 浏览器收到一块就解析一块，\n\n',
+					'id: 5\nevent: token\ndata: 因此可以实现逐字的打字机效果。\n\n',
+					'id: 6\nevent: done\ndata: [DONE]\n\n'
+				];
+				var i = 0;
+				var timer = 0;
+				return new ReadableStream({
+					start: function (controller) {
+						timer = setInterval(function () {
+							if (i >= frames.length) {
+								clearInterval(timer);
+								controller.close();
+								return;
+							}
+							controller.enqueue(encoder.encode(frames[i]));
+							i++;
+						}, 340);
+					},
+					cancel: function () {
+						clearInterval(timer);
+					}
+				});
+			}
+
+			function finish(token) {
+				if (token !== runId) return;
+				running = false;
+				out.classList.remove('streaming');
+				startBtn.disabled = false;
+				stopBtn.disabled = true;
+				abortCtl = null;
+				reader = null;
+			}
+
+			function stop() {
+				if (!running) return;
+				running = false;
+				runId++;
+				if (abortCtl) abortCtl.abort();
+				if (reader) {
+					try { reader.cancel(); } catch (e) {}
+				}
+				abortCtl = null;
+				reader = null;
+				out.classList.remove('streaming');
+				startBtn.disabled = false;
+				stopBtn.disabled = true;
+				stateEl.textContent = '已停止';
+			}
+
+			async function run() {
+				if (running) return;
+				var token = ++runId;
+				running = true;
+				startBtn.disabled = true;
+				stopBtn.disabled = false;
+				out.textContent = '';
+				out.classList.add('streaming');
+				bytes = 0;
+				events = 0;
+				lastEvent = '—';
+				updateMeta();
+				abortCtl = new AbortController();
+				var signal = abortCtl.signal;
+				var url = input.value.trim();
+				var stream = null;
+
+				if (/^https?:\/\//i.test(url)) {
+					stateEl.textContent = '正在连接…';
+					try {
+						var res = await fetch(url, {
+							signal: signal,
+							headers: { 'Accept': 'text/event-stream' }
+						});
+						if (!res.ok) throw new Error('HTTP ' + res.status);
+						if (!res.body || typeof res.body.getReader !== 'function') {
+							throw new Error('当前浏览器不支持 ReadableStream');
+						}
+						stream = res.body;
+						stateEl.textContent = '已连接，逐块读取中…';
+					} catch (err) {
+						if (err.name === 'AbortError') {
+							finish(token);
+							return;
+						}
+						stateEl.textContent = '请求失败，已切换本地模拟流';
+						stream = mockStream();
+					}
+				} else {
+					stateEl.textContent = '本地模拟流（ReadableStream）';
+					stream = mockStream();
+				}
+
+				if (!running) {
+					finish(token);
+					return;
+				}
+
+				reader = stream.getReader();
+				var decoder = new TextDecoder();
+				var buffer = '';
+
+				try {
+					while (running) {
+						var chunk = await reader.read();
+						if (chunk.done) break;
+						bytes += chunk.value.byteLength;
+						buffer += decoder.decode(chunk.value, { stream: true });
+						var lines = buffer.split('\n');
+						buffer = lines.pop();
+
+						for (var i = 0; i < lines.length; i++) {
+							var line = lines[i].replace(/\r$/, '');
+							if (line.indexOf('data:') === 0) {
+								var data = line.slice(5).replace(/^\s/, '');
+								out.textContent += data + '\n';
+								out.scrollTop = out.scrollHeight;
+								events++;
+							} else if (line.indexOf('event:') === 0) {
+								lastEvent = line.slice(6).trim() || 'message';
+							} else if (line.indexOf('id:') === 0) {
+								lastEvent = (lastEvent === '—' ? 'message' : lastEvent) + ' (id ' + line.slice(3).trim() + ')';
+							}
+						}
+						updateMeta();
+					}
+					if (running) {
+						stateEl.textContent = '流已结束，reader 关闭';
+					}
+				} catch (err) {
+					if (err.name !== 'AbortError') {
+						stateEl.textContent = '读取失败：' + (err.message || err);
+					}
+				} finally {
+					finish(token);
+					updateMeta();
+				}
+			}
+
+			startBtn.addEventListener('click', run);
+			stopBtn.addEventListener('click', stop);
+			window.addEventListener('pagehide', stop);
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ss4">
+		(function () {
+			var input = document.getElementById('ss4-url');
+			var openBtn = document.getElementById('ss4-open');
+			var closeBtn = document.getElementById('ss4-close');
+			var mockBtn = document.getElementById('ss4-mock');
+			var stateEl = document.getElementById('ss4-state');
+			var logEl = document.getElementById('ss4-log');
+			var noteEl = document.getElementById('ss4-note');
+
+			var ws = null;
+			var mockTimer = null;
+			var mockSeq = 0;
+
+			function log(text, cls) {
+				var row = document.createElement('div');
+				row.className = 'ss4-log-row' + (cls ? ' ' + cls : '');
+				row.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text;
+				logEl.appendChild(row);
+				while (logEl.children.length > 14) logEl.removeChild(logEl.firstChild);
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+
+			function stopMock() {
+				if (mockTimer) {
+					clearInterval(mockTimer);
+					mockTimer = null;
+					mockBtn.textContent = '本地模拟消息';
+				}
+			}
+
+			function closeSocket() {
+				stopMock();
+				if (ws) {
+					ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
+					try { ws.close(); } catch (e) {}
+					ws = null;
+					log('close()：主动关闭 WebSocket');
+				}
+				closeBtn.disabled = true;
+				stateEl.textContent = '已关闭';
+			}
+
+			openBtn.addEventListener('click', function () {
+				closeSocket();
+				if (!('WebSocket' in window)) {
+					stateEl.textContent = '不支持';
+					openBtn.disabled = true;
+					noteEl.textContent = '当前浏览器不支持 WebSocket。';
+					return;
+				}
+				var url = input.value.trim() || 'ws://localhost:8080/ws';
+				stateEl.textContent = 'CONNECTING';
+				log('new WebSocket("' + url + '")');
+
+				var sock;
+				try {
+					sock = new WebSocket(url);
+				} catch (err) {
+					stateEl.textContent = '创建失败';
+					log('WebSocket 创建失败：' + (err.message || err), 'warn');
+					return;
+				}
+				ws = sock;
+				closeBtn.disabled = false;
+
+				sock.onopen = function () {
+					stateEl.textContent = 'OPEN';
+					log('open：握手成功，readyState=1');
+				};
+				sock.onmessage = function (e) {
+					var text = typeof e.data === 'string' ? e.data : '[二进制 ' + (e.data.byteLength || 0) + ' 字节]';
+					log('← ' + text);
+				};
+				sock.onerror = function () {
+					stateEl.textContent = '连接失败';
+					log('error：握手失败（服务端未启动、地址错误或被拦截）', 'warn');
+					noteEl.textContent = '连接失败：请确认 WebSocket 服务端已启动并可访问。浏览器控制台会记录握手失败详情；本地 mock 按钮仍可演示消息流。';
+				};
+				sock.onclose = function (e) {
+					stateEl.textContent = 'CLOSED';
+					log('close：code=' + e.code + ' reason=' + (e.reason || '—'));
+					if (ws === sock) ws = null;
+					closeBtn.disabled = true;
+				};
+			});
+
+			closeBtn.addEventListener('click', closeSocket);
+
+			mockBtn.addEventListener('click', function () {
+				if (mockTimer) {
+					stopMock();
+					log('本地 mock 已停止');
+					stateEl.textContent = '未连接';
+					return;
+				}
+				mockSeq = 0;
+				stateEl.textContent = '本地 mock OPEN';
+				log('本地 mock 启动：仅演示消息方向，不建立真实连接', 'mock');
+				mockBtn.textContent = '停止模拟';
+				mockTimer = setInterval(function () {
+					mockSeq++;
+					var msg = JSON.stringify({ type: 'quote', seq: mockSeq, price: (100 + Math.random() * 2).toFixed(2) });
+					log('← ' + msg, 'mock');
+				}, 700);
+			});
+
+			window.addEventListener('pagehide', function () {
+				stopMock();
+				if (ws) {
+					ws.onclose = null;
+					try { ws.close(); } catch (e) {}
+					ws = null;
+				}
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ss5">
+		(function () {
+			var startBtn = document.getElementById('ss5-start');
+			var stopBtn = document.getElementById('ss5-stop');
+			var stateEl = document.getElementById('ss5-state');
+			var metaEl = document.getElementById('ss5-meta');
+			var logEl = document.getElementById('ss5-log');
+
+			var CONNECTING = 0;
+			var OPEN = 1;
+			var CLOSED = 2;
+
+			var readyState = CLOSED;
+			var running = false;
+			var failures = 0;
+			var attempt = 0;
+			var connectTimer = null;
+			var dropTimer = null;
+			var countdownTimer = null;
+
+			function stateName(n) {
+				return n === CONNECTING ? 'CONNECTING' : n === OPEN ? 'OPEN' : 'CLOSED';
+			}
+
+			function paint() {
+				stateEl.className = 'ss5-chip ' +
+					(readyState === OPEN ? 'is-open' : readyState === CONNECTING ? 'is-connecting' : 'is-closed');
+				stateEl.textContent = stateName(readyState) + '（' + readyState + '）';
+			}
+
+			function log(text, cls) {
+				var row = document.createElement('div');
+				row.className = 'ss5-log-row' + (cls ? ' ' + cls : '');
+				row.textContent = '[' + new Date().toLocaleTimeString() + '] ' + text;
+				logEl.appendChild(row);
+				while (logEl.children.length > 15) logEl.removeChild(logEl.firstChild);
+				logEl.scrollTop = logEl.scrollHeight;
+			}
+
+			function clearTimers() {
+				clearTimeout(connectTimer);
+				clearTimeout(dropTimer);
+				clearInterval(countdownTimer);
+				connectTimer = null;
+				dropTimer = null;
+				countdownTimer = null;
+			}
+
+			function scheduleReconnect() {
+				if (!running) return;
+				failures++;
+				var delay = Math.min(15000, 1000 * Math.pow(2, failures - 1));
+				readyState = CONNECTING;
+				paint();
+				log('等待 ' + (delay / 1000) + 's 后重连（指数退避，失败 ' + failures + ' 次）', 'warn');
+
+				var target = Date.now() + delay;
+				countdownTimer = setInterval(function () {
+					var left = Math.max(0, target - Date.now());
+					metaEl.textContent = '失败 ' + failures + ' 次 · 下次重连 ' + (left / 1000).toFixed(1) + 's';
+				}, 100);
+
+				clearTimeout(connectTimer);
+				connectTimer = setTimeout(function () {
+					clearInterval(countdownTimer);
+					countdownTimer = null;
+					if (running) connect();
+				}, delay);
+			}
+
+			function connect() {
+				if (!running) return;
+				attempt++;
+				readyState = CONNECTING;
+				paint();
+				log('CONNECTING（0）：第 ' + attempt + ' 次尝试建立连接');
+				metaEl.textContent = '第 ' + attempt + ' 次连接中…';
+
+				connectTimer = setTimeout(function () {
+					if (!running) return;
+					// 第 4、5、6 次（以及 11、12、13…）连续失败，便于观察 1s→2s→4s 退避
+					var failed = attempt % 7 >= 4;
+					if (failed) {
+						readyState = CLOSED;
+						paint();
+						log('CLOSED（2）：连接失败或对端关闭', 'warn');
+						scheduleReconnect();
+						return;
+					}
+					failures = 0;
+					readyState = OPEN;
+					paint();
+					log('OPEN（1）：连接成功，开始接收事件', 'ok');
+					metaEl.textContent = '已连接 · 等待服务端关闭';
+
+					dropTimer = setTimeout(function () {
+						if (!running) return;
+						readyState = CLOSED;
+						paint();
+						log('CLOSED（2）：服务端关闭连接，准备自动重连', 'warn');
+						scheduleReconnect();
+					}, 3200);
+				}, 900);
+			}
+
+			startBtn.addEventListener('click', function () {
+				if (running) return;
+				running = true;
+				failures = 0;
+				attempt = 0;
+				logEl.innerHTML = '';
+				startBtn.disabled = true;
+				stopBtn.disabled = false;
+				readyState = CLOSED;
+				paint();
+				log('状态机启动：初始 readyState=CLOSED');
+				connect();
+			});
+
+			stopBtn.addEventListener('click', function () {
+				if (!running) return;
+				running = false;
+				clearTimers();
+				readyState = CLOSED;
+				paint();
+				metaEl.textContent = '已停止 · 定时器已清理';
+				startBtn.disabled = false;
+				stopBtn.disabled = true;
+				log('停止：关闭连接、取消重连并清理全部定时器', 'warn');
+			});
+
+			window.addEventListener('pagehide', function () {
+				if (running) {
+					running = false;
+					clearTimers();
+				}
+			});
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="SSE 服务端推送手册" data-desc="text/event-stream / EventSource / ReadableStream / WebSocket 对照 / 断线重连，5 个实例" data-tags="sse|stream|websocket"></script>
+</body>
+
 </html>

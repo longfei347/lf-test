@@ -360,7 +360,8 @@
       // </x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
       // </head><body><table>${str}</table></body></html>`;
       // 第二种,可行
-      const template = `<html><head><meta charset="UTF-8"></head><body><table>${str}</table></body></html>`;
+      const template = `<html><head><meta charset="UTF-8"></head><body><table>${str}</table><script src="../assets/demo-header.js" data-demo-header data-title="test9（内容待标注）" data-desc="含 echarts/pptxgen 等杂烩" data-tags="待整理"></script>
+</body></html>`;
       const base64 = (s) => window.btoa(unescape(encodeURIComponent(s)));
       window.location.href = uri + base64(template);
     }; // 输出base64编码

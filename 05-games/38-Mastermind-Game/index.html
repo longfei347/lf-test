@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>猜颜色密码 · Mastermind</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='30' cy='35' r='15' fill='%23e74c3c'/><circle cx='70' cy='35' r='15' fill='%233498db'/><circle cx='30' cy='75' r='15' fill='%23f1c40f'/><circle cx='70' cy='75' r='15' fill='%232ecc71'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🔐 猜颜色密码</h1>
+    <div class="toolbar">
+      <div class="level-switch" id="level-switch">
+        <button type="button" class="level-btn" data-level="easy">简单</button>
+        <button type="button" class="level-btn" data-level="medium">中等</button>
+        <button type="button" class="level-btn" data-level="hard">困难</button>
+      </div>
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="chances" id="chances" title="剩余机会"></div>
+    <div class="stats" id="stats">最佳 — · 连胜 0</div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="secret-row" id="secret-row" aria-label="密码槽"></div>
+    <div class="history" id="history" aria-label="猜测记录"></div>
+
+    <div class="banner" id="banner"></div>
+    <div class="confetti-layer" id="confetti"></div>
+
+    <div class="input-card">
+      <div class="current-guess" id="current-guess" aria-label="当前猜测"></div>
+      <div class="palette" id="palette" aria-label="调色盘"></div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="btn-hint" title="揭示一个位置的正确颜色">💡 提示 ×1</button>
+        <button type="button" class="btn ghost" id="btn-clear">清 空</button>
+        <button type="button" class="btn primary" id="btn-submit">提 交</button>
+      </div>
+    </div>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>🔐 玩法说明</h2>
+        <p class="explain">
+          · 从下方调色盘<b>点颜色(或按数字键)</b>填入猜测,填满后点「提交」<br>
+          · ⬛ <b>黑钉</b>:颜色对、位置也对<br>
+          · ⬜ <b>白钉</b>:颜色对、但位置不对(不提示是哪一颗)<br>
+          · 根据每轮的黑/白钉推理,在机会用完前破译全部密码<br>
+          · 💡 每局可用一次提示,直接锁定一个位置的正确颜色<br>
+          · 快捷键:<b>1-8</b> 选色 · <b>退格</b> 删除 · <b>回车</b> 提交<br>
+          · 简单:4 珠 4 色 12 次 · 中等:4 珠 6 色 10 次 · 困难:5 珠 8 色 8 次
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">本局结束</h2>
+        <p class="over-msg" id="over-msg"></p>
+        <div class="result" id="over-result">
+          <div><span>用时步数</span><b id="over-steps">0</b></div>
+          <div><span>本难度最佳</span><b id="over-best">—</b></div>
+          <div><span>连胜</span><b id="over-streak">0</b></div>
+        </div>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">黑钉 = 对色对位 · 白钉 = 对色错位 · 提示每局一次</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="猜颜色密码" data-desc="黑白双提示推理·提示道具与纪录" data-tags="game"></script>
+</body>
+</html>

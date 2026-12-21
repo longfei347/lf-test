@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>摄像头与屏幕录制手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-camera">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · MEDIA CAPTURE</p>
+				<h1>摄像头与屏幕录制手册</h1>
+				<p class="sub"><code>getUserMedia</code> 取流、<code>enumerateDevices</code> 切换设备、<code>canvas</code> 截帧、<code>MediaRecorder</code> 录像、<code>getDisplayMedia</code> 共享屏幕。5 个实例全部在浏览器本地处理，附完整错误处理。</p>
+				<div class="hero-tags"><span>getUserMedia</span><span>MediaStream</span><span>enumerateDevices</span><span>MediaRecorder</span><span>getDisplayMedia</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 核心对象与语法</h3>
+			<pre class="syntax">// 1. 取流：必须由用户手势触发，且页面处于安全上下文
+const stream = await navigator.mediaDevices.getUserMedia({
+  video: { width: 1280, height: 720, facingMode: 'user' },
+  audio: false
+});
+video.srcObject = stream;
+await video.play();              // muted + autoplay + playsinline 才能稳定预览
+
+// 2. 关闭：逐条 stop()，摄像头指示灯才会熄灭
+stream.getTracks().forEach(track =&gt; track.stop());
+video.srcObject = null;
+
+// 3. 设备列表：授权之后 label 与真实 deviceId 才有值
+const devices = await navigator.mediaDevices.enumerateDevices();
+const cams = devices.filter(d =&gt; d.kind === 'videoinput');
+
+// 4. 截图：把视频当前帧画到 canvas，再导出 DataURL / Blob
+ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+const dataUrl = canvas.toDataURL('image/png');
+canvas.toBlob(blob =&gt; { /* 下载 */ }, 'image/png', 0.95);
+
+// 5. 录像：MediaRecorder 直接吃 MediaStream
+const recorder = new MediaRecorder(stream, {
+  mimeType: 'video/webm;codecs=vp9'
+});
+recorder.ondataavailable = e =&gt; chunks.push(e.data);
+recorder.onstop = () =&gt; new Blob(chunks, { type: 'video/webm' });
+recorder.start(1000);            // 每 1 秒产出一个分片
+
+// 6. 屏幕：共享目标由用户在弹窗里选择，脚本无法指定
+const screen = await navigator.mediaDevices.getDisplayMedia({
+  video: { frameRate: 24 }
+});</pre>
+
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>getUserMedia</code></td><td>申请摄像头 / 麦克风</td><td>需用户手势与安全上下文；<code>ideal</code> 是期望值，<code>exact</code> 不满足就报错</td></tr>
+					<tr><td><code>MediaStream</code> / <code>MediaStreamTrack</code></td><td>承载音视频轨道</td><td><code>getTracks()</code> 停止全部；视频轨用 <code>getVideoTracks()[0]</code></td></tr>
+					<tr><td><code>enumerateDevices</code></td><td>枚举输入输出设备</td><td>未授权时 <code>label</code> 可能为空；可监听 <code>devicechange</code> 响应插拔</td></tr>
+					<tr><td><code>canvas.drawImage(video)</code></td><td>截取视频当前帧</td><td>播放就绪后读 <code>videoWidth / videoHeight</code>，不要写死尺寸</td></tr>
+					<tr><td><code>toDataURL</code> / <code>toBlob</code></td><td>导出画布图像</td><td>DataURL 体积约大 33%；下载优先用 Blob + objectURL</td></tr>
+					<tr><td><code>MediaRecorder</code></td><td>录制 MediaStream</td><td>先用 <code>isTypeSupported</code> 选 mimeType；在 <code>dataavailable</code> 里收集分片</td></tr>
+					<tr><td><code>getDisplayMedia</code></td><td>共享屏幕 / 窗口 / 标签页</td><td>与摄像头不同：目标由用户选取，可随时从浏览器浮层停止</td></tr>
+					<tr><td><code>isSecureContext</code></td><td>判断安全上下文</td><td><code>file://</code> 与普通 <code>http</code> 通常不可用，建议 <code>localhost</code> 或 <code>https</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>所有媒体取流都必须发生在用户点击等手势之后；页面加载时自动申请权限会被浏览器拦截。</li>
+				<li>关闭预览一定要对每条轨道调用 <code>stop()</code>，只把 <code>video.srcObject</code> 置空不会熄灭摄像头指示灯。</li>
+				<li>同一台摄像头通常只能被一个流独占：切换设备或重新打开前先停旧流，否则容易触发 <code>NotReadableError</code>。</li>
+				<li><code>MediaRecorder</code> 的 mimeType 各浏览器支持不同，先用 <code>isTypeSupported</code> 探测，导出扩展名按实际 mimeType 决定。</li>
+				<li>屏幕共享必须由用户选择共享目标；Chrome 中要共享标签页音频，需在选择框里主动勾选“分享音频”。</li>
+				<li>示例全部离线运行、不上传任何画面，复制出去的代码同样不依赖网络或第三方库。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用 <code>localhost</code> 或 <code>https</code> 打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">第一次点击按钮时浏览器会请求摄像头或屏幕权限；拒绝后可在地址栏的站点设置里重新允许。</p>
+
+		<section class="demo" id="ca1">
+			<h4>1. 打开与关闭摄像头预览<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc"><code>getUserMedia</code> 返回 <code>MediaStream</code>，赋给 <code>video.srcObject</code> 即可预览。关闭时逐条 <code>track.stop()</code>，并置空 <code>srcObject</code>。</p>
+			<div class="demo-body is-block">
+				<div class="ca1-box">
+					<div class="ca1-row">
+						<button class="ca1-btn primary" id="ca1-start" type="button">打开摄像头</button>
+						<button class="ca1-btn" id="ca1-stop" type="button" disabled>关闭</button>
+						<span class="ca1-state" id="ca1-state">尚未开启</span>
+					</div>
+					<video id="ca1-video" class="ca1-video" autoplay playsinline muted></video>
+					<p class="ca1-note" id="ca1-note">权限弹窗只在点击后出现；页面必须处于安全上下文（https 或 http://localhost）。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ca2">
+			<h4>2. 枚举与切换视频设备<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc"><code>enumerateDevices</code> 列出 <code>videoinput</code>；切换时先停止旧流，再用 <code>deviceId: { exact }</code> 取新流。未授权时设备名称为空。</p>
+			<div class="demo-body is-block">
+				<div class="ca2-box">
+					<div class="ca2-row">
+						<select class="ca2-select" id="ca2-select" aria-label="摄像头设备"></select>
+						<button class="ca2-btn" id="ca2-refresh" type="button">刷新设备列表</button>
+						<button class="ca2-btn primary" id="ca2-switch" type="button">开启 / 切换</button>
+						<button class="ca2-btn" id="ca2-stop" type="button" disabled>停止</button>
+						<span class="ca2-state" id="ca2-state">等待操作</span>
+					</div>
+					<video id="ca2-video" class="ca2-video" autoplay playsinline muted></video>
+					<p class="ca2-note" id="ca2-note">设备列表已自动刷新；授权之前设备名称可能显示为“摄像头 1”。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ca3">
+			<h4>3. 视频截帧：canvas 拍照与下载<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc">把当前帧 <code>drawImage</code> 到画布，同时演示 <code>toDataURL</code>（即时预览）与 <code>toBlob</code>（生成可下载文件）。</p>
+			<div class="demo-body is-block">
+				<div class="ca3-box">
+					<div class="ca3-row">
+						<button class="ca3-btn primary" id="ca3-start" type="button">开启摄像头</button>
+						<button class="ca3-btn" id="ca3-stop" type="button" disabled>关闭摄像头</button>
+						<button class="ca3-btn" id="ca3-snap" type="button" disabled>拍照</button>
+						<a class="ca3-btn" id="ca3-download" href="#" download="snapshot.png" hidden>下载 PNG</a>
+						<span class="ca3-state" id="ca3-state">未开启</span>
+					</div>
+					<div class="ca3-stage">
+						<video id="ca3-video" class="ca3-video" autoplay playsinline muted></video>
+						<img id="ca3-shot" class="ca3-shot" alt="拍照结果" hidden>
+					</div>
+					<p class="ca3-note" id="ca3-note">左侧是实时预览，拍照后右侧显示 DataURL 结果；下载使用 canvas 生成的 Blob。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ca4">
+			<h4>4. MediaRecorder 录制摄像头<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc">从 <code>MediaStream</code> 直接录制，<code>dataavailable</code> 收集分片，<code>onstop</code> 合成 <code>Blob</code> 并下载 webm。录制前先探测 <code>mimeType</code>。</p>
+			<div class="demo-body is-block">
+				<div class="ca4-box">
+					<div class="ca4-row">
+						<button class="ca4-btn primary" id="ca4-camera" type="button">开启摄像头</button>
+						<button class="ca4-btn" id="ca4-record" type="button" disabled>开始录制</button>
+						<button class="ca4-btn" id="ca4-stop" type="button" disabled>停止录制</button>
+						<span class="ca4-dot" id="ca4-dot"></span>
+						<span class="ca4-state" id="ca4-state">等待开启摄像头</span>
+					</div>
+					<video id="ca4-video" class="ca4-video" autoplay playsinline muted></video>
+					<video id="ca4-result" class="ca4-video" controls playsinline hidden></video>
+					<a class="ca4-btn" id="ca4-download" href="#" download="record.webm" hidden>下载录像</a>
+					<p class="ca4-note" id="ca4-note">录制结果为 webm（若浏览器只支持 mp4 则为 mp4），分片间隔 1 秒；关闭摄像头会自动停止录制。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="ca5">
+			<h4>5. getDisplayMedia 屏幕录制<span class="jd-tag warn">需授权</span></h4>
+			<p class="desc">屏幕流由用户在弹窗中选择共享目标，再用 <code>MediaRecorder</code> 录制。用户可通过浏览器浮层随时停止共享，轨道会触发 <code>ended</code>。</p>
+			<div class="demo-body is-block">
+				<div class="ca5-box">
+					<div class="ca5-row">
+						<button class="ca5-btn primary" id="ca5-start" type="button">共享屏幕并录制</button>
+						<button class="ca5-btn" id="ca5-stop" type="button" disabled>停止共享</button>
+						<span class="ca5-state" id="ca5-state">尚未开始</span>
+					</div>
+					<video id="ca5-live" class="ca5-video" autoplay playsinline muted></video>
+					<div class="ca5-result-wrap">
+						<video id="ca5-result" class="ca5-video" controls playsinline hidden></video>
+						<a class="ca5-btn" id="ca5-download" href="#" download="screen.webm" hidden>下载录像</a>
+					</div>
+					<p class="ca5-note" id="ca5-note">与摄像头不同：这里不需要摄像头权限，用户可以选择整个屏幕、某个窗口或标签页；共享期间浏览器会显示“停止共享”浮层。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="ca1">
+		.ca1-box { display: flex; flex-direction: column; gap: 12px; }
+		.ca1-box [hidden] { display: none !important; }
+		.ca1-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ca1-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.ca1-btn:hover { border-color: #f97316; color: #f97316; }
+		.ca1-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.ca1-btn.primary { border-color: #f97316; background: #f97316; color: #fff; }
+		.ca1-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.ca1-state { color: #64748b; font-size: 12.5px; }
+		.ca1-video { display: block; width: 100%; max-width: 640px; min-height: 180px; aspect-ratio: 4 / 3; border-radius: 10px; background: #0f172a; }
+		.ca1-note { margin: 0; padding: 8px 12px; border-left: 3px solid #f97316; border-radius: 0 6px 6px 0; background: #fff7ed; color: #7c2d12; font-size: 12.5px; line-height: 1.7; }
+		.ca1-note.warn { border-left-color: #ef4444; background: #fef2f2; color: #991b1b; }
+	</style>
+	<style data-for="ca2">
+		.ca2-box { display: flex; flex-direction: column; gap: 12px; }
+		.ca2-box [hidden] { display: none !important; }
+		.ca2-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ca2-select { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #1e293b; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; max-width: 260px; }
+		.ca2-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.ca2-btn:hover { border-color: #f97316; color: #f97316; }
+		.ca2-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.ca2-btn.primary { border-color: #f97316; background: #f97316; color: #fff; }
+		.ca2-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.ca2-state { color: #64748b; font-size: 12.5px; }
+		.ca2-video { display: block; width: 100%; max-width: 640px; min-height: 180px; aspect-ratio: 4 / 3; border-radius: 10px; background: #0f172a; }
+		.ca2-note { margin: 0; padding: 8px 12px; border-left: 3px solid #f97316; border-radius: 0 6px 6px 0; background: #fff7ed; color: #7c2d12; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="ca3">
+		.ca3-box { display: flex; flex-direction: column; gap: 12px; }
+		.ca3-box [hidden] { display: none !important; }
+		.ca3-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ca3-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.ca3-btn:hover { border-color: #f97316; color: #f97316; }
+		.ca3-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.ca3-btn.primary { border-color: #f97316; background: #f97316; color: #fff; }
+		.ca3-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.ca3-state { color: #64748b; font-size: 12.5px; }
+		.ca3-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+		.ca3-video, .ca3-shot { display: block; width: 100%; min-height: 160px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid #e2e8f0; background: #0f172a; }
+		.ca3-shot { background: #f1f5f9; }
+		.ca3-note { margin: 0; padding: 8px 12px; border-left: 3px solid #f97316; border-radius: 0 6px 6px 0; background: #fff7ed; color: #7c2d12; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="ca4">
+		.ca4-box { display: flex; flex-direction: column; gap: 12px; }
+		.ca4-box [hidden] { display: none !important; }
+		.ca4-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ca4-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.ca4-btn:hover { border-color: #f97316; color: #f97316; }
+		.ca4-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.ca4-btn.primary { border-color: #f97316; background: #f97316; color: #fff; }
+		.ca4-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.ca4-state { color: #64748b; font-size: 12.5px; }
+		.ca4-dot { width: 9px; height: 9px; border-radius: 50%; background: #cbd5e1; }
+		.ca4-dot.on { background: #ef4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .18); }
+		.ca4-video { display: block; width: 100%; max-width: 620px; min-height: 160px; aspect-ratio: 4 / 3; border-radius: 10px; background: #0f172a; }
+		.ca4-note { margin: 0; padding: 8px 12px; border-left: 3px solid #f97316; border-radius: 0 6px 6px 0; background: #fff7ed; color: #7c2d12; font-size: 12.5px; line-height: 1.7; }
+	</style>
+	<style data-for="ca5">
+		.ca5-box { display: flex; flex-direction: column; gap: 12px; }
+		.ca5-box [hidden] { display: none !important; }
+		.ca5-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+		.ca5-btn { display: inline-flex; align-items: center; padding: 6px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #334155; font: 13px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; text-decoration: none; }
+		.ca5-btn:hover { border-color: #f97316; color: #f97316; }
+		.ca5-btn:disabled { opacity: .5; cursor: not-allowed; }
+		.ca5-btn.primary { border-color: #f97316; background: #f97316; color: #fff; }
+		.ca5-btn.primary:hover { filter: brightness(1.08); color: #fff; }
+		.ca5-state { color: #64748b; font-size: 12.5px; }
+		.ca5-video { display: block; width: 100%; max-width: 620px; min-height: 170px; aspect-ratio: 16 / 9; border-radius: 10px; background: #0f172a; }
+		.ca5-result-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+		.ca5-note { margin: 0; padding: 8px 12px; border-left: 3px solid #f97316; border-radius: 0 6px 6px 0; background: #fff7ed; color: #7c2d12; font-size: 12.5px; line-height: 1.7; }
+		.ca5-note.warn { border-left-color: #ef4444; background: #fef2f2; color: #991b1b; }
+	</style>
+
+	<script type="text/js-demo" data-for="ca1">
+		(function () {
+			var video = document.getElementById('ca1-video');
+			var startBtn = document.getElementById('ca1-start');
+			var stopBtn = document.getElementById('ca1-stop');
+			var state = document.getElementById('ca1-state');
+			var note = document.getElementById('ca1-note');
+			var stream = null;
+
+			function setNote(text, warn) {
+				note.textContent = text;
+				note.className = warn ? 'ca1-note warn' : 'ca1-note';
+			}
+
+			function explain(err) {
+				var map = {
+					NotAllowedError: '权限被拒绝。请点击地址栏图标重新允许摄像头；页面必须运行在 https 或 http://localhost。',
+					NotFoundError: '没有找到摄像头设备，请确认设备已连接。',
+					NotReadableError: '摄像头被其他程序或标签页占用，关闭占用后重试。',
+					OverconstrainedError: '当前分辨率约束无法满足，尝试放宽 width / height。',
+					SecurityError: '当前上下文禁止调用摄像头，请改用 https 或 localhost。',
+					AbortError: '取流被中断，请重试。'
+				};
+				return map[err.name] || (err.name + '：' + err.message);
+			}
+
+			if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+				setNote('当前浏览器不支持 getUserMedia，请使用新版 Chrome / Edge / Firefox。', true);
+				startBtn.disabled = true;
+				return;
+			}
+			if (!window.isSecureContext) {
+				setNote('当前不是安全上下文（需要 https 或 http://localhost）。直接双击 file:// 打开时摄像头通常会被拒绝。', true);
+			}
+
+			startBtn.addEventListener('click', async function () {
+				if (stream) return;
+				startBtn.disabled = true;
+				state.textContent = '正在请求权限…';
+				try {
+					stream = await navigator.mediaDevices.getUserMedia({
+						video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+						audio: false
+					});
+					video.srcObject = stream;
+					await video.play();
+					var track = stream.getVideoTracks()[0];
+					var settings = track.getSettings ? track.getSettings() : {};
+					state.textContent = '预览中 · ' + (track.label || '摄像头') + (settings.width ? ' · ' + settings.width + '×' + settings.height : '');
+					stopBtn.disabled = false;
+					setNote('已获取 ' + stream.getVideoTracks().length + ' 条视频轨道。关闭时要逐条 stop()，摄像头指示灯才会熄灭。', false);
+				} catch (err) {
+					startBtn.disabled = false;
+					state.textContent = '打开失败';
+					setNote(explain(err), true);
+					console.error(err);
+				}
+			});
+
+			stopBtn.addEventListener('click', function () {
+				if (stream) {
+					stream.getTracks().forEach(function (t) { t.stop(); });
+					stream = null;
+				}
+				video.srcObject = null;
+				state.textContent = '已关闭';
+				startBtn.disabled = false;
+				stopBtn.disabled = true;
+				setNote('轨道已停止，video.srcObject 已置空。再次打开会重新申请权限。', false);
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ca2">
+		(function () {
+			var select = document.getElementById('ca2-select');
+			var refreshBtn = document.getElementById('ca2-refresh');
+			var switchBtn = document.getElementById('ca2-switch');
+			var stopBtn = document.getElementById('ca2-stop');
+			var video = document.getElementById('ca2-video');
+			var state = document.getElementById('ca2-state');
+			var note = document.getElementById('ca2-note');
+			var stream = null;
+			var busy = false;
+
+			function explain(err) {
+				var map = {
+					NotAllowedError: '权限被拒绝，或页面不在安全上下文（https / localhost）。',
+					NotFoundError: '未找到指定摄像头，请刷新设备列表。',
+					NotReadableError: '摄像头被其他程序或标签页占用，关闭占用后重试。',
+					OverconstrainedError: '该设备不支持指定约束，请换一个设备或使用默认约束。',
+					SecurityError: '当前上下文禁止访问媒体设备。'
+				};
+				return map[err.name] || (err.name + '：' + err.message);
+			}
+
+			function fillDevices() {
+				if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices || !navigator.mediaDevices.getUserMedia) {
+					note.textContent = '当前浏览器不支持媒体设备 API，请使用新版 Chrome / Edge / Firefox。';
+					refreshBtn.disabled = true;
+					switchBtn.disabled = true;
+					return;
+				}
+				navigator.mediaDevices.enumerateDevices().then(function (all) {
+					var cams = all.filter(function (d) { return d.kind === 'videoinput'; });
+					select.innerHTML = '';
+					if (!cams.length) {
+						var empty = document.createElement('option');
+						empty.textContent = '未检测到摄像头';
+						select.appendChild(empty);
+						select.disabled = true;
+						note.textContent = '没有找到 videoinput 设备：确认摄像头已连接。设备存在但名称为空时，先开启一次摄像头完成授权。';
+						return;
+					}
+					cams.forEach(function (d, i) {
+						var opt = document.createElement('option');
+						opt.value = d.deviceId;
+						opt.textContent = d.label || '摄像头 ' + (i + 1) + '（未授权，无名称）';
+						select.appendChild(opt);
+					});
+					select.disabled = false;
+					note.textContent = '共找到 ' + cams.length + ' 个 videoinput；切换前会先停止旧流。';
+				}).catch(function (err) {
+					note.textContent = '枚举设备失败：' + explain(err);
+				});
+			}
+
+			function stopStream() {
+				if (stream) {
+					stream.getTracks().forEach(function (t) { t.stop(); });
+					stream = null;
+				}
+				video.srcObject = null;
+				stopBtn.disabled = true;
+				state.textContent = '已停止';
+			}
+
+			function useDevice(deviceId) {
+				if (busy) return;
+				if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+					note.textContent = '当前浏览器不支持 getUserMedia。';
+					return;
+				}
+				busy = true;
+				stopStream();
+				state.textContent = '连接中…';
+				var constraints = { video: deviceId ? { deviceId: { exact: deviceId } } : true, audio: false };
+				navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
+					stream = s;
+					video.srcObject = s;
+					return video.play();
+				}).then(function () {
+					var track = stream.getVideoTracks()[0];
+					state.textContent = '使用中：' + (track.label || '摄像头');
+					stopBtn.disabled = false;
+				}).catch(function (err) {
+					state.textContent = '切换失败';
+					note.textContent = explain(err);
+					console.error(err);
+				}).then(function () {
+					busy = false;
+				});
+			}
+
+			refreshBtn.addEventListener('click', fillDevices);
+			switchBtn.addEventListener('click', function () {
+				if (select.disabled) {
+					note.textContent = '没有可用设备，先连接摄像头并授权。';
+					return;
+				}
+				useDevice(select.value);
+			});
+			select.addEventListener('change', function () {
+				if (stream) useDevice(select.value);
+			});
+			stopBtn.addEventListener('click', stopStream);
+
+			if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+				navigator.mediaDevices.addEventListener('devicechange', fillDevices);
+			}
+			fillDevices();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ca3">
+		(function () {
+			var video = document.getElementById('ca3-video');
+			var shot = document.getElementById('ca3-shot');
+			var startBtn = document.getElementById('ca3-start');
+			var stopBtn = document.getElementById('ca3-stop');
+			var snapBtn = document.getElementById('ca3-snap');
+			var download = document.getElementById('ca3-download');
+			var state = document.getElementById('ca3-state');
+			var note = document.getElementById('ca3-note');
+			var stream = null;
+			var blobUrl = '';
+			var canvas = document.createElement('canvas');
+			var ctx = canvas.getContext('2d');
+
+			function explain(err) {
+				var map = {
+					NotAllowedError: '权限被拒绝；请确认页面在 https 或 localhost，并允许摄像头。',
+					NotFoundError: '没有找到摄像头。',
+					NotReadableError: '摄像头被占用，请关闭其他使用摄像头的程序。',
+					OverconstrainedError: '分辨率约束无法满足，尝试使用默认约束。'
+				};
+				return map[err.name] || (err.name + '：' + err.message);
+			}
+
+			startBtn.addEventListener('click', async function () {
+				startBtn.disabled = true;
+				try {
+					stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+					video.srcObject = stream;
+					await video.play();
+					snapBtn.disabled = false;
+					stopBtn.disabled = false;
+					state.textContent = '预览中，可以拍照';
+				} catch (err) {
+					startBtn.disabled = false;
+					state.textContent = '打开失败';
+					note.textContent = explain(err);
+					console.error(err);
+				}
+			});
+
+			stopBtn.addEventListener('click', function () {
+				if (stream) {
+					stream.getTracks().forEach(function (t) { t.stop(); });
+					stream = null;
+				}
+				video.srcObject = null;
+				startBtn.disabled = false;
+				stopBtn.disabled = true;
+				snapBtn.disabled = true;
+				state.textContent = '摄像头已关闭';
+			});
+
+			snapBtn.addEventListener('click', function () {
+				var w = video.videoWidth;
+				var h = video.videoHeight;
+				if (!w || !h) {
+					note.textContent = '视频还没有产生有效画面，等预览出现后再拍。';
+					return;
+				}
+				canvas.width = w;
+				canvas.height = h;
+				ctx.drawImage(video, 0, 0, w, h);
+				var dataUrl = canvas.toDataURL('image/png');
+				shot.src = dataUrl;
+				shot.hidden = false;
+				canvas.toBlob(function (blob) {
+					if (!blob) {
+						note.textContent = 'toBlob 返回空，可能画布被污染或浏览器不支持 PNG。';
+						return;
+					}
+					if (blobUrl) URL.revokeObjectURL(blobUrl);
+					blobUrl = URL.createObjectURL(blob);
+					download.href = blobUrl;
+					download.hidden = false;
+					note.textContent = '已生成 ' + w + '×' + h + ' PNG · Blob ' + (blob.size / 1024).toFixed(1) + ' KB · DataURL ' + dataUrl.length + ' 字符';
+				}, 'image/png');
+				state.textContent = '已拍照';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ca4">
+		(function () {
+			var camBtn = document.getElementById('ca4-camera');
+			var recBtn = document.getElementById('ca4-record');
+			var stopBtn = document.getElementById('ca4-stop');
+			var video = document.getElementById('ca4-video');
+			var result = document.getElementById('ca4-result');
+			var download = document.getElementById('ca4-download');
+			var dot = document.getElementById('ca4-dot');
+			var state = document.getElementById('ca4-state');
+			var note = document.getElementById('ca4-note');
+			var stream = null;
+			var recorder = null;
+			var chunks = [];
+			var timer = null;
+			var startedAt = 0;
+			var resultUrl = '';
+
+			function explain(err) {
+				var map = {
+					NotAllowedError: '权限被拒绝；请确认页面在 https 或 localhost。',
+					NotFoundError: '没有找到摄像头。',
+					NotReadableError: '摄像头被其他程序占用。',
+					NotSupportedError: '当前浏览器不支持所需的录制能力。'
+				};
+				return map[err.name] || (err.name + '：' + err.message);
+			}
+
+			function pickMime() {
+				if (!window.MediaRecorder) return '';
+				var list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+				for (var i = 0; i < list.length; i++) {
+					if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+				}
+				return '';
+			}
+
+			function clock(sec) {
+				var m = Math.floor(sec / 60);
+				var s = sec % 60;
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function setDot(on) {
+				dot.className = on ? 'ca4-dot on' : 'ca4-dot';
+			}
+
+			function clearTimer() {
+				if (timer) {
+					clearInterval(timer);
+					timer = null;
+				}
+			}
+
+			function stopCamera() {
+				if (recorder && recorder.state !== 'inactive') recorder.stop();
+				clearTimer();
+				setDot(false);
+				if (stream) {
+					stream.getTracks().forEach(function (t) { t.stop(); });
+					stream = null;
+				}
+				video.srcObject = null;
+				camBtn.textContent = '开启摄像头';
+				recBtn.disabled = true;
+				stopBtn.disabled = true;
+				state.textContent = '摄像头已关闭';
+			}
+
+			if (!window.MediaRecorder) {
+				note.textContent = '当前浏览器不支持 MediaRecorder，只能预览或截图，无法录像。';
+				recBtn.disabled = true;
+			}
+
+			camBtn.addEventListener('click', async function () {
+				if (stream) {
+					stopCamera();
+					return;
+				}
+				camBtn.disabled = true;
+				try {
+					stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+					video.srcObject = stream;
+					await video.play();
+					camBtn.textContent = '关闭摄像头';
+					recBtn.disabled = !window.MediaRecorder;
+					state.textContent = '预览中，可以开始录制';
+				} catch (err) {
+					state.textContent = '打开失败';
+					note.textContent = explain(err);
+					console.error(err);
+				} finally {
+					camBtn.disabled = false;
+				}
+			});
+
+			recBtn.addEventListener('click', function () {
+				if (!stream) return;
+				var mime = pickMime();
+				if (!mime) {
+					note.textContent = '当前浏览器不支持 webm / mp4 的 MediaRecorder 编码，无法录制。';
+					return;
+				}
+				try {
+					recorder = new MediaRecorder(stream, { mimeType: mime });
+				} catch (err) {
+					note.textContent = '构造 MediaRecorder 失败：' + explain(err);
+					return;
+				}
+				chunks = [];
+				recorder.ondataavailable = function (e) {
+					if (e.data && e.data.size > 0) chunks.push(e.data);
+				};
+				recorder.onerror = function (e) {
+					note.textContent = '录制出错：' + (e.error ? e.error.name : '未知错误');
+				};
+				recorder.onstop = function () {
+					clearTimer();
+					setDot(false);
+					stopBtn.disabled = true;
+					recBtn.disabled = false;
+					var type = recorder.mimeType || 'video/webm';
+					var blob = new Blob(chunks, { type: type });
+					if (!blob.size) {
+						note.textContent = '没有收集到数据分片，录制结果为空。';
+						state.textContent = '录制结束';
+						return;
+					}
+					if (resultUrl) URL.revokeObjectURL(resultUrl);
+					resultUrl = URL.createObjectURL(blob);
+					result.src = resultUrl;
+					result.hidden = false;
+					download.href = resultUrl;
+					download.download = 'record-' + Date.now() + (type.indexOf('mp4') > -1 ? '.mp4' : '.webm');
+					download.hidden = false;
+					state.textContent = '录制结束，可回放或下载';
+					note.textContent = '录制完成：' + (blob.size / 1024).toFixed(1) + ' KB，MIME ' + type + '，共 ' + chunks.length + ' 个分片。';
+				};
+				recorder.start(1000);
+				startedAt = Date.now();
+				setDot(true);
+				recBtn.disabled = true;
+				stopBtn.disabled = false;
+				state.textContent = '录制中 00:00';
+				note.textContent = '正在录制 ' + mime + '，每 1 秒收集一个分片。';
+				timer = setInterval(function () {
+					var sec = Math.floor((Date.now() - startedAt) / 1000);
+					state.textContent = '录制中 ' + clock(sec);
+				}, 500);
+			});
+
+			stopBtn.addEventListener('click', function () {
+				if (recorder && recorder.state !== 'inactive') {
+					state.textContent = '正在生成文件…';
+					recorder.stop();
+				}
+				clearTimer();
+				setDot(false);
+				stopBtn.disabled = true;
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="ca5">
+		(function () {
+			var startBtn = document.getElementById('ca5-start');
+			var stopBtn = document.getElementById('ca5-stop');
+			var live = document.getElementById('ca5-live');
+			var result = document.getElementById('ca5-result');
+			var download = document.getElementById('ca5-download');
+			var state = document.getElementById('ca5-state');
+			var note = document.getElementById('ca5-note');
+			var stream = null;
+			var recorder = null;
+			var chunks = [];
+			var timer = null;
+			var startedAt = 0;
+			var resultUrl = '';
+
+			function setNote(text, warn) {
+				note.textContent = text;
+				note.className = warn ? 'ca5-note warn' : 'ca5-note';
+			}
+
+			function explain(err) {
+				var map = {
+					NotAllowedError: '你取消了选择，或页面权限策略禁止共享屏幕。',
+					NotSupportedError: '当前浏览器或环境不支持 getDisplayMedia。',
+					SecurityError: '必须在安全上下文中调用（https 或 localhost）。',
+					InvalidStateError: '调用没有发生在用户手势中。',
+					TypeError: '约束参数不合法。'
+				};
+				return map[err.name] || (err.name + '：' + err.message);
+			}
+
+			function pickMime() {
+				if (!window.MediaRecorder) return '';
+				var list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+				for (var i = 0; i < list.length; i++) {
+					if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+				}
+				return '';
+			}
+
+			function clock(sec) {
+				var m = Math.floor(sec / 60);
+				var s = sec % 60;
+				return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+			}
+
+			function clearTimer() {
+				if (timer) {
+					clearInterval(timer);
+					timer = null;
+				}
+			}
+
+			function closeStream() {
+				if (stream) {
+					stream.getTracks().forEach(function (t) { t.stop(); });
+					stream = null;
+				}
+				live.srcObject = null;
+			}
+
+			if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+				startBtn.disabled = true;
+				setNote('当前浏览器不支持 getDisplayMedia（屏幕共享），请使用桌面版 Chrome / Edge / Firefox。', true);
+				return;
+			}
+
+			startBtn.addEventListener('click', async function () {
+				startBtn.disabled = true;
+				state.textContent = '等待选择共享目标…';
+				try {
+					stream = await navigator.mediaDevices.getDisplayMedia({
+						video: { frameRate: { ideal: 24 } },
+						audio: false
+					});
+				} catch (err) {
+					startBtn.disabled = false;
+					state.textContent = '未开始';
+					setNote(explain(err), true);
+					console.error(err);
+					return;
+				}
+
+				live.srcObject = stream;
+				try { await live.play(); } catch (e) { /* 静音预览，play 一般不会失败 */ }
+
+				var track = stream.getVideoTracks()[0];
+				track.onended = function () {
+					stopBtn.disabled = true;
+					startBtn.disabled = false;
+					if (recorder && recorder.state !== 'inactive') recorder.stop();
+					clearTimer();
+					closeStream();
+					state.textContent = '共享已结束';
+					setNote('浏览器浮层的“停止共享”让视频轨道触发 ended；如果正在录制，会自动 stop() 收尾。', false);
+				};
+
+				stopBtn.disabled = false;
+				var mime = pickMime();
+				if (!mime) {
+					state.textContent = '共享中（未录制）';
+					setNote('当前浏览器不支持 MediaRecorder 编码，只能预览共享画面。', true);
+					startBtn.disabled = false;
+					return;
+				}
+
+				try {
+					recorder = new MediaRecorder(stream, { mimeType: mime });
+				} catch (err) {
+					state.textContent = '共享中（录制失败）';
+					setNote('构造 MediaRecorder 失败：' + explain(err), true);
+					startBtn.disabled = false;
+					return;
+				}
+
+				chunks = [];
+				recorder.ondataavailable = function (e) {
+					if (e.data && e.data.size > 0) chunks.push(e.data);
+				};
+				recorder.onerror = function (e) {
+					setNote('录制出错：' + (e.error ? e.error.name : '未知错误'), true);
+				};
+				recorder.onstop = function () {
+					clearTimer();
+					stopBtn.disabled = true;
+					startBtn.disabled = false;
+					var type = recorder.mimeType || 'video/webm';
+					var blob = new Blob(chunks, { type: type });
+					if (!blob.size) {
+						state.textContent = '录制结果为空';
+						setNote('没有收集到屏幕数据分片，请重试。', true);
+						return;
+					}
+					if (resultUrl) URL.revokeObjectURL(resultUrl);
+					resultUrl = URL.createObjectURL(blob);
+					result.src = resultUrl;
+					result.hidden = false;
+					download.href = resultUrl;
+					download.download = 'screen-' + Date.now() + (type.indexOf('mp4') > -1 ? '.mp4' : '.webm');
+					download.hidden = false;
+					state.textContent = '屏幕录像完成';
+					setNote('已生成 ' + (blob.size / 1024).toFixed(1) + ' KB 的 ' + type + ' 文件，可回放或下载。', false);
+				};
+
+				recorder.start(1000);
+				startedAt = Date.now();
+				state.textContent = '共享并录制中 00:00';
+				setNote('正在录制屏幕。点击页面上的“停止共享”或浏览器浮层都能结束；轨道结束后录制会自动收尾。', false);
+				timer = setInterval(function () {
+					var sec = Math.floor((Date.now() - startedAt) / 1000);
+					state.textContent = '共享并录制中 ' + clock(sec);
+				}, 500);
+			});
+
+			stopBtn.addEventListener('click', function () {
+				if (recorder && recorder.state !== 'inactive') {
+					state.textContent = '正在生成文件…';
+					recorder.stop();
+				}
+				clearTimer();
+				stopBtn.disabled = true;
+				closeStream();
+				startBtn.disabled = false;
+				setNote('已停止共享。录像文件会在 onstop 里生成，可回放或下载。', false);
+			});
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="摄像头与屏幕录制手册" data-desc="getUserMedia / 设备切换 / 截图 / MediaRecorder / getDisplayMedia，5 个实例" data-tags="camera|media"></script>
+</body>
+
+</html>

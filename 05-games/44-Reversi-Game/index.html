@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>黑白棋 - Reversi</title>
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <div id="levelScreen" class="level-screen">
+        <div class="level-header">
+          <h1>黑白棋</h1>
+          <button type="button" id="helpBtnLevel" class="help-btn" aria-label="玩法说明">?</button>
+        </div>
+        <p>选择难度</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">简单</span>
+            <span class="level-desc">随机 AI · 有提示 · 无限撤销</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">中等</span>
+            <span class="level-desc">贪心 AI · 3 次撤销</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">困难</span>
+            <span class="level-desc">极小极大搜索 · 不可撤销</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>黑白棋</h1>
+          <button type="button" id="helpBtnGame" class="help-btn" aria-label="玩法说明">?</button>
+          <span class="level-badge" id="levelBadge">简单</span>
+          <div class="header-actions">
+            <span id="scoreLabel" class="score">● 2 · ○ 2</span>
+            <span id="turnLabel" class="turn">轮到你了</span>
+            <button type="button" id="hintBtn" class="btn btn-ghost">提示</button>
+            <button type="button" id="undoBtn" class="btn btn-ghost">撤销</button>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">难度</button>
+            <button type="button" id="newGameBtn" class="btn">新开一局</button>
+          </div>
+        </header>
+        <main class="game-container">
+          <div id="board" class="board" role="grid" aria-label="黑白棋棋盘"></div>
+        </main>
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle">你赢了!</h2>
+            <p id="resultMessage"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpOverlay" class="help-overlay hidden" aria-hidden="true">
+      <div class="help-modal" role="dialog" aria-modal="true">
+        <div class="help-header">
+          <h2>玩法说明</h2>
+          <button type="button" id="helpClose" class="help-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="help-body">
+          <p>黑白棋(奥赛罗),8×8 棋盘。你执<b>黑子</b>先行,AI 执白子。</p>
+          <ul>
+            <li><strong>落子:</strong>必须与自己已有的棋子一起,在一条直线(八个方向)上<b>夹住</b>对方至少一子,点击高亮格子落子。</li>
+            <li><strong>翻转:</strong>被夹住的对方棋子全部翻成你的颜色——这是得分的唯一方式。</li>
+            <li><strong>跳过:</strong>无处可落时自动跳过;双方都不能落子时对局结束。</li>
+            <li><strong>胜负:</strong>结束时棋子多者获胜。四个<b>角</b>永远不会被翻转,抢角是关键策略。</li>
+            <li><strong>辅助:</strong>简单难度有「提示」(推荐角或最优步)和无限「撤销」;中等 3 次撤销;困难不可撤销。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="黑白棋" data-desc="夹击翻转与合法步计算,翻子动画与三档AI" data-tags="game|棋类"></script>
+</body>
+</html>

@@ -1,126 +1,340 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 
 <head>
 	<meta charset="utf-8">
-	<title>Mrbool.com - HTML5 Tutorials</title>
+	<title>SVG 使用帮助与实例</title>
+	<style>
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #f3f5f7;
+		color: #234;
+		font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+	}
+	.wrap {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 16px 20px 60px;
+	}
+	h1 { font-size: 24px; margin: 8px 0 10px; }
+	h2.sec {
+		margin: 30px 0 14px;
+		font-size: 18px;
+		border-left: 5px solid #06F;
+		padding-left: 10px;
+	}
+	.intro {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 12px 16px;
+	}
+	.intro p { margin: 6px 0; }
+	/* 帮助说明表格 */
+	.help-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+		gap: 14px;
+	}
+	.help-card {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 12px 16px;
+	}
+	.help-card h3 {
+		margin: 0 0 8px;
+		font-size: 15px;
+		border-bottom: 1px dashed #dde;
+		padding-bottom: 6px;
+	}
+	table.help {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+	}
+	table.help th, table.help td {
+		border: 1px solid #e3e6e8;
+		padding: 4px 8px;
+		text-align: left;
+	}
+	table.help th { background: #f6f8fa; }
+	table.help td:first-child {
+		font-family: Consolas, monospace;
+		color: #06F;
+		white-space: nowrap;
+	}
+	.chips span {
+		display: inline-block;
+		margin: 2px 4px 2px 0;
+		padding: 2px 8px;
+		background: #eef2f5;
+		border-radius: 12px;
+		font: 12px/1.6 Consolas, monospace;
+	}
+	.tip {
+		background: #fffbe8;
+		border-left: 4px solid #f90;
+		border-radius: 6px;
+		padding: 8px 12px;
+		font-size: 13px;
+		margin: 10px 0 0;
+	}
+	/* 实例卡片 */
+	.demos {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 14px;
+	}
+	.demo {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 12px 14px;
+	}
+	.demo h4 {
+		margin: 0 0 8px;
+		font-size: 15px;
+		border-bottom: 1px dashed #dde;
+		padding-bottom: 6px;
+	}
+	.demo svg {
+		display: block;
+		width: 100%;
+		height: 150px;
+		background: #fafbfc;
+		border: 1px solid #e6eaee;
+		border-radius: 6px;
+	}
+	.demo pre {
+		position: relative;
+		margin: 8px 0 0;
+		background: #f6f8fa;
+		border-radius: 6px;
+		padding: 8px 10px;
+		overflow: auto;
+		font: 12px/1.5 Consolas, monospace;
+		max-height: 150px;
+		cursor: pointer;
+	}
+	/* 复制角标 */
+	.demo pre::after {
+		content: '复制';
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		padding: 1px 8px;
+		border-radius: 10px;
+		background: #e2e8ee;
+		color: #567;
+		font-size: 11px;
+		font-family: "Microsoft YaHei", sans-serif;
+	}
+	.demo pre:hover { background: #eef5ff; }
+	.demo pre:hover::after { background: #06F; color: #fff; }
+	/* 复制成功提示 */
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		transform: translateX(-50%);
+		background: rgba(32, 37, 31, .9);
+		color: #fff;
+		padding: 8px 18px;
+		border-radius: 20px;
+		font-size: 14px;
+		opacity: 0;
+		transition: opacity .25s;
+		pointer-events: none;
+		z-index: 9999;
+	}
+	</style>
 </head>
 
 <body>
-	<!-- 　　SVG 即 Scalable Vector Graphics，是一种用来绘制矢量图的 HTML5 标签。你只需定义好XML属性，就能获得一致的图像元素。
-	SVG多边形
-	<path> 标签用来定义路径。
-	M = moveto
-	L = lineto
-	H = horizontal lineto
-	V = vertical lineto
-	C = curveto
-	S = smooth curveto
-	Q = quadratic Belzier curve
-	T = smooth quadratic Belzier curveto
-	A = elliptical Arc
-	Z = closepath
-	以上所有命令均允许小写字母。大写表示绝对定位，小写表示相对定位。
-	在 SVG 中，可用的滤镜有：
-	feBlend feColorMatrix feComponentTransfer feComposite feConvolveMatrix feDiffuseLighting feDisplacementMap feFlood feGaussianBlur feImage feMerge feMorphology feOffset feSpecularLighting feTile feTurbulence feDistantLight fePointLight feSpotLight 注释：您可以在每个 SVG 元素上使用多个滤镜
-	-->
-	<style>
-	#svg {
-		width: 600px;
-		height: 600px;
-		border: 2px solid #000;
-	}
-	#svg line {
-		stroke: red;
-		stroke-width:2px;
-	}
-	#svg circle {
-		cx:60;
-		fill: #f90;
-	}
-	/* long {
-		display: inline-block;
-		width: 60px;
-		height: 60px;
-		background-color: #ccc;
-	}
-	line {
-		display: block;
-		width: 200px;
-		height: 200px;
-	}*/
+<div class="wrap">
+	<h1>SVG 使用帮助与实例</h1>
+	<div class="intro">
+		<p><b>SVG</b>（Scalable Vector Graphics）是用来绘制矢量图的 HTML5 标签：只需定义好 XML 属性，就能获得任意缩放都不失真的图形。</p>
+		<p>常用属性：<code>fill</code> 填充色、<code>stroke</code> 描边色、<code>stroke-width</code> 描边宽度、<code>opacity / fill-opacity / stroke-opacity</code> 透明度、<code>viewBox</code> 坐标系（"min-x min-y 宽 高"，配合 CSS 宽高实现缩放）。</p>
+	</div>
 
-	</style>
-	<h2>HTML5 SVG Line Example</h2>
-	<!-- <long class="long"></long> -->
+	<h2 class="sec">一、帮助说明</h2>
+	<div class="help-grid">
+		<div class="help-card">
+			<h3>path 路径命令</h3>
+			<table class="help">
+				<tr><th>命令</th><th>含义</th></tr>
+				<tr><td>M x y</td><td>moveto 移动到</td></tr>
+				<tr><td>L x y</td><td>lineto 画直线到</td></tr>
+				<tr><td>H x</td><td>horizontal lineto 水平线</td></tr>
+				<tr><td>V y</td><td>vertical lineto 垂直线</td></tr>
+				<tr><td>C x1 y1 x2 y2 x y</td><td>curveto 三次贝塞尔曲线</td></tr>
+				<tr><td>S x2 y2 x y</td><td>smooth curveto 平滑三次曲线</td></tr>
+				<tr><td>Q x1 y1 x y</td><td>quadratic Belzier 二次贝塞尔曲线</td></tr>
+				<tr><td>T x y</td><td>smooth quadratic 平滑二次曲线</td></tr>
+				<tr><td>A rx ry 旋转 大弧 顺逆 x y</td><td>elliptical Arc 椭圆弧</td></tr>
+				<tr><td>Z</td><td>closepath 闭合路径</td></tr>
+			</table>
+			<p class="tip">以上命令均允许小写形式：<b>大写表示绝对定位，小写表示相对定位</b>（相对上一锚点偏移）。</p>
+		</div>
+		<div class="help-card">
+			<h3>常用元素</h3>
+			<table class="help">
+				<tr><th>元素</th><th>说明</th></tr>
+				<tr><td>&lt;line&gt;</td><td>直线：x1 y1 x2 y2</td></tr>
+				<tr><td>&lt;rect&gt;</td><td>矩形：x y width height，rx/ry 圆角</td></tr>
+				<tr><td>&lt;circle&gt;</td><td>圆：cx cy r</td></tr>
+				<tr><td>&lt;ellipse&gt;</td><td>椭圆：cx cy rx ry</td></tr>
+				<tr><td>&lt;polygon&gt;</td><td>多边形：points="x1,y1 x2,y2 ..."（自动闭合）</td></tr>
+				<tr><td>&lt;polyline&gt;</td><td>折线：points 同上（不闭合）</td></tr>
+				<tr><td>&lt;path&gt;</td><td>路径：d="命令序列"，最灵活</td></tr>
+				<tr><td>&lt;text&gt;</td><td>文字：x y 定位</td></tr>
+				<tr><td>&lt;defs&gt; + &lt;use&gt;</td><td>定义可复用图形，use 的 href 引用其 id（旧写法 xlink:href）</td></tr>
+				<tr><td>&lt;linearGradient&gt; <br>/ &lt;radialGradient&gt;</td><td>线性 / 径向渐变，fill="url(#id)" 引用</td></tr>
+			</table>
+		</div>
+		<div class="help-card">
+			<h3>可用滤镜（filter 原语，可叠加多个）</h3>
+			<p class="chips"><span>feBlend</span><span>feColorMatrix</span><span>feComponentTransfer</span><span>feComposite</span><span>feConvolveMatrix</span><span>feDiffuseLighting</span><span>feDisplacementMap</span><span>feFlood</span><span>feGaussianBlur</span><span>feImage</span><span>feMerge</span><span>feMorphology</span><span>feOffset</span><span>feSpecularLighting</span><span>feTile</span><span>feTurbulence</span><span>feDistantLight</span><span>fePointLight</span><span>feSpotLight</span></p>
+			<p class="tip">写法：<code>&lt;filter id="f"&gt;&lt;feGaussianBlur stdDeviation="2"/&gt;&lt;/filter&gt;</code>，元素上用 <code>filter="url(#f)"</code> 引用。</p>
+		</div>
+	</div>
 
-	<!-- <svg>
-		<line x1="0" y1="0" x2="50" y2="200" style="stroke:rgb(100,100,0);stroke-width:5" />
-	</svg> -->
-	<!-- <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink"></svg> -->
-	<svg id="svg"><!-- xmlns="http://www.w3.org/2000/svg" -->
-		<!-- <text x="0" y="15" fill="red">I love SVG</text> -->
-		<line x1="10" y1="20" x2="100" y2="200"/>
-		<circle id="myCircle" cx="55" cy="55" r="50" fill="#219E3E" stroke="#17301D" stroke-width="2" />
-		<!-- <rect x="10" y="20" id="myRectangle" width="150px" height="100px" stroke="#17301D" stroke-width="2"  fill="#0E4E75" fill-opacity="0.5" stroke-opacity="0.5"/> -->
-		<!-- <ellipse id="myEllipse" cx="120" cy="60" rx="100" ry="80" style="fill:#3F5208;stroke:black;stroke-width:3"/> -->
-		<!-- <polygon id="myPolygon" points="10,10 75,150 150,60" style="fill:#63BCF7;stroke:black;stroke-width:3"/> -->
-		<!-- <polyline points="0,0 0,20 20,20 40,40 40,60" style="fill:white;stroke:red;stroke-width:2"/> -->
-		<path d="M153 334
-		C153 334 151 334 151 334
-		C151 339 153 344 156 344
-		C164 344 171 339 171 334
-		C171 322 164 314 156 314
-		C142 314 131 322 131 334
-		C131 350 142 364 156 364
-		C175 364 191 350 191 334
-		C191 311 175 294 156 294
-		C131 294 111 311 111 334
-		C111 361 131 384 156 384
-		C186 384 211 361 211 334
-		C211 300 186 274 156 274"
-		style="fill:white;stroke:red;stroke-width:2"/>
-		<path d="M153 334 C153 334 151 334 151 334 C171 322 164 314 156 314 C142 314 131 322 131 334" style="fill:blue;stroke:red;stroke-width:2" />
-		<path d="M153 334 L253 434 L53 434 Z" />
-		<defs>
-			<linearGradient id="orange_red" x1="0%" y1="0%" x2="100%" y2="0%">
-			<stop offset="0%" style="stop-color:rgb(255,255,0);
-			stop-opacity:1"/>
-			<stop offset="100%" style="stop-color:rgb(255,0,0);
-			stop-opacity:1"/>
-			</linearGradient>
-		</defs>
-		<ellipse cx="200" cy="190" rx="85" ry="55" style="fill:url(#orange_red)" />
-		<!-- <defs>
-			<radialGradient id="grey_blue" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
-				<stop offset="0%" style="stop-color:rgb(200,200,200);
-		stop-opacity:0" />
-				<stop offset="100%" style="stop-color:rgb(0,0,255);
-		stop-opacity:1" />
-			</radialGradient>
-		</defs>
-		<ellipse cx="230" cy="200" rx="110" ry="100" style="fill:url(#grey_blue)" /> -->
-	</svg>
-	<!-- 星星 -->
-    <!-- <svg viewBox="0 0 1000 800" style="background:red">
-        <polygon points="256.814,12.705 317.205,198.566 512.631,198.566 354.529,313.435 414.918,499.295 256.814,384.427"></polygon>
-    </svg>
-    <svg viewBox="0 0 1000 800">
-        <polygon points="256.814,12.705 317.205,198.566 512.631,198.566 354.529,313.435 414.918,499.295 256.814,384.427 98.713,499.295 159.102,313.435 1,198.566 196.426,198.566 "></polygon>
-    </svg>
-    <svg viewBox="0 0 1000 800" style="display:">
-        <defs>
-            <linearGradient id="star" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#FCF0BC"></stop>
-                <stop offset="0%" stop-color="#FCF0BC"></stop>
-            </linearGradient>
-        </defs>
-        <polygon style="fill: url(#star);" points="256.814,12.705 317.205,198.566 512.631,198.566 354.529,313.435 414.918,499.295 256.814,384.427 98.713,499.295 159.102,313.435 1,198.566 196.426,198.566 "></polygon>
-    </svg> -->
-	<!-- <canvas width=100 height=100 id="square" fill="#f00"></canvas> -->
-</body>
+	<h2 class="sec">二、实例（代码即页面上 SVG 的真实源码）</h2>
+	<div class="demos">
+		<div class="demo"><h4>直线 line</h4>
+			<svg viewBox="0 0 200 100"><line x1="10" y1="10" x2="190" y2="90" stroke="#f33" stroke-width="3"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>矩形 rect（含圆角）</h4>
+			<svg viewBox="0 0 200 100"><rect x="20" y="15" width="160" height="70" rx="12" fill="#0E4E75" fill-opacity="0.6" stroke="#17301D" stroke-width="2"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>圆形 circle</h4>
+			<svg viewBox="0 0 200 100"><circle cx="100" cy="50" r="40" fill="#219E3E" stroke="#17301D" stroke-width="2"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>椭圆 ellipse</h4>
+			<svg viewBox="0 0 200 100"><ellipse cx="100" cy="50" rx="80" ry="35" fill="#3F5208" stroke="black" stroke-width="3"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>多边形 polygon（自动闭合）</h4>
+			<svg viewBox="0 0 200 100"><polygon points="20,80 100,10 180,80" fill="#63BCF7" stroke="black" stroke-width="3"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>折线 polyline（不闭合）</h4>
+			<svg viewBox="0 0 200 100"><polyline points="10,80 50,20 90,60 130,20 190,70" fill="none" stroke="red" stroke-width="3"/></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>路径 path（三角 + 螺旋曲线）</h4>
+			<svg viewBox="0 0 260 200">
+				<path d="M153 134 L203 184 L103 184 Z" fill="#f90" stroke="#333" stroke-width="2"/>
+				<path d="M153 34 C153 34 151 34 151 34 C151 39 153 44 156 44 C164 44 171 39 171 34 C171 22 164 14 156 14 C142 14 131 22 131 34 C131 50 142 64 156 64 C175 64 191 50 191 34 C191 11 175 -6 156 -6 C131 -6 111 11 111 34 C111 61 131 84 156 84" fill="none" stroke="red" stroke-width="2" transform="translate(0,10)"/>
+			</svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>文字 text</h4>
+			<svg viewBox="0 0 200 100"><text x="100" y="55" fill="#06F" font-size="24" text-anchor="middle">I love SVG</text></svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>线性渐变 linearGradient</h4>
+			<svg viewBox="0 0 200 100">
+				<defs>
+					<linearGradient id="orange_red" x1="0%" y1="0%" x2="100%" y2="0%">
+						<stop offset="0%" stop-color="rgb(255,255,0)"/>
+						<stop offset="100%" stop-color="rgb(255,0,0)"/>
+					</linearGradient>
+				</defs>
+				<ellipse cx="100" cy="50" rx="85" ry="40" fill="url(#orange_red)"/>
+			</svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>径向渐变 radialGradient</h4>
+			<svg viewBox="0 0 200 100">
+				<defs>
+					<radialGradient id="grey_blue" cx="50%" cy="50%" r="50%">
+						<stop offset="0%" stop-color="rgb(200,200,200)" stop-opacity="0"/>
+						<stop offset="100%" stop-color="rgb(0,0,255)"/>
+					</radialGradient>
+				</defs>
+				<ellipse cx="100" cy="50" rx="90" ry="45" fill="url(#grey_blue)"/>
+			</svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>defs + use 复用图形</h4>
+			<svg viewBox="0 0 300 110">
+				<defs>
+					<polygon id="star" points="50,5 61,40 98,40 68,62 79,97 50,76 21,97 32,62 2,40 39,40"/>
+				</defs>
+				<use href="#star" x="0" y="0" fill="#f90"/>
+				<use href="#star" x="100" y="5" fill="#e74c3c" transform="scale(0.9)"/>
+				<use href="#star" x="230" y="10" fill="#2ecc71" transform="scale(0.8)"/>
+			</svg>
+			<pre><code></code></pre>
+		</div>
+		<div class="demo"><h4>虚线与滤镜</h4>
+			<svg viewBox="0 0 200 100">
+				<defs>
+					<filter id="blur"><feGaussianBlur stdDeviation="2"/></filter>
+				</defs>
+				<line x1="10" y1="25" x2="190" y2="25" stroke="#06F" stroke-width="3" stroke-dasharray="10 6"/>
+				<circle cx="100" cy="65" r="22" fill="#f90" filter="url(#blur)"/>
+			</svg>
+			<pre><code></code></pre>
+		</div>
+	</div>
+</div>
+<div id="toast"></div>
+
 <script>
-//myPolygon.style.fill="#f00";
+	// 把每张卡片中 SVG 的真实源码提取出来展示，做到"所见即所得"
+	document.querySelectorAll('.demo').forEach(function (card) {
+		var svg = card.querySelector('svg');
+		var code = card.querySelector('code');
+		code.textContent = svg.outerHTML
+			.replace(/\s+/g, ' ')
+			.replace(/>\s+</g, '>\n<')
+			.replace(/<(\/?)(svg|defs|filter|linearGradient|radialGradient)/g, '\n<$1$2')
+			.trim();
+	});
+
+	// 点击代码块复制全部代码
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1200);
+	}
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
+	}
+	function copyText(text, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+		} else {
+			legacyCopy(text);
+			done();
+		}
+	}
+	document.querySelectorAll('.demo pre').forEach(function (pre) {
+		pre.title = '点击复制代码';
+		pre.addEventListener('click', function () {
+			copyText(pre.querySelector('code').textContent, function () {
+				showToast('代码已复制到剪贴板');
+			});
+		});
+	});
 </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="SVG 使用帮助与实例" data-desc="path 命令 / 元素 / 滤镜说明 + 12 个可复制实例" data-tags="svg"></script>
+</body>
 
 </html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Vue 组件与插槽手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-vue">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">FRAMEWORK · VUE 3</p>
+				<h1>Vue 组件与插槽手册</h1>
+				<p class="sub">props 传参、自定义事件、插槽三件套、动态组件与 keep-alive、高阶组件（HOC）、手动挂载多实例，全部使用本地 <code>vue.global.pro.js</code> 离线运行。</p>
+				<div class="hero-tags"><span>props / emit</span><span>v-model</span><span>插槽</span><span>动态组件</span><span>HOC</span><span>手动挂载</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 组件通信速查</h3>
+			<pre class="syntax">// 父传子：props
+app.component('child', {
+  props: { title: String, count: { type: Number, default: 0 } },
+  template: `&lt;p&gt;{{ title }}：{{ count }}&lt;/p&gt;`
+})
+
+// 子传父：$emit
+this.$emit('change', newValue)
+
+// 组件上的 v-model（Vue 3）
+// 子组件 props 里声明 modelValue，触发 update:modelValue
+app.component('custom-input', {
+  props: ['modelValue'],
+  template: `&lt;input :value="modelValue" @input="$emit('update:modelValue', $event.target.value)"&gt;`
+})</pre>
+
+			<h3>2. 插槽速查</h3>
+			<pre class="syntax">// 默认插槽
+app.component('panel', {
+  template: `&lt;div class="panel"&gt;&lt;slot&gt;默认内容&lt;/slot&gt;&lt;/div&gt;`
+})
+
+// 具名插槽
+app.component('layout', {
+  template: `&lt;header&gt;&lt;slot name="header"&gt;&lt;/slot&gt;&lt;/header&gt;&lt;main&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/main&gt;`
+})
+&lt;layout&gt;&lt;template #header&gt;标题&lt;/template&gt;正文&lt;/layout&gt;
+
+// 作用域插槽：子组件把数据传给父组件决定渲染
+app.component('list', {
+  template: `&lt;li v-for="item in items" :key="item.id"&gt;&lt;slot :item="item"&gt;&lt;/slot&gt;&lt;/li&gt;`
+})
+&lt;list&gt;&lt;template #default="{ item }"&gt;&lt;b&gt;{{ item.name }}&lt;/b&gt;&lt;/template&gt;&lt;/list&gt;</pre>
+
+			<h3>3. Vue 2 → Vue 3 关键差异</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>能力</th><th>Vue 2</th><th>Vue 3</th></tr>
+					<tr><td>创建应用</td><td><code>new Vue({ el })</code></td><td><code>createApp({}).mount(el)</code></td></tr>
+					<tr><td>事件透传</td><td><code>$listeners</code></td><td><code>$attrs</code>（含 onXxx）</td></tr>
+					<tr><td>插槽</td><td><code>$scopedSlots</code></td><td><code>$slots</code></td></tr>
+					<tr><td>手动挂载</td><td><code>Vue.extend(Comp)</code></td><td><code>createApp(Comp).mount(el)</code></td></tr>
+					<tr><td>多根节点</td><td>不支持</td><td>支持 Fragment</td></tr>
+					<tr><td>v-model</td><td><code>value / input</code></td><td><code>modelValue / update:modelValue</code></td></tr>
+				</table>
+			</div>
+
+			<h3>4. 使用规则</h3>
+			<ul class="rules">
+				<li>props 是单向数据流：子组件不要直接修改 props，应通过 <code>$emit</code> 通知父组件。</li>
+				<li>浏览器内模板会被 HTML 解析器处理，标签名不区分大小写，自闭合组件要写成 <code>&lt;my-comp&gt;&lt;/my-comp&gt;</code>。</li>
+				<li>动态组件 <code>&lt;component :is="..."&gt;</code> 的 <code>:is</code> 可以是组件对象、组件名或原生标签名。</li>
+				<li>keep-alive 只缓存组件实例，不缓存 DOM；被缓存的组件会触发 <code>activated / deactivated</code> 生命周期。</li>
+				<li>高阶组件（HOC）在 Vue 3 中通过 <code>$attrs</code> 透传事件与属性，替代 Vue 2 的 <code>$listeners + $attrs</code> 组合。</li>
+				<li>手动挂载的实例需要手动 <code>app.unmount()</code> 释放，否则会造成内存泄漏。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的 <code>../assets/lib/vue.global.pro.js</code>，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">五张卡片覆盖组件通信、插槽、动态组件、高阶组件与手动挂载；源码里能直接看到组件定义与使用方式。</p>
+
+		<section class="demo" id="vc1">
+			<h4>1. props 与自定义事件<span class="jd-tag lib">Vue 3</span></h4>
+			<p class="desc">父组件通过 props 传参，子组件通过 <code>$emit</code> 通知父组件；再演示组件上的 <code>v-model</code>（<code>modelValue</code> + <code>update:modelValue</code>）。</p>
+			<template class="demo-src">
+				<div class="vc-box">
+					<div id="vc1-app">
+						<child-comp title="父组件传入的标题" :count="parentCount" @change="onChildChange"></child-comp>
+						<custom-input v-model="text"></custom-input>
+						<p class="vc-line">父组件收到：{{ text }}</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vc2">
+			<h4>2. 插槽三件套</h4>
+			<p class="desc">默认插槽、具名插槽 <code>#footer</code>、作用域插槽（子组件把 <code>item</code> 传给父组件决定渲染方式）。</p>
+			<template class="demo-src">
+				<div class="vc-box">
+					<div id="vc2-app">
+						<panel-comp>
+							<p>这是默认插槽内容，替换掉了 fallback。</p>
+							<template #footer>
+								<button class="jd-btn primary">具名插槽按钮</button>
+							</template>
+						</panel-comp>
+						<hr class="vc-hr">
+						<list-comp>
+							<template #default="{ item }">
+								<b>{{ item.name }}</b>（{{ item.price }} 元）
+							</template>
+						</list-comp>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vc3">
+			<h4>3. 动态组件与 keep-alive</h4>
+			<p class="desc"><code>&lt;component :is="current"&gt;</code> 切换两个组件，keep-alive 保留输入框内容，并显示 <code>activated / deactivated</code> 日志。</p>
+			<template class="demo-src">
+				<div class="vc-box">
+					<div id="vc3-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" :class="{ primary: current === 'comp-a' }" @click="current = 'comp-a'">组件 A</button>
+							<button class="jd-btn" :class="{ primary: current === 'comp-b' }" @click="current = 'comp-b'">组件 B</button>
+						</div>
+						<keep-alive>
+							<component :is="current"></component>
+						</keep-alive>
+						<pre class="jd-output">{{ log }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vc4">
+			<h4>4. 高阶组件（HOC）<span class="jd-tag warn">Vue 3 重写</span></h4>
+			<p class="desc">一个包装组件用 <code>$attrs</code> 透传属性与事件，内部用 <code>setTimeout</code> 模拟异步请求，展示 loading / error / result，并监听 <code>requestParams</code> 变化重新请求。</p>
+			<template class="demo-src">
+				<div class="vc-box">
+					<div id="vc4-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" @click="params = { id: 1 }">请求 id=1</button>
+							<button class="jd-btn" @click="params = { id: 2 }">请求 id=2</button>
+							<button class="jd-btn" @click="params = { id: 3, fail: true }">模拟失败</button>
+						</div>
+						<async-wrapper v-bind="params" @loaded="onLoaded"></async-wrapper>
+						<pre class="jd-output">{{ log }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="vc5">
+			<h4>5. 手动挂载与多实例</h4>
+			<p class="desc">演示 <code>createApp(Comp).mount(el)</code> 手动挂载、同一组件挂载到两个容器、<code>app.unmount()</code> 卸载；说明 Vue 3 没有 <code>Vue.extend</code>。</p>
+			<template class="demo-src">
+				<div class="vc-box">
+					<div id="vc5-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn primary" @click="mountA">挂载到容器 A</button>
+							<button class="jd-btn" @click="mountB">挂载到容器 B</button>
+							<button class="jd-btn" @click="unmountAll">全部卸载</button>
+						</div>
+						<div class="vc-mounts">
+							<div class="vc-mount"><p class="vc-label">容器 A</p><div id="vc5-mount-a"></div></div>
+							<div class="vc-mount"><p class="vc-label">容器 B</p><div id="vc5-mount-b"></div></div>
+						</div>
+						<pre class="jd-output">{{ log }}</pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="vc1">
+		.vc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vc-line { margin: 10px 0 0; color: #475467; font-size: 13px; }
+		.vc-hr { margin: 14px 0; border: 0; border-top: 1px dashed #e4e9f1; }
+	</style>
+
+	<style data-for="vc2">
+		.vc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vc-hr { margin: 14px 0; border: 0; border-top: 1px dashed #e4e9f1; }
+	</style>
+
+	<style data-for="vc3">
+		.vc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vc-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="vc4">
+		.vc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vc-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="vc5">
+		.vc-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.vc-mounts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+		.vc-mount { padding: 12px; border: 1px dashed #cfd9ea; border-radius: 8px; background: #f8fafc; }
+		.vc-label { margin: 0 0 8px; color: #667085; font-size: 12px; }
+		.vc-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<script type="text/js-demo" data-for="vc1" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		const app1 = createApp({
+		  data() { return { parentCount: 0, text: '初始文本' }; },
+		  methods: {
+		    onChildChange(val) { this.parentCount = val; }
+		  }
+		});
+		app1.component('child-comp', {
+		  props: { title: String, count: Number },
+		  emits: ['change'],
+		  template: `
+		    <div style="margin-bottom:10px;padding:10px;border:1px solid #e4e9f1;border-radius:8px">
+		      <p style="margin:0 0 6px">{{ title }}，当前 count = {{ count }}</p>
+		      <button class="jd-btn" @click="$emit('change', count + 1)">子组件 +1（$emit）</button>
+		    </div>`
+		});
+		app1.component('custom-input', {
+		  props: ['modelValue'],
+		  emits: ['update:modelValue'],
+		  template: `<input class="jd-input" style="width:100%" :value="modelValue" @input="$emit('update:modelValue', $event.target.value)">`
+		});
+		app1.mount('#vc1-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vc2" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		const app2 = createApp({});
+		app2.component('panel-comp', {
+		  template: `
+		    <div style="border:1px solid #e4e9f1;border-radius:8px;overflow:hidden">
+		      <div style="padding:12px;background:#f5f8fd;border-bottom:1px solid #e4e9f1"><slot name="header">默认头部</slot></div>
+		      <div style="padding:12px"><slot>默认内容</slot></div>
+		      <div style="padding:12px;background:#f5f8fd;border-top:1px solid #e4e9f1"><slot name="footer">默认底部</slot></div>
+		    </div>`
+		});
+		app2.component('list-comp', {
+		  data() { return { items: [{ id: 1, name: '苹果', price: 12 }, { id: 2, name: '橙子', price: 18 }] }; },
+		  template: `
+		    <ul style="margin:0;padding:0;list-style:none">
+		      <li v-for="item in items" :key="item.id" style="padding:6px 0;border-bottom:1px dashed #e4e9f1">
+		        <slot :item="item"></slot>
+		      </li>
+		    </ul>`
+		});
+		app2.mount('#vc2-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vc3" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp } = Vue;
+		const app3 = createApp({
+		  data() { return { current: 'comp-a', log: '' }; }
+		});
+		app3.component('comp-a', {
+		  data() { return { input: '' }; },
+		  template: `<div style="margin-top:12px;padding:12px;border:1px solid #e4e9f1;border-radius:8px">
+		    <p style="margin:0 0 6px">组件 A（被 keep-alive 缓存）</p>
+		    <input class="jd-input" v-model="input" placeholder="输入内容，切到 B 再回来，内容还在">
+		  </div>`,
+		  activated() { this.$root.log += '组件 A activated\n'; },
+		  deactivated() { this.$root.log += '组件 A deactivated\n'; }
+		});
+		app3.component('comp-b', {
+		  template: `<div style="margin-top:12px;padding:12px;border:1px solid #e4e9f1;border-radius:8px">
+		    <p style="margin:0">组件 B（不缓存，每次重新创建）</p>
+		  </div>`,
+		  activated() { this.$root.log += '组件 B activated\n'; },
+		  deactivated() { this.$root.log += '组件 B deactivated\n'; }
+		});
+		app3.mount('#vc3-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vc4" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, h } = Vue;
+		const app4 = createApp({
+		  data() { return { params: { id: 1 }, log: '' }; },
+		  methods: {
+		    onLoaded(data) { this.log += '父组件收到 loaded：' + JSON.stringify(data) + '\n'; }
+		  }
+		});
+		app4.component('async-wrapper', {
+		  inheritAttrs: false,
+		  props: { id: Number, fail: Boolean },
+		  emits: ['loaded'],
+		  data() { return { loading: false, error: null, result: null }; },
+		  watch: {
+		    id: { immediate: true, handler() { this.fetchData(); } }
+		  },
+		  methods: {
+		    fetchData() {
+		      this.loading = true; this.error = null; this.result = null;
+		      setTimeout(() => {
+		        this.loading = false;
+		        if (this.fail) { this.error = '模拟请求失败'; return; }
+		        this.result = { id: this.id, name: '商品 ' + this.id, price: this.id * 10 };
+		        this.$emit('loaded', this.result);
+		      }, 800);
+		    }
+		  },
+		  template: `
+		    <div v-bind="$attrs" style="margin-top:12px;padding:12px;border:1px solid #e4e9f1;border-radius:8px">
+		      <p v-if="loading" style="margin:0;color:#667085">加载中…</p>
+		      <p v-else-if="error" style="margin:0;color:#b91c1c">{{ error }}</p>
+		      <pre v-else style="margin:0">{{ JSON.stringify(result, null, 2) }}</pre>
+		    </div>`
+		});
+		app4.mount('#vc4-app');
+	</script>
+
+	<script type="text/js-demo" data-for="vc5" data-libs="../assets/lib/vue.global.pro.js">
+		const { createApp, h } = Vue;
+		const Comp = {
+		  data() { return { msg: '我是手动挂载的组件' }; },
+		  template: `<p style="margin:0;color:#2f9e6e">{{ msg }}</p>`
+		};
+		let appA = null, appB = null;
+		const app5 = createApp({
+		  data() { return { log: '' }; },
+		  methods: {
+		    mountA() {
+		      if (appA) { this.log += '容器 A 已挂载\n'; return; }
+		      appA = createApp(Comp);
+		      appA.mount('#vc5-mount-a');
+		      this.log += '已挂载到容器 A\n';
+		    },
+		    mountB() {
+		      if (appB) { this.log += '容器 B 已挂载\n'; return; }
+		      appB = createApp(Comp);
+		      appB.mount('#vc5-mount-b');
+		      this.log += '已挂载到容器 B\n';
+		    },
+		    unmountAll() {
+		      if (appA) { appA.unmount(); appA = null; this.log += '容器 A 已卸载\n'; }
+		      if (appB) { appB.unmount(); appB = null; this.log += '容器 B 已卸载\n'; }
+		    }
+		  }
+		});
+		app5.mount('#vc5-app');
+	</script>
+
+	<script src="../assets/lib/vue.global.pro.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,178 @@
+/* ============================================================
+ * 黄金矿工 Gold Miner —— 样式表
+ * 纯 CSS,无外部资源;主题:深色矿区 + 金色点缀
+ * ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --gold: #ffd76a;
+  --gold-dark: #c8901a;
+  --wood: #5a3d1e;
+  --wood-light: #8a6a38;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  background: radial-gradient(1200px 700px at 50% -10%, #4a3320 0%, #241708 55%, #140c04 100%);
+  color: #f0e0c0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game-wrap { width: min(96vw, 820px); }
+
+/* ---------------- 顶部 HUD ---------------- */
+#hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  background: linear-gradient(#6b4a26, #4a3014);
+  border: 3px solid var(--wood-light);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  padding: 10px 14px;
+  color: #ffe9b0;
+  font-size: 15px;
+  font-weight: bold;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .15);
+}
+
+.hud-item { white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.hud-item span { color: var(--gold); font-size: 17px; }
+.spacer { flex: 1; }
+
+/* 倒计时最后 10 秒:红色闪烁 */
+#hud-time-wrap.danger { color: #ff5252; animation: blink .5s steps(2) infinite; }
+#hud-time-wrap.danger span { color: #ff5252; }
+
+/* ---------------- 按钮 ---------------- */
+button {
+  font-family: inherit;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 14px;
+  color: #4a2800;
+  background: linear-gradient(#ffe08a, #e8a020);
+  box-shadow: 0 3px 0 #9c6a10, 0 4px 8px rgba(0, 0, 0, .35);
+  transition: transform .06s, box-shadow .06s, filter .2s;
+}
+button:hover { filter: brightness(1.07); }
+button:active { transform: translateY(2px); box-shadow: 0 1px 0 #9c6a10; }
+button:disabled {
+  filter: grayscale(.9) brightness(.8);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 3px 0 #6b6b6b;
+}
+#btn-mute { padding: 7px 10px; font-size: 15px; }
+button.big { font-size: 19px; padding: 12px 34px; margin-top: 6px; }
+
+/* ---------------- 游戏舞台 ---------------- */
+#stage {
+  position: relative;
+  border: 4px solid var(--wood-light);
+  border-top-width: 3px;
+  border-radius: 0 0 14px 14px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .55);
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 600;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* ---------------- 浮层(开始/过关/结算) ---------------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(18, 10, 3, .66);
+  backdrop-filter: blur(3px);
+  z-index: 5;
+}
+.overlay.hidden { display: none; }
+
+.panel {
+  background: linear-gradient(#fff8e7, #ffedc7);
+  border: 3px solid #c9a25a;
+  border-radius: 18px;
+  padding: 26px 34px;
+  text-align: center;
+  max-width: 88%;
+  color: #5b3d12;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+  animation: pop .35s cubic-bezier(.2, 1.4, .4, 1);
+}
+
+.panel h1 {
+  font-size: 34px;
+  color: #8a5a00;
+  text-shadow: 0 2px 0 #ffe9b0;
+  margin-bottom: 6px;
+}
+.panel .sub { color: #b98a3a; letter-spacing: 4px; font-size: 13px; margin-bottom: 12px; }
+
+.rules {
+  list-style: none;
+  text-align: left;
+  margin: 10px auto 14px;
+  display: inline-block;
+  font-size: 15px;
+  line-height: 1.95;
+}
+.rules b { color: #c0392b; }
+
+.stat { font-size: 17px; margin: 7px 0; }
+.gold { color: #c8860a; font-size: 20px; }
+.best { margin: 8px 0 16px; font-size: 15px; color: #8a5a00; }
+
+.badge {
+  background: #ff7043;
+  color: #fff;
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 13px;
+  margin-left: 6px;
+  animation: blink .6s steps(2) infinite;
+}
+.badge.hidden { display: none; }
+
+#tips {
+  text-align: center;
+  color: #cdb27a;
+  font-size: 13px;
+  margin-top: 10px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+
+/* ---------------- 动画 ---------------- */
+@keyframes blink { 50% { opacity: .25; } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
+
+/* ---------------- 小屏适配 ---------------- */
+@media (max-width: 560px) {
+  #hud { font-size: 13px; gap: 6px 10px; padding: 8px 10px; }
+  .hud-item span { font-size: 15px; }
+  .panel h1 { font-size: 26px; }
+  .rules { font-size: 13px; line-height: 1.8; }
+  .stat { font-size: 15px; }
+}

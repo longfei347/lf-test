@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>捕虫大作战 - Catch The Insect</title>
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+  </head>
+  <body>
+    <!-- 开始屏 -->
+    <div class="screen">
+      <h1>捕虫大作战</h1>
+      <div class="help">
+        <div class="help-head">
+          <span>游戏说明</span>
+          <button class="help-toggle" id="helpToggle" type="button">收起</button>
+        </div>
+        <ul class="help-body" id="helpBody">
+          <li>限时 60 秒,点击虫子得分,虫子会乱飞并很快逃走。</li>
+          <li>分值:🪰苍蝇 +1、🦟蚊子 +2、🕷️蜘蛛 +3、🪳蟑螂 +5。</li>
+          <li>🐝蜜蜂不能拍!拍到扣 5 分;点空地会中断连击。</li>
+          <li>2 秒内连续捕捉形成连击,连击 ≥3 时每次额外加分。</li>
+          <li>✨金色虫子 +10 分并加时 2 秒,转瞬即逝,手速要快!</li>
+          <li>每个难度的最高分会被记录,来挑战自己的纪录吧。</li>
+        </ul>
+      </div>
+      <button class="btn" id="start-btn">开始游戏</button>
+    </div>
+
+    <!-- 难度屏 -->
+    <div class="screen">
+      <h1>选择难度</h1>
+      <ul class="diff-list" id="diffList">
+        <li>
+          <button class="diff-btn" data-diff="easy" type="button">
+            <span class="diff-name">简单</span>
+            <span class="diff-desc">虫子慢 · 数量少</span>
+          </button>
+        </li>
+        <li>
+          <button class="diff-btn" data-diff="medium" type="button">
+            <span class="diff-name">中等</span>
+            <span class="diff-desc">虫子更快更机灵</span>
+          </button>
+        </li>
+        <li>
+          <button class="diff-btn" data-diff="hard" type="button">
+            <span class="diff-name">困难</span>
+            <span class="diff-desc">蜂群出没 · 极限手速</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 游戏屏 -->
+    <div class="screen game-container" id="game-container">
+      <div class="hud">
+        <div class="hud-item" id="timeBox">⏱ <span id="time">60</span>s</div>
+        <div class="hud-item combo" id="combo">连击 ×0</div>
+        <div class="hud-item">🏆 <span id="best">--</span></div>
+        <div class="hud-item score">分数 <span id="score">0</span></div>
+        <button class="mute-btn" id="muteBtn" type="button" title="音效开关">🔊</button>
+      </div>
+
+      <!-- 结算弹层 -->
+      <div class="end-overlay" id="endOverlay">
+        <div class="end-panel">
+          <h2 id="endTitle">时间到!</h2>
+          <div class="end-score" id="endScore">0</div>
+          <div class="new-record" id="newRecord">🏆 新纪录!</div>
+          <ul class="end-stats">
+            <li>最高连击 ×<span id="statMaxCombo">0</span></li>
+            <li>捕获 <span id="statCaught">0</span> 只</li>
+            <li>命中率 <span id="statAcc">--</span></li>
+          </ul>
+          <div class="end-btns">
+            <button class="btn" id="againBtn" type="button">再来一局</button>
+            <button class="btn btn-ghost" id="changeDiffBtn" type="button">换难度</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 拍到蜜蜂的红闪 -->
+      <div class="flash" id="flash"></div>
+    </div>
+
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="捕虫大作战" data-desc="限时60秒捕虫挑战,连击加分、蜜蜂陷阱与金虫奖励" data-tags="game"></script>
+</body>
+</html>

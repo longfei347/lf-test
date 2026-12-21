@@ -1,157 +1,451 @@
 <!DOCTYPE html>
-<head>
-<title>无标题文档</title>
-<meta charset="utf-8">
-<style>
-body, ul, ol, li, p, h1, h2, h3, h4, h5, h6, form, fieldset, table, td, img, div, dl, dt, dd, input { margin: 0; padding: 0; }
-body { font-size: 12px; }
-img { border: none; }
-li { list-style: none; }
-input, select, textarea { outline: none; }
-textarea { resize: none; }
-a { text-decoration: none; }/*清浮动*/
-.clearfix:after { content: ""; display: block; clear: both; }
-.clearfix { zoom: 1; }
-.banner { width: 520px; height: 280px; position: relative; overflow: hidden; }
-.banner-btn { display: none; }
-.banner-btn a { display: block; line-height: 40px; position: absolute; top: 120px; width: 40px; height: 40px; background-color: #000; opacity: 0.3; filter:alpha(opacity=30) color: rgb(255, 255, 255);
-overflow: hidden; z-index: 4; }
-.prevBtn { left: 5px; }
-.nextBtn { right: 5px; }
-.banner-img { font-size: 0; *word-spacing:-1px;/* IE6、7 */
-letter-spacing: -3px; position: relative; }
-.banner-img li { display: inline-block; *display:inline;
-*zoom:1;/* IE6、7 */
-vertical-align: top; letter-spacing: normal; word-spacing: normal; font-size: 12px; }
-.banner i { background: url(http://gtms01.alicdn.com/tps/i1/T1szNBFzlmXXX8QSDI-400-340.png) no-repeat; width: 15px; height: 23px; cursor: pointer; margin: 8px 0 0 12px; display: block; }
-.banner .nextBtn i { background-position: -200px -24px; }
-.banner .prevBtn i { background-position: -200px 0px; }
-.banner-circle { height: 13px; position: absolute; left: 50%; bottom: 15px; text-align: center; font-size: 0; border-radius: 10px; background: rgba(255,255,255,0.3); -moz-border-radius: 10px; -ms-border-radius: 10px; -o-border-radius: 10px; -webkit-border-radius: 10px; filter: progid:DXImageTransform.Microsoft.Gradient(GradientType=0, StartColorStr='#4CFFFFFF', EndColorStr='#4CFFFFFF');
-}
-.banner-circle li { display: -moz-inline-stack; display: inline-block; vertical-align: middle; zoom: 1; margin: 2px; }
-.banner-circle li a { display: block; padding-top: 9px; width: 9px; height: 0px; border-radius: 50%; -moz-border-radius: 50%; -ms-border-radius: 50%; -o-border-radius: 50%; background: #B7B7B7; overflow: hidden; }
-.banner-circle .selected a { background: #F40; }
-</style>
-<script src="../assets/lib/jquery.min.js"></script>
-<script>
-$(function () {
-	var $banner = $('.banner');
-	var $banner_ul = $('.banner-img');
-	var $btn = $('.banner-btn');
-	var $btn_a = $btn.find('a');
-	var v_width = $banner.width();
-	var page = 1;
-	var timer = null;
-	var btnClass = null;
-	var page_count = $banner_ul.find('li').length - 2; //把这个值赋给小圆点的个数
-	var banner_cir = "<li class='selected' href='#'><a></a></li>";
-	for (var i = 1; i < page_count; i++) { //动态添加小圆点
-		banner_cir += "<li><a href='#'>" + i + "</a></li>";
-	}
-	$('.banner-circle').append(banner_cir);
-	var cirLeft = $('.banner-circle').width() * (-0.5);
-	$('.banner-circle').css({
-		'marginLeft' : cirLeft
-	});
-	$banner_ul.width((page_count + 2) * v_width);
-	$banner_ul.css('left', -v_width);
-	function move(obj, classname) { //手动及自动播放
-		if (!$banner_ul.is(':animated')) { //用stop(true,true)代替
+<html lang="zh-CN">
 
-			if (classname == 'prevBtn') {
-				if (page == 1) {
-					$banner_ul.animate({
-						left : '+=' + v_width + 'px'
-					}, "slow", function () {
-						$banner_ul.css('left', -v_width * (page_count) + 'px');
-					});
-					page = page_count;
-					cirMove();
-				} else {
-					$banner_ul.animate({
-						left : '+=' + v_width + 'px'
-					}, "slow");
-					page--;
-					cirMove();
-				}
-			} else {
-				if (page == page_count) {
-					$banner_ul.animate({
-						left : '-=' + v_width + 'px'
-					}, "slow", function () {
-						$banner_ul.css('left', -v_width + 'px');
-					});
-					page = 1;
-					cirMove();
-				} else {
-					$banner_ul.animate({
-						left : '-=' + v_width + 'px'
-					}, "slow");
-					page++;
-					cirMove();
-				}
+<head>
+	<meta charset="utf-8">
+	<title>幻灯片（轮播）实例集</title>
+	<style>
+	* { box-sizing: border-box; }
+	body {
+		margin: 0;
+		background: #f3f5f7;
+		color: #234;
+		font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+	}
+	.wrap {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 16px 20px 60px;
+	}
+	h1 { font-size: 24px; margin: 8px 0 10px; }
+	h2.sec {
+		margin: 26px 0 14px;
+		font-size: 18px;
+		border-left: 5px solid #06F;
+		padding-left: 10px;
+	}
+	.intro {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 12px 16px;
+	}
+	.intro p { margin: 6px 0; }
+	.intro table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 13px;
+		margin-top: 8px;
+	}
+	.intro th, .intro td {
+		border: 1px solid #e3e6e8;
+		padding: 5px 10px;
+		text-align: left;
+	}
+	.intro th { background: #f6f8fa; }
+	/* 实例卡片 */
+	.demo {
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+		padding: 14px 16px;
+		margin-bottom: 18px;
+	}
+	.demo h4 {
+		margin: 0 0 10px;
+		font-size: 15px;
+		border-bottom: 1px dashed #dde;
+		padding-bottom: 6px;
+	}
+	.codebox {
+		position: relative;
+		margin: 12px 0 0;
+		background: #f6f8fa;
+		border-radius: 6px;
+		padding: 10px 12px;
+		overflow: auto;
+		font: 12px/1.5 Consolas, monospace;
+		max-height: 240px;
+		cursor: pointer;
+		white-space: pre-wrap;
+		word-break: break-all;
+	}
+	.codebox::after {
+		content: '复制';
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		padding: 1px 8px;
+		border-radius: 10px;
+		background: #e2e8ee;
+		color: #567;
+		font-size: 11px;
+		font-family: "Microsoft YaHei", sans-serif;
+	}
+	.codebox:hover { background: #eef5ff; }
+	.codebox:hover::after { background: #06F; color: #fff; }
+	#toast {
+		position: fixed;
+		left: 50%;
+		bottom: 40px;
+		transform: translateX(-50%);
+		background: rgba(32, 37, 31, .9);
+		color: #fff;
+		padding: 8px 18px;
+		border-radius: 20px;
+		font-size: 14px;
+		opacity: 0;
+		transition: opacity .25s;
+		pointer-events: none;
+		z-index: 9999;
+	}
+	</style>
+	<script src="../assets/lib/jquery.min.js"></script>
+</head>
+
+<body>
+<div class="wrap">
+	<h1>幻灯片（轮播）实例集</h1>
+	<div class="intro">
+		<p><b>使用说明：</b>本页收集了 5 种常见的轮播实现。点击每个实例底部的代码块，即可复制一份<b>完整可运行的 HTML 代码</b>，保存为 .html 文件双击就能跑。</p>
+		<p><b>换成自己的图片：</b>把幻灯片里的渐变背景换成 <code>&lt;img src="图片地址" style="width:100%;height:100%;object-fit:cover"&gt;</code> 即可；<b>改尺寸：</b>修改 CSS 中的 width / height（本页统一 520×260 演示）；<b>改速度：</b>JS 版改 setInterval 的 3000（毫秒）。</p>
+		<p><b>同页放多个实例：</b>注意 class / id 前缀不能重复（本页用 sl1 ~ sl5 前缀互相隔离，复制多个到同一页面时记得改前缀）。</p>
+		<table>
+			<tr><th>方案</th><th>是否需要 JS</th><th>特点</th><th>适用场景</th></tr>
+			<tr><td>1. 原生 JS 滑动</td><td>需要（原生）</td><td>无缝循环，箭头 + 圆点 + 自动播放，功能最全</td><td>通用 banner</td></tr>
+			<tr><td>2. 原生 JS 淡入淡出</td><td>需要（原生）</td><td>代码最少，切换柔和</td><td>图片、公告</td></tr>
+			<tr><td>3. 纯 CSS 切换</td><td>不需要</td><td>radio + :checked 驱动，零脚本</td><td>静态页、不支持 JS 的环境</td></tr>
+			<tr><td>4. scroll-snap 滚动吸附</td><td>不需要</td><td>浏览器原生滚动，自带触摸滑动</td><td>移动端友好的简单场景</td></tr>
+			<tr><td>5. jQuery 经典版</td><td>需要（jQuery）</td><td>老项目写法修复版，思路同上</td><td>遗留项目维护参考</td></tr>
+		</table>
+	</div>
+
+	<h2 class="sec">实例</h2>
+
+	<!-- ============ 实例 1：原生 JS 滑动轮播（无缝循环） ============ -->
+	<div class="demo">
+		<h4>1. 原生 JS 滑动轮播（无缝循环）</h4>
+		<div class="demo-body"><style>
+.sl1 { width: 520px; max-width: 100%; height: 260px; margin: 0 auto; position: relative; overflow: hidden; border-radius: 8px; }
+.sl1 ul { margin: 0; padding: 0; }
+.sl1-track { display: flex; height: 100%; transition: transform .5s ease; }
+.sl1-track li { flex: 0 0 100%; list-style: none; display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.sl1-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: none; border-radius: 50%; background: rgba(0,0,0,.35); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.sl1-arrow:hover { background: rgba(0,0,0,.6); }
+.sl1-prev { left: 10px; } .sl1-next { right: 10px; }
+.sl1-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; }
+.sl1-dots button { width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+.sl1-dots button.on { background: #f40; transform: scale(1.25); }
+</style>
+<div class="sl1">
+	<ul class="sl1-track">
+		<li style="background:linear-gradient(135deg,#f6d365,#fda085)">1</li>
+		<li style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">2</li>
+		<li style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">3</li>
+		<li style="background:linear-gradient(135deg,#fccb90,#d57eeb)">4</li>
+		<li style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">5</li>
+	</ul>
+	<button class="sl1-arrow sl1-prev">‹</button>
+	<button class="sl1-arrow sl1-next">›</button>
+	<div class="sl1-dots"></div>
+</div></div>
+		<script>
+		(function () {
+			var box = document.querySelector('.sl1');
+			var track = box.querySelector('.sl1-track');
+			var slides = Array.from(track.children);
+			var n = slides.length;
+			// 首尾各克隆一张，形成无缝循环
+			track.appendChild(slides[0].cloneNode(true));
+			track.insertBefore(slides[n - 1].cloneNode(true), track.firstChild);
+			var i = 1, timer;
+			var dotsBox = box.querySelector('.sl1-dots');
+			slides.forEach(function (_, k) {
+				var b = document.createElement('button');
+				b.addEventListener('click', function () { go(k + 1); });
+				dotsBox.appendChild(b);
+			});
+			var dots = Array.from(dotsBox.children);
+			function render() {
+				track.style.transform = 'translateX(' + (-i * 100) + '%)';
+				dots.forEach(function (d, k) { d.classList.toggle('on', k === (i - 1 + n) % n); });
 			}
+			function go(k) {
+				i = k;
+				track.style.transition = '';
+				render();
+			}
+			track.addEventListener('transitionend', function () {
+				if (i === 0 || i === n + 1) {
+					// 落在克隆页上：关动画瞬间跳回真身
+					track.style.transition = 'none';
+					i = i === 0 ? n : 1;
+					render();
+					track.offsetHeight; // 强制重排
+					track.style.transition = '';
+				}
+			});
+			box.querySelector('.sl1-prev').addEventListener('click', function () { go(i - 1); });
+			box.querySelector('.sl1-next').addEventListener('click', function () { go(i + 1); });
+			function play() { timer = setInterval(function () { go(i + 1); }, 3000); }
+			box.addEventListener('mouseenter', function () { clearInterval(timer); });
+			box.addEventListener('mouseleave', play);
+			render();
+			play();
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 2：原生 JS 淡入淡出 ============ -->
+	<div class="demo">
+		<h4>2. 原生 JS 淡入淡出</h4>
+		<div class="demo-body"><style>
+.sl2 { width: 520px; max-width: 100%; height: 260px; margin: 0 auto; position: relative; border-radius: 8px; overflow: hidden; }
+.sl2 ul { margin: 0; padding: 0; }
+.sl2-list li { position: absolute; inset: 0; list-style: none; display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); opacity: 0; transition: opacity .8s ease; }
+.sl2-list li.on { opacity: 1; z-index: 1; }
+.sl2-dots { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 2; display: flex; justify-content: center; gap: 8px; }
+.sl2-dots button { width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+.sl2-dots button.on { background: #f40; transform: scale(1.25); }
+</style>
+<div class="sl2">
+	<ul class="sl2-list">
+		<li class="on" style="background:linear-gradient(135deg,#f6d365,#fda085)">1</li>
+		<li style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">2</li>
+		<li style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">3</li>
+		<li style="background:linear-gradient(135deg,#fccb90,#d57eeb)">4</li>
+		<li style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">5</li>
+	</ul>
+	<div class="sl2-dots"></div>
+</div></div>
+		<script>
+		(function () {
+			var box = document.querySelector('.sl2');
+			var items = Array.from(box.querySelectorAll('.sl2-list li'));
+			var dotsBox = box.querySelector('.sl2-dots');
+			var i = 0, timer;
+			items.forEach(function (_, k) {
+				var b = document.createElement('button');
+				if (k === 0) b.className = 'on';
+				b.addEventListener('click', function () { show(k); });
+				dotsBox.appendChild(b);
+			});
+			var dots = Array.from(dotsBox.children);
+			function show(k) {
+				i = (k + items.length) % items.length;
+				items.forEach(function (li, j) { li.classList.toggle('on', j === i); });
+				dots.forEach(function (d, j) { d.classList.toggle('on', j === i); });
+			}
+			function play() { timer = setInterval(function () { show(i + 1); }, 3000); }
+			box.addEventListener('mouseenter', function () { clearInterval(timer); });
+			box.addEventListener('mouseleave', play);
+			play();
+		})();
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 3：纯 CSS 轮播（radio 切换，零 JS） ============ -->
+	<div class="demo">
+		<h4>3. 纯 CSS 轮播（radio 切换，零 JS）</h4>
+		<div class="demo-body"><style>
+.sl3 { width: 520px; max-width: 100%; margin: 0 auto; }
+.sl3 > input { display: none; }
+.sl3-stage { height: 260px; overflow: hidden; border-radius: 8px; }
+.sl3 ul { margin: 0; padding: 0; }
+.sl3-track { display: flex; height: 100%; transition: transform .5s ease; }
+.sl3-track li { flex: 0 0 100%; list-style: none; display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+#sl3-p1:checked ~ .sl3-stage .sl3-track { transform: translateX(0); }
+#sl3-p2:checked ~ .sl3-stage .sl3-track { transform: translateX(-100%); }
+#sl3-p3:checked ~ .sl3-stage .sl3-track { transform: translateX(-200%); }
+#sl3-p4:checked ~ .sl3-stage .sl3-track { transform: translateX(-300%); }
+#sl3-p5:checked ~ .sl3-stage .sl3-track { transform: translateX(-400%); }
+.sl3-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.sl3-dots label { width: 12px; height: 12px; border-radius: 50%; background: #c5ccd4; cursor: pointer; }
+.sl3-dots label:hover { background: #8899aa; }
+#sl3-p1:checked ~ .sl3-dots label[for="sl3-p1"],
+#sl3-p2:checked ~ .sl3-dots label[for="sl3-p2"],
+#sl3-p3:checked ~ .sl3-dots label[for="sl3-p3"],
+#sl3-p4:checked ~ .sl3-dots label[for="sl3-p4"],
+#sl3-p5:checked ~ .sl3-dots label[for="sl3-p5"] { background: #f40; }
+</style>
+<div class="sl3">
+	<input type="radio" name="sl3" id="sl3-p1" checked>
+	<input type="radio" name="sl3" id="sl3-p2">
+	<input type="radio" name="sl3" id="sl3-p3">
+	<input type="radio" name="sl3" id="sl3-p4">
+	<input type="radio" name="sl3" id="sl3-p5">
+	<div class="sl3-stage">
+		<ul class="sl3-track">
+			<li style="background:linear-gradient(135deg,#f6d365,#fda085)">1</li>
+			<li style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">2</li>
+			<li style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">3</li>
+			<li style="background:linear-gradient(135deg,#fccb90,#d57eeb)">4</li>
+			<li style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">5</li>
+		</ul>
+	</div>
+	<div class="sl3-dots">
+		<label for="sl3-p1"></label>
+		<label for="sl3-p2"></label>
+		<label for="sl3-p3"></label>
+		<label for="sl3-p4"></label>
+		<label for="sl3-p5"></label>
+	</div>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 4：scroll-snap 滚动吸附（零 JS，触摸友好） ============ -->
+	<div class="demo">
+		<h4>4. scroll-snap 滚动吸附（零 JS，触摸友好）</h4>
+		<div class="demo-body"><style>
+.sl4 { width: 520px; max-width: 100%; margin: 0 auto; }
+.sl4-scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 8px; scrollbar-width: none; }
+.sl4-scroll::-webkit-scrollbar { display: none; }
+.sl4-scroll section { flex: 0 0 100%; height: 260px; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.sl4-nav { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+.sl4-nav a { width: 12px; height: 12px; border-radius: 50%; background: #c5ccd4; }
+.sl4-nav a:hover { background: #f40; }
+</style>
+<div class="sl4">
+	<div class="sl4-scroll">
+		<section id="sl4-p1" style="background:linear-gradient(135deg,#f6d365,#fda085)">1</section>
+		<section id="sl4-p2" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">2</section>
+		<section id="sl4-p3" style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">3</section>
+		<section id="sl4-p4" style="background:linear-gradient(135deg,#fccb90,#d57eeb)">4</section>
+		<section id="sl4-p5" style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">5</section>
+	</div>
+	<div class="sl4-nav">
+		<a href="#sl4-p1"></a>
+		<a href="#sl4-p2"></a>
+		<a href="#sl4-p3"></a>
+		<a href="#sl4-p4"></a>
+		<a href="#sl4-p5"></a>
+	</div>
+</div></div>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+	<!-- ============ 实例 5：jQuery 经典版（无缝循环，修复优化） ============ -->
+	<div class="demo" data-lib="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js">
+		<h4>5. jQuery 经典版（无缝循环）</h4>
+		<div class="demo-body"><style>
+.sl5 { width: 520px; max-width: 100%; height: 260px; margin: 0 auto; position: relative; overflow: hidden; border-radius: 8px; }
+.sl5 ul { margin: 0; padding: 0; }
+.sl5-track { position: absolute; left: 0; top: 0; height: 100%; }
+.sl5-track li { float: left; width: 520px; height: 260px; list-style: none; display: flex; align-items: center; justify-content: center; font-size: 56px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.sl5-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: none; border-radius: 50%; background: rgba(0,0,0,.35); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
+.sl5-arrow:hover { background: rgba(0,0,0,.6); }
+.sl5-prev { left: 10px; } .sl5-next { right: 10px; }
+.sl5-dots { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; gap: 8px; }
+.sl5-dots button { width: 10px; height: 10px; padding: 0; border: none; border-radius: 50%; background: rgba(255,255,255,.55); cursor: pointer; }
+.sl5-dots button.on { background: #f40; transform: scale(1.25); }
+</style>
+<div class="sl5">
+	<ul class="sl5-track">
+		<li style="background:linear-gradient(135deg,#f6d365,#fda085)">1</li>
+		<li style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb)">2</li>
+		<li style="background:linear-gradient(135deg,#84fab0,#8fd3f4)">3</li>
+		<li style="background:linear-gradient(135deg,#fccb90,#d57eeb)">4</li>
+		<li style="background:linear-gradient(135deg,#89f7fe,#66a6ff)">5</li>
+	</ul>
+	<button class="sl5-arrow sl5-prev">‹</button>
+	<button class="sl5-arrow sl5-next">›</button>
+	<div class="sl5-dots"></div>
+</div></div>
+		<script>
+		$(function () {
+			var $box = $('.sl5');
+			var $track = $box.find('.sl5-track');
+			var w = 520; // 单张宽度，与 CSS 中 li 宽度一致
+			var n = $track.children().length;
+			// 首尾各克隆一张，形成无缝循环
+			$track.append($track.children().first().clone());
+			$track.prepend($track.children().eq(n - 1).clone());
+			$track.width((n + 2) * w);
+			var i = 1, timer;
+			var $dots = $box.find('.sl5-dots');
+			for (var k = 0; k < n; k++) {
+				$('<button>').on('click', (function (idx) {
+					return function () { go(idx + 1); };
+				})(k)).appendTo($dots);
+			}
+			function render() {
+				$track.css('left', -i * w);
+				$dots.children().removeClass('on').eq((i - 1 + n) % n).addClass('on');
+			}
+			function go(k) {
+				i = k;
+				$track.stop(true, true).animate({ left: -i * w }, 400, function () {
+					// 落在克隆页上：动画结束后瞬间跳回真身
+					if (i === 0) { i = n; render(); }
+					else if (i === n + 1) { i = 1; render(); }
+				});
+			}
+			$box.find('.sl5-prev').on('click', function () { go(i - 1); });
+			$box.find('.sl5-next').on('click', function () { go(i + 1); });
+			function play() { timer = setInterval(function () { go(i + 1); }, 3000); }
+			$box.on('mouseenter', function () { clearInterval(timer); })
+				.on('mouseleave', play);
+			render();
+			play();
+		});
+		</script>
+		<pre class="codebox"><code></code></pre>
+	</div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+	// 把每个实例的真实源码展示在代码块中，点击复制"完整可运行 HTML"
+	document.querySelectorAll('.demo').forEach(function (card) {
+		var body = card.querySelector('.demo-body');
+		var script = card.querySelector('script');
+		var title = card.querySelector('h4').textContent;
+		// 页面展示的代码 = 样式 + 结构 (+ 脚本)
+		card.querySelector('code').textContent = body.innerHTML.trim() +
+			(script ? '\n<script>\n' + script.textContent.trim() + '\n</' + 'script>' : '');
+		// 点击复制：包装成独立 HTML 文档
+		card.querySelector('.codebox').addEventListener('click', function () {
+			var lib = card.getAttribute('data-lib');
+			var doc = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n<title>' + title + '</title>\n' +
+				(lib ? '<script src="' + lib + '"><\/script>\n' : '') +
+				'<style>\nbody{margin:0;padding:24px;background:#f3f5f7;font-family:sans-serif;}\n</style>\n</head>\n<body>\n' +
+				body.innerHTML.trim() + '\n' +
+				(script ? '<script>\n' + script.textContent.trim() + '\n<\/script>\n' : '') +
+				'</body>\n</html>';
+			copyText(doc, function () { showToast('已复制完整代码，保存为 .html 即可运行'); });
+		});
+	});
+
+	var toastTimer;
+	function showToast(msg) {
+		var t = document.getElementById('toast');
+		t.textContent = msg;
+		t.style.opacity = 1;
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(function () { t.style.opacity = 0; }, 1500);
+	}
+	function legacyCopy(text) {
+		var ta = document.createElement('textarea');
+		ta.value = text;
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); } catch (e) {}
+		document.body.removeChild(ta);
+	}
+	function copyText(text, done) {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text); done(); });
+		} else {
+			legacyCopy(text);
+			done();
 		}
 	}
-	function cirMove() { //检测page的值，使当前的page与selected的小圆点一致
-		$('.banner-circle li').eq(page - 1).addClass('selected').siblings().removeClass('selected');
-	}
-	$banner.on('mouseenter', function () {
-		$btn.css({
-			'display' : 'block'
-		});
-		clearInterval(timer);
-	}).on('mouseleave', function () {
-		$btn.css({
-			'display' : 'none'
-		});
-		clearInterval(timer);
-		timer = setInterval(move, 3000);
-	}).find('li').eq(0).mouseleave(); //激活自动播放
-	$btn_a.on('mouseenter', function () { //实现透明渐变，阻止冒泡
-		$(this).animate({
-			opacity : 0.6
-		}, 'fast');
-		$btn.css({
-			'display' : 'block'
-		});
-		return false;
-	}).on('mouseleave', function () {
-		$(this).animate({
-			opacity : 0.3
-		}, 'fast');
-	}).on('click', function () {
-		btnClass = this.className;
-		clearInterval(timer);
-		timer = setInterval(move, 3000);
-		move($(this), this.className);
-	});
-	$('.banner-circle li').on('click', function () {
-		var index = $('.banner-circle li').index(this);
-		$banner_ul.animate({
-			left : -v_width * (index + 1)
-		}, 'slow');
-		page = index + 1;
-		cirMove();
-	});
-});
 </script>
-</head>
-<body>
-<div class="banner">
-	<div class="banner-btn">
-		<a href="javascript:;" class="prevBtn"><i></i></a> <a href="javascript:;" class="nextBtn"><i></i></a>
-	</div>
-	<ul class="banner-img">
-		<li><a href="#"><img src="http://gtms01.alicdn.com/tps/i1/T104hZFBVdXXazuKP7-520-280.jpg"></a></li>
-		<li><a href="#"><img src="http://gtms03.alicdn.com/tps/i3/T1B1JYFCpdXXazuKP7-520-280.jpg"></a></li>
-		<li><a href="#"><img src="http://i.mmcdn.cn/simba/img/T16YtiFE4aXXb1upjX.jpg"></a></li>
-		<li><a href="#"><img src="http://i.mmcdn.cn/simba/img/T1Oi0oFrFkXXb1upjX.jpg"></a></li>
-		<li><a href="#"><img src="http://i.mmcdn.cn/simba/img/T1LtlPFppjXXb1upjX.jpg"></a></li>
-		<li><a href="#"><img src="http://gtms04.alicdn.com/tps/i4/T1GGJWFvpgXXazuKP7-520-280.jpg"></a></li>
-	</ul>
-	<ul class="banner-circle">
-	</ul>
-</div>
+<script src="../assets/demo-header.js" data-demo-header data-title="幻灯片（轮播）实例集" data-desc="5 种轮播实现 + 使用说明，一键复制完整代码" data-tags="js|css|jquery|组件"></script>
 </body>
+
 </html>

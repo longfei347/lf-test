@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chrome DevTools Snippets 实用片段合集</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 60px;
+      background: #f4f6f9;
+      font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      font-size: 14px;
+      color: #2c3e50;
+      line-height: 1.8;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .ver { color: #888; font-size: 13px; margin-bottom: 20px; }
+    h2 { font-size: 17px; margin: 30px 0 10px; border-left: 4px solid #409eff; padding-left: 8px; }
+    .guide {
+      background: #fff; border-radius: 8px; padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06); line-height: 1.9;
+    }
+    .guide code, .hint code {
+      background: #eef2f7; border-radius: 3px; padding: 1px 5px;
+      font-family: Consolas, monospace; font-size: 13px; color: #c0392b;
+    }
+    .guide ol { margin: 6px 0; padding-left: 24px; }
+    .guide b.tip { color: #b03532; }
+
+    .ex {
+      background: #fff; border-radius: 8px; padding: 14px 16px; margin-top: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    h3 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .hint { color: #7f8c9b; font-size: 13px; margin: 0 0 10px; }
+    .src { font-size: 12px; color: #94a3b8; font-weight: 400; }
+    .src a { color: #64748b; text-decoration: none; }
+    .src a:hover { color: #409eff; }
+    button.copy {
+      border: 1px solid #409eff; color: #409eff; background: #fff;
+      border-radius: 4px; padding: 2px 10px; font-size: 12px; cursor: pointer;
+    }
+    button.copy:hover { background: #409eff; color: #fff; }
+    button.copy.ok { border-color: #67c23a; color: #67c23a; }
+    .ex-foot { margin-top: 8px; }
+    .ex-foot button {
+      border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 4px;
+      padding: 3px 12px; font-size: 12px; cursor: pointer; color: #475569;
+    }
+    .ex-foot button:hover { border-color: #409eff; color: #409eff; }
+    pre.code {
+      background: #1e293b; color: #e2e8f0; border-radius: 6px;
+      padding: 12px 14px; overflow-x: auto; max-height: 380px;
+      font-size: 12.5px; line-height: 1.6; font-family: Consolas, monospace;
+      margin: 10px 0 0; display: none; white-space: pre;
+    }
+    pre.code.show { display: block; }
+  </style>
+</head>
+
+<body>
+  <h1>Chrome DevTools Snippets 实用片段合集</h1>
+  <div class="ver">精选自 <a href="https://github.com/bgrins/devtools-snippets" target="_blank">bgrins/devtools-snippets</a> 等开源合集 · 共 24 个，复制即用</div>
+
+  <div class="guide">
+    <p><b>怎么运行（两种方式）：</b></p>
+    <ol>
+      <li><b>Snippets 面板（推荐，可保存复用）</b>：DevTools → <code>Sources</code> → 左栏 <code>Snippets</code> → <code>+ New snippet</code> → 粘贴代码 → <code>Ctrl+Enter</code> 运行。</li>
+      <li><b>Console 直接粘贴</b>：F12 打开控制台，粘贴回车。注意 Chrome 防钓鱼机制：首次粘贴会提示，需手动输入 <code>allow pasting</code> 回车后才能粘。</li>
+    </ol>
+    <p><b class="tip">提示</b>：标注 <code>$0</code> 的片段需先在 Elements 面板选中某个元素再运行（<code>$0</code> 是当前选中元素的引用）；带 <code>console.table</code> 的输出会渲染成可排序表格，点列头可排序。</p>
+  </div>
+
+  <h2>一、表单与数据</h2>
+
+  <section class="ex">
+    <h3>1. 表单控件一览（formcontrols）<button class="copy" data-code="c1">复制代码</button></h3>
+    <p class="hint">把页面所有输入框/下拉/文本域的 <code>type / name / value / required</code> 输出成表格——调试表单、检查自动填充时最快的一招。</p>
+    <pre class="code" id="c1"></pre>
+    <div class="ex-foot"><button data-toggle="c1">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>2. 移除 HTML5 表单限制（plainforms）<button class="copy" data-code="c2">复制代码</button></h3>
+    <p class="hint">删掉 <code>maxlength / required / pattern / min / max</code> 等全部限制，特殊类型（email/date/number…）统统转成 text。测试"表单是否真的有后端校验"神器。</p>
+    <pre class="code" id="c2"></pre>
+    <div class="ex-foot"><button data-toggle="c2">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>3. 显示密码框明文（showpasswords）<button class="copy" data-code="c3">复制代码</button></h3>
+    <p class="hint">把页面所有 <code>type=password</code> 改成 text，已填的密码立刻明文。（只对自己有权限的页面用）</p>
+    <pre class="code" id="c3"></pre>
+    <div class="ex-foot"><button data-toggle="c3">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>4. 查看站点 Cookie（viewcookies）<button class="copy" data-code="c4">复制代码</button></h3>
+    <p class="hint">表格列出当前站点所有 JS 可读 cookie。注意 <code>HttpOnly</code> 的读不到，要看全量去 Application 面板。</p>
+    <pre class="code" id="c4"></pre>
+    <div class="ex-foot"><button data-toggle="c4">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>5. 解析 URL 查询参数（querystringvalues）<button class="copy" data-code="c5">复制代码</button></h3>
+    <p class="hint">把 <code>location.search</code> 解析成对象并表格输出，看带参数的落地页时不用肉眼拆了。</p>
+    <pre class="code" id="c5"></pre>
+    <div class="ex-foot"><button data-toggle="c5">查看代码</button></div>
+  </section>
+
+  <h2>二、样式与脚本调试</h2>
+
+  <section class="ex">
+    <h3>6. 页面配色一览（allcolors）<button class="copy" data-code="c6">复制代码</button></h3>
+    <p class="hint">统计页面实际用到的所有 CSS 颜色及出现次数——做配色整理、统一设计规范前先跑一遍。</p>
+    <pre class="code" id="c6"></pre>
+    <div class="ex-foot"><button data-toggle="c6">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>7. 无刷新重载样式表（cssreload）<button class="copy" data-code="c7">复制代码</button></h3>
+    <p class="hint">给所有 <code>&lt;link rel=stylesheet&gt;</code> 加时间戳重新加载，改 CSS 后不用整页刷新（保留已填的表单和滚动位置）。</p>
+    <pre class="code" id="c7"></pre>
+    <div class="ex-foot"><button data-toggle="c7">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>8. 快速注入一段 CSS（insert-css）<button class="copy" data-code="c8">复制代码</button></h3>
+    <p class="hint">临时验证一个样式效果，不用打开编辑器。改 <code>css</code> 变量后运行；撤销就再执行 <code>tag.remove()</code>。</p>
+    <pre class="code" id="c8"></pre>
+    <div class="ex-foot"><button data-toggle="c8">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>9. 给任意页面装 jQuery（jquerify）<button class="copy" data-code="c9">复制代码</button></h3>
+    <p class="hint">在没引 jQuery 的页面上注入一份 3.7.1（已有则跳过），然后用 <code>$$('.item')</code> 随便折腾。</p>
+    <pre class="code" id="c9"></pre>
+    <div class="ex-foot"><button data-toggle="c9">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>10. 揪出泄漏的全局变量（log-globals）<button class="copy" data-code="c10">复制代码</button></h3>
+    <p class="hint">用一个干净的 iframe 作对照，列出脚本污染到 <code>window</code> 上的所有变量——排查命名冲突、评估代码质量的利器。</p>
+    <pre class="code" id="c10"></pre>
+    <div class="ex-foot"><button data-toggle="c10">查看代码</button></div>
+  </section>
+
+  <h2>三、页面与网络</h2>
+
+  <section class="ex">
+    <h3>11. 查看响应头（showheaders）<button class="copy" data-code="c11">复制代码</button></h3>
+    <p class="hint">对当前 URL 发一个 HEAD 请求，表格输出全部响应头——查 <code>Cache-Control / CORS / Server</code> 不用开 Network 面板。</p>
+    <pre class="code" id="c11"></pre>
+    <div class="ex-foot"><button data-toggle="c11">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>12. 全站破缓存（cachebuster）<button class="copy" data-code="c12">复制代码</button></h3>
+    <p class="hint">给页面所有 <code>script</code> 和 <code>link</code> 加时间戳参数强制重新请求。注意：改的是 DOM 属性，主要适合观察加载行为，静态资源仍走原缓存策略。</p>
+    <pre class="code" id="c12"></pre>
+    <div class="ex-foot"><button data-toggle="c12">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>13. 图片转 Data URL（dataurl）<button class="copy" data-code="c13">复制代码</button></h3>
+    <p class="hint">在 Elements 面板选中一个 <code>&lt;img&gt;</code> 再运行（用到 <code>$0</code>）：抓取图片转 base64 并复制到剪贴板，做小图标内联、离线保存都方便。</p>
+    <pre class="code" id="c13"></pre>
+    <div class="ex-foot"><button data-toggle="c13">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>14. 解除右键/复制限制（unlock）<button class="copy" data-code="c14">复制代码</button></h3>
+    <p class="hint">拦截 <code>contextmenu / selectstart / copy</code> 等事件并清掉内联处理器，解除"禁止右键、禁止复制、禁止选中"的限制。</p>
+    <pre class="code" id="c14"></pre>
+    <div class="ex-foot"><button data-toggle="c14">查看代码</button></div>
+  </section>
+
+  <h2>四、DOM 与控制台工具</h2>
+
+  <section class="ex">
+    <h3>15. DOM 结构统计（domcount）<button class="copy" data-code="c15">复制代码</button></h3>
+    <p class="hint">输出总节点数 + 标签数量 Top 15。页面卡顿时先看这个：div 上千就该优化了。</p>
+    <pre class="code" id="c15"></pre>
+    <div class="ex-foot"><button data-toggle="c15">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>16. 保存控制台输出到文件（console-save）<button class="copy" data-code="c16">复制代码</button></h3>
+    <p class="hint">运行后控制台多一个 <code>console.save(数据, 文件名)</code> 方法，把任意对象直接存成 JSON 文件——抓接口数据、保存爬取结果最省事的一招。</p>
+    <pre class="code" id="c16"></pre>
+    <div class="ex-foot"><button data-toggle="c16">查看代码</button></div>
+  </section>
+
+    <h2>五、SEO / 无障碍 / 效率（第二批）</h2>
+
+  <section class="ex">
+    <h3>17. 清理 URL 追踪参数 <button class="copy" data-code="c17">复制代码</button></h3>
+    <p class="hint">自动删掉 <code>utm_* / fbclid / gclid</code> 等追踪参数，清理后的链接直接进剪贴板——分享链接、做外链的必备。</p>
+    <pre class="code" id="c17"></pre>
+    <div class="ex-foot"><button data-toggle="c17">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>18. 页面 SEO 快速审计 <button class="copy" data-code="c18">复制代码</button></h3>
+    <p class="hint">一键输出 <code>title / description / canonical / robots</code> 和 h1/h2 数量，做 SEO 自查或接手别人页面时先跑这个。</p>
+    <pre class="code" id="c18"></pre>
+    <div class="ex-foot"><button data-toggle="c18">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>19. 图片 Alt 审计 <button class="copy" data-code="c19">复制代码</button></h3>
+    <p class="hint">列出全部图片并标记缺失 <code>alt</code> 的（带 ⚠️ 汇总数），无障碍和 SEO 都靠它。</p>
+    <pre class="code" id="c19"></pre>
+    <div class="ex-foot"><button data-toggle="c19">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>20. 高亮可聚焦元素 <button class="copy" data-code="c20">复制代码</button></h3>
+    <p class="hint">红框标出所有 a/button/input/tabindex 可聚焦元素，一眼看清键盘 Tab 的访问顺序是否合理。</p>
+    <pre class="code" id="c20"></pre>
+    <div class="ex-foot"><button data-toggle="c20">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>21. 导出 localStorage 全部数据 <button class="copy" data-code="c21">复制代码</button></h3>
+    <p class="hint">表格打印 + JSON 复制全部 localStorage——备份登录态、对比两个环境的缓存差异。</p>
+    <pre class="code" id="c21"></pre>
+    <div class="ex-foot"><button data-toggle="c21">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>22. 提取页面所有图片链接 <button class="copy" data-code="c22">复制代码</button></h3>
+    <p class="hint">过滤空 src、去重，表格展示并整份复制——批量收素材最快的一招。</p>
+    <pre class="code" id="c22"></pre>
+    <div class="ex-foot"><button data-toggle="c22">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>23. 查看元素绑定事件 <button class="copy" data-code="c23">复制代码</button></h3>
+    <p class="hint">先在 Elements 面板选中元素再运行：输出该元素全部事件监听（click / mouseover…），逆向分析交互必备。用到了 DevTools 专属 API <code>getEventListeners</code>。</p>
+    <pre class="code" id="c23"></pre>
+    <div class="ex-foot"><button data-toggle="c23">查看代码</button></div>
+  </section>
+
+  <section class="ex">
+    <h3>24. 任意网站明暗模式切换 <button class="copy" data-code="c24">复制代码</button></h3>
+    <p class="hint">强制切换 body 底色与文字色的简易深色模式，晚上看亮瞎眼网站时救急；刷新还原。</p>
+    <pre class="code" id="c24"></pre>
+    <div class="ex-foot"><button data-toggle="c24">查看代码</button></div>
+  </section>
+
+  <h2>六、更多片段仓库</h2>
+  <div class="guide">
+    <ul>
+      <li><a href="https://github.com/bgrins/devtools-snippets" target="_blank">bgrins/devtools-snippets</a> — 本页 1/2/4/5/6/7/9/10/11/12/13/16 的出处，还有 hashlink（打印最近锚点）、overlay（设计稿叠加半透明对照）、performance（导航耗时表）等。</li>
+      <li><a href="https://github.com/rap2hpoutre/awesome-console-services" target="_blank">rap2hpoutre/awesome-console-services</a> — "在控制台里能用的在线服务"合集（二维码、倒计时、IP 查询等）。</li>
+      <li><a href="https://developer.chrome.com/docs/devtools/javascript/snippets" target="_blank">Chrome 官方 Snippets 文档</a> — 使用与进阶说明。</li>
+    </ul>
+  </div>
+
+  <script src="snippet.js"></script>
+  <script src="../assets/demo-header.js" data-demo-header data-title="DevTools Snippets 片段合集" data-desc="24 个控制台实用片段：表单/样式/网络/DOM/SEO 工具，一键复制即用" data-tags="devtools|console|工具"></script>
+  <script>
+    document.querySelectorAll('pre.code').forEach(function (pre) {
+      pre.textContent = SNIPPETS[pre.id] || '';
+    });
+    document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = document.getElementById(btn.getAttribute('data-toggle'));
+        var open = pre.classList.toggle('show');
+        btn.textContent = open ? '收起代码' : '查看代码';
+      });
+    });
+    document.querySelectorAll('button.copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var text = SNIPPETS[btn.getAttribute('data-code')] || '';
+        function done() {
+          btn.textContent = '✓ 已复制';
+          btn.classList.add('ok');
+          setTimeout(function () { btn.textContent = '复制代码'; btn.classList.remove('ok'); }, 1500);
+        }
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;left:-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); done(); } catch (e) { alert('复制失败，请手动选择代码'); }
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

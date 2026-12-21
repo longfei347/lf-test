@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="黄金矿工 Gold Miner —— 纯原生 Canvas 网页小游戏">
+  <title>黄金矿工 Gold Miner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-wrap">
+
+    <!-- 顶部 HUD 信息栏 -->
+    <header id="hud">
+      <div class="hud-item">🏔️ 第 <span id="hud-level">1</span> 关</div>
+      <div class="hud-item">🎯 目标 ¥<span id="hud-target">650</span></div>
+      <div class="hud-item">💰 总资产 ¥<span id="hud-money">0</span></div>
+      <div class="hud-item" id="hud-time-wrap">⏱️ <span id="hud-time">60</span>s</div>
+      <div class="hud-item">🧨 ×<span id="hud-dyn">1</span></div>
+      <div class="spacer"></div>
+      <button id="btn-dyn" title="回收途中引爆,放弃当前重物(快捷键 D)" disabled>🧨 引爆</button>
+      <button id="btn-mute" title="静音开关">🔊</button>
+    </header>
+
+    <!-- 游戏舞台:画布 + 各类浮层 -->
+    <div id="stage">
+      <canvas id="canvas" width="800" height="600"></canvas>
+
+      <!-- 开始界面 -->
+      <div class="overlay" id="ov-start">
+        <div class="panel">
+          <h1>⛏️ 黄金矿工</h1>
+          <p class="sub">GOLD MINER</p>
+          <ul class="rules">
+            <li>🪝 点击画面 / 按 <b>空格</b> 发射钩子,再点无效果</li>
+            <li>🎯 每关限时 60 秒,总资产达到目标金额立即过关</li>
+            <li>💎 钻石 ¥800 最值钱,金块越大越值也越重</li>
+            <li>🪨 石头又重又不值钱;💀 骷髅袋价值随机 ¥100~700</li>
+            <li>🧨 炸药桶碰不得,会炸碎附近物件!钩住重物回收途中可点“🧨 引爆”放弃</li>
+            <li>🐭 老鼠会来回跑,钩中 ¥350</li>
+          </ul>
+          <p class="best">🏆 历史最高资产:¥<span id="start-best">0</span></p>
+          <button class="big" id="btn-start">🚜 开始挖矿</button>
+        </div>
+      </div>
+
+      <!-- 过关界面 -->
+      <div class="overlay hidden" id="ov-clear">
+        <div class="panel">
+          <h1>🎉 过关!</h1>
+          <p class="stat">第 <span id="clear-level">1</span> 关达成</p>
+          <p class="stat">本关收获:<b class="gold">+¥<span id="clear-earned">0</span></b></p>
+          <p class="stat">总资产:<b class="gold">¥<span id="clear-total">0</span></b></p>
+          <p class="stat">下一关目标:¥<span id="clear-next">0</span></p>
+          <button class="big" id="btn-next">⛏️ 进入下一关</button>
+        </div>
+      </div>
+
+      <!-- 结算 / 失败界面 -->
+      <div class="overlay hidden" id="ov-over">
+        <div class="panel">
+          <h1>⏰ 时间到!</h1>
+          <p class="stat">未能达到目标金额,采矿结束</p>
+          <p class="stat">最终资产:<b class="gold">¥<span id="over-money">0</span></b></p>
+          <p class="stat">最高纪录:¥<span id="over-best">0</span><span id="over-new" class="badge hidden">🏆 新纪录!</span></p>
+          <p class="stat">最远挖到 第 <span id="over-level">1</span> 关</p>
+          <button class="big" id="btn-restart">🔄 重新开始</button>
+        </div>
+      </div>
+    </div>
+
+    <footer id="tips">💡 提示:越重的物件回收越慢,合理取舍;倒计时最后 10 秒会变红闪烁</footer>
+  </div>
+
+  <script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="黄金矿工" data-desc="摆钩物理 + 关卡目标金额 + 炸药道具" data-tags="game|canvas|物理"></script>
+</body>
+</html>

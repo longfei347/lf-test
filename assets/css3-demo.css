@@ -1,0 +1,282 @@
+/*!
+ * css3-demo.css — CSS3 系列教学页的公共外壳样式
+ * 页面通过 body 的 theme-* 类切换强调色，实例样式各自写在页面内。
+ */
+:root {
+	--bg: #f4f6fa;
+	--card: #fff;
+	--ink: #1b2434;
+	--muted: #667085;
+	--line: #e4e9f1;
+	--accent: #4f6ef7;
+}
+body.theme-border { --accent: #0d9488; }
+body.theme-animation { --accent: #f59e0b; }
+body.theme-translate { --accent: #4f6ef7; }
+body.theme-transform { --accent: #8b5cf6; }
+body.theme-background { --accent: #10b981; }
+body.theme-hover { --accent: #ec4899; }
+body.theme-pseudo { --accent: #65a30d; }
+body.theme-layout { --accent: #f97316; }
+body.theme-filter { --accent: #4f6ef7; }
+body.theme-bg3d { --accent: #eab308; }
+body.theme-creative { --accent: #e11d48; }
+body.theme-3d { --accent: #0891b2; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--ink);
+	font: 14px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.wrap {
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 56px 20px 80px;
+}
+/* 顶部横幅 */
+.hero {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 36px;
+	padding: 38px 42px;
+	border-radius: 20px;
+	color: #fff;
+	background:
+		radial-gradient(circle at 84% 16%, rgba(79, 110, 247, .5), transparent 52%),
+		linear-gradient(135deg, #111a2e, #1c2740);
+	box-shadow: 0 20px 45px rgba(17, 26, 46, .25);
+}
+.eyebrow {
+	margin: 0 0 8px;
+	color: #9db2ff;
+	font-size: 11px;
+	letter-spacing: 2.4px;
+	text-transform: uppercase;
+}
+.hero h1 {
+	margin: 0 0 10px;
+	font-size: 32px;
+	line-height: 1.3;
+	letter-spacing: .5px;
+}
+.hero .sub {
+	margin: 0;
+	max-width: 560px;
+	color: #c7d2e4;
+	font-size: 13.5px;
+	line-height: 1.8;
+}
+.hero-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 18px;
+}
+.hero-tags span {
+	padding: 3px 10px;
+	border: 1px solid rgba(255, 255, 255, .22);
+	border-radius: 20px;
+	color: #dbe4f5;
+	font-size: 11.5px;
+}
+.hero-art {
+	position: relative;
+	flex: none;
+	width: 220px;
+	height: 176px;
+}
+.hero-art span {
+	position: absolute;
+	width: 142px;
+	height: 86px;
+	border-radius: 14px;
+	background: #fff;
+}
+.hero-art span:nth-child(1) {
+	left: 0;
+	top: 66px;
+	box-shadow: 0 20px 40px rgba(0, 0, 0, .3);
+}
+.hero-art span:nth-child(2) {
+	left: 36px;
+	top: 33px;
+	box-shadow: 0 16px 34px rgba(79, 110, 247, .35);
+}
+.hero-art span:nth-child(3) {
+	left: 72px;
+	top: 0;
+	background: linear-gradient(135deg, var(--accent), #8b5cf6);
+	box-shadow: 0 24px 48px rgba(79, 110, 247, .5);
+}
+/* 标题与说明卡 */
+h2.sec {
+	margin: 36px 0 14px;
+	padding-left: 12px;
+	border-left: 4px solid var(--accent);
+	font-size: 19px;
+	line-height: 1.4;
+}
+.section-desc {
+	margin: -4px 0 16px;
+	color: var(--muted);
+	font-size: 13px;
+}
+.intro {
+	padding: 22px 24px;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.intro h3 {
+	margin: 24px 0 10px;
+	font-size: 14.5px;
+}
+.intro h3:first-child { margin-top: 0; }
+.intro p { margin: 8px 0; color: #344054; }
+.intro code,
+.demo .desc code,
+.rules code {
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: #eef2fa;
+	color: #2b4bd0;
+	font: 12px/1.6 Consolas, "Courier New", monospace;
+}
+.syntax {
+	margin: 10px 0 12px;
+	padding: 14px 16px;
+	overflow: auto;
+	border: 1px dashed #cfd9ea;
+	border-radius: 8px;
+	background: #f6f8fc;
+	color: #243b6b;
+	font: 12.5px/1.8 Consolas, "Courier New", monospace;
+	white-space: pre;
+}
+.table-scroll { overflow-x: auto; }
+.intro table {
+	width: 100%;
+	min-width: 540px;
+	border-collapse: collapse;
+	font-size: 12.5px;
+}
+.intro th,
+.intro td {
+	padding: 8px 10px;
+	border: 1px solid var(--line);
+	text-align: left;
+	vertical-align: top;
+}
+.intro th {
+	background: #f5f8fd;
+	font-weight: 600;
+	color: #344054;
+}
+.rules {
+	margin: 8px 0;
+	padding-left: 20px;
+	color: #344054;
+}
+.rules li { margin: 6px 0; }
+.copy-hint {
+	margin-top: 18px !important;
+	padding: 9px 13px;
+	border-left: 3px solid var(--accent);
+	border-radius: 0 6px 6px 0;
+	background: #f0f5ff;
+	color: #2f4a8f !important;
+	font-size: 13px;
+}
+/* 示例卡片 */
+.demo {
+	margin-bottom: 20px;
+	padding: 18px 20px 20px;
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+.demo h4 {
+	margin: 0 0 6px;
+	font-size: 15.5px;
+}
+.demo .desc {
+	margin: 0 0 14px;
+	color: var(--muted);
+	font-size: 12.8px;
+	line-height: 1.7;
+}
+.demo-body {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 184px;
+	padding: 30px 20px;
+	overflow: visible;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: #f8fafc;
+}
+/* 代码块 */
+.codebox {
+	position: relative;
+	max-height: 280px;
+	margin: 14px 0 0;
+	padding: 12px 14px;
+	overflow: auto;
+	border-radius: 9px;
+	background: #18202e;
+	color: #d7e0ea;
+	font: 12px/1.65 Consolas, "Courier New", monospace;
+	white-space: pre-wrap;
+	word-break: break-word;
+	cursor: pointer;
+	transition: box-shadow .2s;
+}
+.codebox::after {
+	content: '复制';
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	padding: 2px 9px;
+	border-radius: 10px;
+	background: #2f3b50;
+	color: #aab8c8;
+	font: 11px/1.5 "Microsoft YaHei", sans-serif;
+}
+.codebox:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.codebox:hover::after { background: var(--accent); color: #fff; }
+.codebox code { font: inherit; color: inherit; }
+#toast {
+	position: fixed;
+	left: 50%;
+	bottom: 40px;
+	z-index: 9999;
+	padding: 9px 20px;
+	transform: translateX(-50%);
+	border-radius: 22px;
+	background: rgba(23, 32, 48, .92);
+	color: #fff;
+	font-size: 13px;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity .25s;
+}
+@media (max-width: 760px) {
+	.wrap { padding: 46px 14px 60px; }
+	.hero { flex-direction: column; align-items: flex-start; padding: 30px 24px; }
+	.hero h1 { font-size: 26px; }
+	.hero-art { display: none; }
+	.intro { padding: 18px; }
+	.demo { padding: 16px; }
+	.demo-body { padding: 22px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.codebox { transition: none; }
+}

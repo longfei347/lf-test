@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometheus 常用规则详解 · 告警分级与 PromQL 手册</title>
+<style>
+  :root {
+    --bg: #f5f7fa;
+    --bg-elevated: #ffffff;
+    --bg-soft: #eef2f7;
+    --text: #101828;
+    --text-secondary: #475467;
+    --text-muted: #667085;
+    --border: #e4e7ec;
+    --border-strong: #d0d5dd;
+    --accent: #4f46e5;
+    --accent-soft: #eef0ff;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-border: #1e293b;
+    --p0: #d92d20;
+    --p0-bg: #fef3f2;
+    --p1: #dc6803;
+    --p1-bg: #fffaeb;
+    --p2: #1570ef;
+    --p2-bg: #eff8ff;
+    --p3: #667085;
+    --p3-bg: #f2f4f7;
+    --ok: #039855;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
+    --shadow-md: 0 4px 8px -2px rgba(16, 24, 40, .1), 0 2px 4px -2px rgba(16, 24, 40, .06);
+    --radius: 12px;
+    --sidebar-w: 268px;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elevated: #111827;
+    --bg-soft: #172033;
+    --text: #e6ebf5;
+    --text-secondary: #b6c0d0;
+    --text-muted: #8d99ab;
+    --border: #243044;
+    --border-strong: #33415c;
+    --accent: #8b93ff;
+    --accent-soft: #1b2140;
+    --code-bg: #060b16;
+    --code-text: #dbe4f3;
+    --code-border: #1b2537;
+    --p0: #ff6b5e;
+    --p0-bg: #2b1512;
+    --p1: #ffb547;
+    --p1-bg: #2a1f0c;
+    --p2: #6cb2ff;
+    --p2-bg: #0e1e33;
+    --p3: #98a2b3;
+    --p3-bg: #1a2233;
+    --ok: #32d583;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, .5);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- 顶部进度条 ---------- */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0;
+    background: linear-gradient(90deg, var(--accent), #22d3ee);
+    z-index: 100; transition: width .1s linear;
+  }
+
+  /* ---------- 顶栏 ---------- */
+  header.topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1400px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #e6522c, #f9a825);
+    display: grid; place-items: center;
+    color: #fff; font-weight: 700; font-size: 13px;
+    box-shadow: 0 2px 8px rgba(230, 82, 44, .35);
+  }
+  .topbar-title { font-weight: 650; font-size: 15px; letter-spacing: .2px; }
+  .topbar-sub { color: var(--text-muted); font-size: 12.5px; }
+  .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .chip {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    background: var(--bg-soft); color: var(--text-secondary);
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 9px; cursor: pointer;
+    background: var(--bg-soft); color: var(--text-secondary);
+    border: 1px solid var(--border); display: grid; place-items: center;
+    font-size: 15px; transition: .18s;
+  }
+  .icon-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- 布局 ---------- */
+  .layout {
+    max-width: 1400px; margin: 0 auto; padding: 28px 24px 80px;
+    display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); gap: 34px;
+  }
+
+  /* ---------- 侧边目录 ---------- */
+  aside.toc { position: sticky; top: 76px; align-self: start; max-height: calc(100vh - 100px); overflow-y: auto; }
+  aside.toc::-webkit-scrollbar { width: 5px; }
+  aside.toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  .toc-title {
+    font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-muted); padding: 0 10px 8px;
+  }
+  .toc a {
+    display: block; padding: 5px 10px; margin-bottom: 1px;
+    color: var(--text-secondary); text-decoration: none; font-size: 13.5px;
+    border-radius: 7px; border-left: 2px solid transparent;
+    transition: .15s; line-height: 1.5;
+  }
+  .toc a:hover { background: var(--bg-soft); color: var(--text); }
+  .toc a.active {
+    color: var(--accent); background: var(--accent-soft);
+    border-left-color: var(--accent); font-weight: 600;
+  }
+  .toc a .num { opacity: .55; margin-right: 6px; font-variant-numeric: tabular-nums; font-size: 12px; }
+
+  /* ---------- 内容 ---------- */
+  main { min-width: 0; }
+  section { margin-bottom: 46px; scroll-margin-top: 84px; }
+
+  .hero {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 30px 32px; margin-bottom: 32px;
+    box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, #e6522c, #4f46e5 55%, #22d3ee);
+  }
+  .hero h1 { margin: 0 0 10px; font-size: 27px; line-height: 1.35; letter-spacing: -.3px; }
+  .hero p { margin: 0 0 16px; color: var(--text-secondary); max-width: 74ch; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  h2 {
+    font-size: 21px; margin: 0 0 14px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border); letter-spacing: -.2px;
+    display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  }
+  h2 .idx {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border-radius: 6px; padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    font-size: 16.5px; margin: 28px 0 10px; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  h3::before {
+    content: ""; width: 4px; height: 15px; border-radius: 2px;
+    background: var(--accent); display: inline-block;
+  }
+  h4 { font-size: 14.5px; margin: 20px 0 8px; color: var(--text-secondary); }
+  p { margin: 10px 0; }
+  ul, ol { padding-left: 22px; margin: 10px 0; }
+  li { margin: 4px 0; }
+  code.inline {
+    background: var(--bg-soft); border: 1px solid var(--border);
+    padding: 1px 5px; border-radius: 5px; font-size: 13px;
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    color: var(--accent); white-space: nowrap;
+  }
+  strong { font-weight: 650; }
+  a.link { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); }
+  a.link:hover { border-bottom-color: var(--accent); }
+
+  /* ---------- 表格 ---------- */
+  .table-wrap {
+    overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg-elevated); margin: 14px 0; box-shadow: var(--shadow-sm);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px; }
+  thead th {
+    background: var(--bg-soft); color: var(--text-secondary);
+    text-align: left; font-weight: 650; font-size: 12.5px;
+    letter-spacing: .02em; padding: 10px 14px; white-space: nowrap;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:nth-child(even) { background: color-mix(in srgb, var(--bg-soft) 45%, transparent); }
+  tbody tr:hover { background: var(--accent-soft); }
+  td code {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    font-size: 12.5px; background: var(--bg-soft); padding: 1px 4px;
+    border-radius: 4px; white-space: nowrap;
+  }
+  .nowrap { white-space: nowrap; }
+
+  /* ---------- 等级徽标 ---------- */
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700;
+    padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+    letter-spacing: .02em; border: 1px solid transparent; line-height: 1.7;
+  }
+  .p0 { color: var(--p0); background: var(--p0-bg); border-color: color-mix(in srgb, var(--p0) 30%, transparent); }
+  .p1 { color: var(--p1); background: var(--p1-bg); border-color: color-mix(in srgb, var(--p1) 30%, transparent); }
+  .p2 { color: var(--p2); background: var(--p2-bg); border-color: color-mix(in srgb, var(--p2) 30%, transparent); }
+  .p3 { color: var(--p3); background: var(--p3-bg); border-color: color-mix(in srgb, var(--p3) 30%, transparent); }
+
+  /* ---------- 等级卡片 ---------- */
+  .sev-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; margin: 18px 0 22px; }
+  .sev-card {
+    background: var(--bg-elevated); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 15px 16px; box-shadow: var(--shadow-sm);
+    border-top: 3px solid var(--border-strong);
+  }
+  .sev-card.c0 { border-top-color: var(--p0); }
+  .sev-card.c1 { border-top-color: var(--p1); }
+  .sev-card.c2 { border-top-color: var(--p2); }
+  .sev-card.c3 { border-top-color: var(--p3); }
+  .sev-card .sv-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .sev-card .sv-name { font-weight: 700; font-size: 14.5px; }
+  .sev-card .sv-desc { color: var(--text-muted); font-size: 12.5px; line-height: 1.6; }
+
+  /* ---------- 代码块 ---------- */
+  .code-block {
+    position: relative; margin: 14px 0; border-radius: var(--radius);
+    overflow: hidden; border: 1px solid var(--code-border); background: var(--code-bg);
+    box-shadow: var(--shadow-sm);
+  }
+  .code-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; background: rgba(255, 255, 255, .04);
+    border-bottom: 1px solid var(--code-border);
+    font-size: 11.5px; color: #94a3b8; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .code-head .dot { width: 7px; height: 7px; border-radius: 50%; background: #f87171; opacity: .8; }
+  .code-head .dot.y { background: #fbbf24; }
+  .code-head .dot.g { background: #34d399; }
+  .code-head .lang { margin-left: 4px; font-weight: 700; }
+  .copy-btn {
+    margin-left: auto; cursor: pointer; background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12); color: #cbd5e1;
+    font-size: 11px; padding: 3px 9px; border-radius: 6px; transition: .18s;
+    font-family: inherit; letter-spacing: 0;
+  }
+  .copy-btn:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+  .copy-btn.done { color: #34d399; border-color: #34d399; }
+  pre { margin: 0; padding: 15px 16px; overflow-x: auto; }
+  pre code {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 12.8px; line-height: 1.7; color: var(--code-text);
+    white-space: pre; tab-size: 2;
+  }
+  pre::-webkit-scrollbar { height: 8px; }
+  pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+  /* ---------- 提示框 ---------- */
+  .callout {
+    display: flex; gap: 12px; padding: 13px 16px; margin: 16px 0;
+    border-radius: 10px; background: var(--bg-elevated);
+    border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    font-size: 13.5px; color: var(--text-secondary);
+  }
+  .callout.warn { border-left-color: var(--p1); background: color-mix(in srgb, var(--p1-bg) 55%, var(--bg-elevated)); }
+  .callout.danger { border-left-color: var(--p0); background: color-mix(in srgb, var(--p0-bg) 55%, var(--bg-elevated)); }
+  .callout .ico { font-size: 15px; line-height: 1.5; flex: 0 0 auto; }
+  .callout strong { color: var(--text); }
+  .callout code.inline { background: rgba(127, 127, 127, .12); }
+
+  /* ---------- 底部 ---------- */
+  footer {
+    max-width: 1400px; margin: 0 auto; padding: 22px 24px 50px;
+    border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12.5px;
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  #toTop {
+    position: fixed; right: 26px; bottom: 26px; width: 40px; height: 40px;
+    border-radius: 50%; border: 1px solid var(--border); background: var(--bg-elevated);
+    color: var(--text-secondary); cursor: pointer; display: grid; place-items: center;
+    box-shadow: var(--shadow-md); opacity: 0; pointer-events: none;
+    transition: .22s; font-size: 16px; z-index: 50;
+  }
+  #toTop.show { opacity: 1; pointer-events: auto; }
+  #toTop:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; padding: 20px 16px 70px; }
+    aside.toc { display: none; }
+    .topbar-sub { display: none; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 14.5px; }
+    .hero { padding: 22px 18px; }
+    .hero h1 { font-size: 21px; }
+    h2 { font-size: 18.5px; }
+    .chip { display: none; }
+    .topbar-inner { padding: 10px 14px; }
+    .table-wrap { border-radius: 10px; }
+    table { font-size: 12.5px; }
+  }
+  @media print {
+    header.topbar, aside.toc, #toTop, #progress, .copy-btn { display: none !important; }
+    .layout { display: block; padding: 0; }
+    body { background: #fff; }
+    section { break-inside: avoid; }
+    .code-block { break-inside: avoid; }
+    pre code { font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">P</div>
+    <div>
+      <div class="topbar-title">Prometheus 常用规则详解</div>
+      <div class="topbar-sub">告警分级 · 阈值总表 · PromQL 查询手册</div>
+    </div>
+    <div class="topbar-actions">
+      <span class="chip">Prometheus 2.40+</span>
+      <span class="chip">14 章节</span>
+      <button class="icon-btn" id="themeBtn" title="切换明暗主题" aria-label="切换明暗主题">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <nav id="tocNav">
+      <a href="#s1"><span class="num">01</span>规则基础</a>
+      <a href="#s2"><span class="num">02</span>告警分级模型</a>
+      <a href="#s3"><span class="num">03</span>阈值设计方法论</a>
+      <a href="#s4"><span class="num">04</span>资源阈值分级总表</a>
+      <a href="#s5"><span class="num">05</span>资源告警规则详解</a>
+      <a href="#s6"><span class="num">06</span>进程与 systemd</a>
+      <a href="#s7"><span class="num">07</span>Kubernetes 与容器</a>
+      <a href="#s8"><span class="num">08</span>SLI / SLO 与燃烧率</a>
+      <a href="#s9"><span class="num">09</span>数据库与中间件</a>
+      <a href="#s10"><span class="num">10</span>JVM</a>
+      <a href="#s11"><span class="num">11</span>Prometheus 自身</a>
+      <a href="#s12"><span class="num">12</span>告警降噪</a>
+      <a href="#s13"><span class="num">13</span>完整 YAML 示例</a>
+      <a href="#s14"><span class="num">14</span>常见错误清单</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <h1>Prometheus 常用规则详解</h1>
+      <p>覆盖记录规则与告警规则语法、四档告警分级模型、主机 / 容器 / 应用 / 中间件的阈值分级总表，以及可直接复制使用的 PromQL 表达式与 rules.yaml 片段。</p>
+      <div class="hero-meta">
+        <span class="badge p0">P0 critical</span>
+        <span class="badge p1">P1 warning</span>
+        <span class="badge p2">P2 info</span>
+        <span class="badge p3">P3 debug</span>
+        <span class="chip">依赖 node_exporter / kube-state-metrics</span>
+        <span class="chip">阈值可按基线调整</span>
+      </div>
+    </div>
+
+    <!-- ================= 1 ================= -->
+    <section id="s1">
+      <h2><span class="idx">01</span>规则基础：Recording Rule 与 Alerting Rule</h2>
+
+      <h3>两种规则的分工</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>类型</th><th>作用</th><th>结果去向</th><th>典型用途</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Recording Rule</strong></td><td>预计算表达式，生成新的时间序列</td><td>写回 TSDB</td><td>降低查询成本、统一口径、支撑大盘</td></tr>
+            <tr><td><strong>Alerting Rule</strong></td><td>表达式为真（且持续 <code>for</code> 时长）时产生告警</td><td>Alertmanager</td><td>触发通知、工单、自动处置</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>文件结构与加载</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">prometheus.yml</span><button class="copy-btn">复制</button></div>
+        <pre><code>global:
+  scrape_interval: 15s
+  evaluation_interval: 15s   # 规则评估周期，建议与抓取周期一致
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">shell</span><button class="copy-btn">复制</button></div>
+        <pre><code># 上线前必须校验，语法错误会导致整个规则组被跳过
+promtool check rules /etc/prometheus/rules/*.yml
+
+# 规则单元测试（强烈建议纳入 CI）
+promtool test rules tests/rules_test.yml
+
+# 热加载（未开启 --web.enable-lifecycle 时用 SIGHUP）
+curl -X POST http://localhost:9090/-/reload</code></pre>
+      </div>
+
+      <h3>告警规则字段全解</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>groups:
+  - name: host-resource
+    interval: 30s                 # 可选，覆盖全局 evaluation_interval
+    limit: 20                     # 可选，单次评估最多产生的告警数（防雪崩）
+    rules:
+      - alert: HostHighCpuUsage
+        expr: |
+          100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) &gt; 90
+        for: 10m                  # 持续 10 分钟才真正触发（pending -&gt; firing）
+        keep_firing_for: 5m       # 条件恢复后再保持 firing 5 分钟，避免抖动（2.42+）
+        labels:
+          severity: critical      # 分级标签，Alertmanager 路由的核心依据
+          team: infra
+          category: resource
+        annotations:
+          summary: "实例 {{ $labels.instance }} CPU 使用率过高"
+          description: "当前值 {{ $value | printf \"%.1f\" }}%，持续 10 分钟超过 90%。"
+          runbook_url: "https://wiki.example.com/runbook/host-cpu"</code></pre>
+      </div>
+
+      <h3>命名与标签规范</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>标签</th><th>取值约定</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>alertname</code></td><td>大驼峰，组件 + 现象</td><td>如 <code>HostHighCpuUsage</code>、<code>MySQLReplicationLag</code></td></tr>
+            <tr><td><code>severity</code></td><td><code>critical</code> / <code>warning</code> / <code>info</code></td><td>必须存在，缺失会导致无法路由</td></tr>
+            <tr><td><code>team</code></td><td><code>infra</code> / <code>app</code> / <code>dba</code></td><td>决定接收方</td></tr>
+            <tr><td><code>category</code></td><td><code>resource</code> / <code>availability</code> / <code>latency</code> / <code>capacity</code></td><td>便于统计与批量抑制</td></tr>
+            <tr><td><code>service</code> / <code>namespace</code> / <code>instance</code></td><td>由表达式自动带出</td><td>用于面板跳转与故障定位</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">⚠</span>
+        <div><strong>关键原则：</strong><code>labels</code> 只放"路由与聚合维度"，不要放易变值（如具体的 <code>$value</code>），否则会破坏告警分组、导致同类告警无法合并。</div>
+      </div>
+    </section>
+
+    <!-- ================= 2 ================= -->
+    <section id="s2">
+      <h2><span class="idx">02</span>告警分级模型（事件等级定义）</h2>
+
+      <p>四个等级对应四个处置动作，等级定义必须在团队内统一，否则阈值再准也无法形成有效响应。</p>
+
+      <div class="sev-grid">
+        <div class="sev-card c0">
+          <div class="sv-head"><span class="badge p0">P0</span><span class="sv-name">critical</span></div>
+          <div class="sv-desc">业务已中断、数据有丢失风险、核心链路不可用。5 分钟内响应，电话 + 短信 + IM 值班群。</div>
+        </div>
+        <div class="sev-card c1">
+          <div class="sv-head"><span class="badge p1">P1</span><span class="sv-name">warning</span></div>
+          <div class="sv-desc">业务降级、容量逼近上限、冗余失效（单点故障）。30 分钟内响应，IM + 值班群。</div>
+        </div>
+        <div class="sev-card c2">
+          <div class="sv-head"><span class="badge p2">P2</span><span class="sv-name">info</span></div>
+          <div class="sv-desc">趋势异常、容量预警、需人工关注但可延后。次工作日处理，IM 频道 / 工单。</div>
+        </div>
+        <div class="sev-card c3">
+          <div class="sv-head"><span class="badge p3">P3</span><span class="sv-name">debug</span></div>
+          <div class="sv-desc">仅记录，供排查取证，不产生通知。仅存库 / 看板展示。</div>
+        </div>
+      </div>
+
+      <h3>等级判定标准</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>等级</th><th><code>severity</code></th><th>判定标准</th><th>影响面</th><th>响应时限</th><th>通知方式</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge p0">P0</span></td><td><code>critical</code></td>
+              <td>业务已中断、数据有丢失风险、核心链路不可用</td>
+              <td>全量或大面积用户</td><td class="nowrap">5 分钟内</td><td>电话 + 短信 + IM + 值班群</td>
+            </tr>
+            <tr>
+              <td><span class="badge p1">P1</span></td><td><code>warning</code></td>
+              <td>业务降级、容量逼近上限、冗余失效（单点）</td>
+              <td>部分用户 / 潜在风险</td><td class="nowrap">30 分钟内</td><td>IM + 值班群</td>
+            </tr>
+            <tr>
+              <td><span class="badge p2">P2</span></td><td><code>info</code></td>
+              <td>趋势异常、容量预警，需关注但可延后</td>
+              <td>无直接用户影响</td><td class="nowrap">次工作日</td><td>IM 频道 / 工单</td>
+            </tr>
+            <tr>
+              <td><span class="badge p3">P3</span></td><td><code>debug</code></td>
+              <td>仅记录，供排查取证</td>
+              <td>无明显影响</td><td class="nowrap">不需要</td><td>仅存库 / 看板</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>等级与阈值的通用对应关系</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>监控对象</th><th><span class="badge p2">P2</span> info</th><th><span class="badge p1">P1</span> warning</th><th><span class="badge p0">P0</span> critical</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CPU 使用率</td><td>≥ 70%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>内存可用率</td><td>≤ 20%</td><td>≤ 10%</td><td>≤ 5%</td></tr>
+            <tr><td>磁盘使用率</td><td>≥ 75%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>磁盘写满预测（4h）</td><td>—</td><td>≤ 4h</td><td>≤ 1h</td></tr>
+            <tr><td>inode 使用率</td><td>≥ 75%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>负载（load1 / 核数）</td><td>&gt; 1.5</td><td>&gt; 3</td><td>&gt; 6</td></tr>
+            <tr><td>错误率（5xx 占比）</td><td>≥ 1%</td><td>≥ 5%</td><td>≥ 20%</td></tr>
+            <tr><td>P99 延迟</td><td>&gt; 1.5 倍基线</td><td>&gt; 2 倍基线</td><td>&gt; 4 倍基线 或 &gt; 2s</td></tr>
+            <tr><td>可用性（Target up）</td><td>—</td><td>单实例 Down ≥ 5m</td><td>同服务全部实例 Down</td></tr>
+            <tr><td>主从延迟</td><td>&gt; 10s</td><td>&gt; 30s</td><td>&gt; 120s 或复制中断</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="ico">ℹ</span>
+        <div>上表是<strong>没有 SLO 基线时的默认值</strong>。一旦有 SLO，业务类告警应改用燃烧率（burn rate）而不是固定阈值，见第 08 节。</div>
+      </div>
+    </section>
+
+    <!-- ================= 3 ================= -->
+    <section id="s3">
+      <h2><span class="idx">03</span>阈值设计方法论</h2>
+
+      <h3>黄金信号优先</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>信号</th><th>关注点</th><th>对应规则</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Latency</strong> 延迟</td><td>用户可见的响应慢</td><td>P99 / P95 分位、<code>histogram_quantile</code></td></tr>
+            <tr><td><strong>Traffic</strong> 流量</td><td>突增突降</td><td>QPS 环比、流量掉零</td></tr>
+            <tr><td><strong>Errors</strong> 错误</td><td>失败比例</td><td>5xx 占比、上游超时率</td></tr>
+            <tr><td><strong>Saturation</strong> 饱和度</td><td>资源逼近上限</td><td>CPU steal、队列积压、连接池</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>阈值选取的四条原则</h3>
+      <ol>
+        <li><strong>用比例不用绝对值</strong>：<code>内存使用率 &gt; 90%</code> 优于 <code>内存剩余 &lt; 500MB</code>，后者在不同规格机器上直接失效。</li>
+        <li><strong>窗口 ≥ 4 倍抓取间隔</strong>：<code>scrape_interval: 15s</code> 时 <code>rate()[5m]</code> 足够平稳；窗口过短会因样本不足返回空值。</li>
+        <li><strong>静态阈值只管"硬边界"，趋势问题用 <code>predict_linear</code></strong>：磁盘写满这类"必然发生"的问题，预测比当下使用率更早、更准。</li>
+        <li><strong><code>for</code> 与阈值分工</strong>：阈值决定"多严重"，<code>for</code> 决定"多持久"。P0 用短 <code>for</code>，P2 用长 <code>for</code>。</li>
+      </ol>
+
+      <h3><code>for</code> 推荐时长</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>等级</th><th>推荐 <code>for</code></th><th>理由</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge p0">P0</span></td><td><code>1m</code> ~ <code>5m</code></td><td>宁可早报警，配合 <code>keep_firing_for</code> 抑制抖动</td></tr>
+            <tr><td><span class="badge p1">P1</span></td><td><code>5m</code> ~ <code>10m</code></td><td>过滤瞬时峰值</td></tr>
+            <tr><td><span class="badge p2">P2</span></td><td><code>15m</code> ~ <code>30m</code></td><td>只看趋势，避免打扰</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 4 ================= -->
+    <section id="s4">
+      <h2><span class="idx">04</span>主机资源层阈值分级总表</h2>
+      <p>依赖 <code class="inline">node_exporter</code>（建议开启 <code class="inline">--collector.netstat</code>、<code class="inline">--collector.conntrack</code>、<code class="inline">--collector.systemd</code>）。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th><th>告警项</th><th>指标</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>H-01</td><td>CPU 使用率</td><td><code>node_cpu_seconds_total</code></td><td>≥ 70% / 10m</td><td>≥ 85% / 10m</td><td>≥ 95% / 5m</td></tr>
+            <tr><td>H-02</td><td>CPU steal</td><td><code>mode="steal"</code></td><td>≥ 5%</td><td>≥ 10%</td><td>≥ 20%</td></tr>
+            <tr><td>H-03</td><td>CPU iowait</td><td><code>mode="iowait"</code></td><td>≥ 10%</td><td>≥ 20%</td><td>≥ 40%</td></tr>
+            <tr><td>H-04</td><td>内存可用率</td><td><code>node_memory_MemAvailable_bytes</code></td><td>≤ 20%</td><td>≤ 10%</td><td>≤ 5%</td></tr>
+            <tr><td>H-05</td><td>Swap 使用率</td><td><code>node_memory_SwapFree_bytes</code></td><td>≥ 20%</td><td>≥ 50%</td><td>≥ 80%</td></tr>
+            <tr><td>H-06</td><td>磁盘使用率</td><td><code>node_filesystem_avail_bytes</code></td><td>≥ 75%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>H-07</td><td>磁盘预计写满</td><td><code>predict_linear</code></td><td>≤ 24h</td><td>≤ 4h</td><td>≤ 1h</td></tr>
+            <tr><td>H-08</td><td>inode 使用率</td><td><code>node_filesystem_files_free</code></td><td>≥ 75%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>H-09</td><td>负载饱和度</td><td><code>node_load1 / cores</code></td><td>&gt; 1.5</td><td>&gt; 3</td><td>&gt; 6</td></tr>
+            <tr><td>H-10</td><td>网卡错误 / 丢包</td><td><code>node_network_*_errs_total</code></td><td>&gt; 0 / 5m</td><td>&gt; 10 / 5m</td><td>&gt; 100 / 5m</td></tr>
+            <tr><td>H-11</td><td>TCP 重传率</td><td><code>node_netstat_Tcp_RetransSegs</code></td><td>≥ 1%</td><td>≥ 3%</td><td>≥ 10%</td></tr>
+            <tr><td>H-12</td><td>conntrack 使用率</td><td><code>node_nf_conntrack_entries</code></td><td>≥ 70%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>H-13</td><td>文件描述符</td><td><code>node_filefd_allocated</code></td><td>≥ 70%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>H-14</td><td>时间偏移</td><td><code>node_timex_offset_seconds</code></td><td>≥ 50ms</td><td>≥ 200ms</td><td>≥ 500ms</td></tr>
+            <tr><td>H-15</td><td>节点失联</td><td><code>up</code></td><td>—</td><td>Down ≥ 3m</td><td>Down ≥ 5m</td></tr>
+            <tr><td>H-16</td><td>僵尸进程</td><td><code>node_processes_state{state="Z"}</code></td><td>&gt; 0</td><td>&gt; 20</td><td>&gt; 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= 5 ================= -->
+    <section id="s5">
+      <h2><span class="idx">05</span>主机资源层告警规则详解</h2>
+
+      <h3>5.1 CPU 使用率</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 单实例 CPU 使用率（整机平均）
+100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: HostHighCpuUsage
+  expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) &gt; 85
+  for: 10m
+  labels: { severity: warning, team: infra, category: resource }
+  annotations:
+    summary: "{{ $labels.instance }} CPU 使用率 {{ $value | printf \"%.1f\" }}%"
+    description: "持续 10 分钟超过 85%，请检查高消耗进程（top / pidstat -u 1）。"
+
+- alert: HostCriticalCpuUsage
+  expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) &gt; 95
+  for: 5m
+  labels: { severity: critical, team: infra, category: resource }
+  annotations:
+    summary: "{{ $labels.instance }} CPU 使用率 {{ $value | printf \"%.1f\" }}%（严重）"</code></pre>
+      </div>
+
+      <h3>5.2 Steal 与 iowait（云主机必看）</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># CPU 被宿主机抢占（说明超卖，是向云厂商投诉的依据）
+avg by (instance) (rate(node_cpu_seconds_total{mode="steal"}[5m])) * 100 &gt; 5
+
+# iowait 高说明是存储瓶颈，而不是 CPU 不够
+avg by (instance) (rate(node_cpu_seconds_total{mode="iowait"}[5m])) * 100 &gt; 20</code></pre>
+      </div>
+
+      <h3>5.3 内存</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 可用内存占比（推荐 MemAvailable，而不是 MemFree）
+node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes * 100</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>等级</th><th>阈值</th><th><code>for</code></th><th>处置</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge p2">P2</span></td><td>≤ 20%</td><td>30m</td><td>排查常驻内存增长</td></tr>
+            <tr><td><span class="badge p1">P1</span></td><td>≤ 10%</td><td>10m</td><td>检查泄漏，准备扩容</td></tr>
+            <tr><td><span class="badge p0">P0</span></td><td>≤ 5%</td><td>5m</td><td>立即扩容 / 触发 OOM 前止损</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: HostLowMemory
+  expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 &lt; 10
+  for: 10m
+  labels: { severity: warning, team: infra, category: resource }
+  annotations:
+    summary: "{{ $labels.instance }} 可用内存 {{ $value | printf \"%.1f\" }}%"</code></pre>
+      </div>
+
+      <div class="callout danger">
+        <span class="ico">✕</span>
+        <div><strong>常见坑：</strong><code>MemFree</code> 在 Linux 上通常很低是正常的（页面缓存占用了大部分内存），必须用 <code>MemAvailable</code>，否则规则会长期误报。</div>
+      </div>
+
+      <h3>5.4 磁盘容量与写满预测</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 当前使用率
+(node_filesystem_size_bytes{fstype=~"ext4|xfs",mountpoint!~"/run.*|/var/lib/docker/.*"}
+ - node_filesystem_avail_bytes{fstype=~"ext4|xfs",mountpoint!~"/run.*|/var/lib/docker/.*"})
+/ node_filesystem_size_bytes{fstype=~"ext4|xfs",mountpoint!~"/run.*|/var/lib/docker/.*"} * 100 &gt; 85
+
+# 4 小时内将被写满（比静态阈值提前得多）
+predict_linear(node_filesystem_avail_bytes{fstype=~"ext4|xfs"}[1h], 4 * 3600) &lt; 0
+
+# inode 耗尽（表现为"有空间但写入失败"）
+(node_filesystem_files_free{fstype=~"ext4|xfs"} / node_filesystem_files{fstype=~"ext4|xfs"}) * 100 &lt; 15</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: HostDiskWillFillIn4Hours
+  expr: predict_linear(node_filesystem_avail_bytes{fstype=~"ext4|xfs"}[1h], 4 * 3600) &lt; 0
+  for: 10m
+  labels: { severity: warning, team: infra, category: capacity }
+  annotations:
+    summary: "{{ $labels.instance }}:{{ $labels.mountpoint }} 预计 4 小时内写满"
+    description: "按最近 1 小时写入速率线性外推，剩余空间将于 4 小时内归零。"
+
+- alert: HostDiskAlmostFull
+  expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 &lt; 10
+  for: 5m
+  labels: { severity: critical, team: infra, category: capacity }
+  annotations:
+    summary: "{{ $labels.instance }}:{{ $labels.mountpoint }} 剩余 {{ $value | printf \"%.1f\" }}%"</code></pre>
+      </div>
+
+      <h3>5.5 负载饱和度</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># load1 / CPU 核数：&gt;1 表示开始排队，&gt;核数表示明显过载
+node_load1 / count without (cpu, mode) (node_cpu_seconds_total{mode="idle"})</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>等级</th><th>阈值</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge p2">P2</span></td><td>&gt; 1.5</td><td>开始出现排队</td></tr>
+            <tr><td><span class="badge p1">P1</span></td><td>&gt; 3</td><td>明显过载，需扩容或查慢调用</td></tr>
+            <tr><td><span class="badge p0">P0</span></td><td>&gt; 6</td><td>基本不可用</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>5.6 网络、conntrack、FD、时间同步</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 网卡错误与丢包（上升速率）
+rate(node_network_receive_errs_total[5m]) &gt; 1
+rate(node_network_transmit_drops_total[5m]) &gt; 1
+
+# TCP 重传率
+sum by (instance) (rate(node_netstat_Tcp_RetransSegs[5m]))
+/ sum by (instance) (rate(node_netstat_Tcp_OutSegs[5m])) &gt; 0.03
+
+# conntrack 表用量（打满会导致新连接直接失败，属 P0）
+node_nf_conntrack_entries / node_nf_conntrack_entries_limit &gt; 0.85
+node_nf_conntrack_stat_drop &gt; 0            # 已发生丢弃，直接 P0
+
+# 文件描述符
+node_filefd_allocated / node_filefd_maximum * 100 &gt; 85
+
+# 时间偏移（影响 TLS、JWT、分布式事务）
+abs(node_timex_offset_seconds) &gt; 0.2
+
+# node_exporter 抓取失败
+up{job="node"} == 0</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: HostConntrackTableFull
+  expr: node_nf_conntrack_entries / node_nf_conntrack_entries_limit &gt; 0.85
+  for: 5m
+  labels: { severity: critical, team: infra, category: resource }
+  annotations:
+    summary: "{{ $labels.instance }} conntrack 表使用 {{ $value | printf \"%.1f%%\" }}"
+
+- alert: HostDown
+  expr: up{job=~"node|node-exporter"} == 0
+  for: 5m
+  labels: { severity: critical, team: infra, category: availability }
+  annotations:
+    summary: "节点 {{ $labels.instance }} 失联 5 分钟"</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 6 ================= -->
+    <section id="s6">
+      <h2><span class="idx">06</span>进程与 systemd 规则</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>告警项</th><th><span class="badge p2">P2</span></th><th><span class="badge p1">P1</span></th><th><span class="badge p0">P0</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>关键服务非 active</td><td>—</td><td>3m</td><td>1m（核心服务）</td></tr>
+            <tr><td>进程重启次数（15m）</td><td>—</td><td>&gt; 2</td><td>&gt; 5</td></tr>
+            <tr><td>僵尸进程数</td><td>&gt; 0</td><td>&gt; 20</td><td>&gt; 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: ProcessDown
+  expr: node_systemd_unit_state{name=~".+\\.service",state="active"} == 0
+  for: 3m
+  labels: { severity: warning, team: infra, category: availability }
+  annotations:
+    summary: "systemd 单元 {{ $labels.name }} 在 {{ $labels.instance }} 上非 active"
+
+- alert: ProcessRestarted
+  expr: changes(node_systemd_unit_state{state="active"}[15m]) &gt; 2
+  for: 0m
+  labels: { severity: warning, team: infra, category: availability }
+  annotations:
+    summary: "{{ $labels.name }} 15 分钟内重启超过 2 次（疑似崩溃循环）"
+
+- alert: ZombieProcesses
+  expr: node_processes_state{state="Z"} &gt; 20
+  for: 15m
+  labels: { severity: info, team: infra, category: resource }</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 7 ================= -->
+    <section id="s7">
+      <h2><span class="idx">07</span>Kubernetes 与容器规则</h2>
+      <p>依赖 <code class="inline">kube-state-metrics</code>（<code class="inline">kube_*</code>）、<code class="inline">node-exporter</code>（<code class="inline">container_*</code>、<code class="inline">kubelet_*</code>）以及控制面指标。</p>
+
+      <h3>7.1 阈值分级总表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th><th>告警项</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>K-01</td><td>节点 NotReady</td><td>—</td><td>30s</td><td>3m</td></tr>
+            <tr><td>K-02</td><td>Pod 重启次数（15m）</td><td>&gt; 3</td><td>&gt; 5</td><td>&gt; 10</td></tr>
+            <tr><td>K-03</td><td>CrashLoopBackOff</td><td>—</td><td>出现即告警</td><td>持续 15m</td></tr>
+            <tr><td>K-04</td><td>OOMKilled</td><td>—</td><td>出现</td><td>10m 内 ≥ 3 次</td></tr>
+            <tr><td>K-05</td><td>Pod Pending</td><td>—</td><td>10m</td><td>30m</td></tr>
+            <tr><td>K-06</td><td>Deployment 副本不足</td><td>—</td><td>5m</td><td>副本为 0</td></tr>
+            <tr><td>K-07</td><td>容器 CPU 限流</td><td>≥ 10%</td><td>≥ 25%</td><td>≥ 50%</td></tr>
+            <tr><td>K-08</td><td>容器内存逼近 limit</td><td>≥ 80%</td><td>≥ 90%</td><td>≥ 98%</td></tr>
+            <tr><td>K-09</td><td>PVC 使用率</td><td>≥ 75%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>K-10</td><td>Job 失败</td><td>—</td><td>&gt; 0</td><td>关键 Job &gt; 0</td></tr>
+            <tr><td>K-11</td><td>APIServer P99</td><td>&gt; 1s</td><td>&gt; 5s</td><td>&gt; 10s</td></tr>
+            <tr><td>K-12</td><td>APIServer 5xx 率</td><td>—</td><td>≥ 1%</td><td>≥ 5%</td></tr>
+            <tr><td>K-13</td><td>etcd WAL fsync P99</td><td>&gt; 100ms</td><td>&gt; 500ms</td><td>&gt; 1s</td></tr>
+            <tr><td>K-14</td><td>etcd 无 Leader</td><td>—</td><td>—</td><td>出现即 P0</td></tr>
+            <tr><td>K-15</td><td>节点 DiskPressure</td><td>—</td><td>出现</td><td>持续 10m</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>7.2 常用表达式</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 节点 NotReady
+kube_node_status_condition{condition="Ready",status="true"} == 0
+
+# 节点压力
+kube_node_status_condition{condition=~"MemoryPressure|DiskPressure|PIDPressure",status="true"} == 1
+
+# Pod 重启（15 分钟增量）
+sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total[15m])) &gt; 5
+
+# CrashLoopBackOff
+kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1
+
+# OOMKilled（区分历史与当前）
+increase(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[15m]) &gt; 0
+
+# Pending Pod
+sum by (namespace) (kube_pod_status_phase{phase="Pending"} == 1) &gt; 0
+
+# Deployment 可用副本不足
+kube_deployment_spec_replicas != kube_deployment_status_replicas_available
+
+# 容器 CPU 限流比例
+rate(container_cpu_cfs_throttled_periods_total[5m])
+/ rate(container_cpu_cfs_periods_total[5m]) &gt; 0.25
+
+# 容器内存接近 limit（working_set 是 OOM 判定口径）
+container_memory_working_set_bytes{container!=""}
+/ on (namespace, pod, container) kube_pod_container_resource_limits{resource="memory"} &gt; 0.9
+
+# PVC 剩余空间
+kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes * 100 &lt; 15
+
+# APIServer 5xx 比例
+sum(rate(apiserver_request_total{code=~"5.."}[5m]))
+/ sum(rate(apiserver_request_total[5m])) &gt; 0.05
+
+# APIServer 请求 P99
+histogram_quantile(0.99,
+  sum by (le, verb) (rate(apiserver_request_duration_seconds_bucket{verb=~"POST|PUT|PATCH|DELETE|GET"}[5m]))
+) &gt; 1
+
+# etcd WAL fsync P99
+histogram_quantile(0.99, sum by (le) (rate(etcd_disk_wal_fsync_duration_seconds_bucket[5m]))) &gt; 0.5
+
+# etcd 无 leader / leader 频繁切换
+etcd_server_has_leader == 0
+increase(etcd_server_leader_changes_seen_total[1h]) &gt; 3
+
+# kubelet PLEG（Pod 状态同步卡住会导致全节点异常）
+histogram_quantile(0.99, sum by (le) (rate(kubelet_pleg_relist_duration_seconds_bucket[5m]))) &gt; 3</code></pre>
+      </div>
+
+      <h3>7.3 YAML 示例</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: KubeNodeNotReady
+  expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+  for: 3m
+  labels: { severity: critical, team: infra, category: availability }
+  annotations:
+    summary: "节点 {{ $labels.node }} 处于 NotReady 超过 3 分钟"
+
+- alert: KubePodCrashLooping
+  expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1
+  for: 15m
+  labels: { severity: warning, team: app, category: availability }
+  annotations:
+    summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) CrashLoopBackOff"
+    description: "请查看 kubectl logs --previous 与 describe 中的退出码。"
+
+- alert: KubeContainerOOMKilled
+  expr: increase(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[15m]) &gt; 0
+  for: 0m
+  labels: { severity: warning, team: app, category: resource }
+  annotations:
+    summary: "{{ $labels.namespace }}/{{ $labels.pod }} 因 OOM 被杀"</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 8 ================= -->
+    <section id="s8">
+      <h2><span class="idx">08</span>应用层 SLI / SLO 与多窗口燃烧率</h2>
+
+      <h3>8.1 基础 SLI 查询</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 可用性（成功率）
+sum(rate(http_requests_total{job="api",status!~"5.."}[5m]))
+/ sum(rate(http_requests_total{job="api"}[5m]))
+
+# 5xx 错误率
+sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+/ sum by (service) (rate(http_requests_total[5m])) &gt; 0.05
+
+# P99 延迟（histogram）
+histogram_quantile(0.99,
+  sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))
+) &gt; 2
+
+# QPS
+sum by (service) (rate(http_requests_total[5m]))
+
+# 流量暴跌（用户已无法访问的强信号）
+(
+  sum by (service) (rate(http_requests_total[5m]))
+  /
+  sum by (service) (rate(http_requests_total[5m] offset 1h))
+) &lt; 0.5</code></pre>
+      </div>
+
+      <h3>8.2 固定阈值分级</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>告警项</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>5xx 错误率</td><td>≥ 1%</td><td>≥ 5%</td><td>≥ 20%</td></tr>
+            <tr><td>P99 延迟</td><td>&gt; 1.5× 基线</td><td>&gt; 2× 基线 或 &gt; 1s</td><td>&gt; 4× 基线 或 &gt; 2s</td></tr>
+            <tr><td>QPS 相对 1 小时前跌幅</td><td>≥ 30%</td><td>≥ 50%</td><td>≥ 80%（疑似全站故障）</td></tr>
+            <tr><td>上游调用超时率</td><td>≥ 1%</td><td>≥ 5%</td><td>≥ 15%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>8.3 燃烧率（Burn Rate）：有 SLO 时的正确做法</h3>
+      <p>SLO = 99.9% ⇒ 错误预算比例 <code class="inline">1 − 0.999 = 0.001</code>。燃烧率 <code class="inline">burn = 实际错误率 / 错误预算比例</code>，<code class="inline">burn = 14.4</code> 表示 1 小时烧掉 30 天预算的约 2%。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>等级</th><th>长窗口</th><th>短窗口</th><th>燃烧率</th><th>语义（Google SRE）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge p0">P0</span></td><td>1h</td><td>5m</td><td>&gt; 14.4</td><td>1 小时烧掉 2% 月预算</td></tr>
+            <tr><td><span class="badge p1">P1</span></td><td>6h</td><td>30m</td><td>&gt; 6</td><td>6 小时烧掉 5% 月预算</td></tr>
+            <tr><td><span class="badge p2">P2</span></td><td>3d</td><td>6h</td><td>&gt; 1</td><td>3 天烧掉 10% 月预算</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>双窗口同时满足才触发</strong>，可过滤掉"长窗口高、当前已恢复"的假警报：</p>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: SLOErrorBudgetBurnFast
+  expr: |
+    (
+      sum(rate(http_requests_total{job="api",status=~"5.."}[1h]))
+      / sum(rate(http_requests_total{job="api"}[1h]))
+      / 0.001
+    ) &gt; 14.4
+    and
+    (
+      sum(rate(http_requests_total{job="api",status=~"5.."}[5m]))
+      / sum(rate(http_requests_total{job="api"}[5m]))
+      / 0.001
+    ) &gt; 14.4
+  for: 2m
+  labels: { severity: critical, team: app, category: availability }
+  annotations:
+    summary: "API 错误预算正在快速消耗（burn &gt; 14.4）"
+    description: "按当前速率，1 小时内将消耗约 2% 的月度错误预算。"
+
+- alert: SLOErrorBudgetBurnSlow
+  expr: |
+    (
+      sum(rate(http_requests_total{job="api",status=~"5.."}[6h]))
+      / sum(rate(http_requests_total{job="api"}[6h]))
+      / 0.001
+    ) &gt; 6
+    and
+    (
+      sum(rate(http_requests_total{job="api",status=~"5.."}[30m]))
+      / sum(rate(http_requests_total{job="api"}[30m]))
+      / 0.001
+    ) &gt; 6
+  for: 15m
+  labels: { severity: warning, team: app, category: availability }</code></pre>
+      </div>
+
+      <div class="callout">
+        <span class="ico">ℹ</span>
+        <div>延迟型 SLO 同理，但要用"低于阈值的请求占比"而非 5xx：<code class="inline">sum(rate(http_request_duration_seconds_bucket{le="0.5"}[1h])) / sum(rate(http_request_duration_seconds_count[1h])) / 0.999</code></div>
+      </div>
+    </section>
+
+    <!-- ================= 9 ================= -->
+    <section id="s9">
+      <h2><span class="idx">09</span>数据库与中间件规则</h2>
+
+      <h3>9.1 阈值分级总表</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>编号</th><th>组件</th><th>告警项</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>M-01</td><td>MySQL</td><td>连接数使用率</td><td>≥ 60%</td><td>≥ 80%</td><td>≥ 90%</td></tr>
+            <tr><td>M-02</td><td>MySQL</td><td>主从延迟</td><td>&gt; 10s</td><td>&gt; 30s</td><td>&gt; 120s</td></tr>
+            <tr><td>M-03</td><td>MySQL</td><td>复制线程中断</td><td>—</td><td>IO / SQL 任一为 No</td><td>双线程中断</td></tr>
+            <tr><td>M-04</td><td>MySQL</td><td>慢查询增速</td><td>&gt; 10/min</td><td>&gt; 50/min</td><td>&gt; 200/min</td></tr>
+            <tr><td>M-05</td><td>MySQL</td><td>锁等待</td><td>&gt; 0</td><td>&gt; 10/min</td><td>&gt; 100/min</td></tr>
+            <tr><td>M-06</td><td>MySQL</td><td>实例不可用</td><td>—</td><td>—</td><td><code>mysql_up == 0</code></td></tr>
+            <tr><td>M-07</td><td>Redis</td><td>内存使用率</td><td>≥ 70%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>M-08</td><td>Redis</td><td>被驱逐 key</td><td>&gt; 0</td><td>&gt; 100/min</td><td>&gt; 1000/min</td></tr>
+            <tr><td>M-09</td><td>Redis</td><td>命中率</td><td>&lt; 90%</td><td>&lt; 80%</td><td>&lt; 60%</td></tr>
+            <tr><td>M-10</td><td>Redis</td><td>主从链路断开</td><td>—</td><td>—</td><td><code>redis_master_link_up == 0</code></td></tr>
+            <tr><td>M-11</td><td>Redis</td><td>持久化失败</td><td>—</td><td>出现</td><td>持续失败</td></tr>
+            <tr><td>M-12</td><td>Nginx</td><td>5xx 比例</td><td>≥ 1%</td><td>≥ 5%</td><td>≥ 20%</td></tr>
+            <tr><td>M-13</td><td>Nginx</td><td>活跃连接</td><td>&gt; 70% max</td><td>&gt; 85%</td><td>&gt; 95%</td></tr>
+            <tr><td>M-14</td><td>Kafka</td><td>消费 Lag</td><td>&gt; 1w</td><td>&gt; 10w</td><td>&gt; 100w 或持续增长</td></tr>
+            <tr><td>M-15</td><td>Kafka</td><td>副本不同步</td><td>&gt; 0</td><td>&gt; 0 且 10m</td><td>Broker 掉线</td></tr>
+            <tr><td>M-16</td><td>RabbitMQ</td><td>队列积压</td><td>&gt; 1w</td><td>&gt; 10w</td><td>持续增长且 &gt; 50w</td></tr>
+            <tr><td>M-17</td><td>RabbitMQ</td><td>磁盘 / 内存告警</td><td>—</td><td>—</td><td>触发 alarm</td></tr>
+            <tr><td>M-18</td><td>ES</td><td>集群状态</td><td>yellow</td><td>yellow 30m</td><td>red</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>9.2 MySQL（mysqld_exporter）</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 连接数使用率
+mysql_global_status_threads_connected / mysql_global_variables_max_connections * 100 &gt; 80
+
+# 主从延迟
+mysql_slave_status_seconds_behind_master &gt; 30
+
+# 复制线程中断
+mysql_slave_status_slave_io_running == 0 or mysql_slave_status_slave_sql_running == 0
+
+# 慢查询增速（每分钟）
+rate(mysql_global_status_slow_queries[5m]) * 60 &gt; 50
+
+# InnoDB 行锁等待增速
+rate(mysql_global_status_innodb_row_lock_waits[5m]) * 60 &gt; 10
+
+# 连接被拒绝（超过 max_connections 的直接表现）
+increase(mysql_global_status_aborted_connects[5m]) &gt; 10
+
+# 实例不可用
+mysql_up == 0</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: MySQLReplicationLag
+  expr: mysql_slave_status_seconds_behind_master &gt; 30
+  for: 5m
+  labels: { severity: warning, team: dba, category: availability }
+  annotations:
+    summary: "MySQL {{ $labels.instance }} 主从延迟 {{ $value }}s"
+
+- alert: MySQLReplicationStopped
+  expr: mysql_slave_status_slave_io_running == 0 or mysql_slave_status_slave_sql_running == 0
+  for: 1m
+  labels: { severity: critical, team: dba, category: availability }
+  annotations:
+    summary: "MySQL {{ $labels.instance }} 复制线程中断，从库已停止同步"</code></pre>
+      </div>
+
+      <h3>9.3 Redis（redis_exporter）</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 内存使用率（优先对比 maxmemory）
+redis_memory_used_bytes / redis_memory_max_bytes * 100 &gt; 85
+
+# 被驱逐 key（内存不足，业务会出现缓存穿透）
+rate(redis_evicted_keys_total[5m]) * 60 &gt; 100
+
+# 命中率
+sum(rate(redis_keyspace_hits_total[5m]))
+/ (sum(rate(redis_keyspace_hits_total[5m])) + sum(rate(redis_keyspace_misses_total[5m]))) &lt; 0.8
+
+# 客户端连接数
+redis_connected_clients &gt; 5000
+
+# 主从链路断开
+redis_master_link_up == 0
+
+# RDB 持久化失败 / fork 卡顿
+redis_rdb_last_bgsave_status == 0
+redis_latest_fork_seconds &gt; 1</code></pre>
+      </div>
+
+      <h3>9.4 Nginx / Ingress</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 5xx 比例
+sum(rate(nginx_http_requests_total{status=~"5.."}[5m]))
+/ sum(rate(nginx_http_requests_total[5m])) &gt; 0.05
+
+# 活跃连接逼近 worker_connections 上限
+nginx_connections_active / nginx_connections_limit &gt; 0.85
+
+# ingress-nginx 口径
+sum(rate(nginx_ingress_controller_requests{status=~"5.."}[5m]))
+/ sum(rate(nginx_ingress_controller_requests[5m])) &gt; 0.05</code></pre>
+      </div>
+
+      <h3>9.5 Kafka</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 消费组 Lag（最核心的业务健康信号）
+sum by (consumergroup, topic) (kafka_consumergroup_lag) &gt; 100000
+
+# Lag 持续增长（区分"积压"与"积压后恢复"）
+sum by (consumergroup) (kafka_consumergroup_lag)
+- sum by (consumergroup) (kafka_consumergroup_lag offset 30m) &gt; 50000
+
+# 副本不同步
+sum(kafka_topic_partition_under_replicated_partition) &gt; 0
+
+# Broker 数量少于期望
+count(kafka_brokers) &lt; 3</code></pre>
+      </div>
+
+      <h3>9.6 RabbitMQ</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code>rabbitmq_queue_messages_ready &gt; 100000
+rabbitmq_queue_messages_unacked &gt; 10000
+rabbitmq_disk_free_alarm == 1        # 触发流控，生产者被阻塞
+rabbitmq_memory_alarm == 1
+rabbitmq_up == 0</code></pre>
+      </div>
+
+      <h3>9.7 Elasticsearch</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code>elasticsearch_cluster_health_status{color="red"} == 1
+elasticsearch_cluster_health_status{color="yellow"} == 1
+elasticsearch_jvm_memory_used_bytes{area="heap"} / elasticsearch_jvm_memory_max_bytes{area="heap"} &gt; 0.85
+elasticsearch_filesystem_data_available_bytes / elasticsearch_filesystem_data_size_bytes &lt; 0.15</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 10 ================= -->
+    <section id="s10">
+      <h2><span class="idx">10</span>JVM 规则</h2>
+      <p>指标名以 <code class="inline">jmx_exporter</code> / <code class="inline">micrometer</code> / <code class="inline">spring-boot-actuator</code> 实际暴露为准，下例为 micrometer 口径。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>告警项</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>堆内存使用率</td><td>≥ 70%</td><td>≥ 85%</td><td>≥ 95%</td></tr>
+            <tr><td>Full GC 次数（5m）</td><td>&gt; 0</td><td>&gt; 2</td><td>&gt; 5</td></tr>
+            <tr><td>GC 时间占比（5m）</td><td>≥ 5%</td><td>≥ 10%</td><td>≥ 20%</td></tr>
+            <tr><td>存活线程数</td><td>&gt; 1000</td><td>&gt; 2000</td><td>&gt; 5000</td></tr>
+            <tr><td>线程死锁</td><td>—</td><td>—</td><td>出现即 P0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 堆内存使用率
+sum by (instance) (jvm_memory_used_bytes{area="heap"})
+/ sum by (instance) (jvm_memory_max_bytes{area="heap"}) &gt; 0.85
+
+# GC 时间占比
+sum by (instance) (rate(jvm_gc_pause_seconds_sum[5m])) / 300 &gt; 0.10
+
+# Full GC 频次（旧版 exporter 用 jvm_gc_collection_seconds_count）
+increase(jvm_gc_pause_seconds_count{action="endOfMajorGC"}[5m]) &gt; 2
+
+# 线程数
+jvm_threads_live_threads &gt; 2000
+
+# 死锁
+jvm_threads_deadlocked_threads &gt; 0</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 11 ================= -->
+    <section id="s11">
+      <h2><span class="idx">11</span>Prometheus 自身与规则健康度</h2>
+
+      <div class="callout warn">
+        <span class="ico">⚠</span>
+        <div>这部分最容易被忽略：<strong>规则没生效、抓取失败、存储写满，都会让全部监控静默失效</strong>。监控系统自己必须有告警。</div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>告警项</th>
+              <th><span class="badge p2">P2</span> info</th>
+              <th><span class="badge p1">P1</span> warning</th>
+              <th><span class="badge p0">P0</span> critical</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Target Down</td><td>—</td><td>单实例 5m</td><td>同 job 全 Down / 持续 15m</td></tr>
+            <tr><td>抓取耗时 / 超时</td><td>&gt; 80% timeout</td><td>&gt; 90%</td><td>抓取失败率 &gt; 10%</td></tr>
+            <tr><td>规则评估失败</td><td>—</td><td>&gt; 0 / 15m</td><td>持续失败</td></tr>
+            <tr><td>规则评估超时</td><td>—</td><td>单次 &gt; interval</td><td>连续 3 次</td></tr>
+            <tr><td>序列基数</td><td>&gt; 100w</td><td>&gt; 200w</td><td>&gt; 500w</td></tr>
+            <tr><td>TSDB 磁盘剩余</td><td>&lt; 20%</td><td>&lt; 10%</td><td>&lt; 5%</td></tr>
+            <tr><td>WAL / 压缩失败</td><td>—</td><td>出现</td><td>持续</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">promql</span><button class="copy-btn">复制</button></div>
+        <pre><code># 抓取失败
+up == 0
+
+# 抓取耗时接近超时
+scrape_duration_seconds / scrape_timeout_seconds &gt; 0.9
+
+# 规则评估失败
+increase(prometheus_rule_evaluation_failures_total[5m]) &gt; 0
+
+# 单次评估耗时超过评估周期（会引发规则延迟堆积）
+prometheus_rule_group_last_duration_seconds &gt; prometheus_rule_group_interval_seconds
+
+# 时间序列基数
+sum(prometheus_tsdb_head_series) &gt; 2000000
+
+# 抓取样本超限 / 重复时间戳
+rate(prometheus_target_scrapes_exceeded_sample_limit_total[5m]) &gt; 0
+rate(prometheus_target_scrapes_sample_duplicate_timestamp_total[5m]) &gt; 0
+
+# TSDB 压缩失败 / WAL 损坏
+increase(prometheus_tsdb_compactions_failed_total[1h]) &gt; 0
+increase(prometheus_tsdb_wal_corruptions_total[1h]) &gt; 0
+
+# 通知失败
+rate(prometheus_notifications_errors_total[5m]) &gt; 0</code></pre>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>- alert: PrometheusRuleEvaluationFailing
+  expr: increase(prometheus_rule_evaluation_failures_total[5m]) &gt; 0
+  for: 5m
+  labels: { severity: critical, team: infra, category: availability }
+  annotations:
+    summary: "{{ $labels.instance }} 规则组 {{ $labels.rule_group }} 评估失败"
+    description: "相关告警可能已静默失效，请立即查看 Prometheus 日志。"
+
+- alert: PrometheusTooManySeries
+  expr: sum(prometheus_tsdb_head_series) &gt; 2000000
+  for: 30m
+  labels: { severity: warning, team: infra, category: capacity }
+  annotations:
+    summary: "TSDB head 序列数偏高，存在高基数风险"</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 12 ================= -->
+    <section id="s12">
+      <h2><span class="idx">12</span>告警降噪：抑制、分组与静默</h2>
+
+      <h3>12.1 抑制规则（Alertmanager）</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>inhibit_rules:
+  # 节点宕机时，抑制该节点上所有派生告警
+  - source_matchers: [severity="critical", alertname="HostDown"]
+    target_matchers: [severity=~"warning|info"]
+    equal: [instance]
+
+  # P0 存在时抑制同服务同类的低级告警
+  - source_matchers: [severity="critical"]
+    target_matchers: [severity="info"]
+    equal: [service, category]
+
+  # 集群级故障压制单 Pod 告警
+  - source_matchers: [alertname="KubeNodeNotReady"]
+    target_matchers: [alertname=~"KubePod.*"]
+    equal: [node]</code></pre>
+      </div>
+
+      <h3>12.2 分组与路由</h3>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>route:
+  receiver: default
+  group_by: [alertname, cluster, service]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: oncall-phone
+      group_wait: 10s
+      repeat_interval: 1h
+    - matchers: [severity="warning"]
+      receiver: team-im
+      repeat_interval: 4h
+    - matchers: [severity="info"]
+      receiver: ticket
+      repeat_interval: 24h</code></pre>
+      </div>
+
+      <h3>12.3 降噪四板斧</h3>
+      <ol>
+        <li><strong>用 <code>for</code> 而不是提高阈值</strong>：提高阈值会漏报，加 <code>for</code> 只过滤抖动。</li>
+        <li><strong>用聚合维度对齐故障域</strong>：单 Pod 告警先聚合到 <code>service</code>，再判断异常比例（如"20% 以上实例异常"）。</li>
+        <li><strong>用 <code>absent()</code> 补"指标消失"</strong>：指标消失不会让表达式为真，必须显式检测：<code class="inline">absent(up{job="api"} == 1)</code></li>
+        <li><strong>用 <code>keep_firing_for</code> 防抖</strong>：避免"firing → resolved → firing"的重复通知。</li>
+      </ol>
+    </section>
+
+    <!-- ================= 13 ================= -->
+    <section id="s13">
+      <h2><span class="idx">13</span>完整 rules.yaml 示例</h2>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span><span class="dot y"></span><span class="dot g"></span><span class="lang">yaml</span><button class="copy-btn">复制</button></div>
+        <pre><code>groups:
+  # ============ 主机资源 ============
+  - name: host-resource
+    rules:
+      - record: instance:node_cpu_usage:ratio
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+      - alert: HostHighCpuUsage
+        expr: instance:node_cpu_usage:ratio &gt; 85
+        for: 10m
+        labels: { severity: warning, team: infra, category: resource }
+        annotations:
+          summary: "{{ $labels.instance }} CPU {{ $value | printf \"%.1f\" }}%"
+
+      - alert: HostCriticalCpuUsage
+        expr: instance:node_cpu_usage:ratio &gt; 95
+        for: 5m
+        labels: { severity: critical, team: infra, category: resource }
+        annotations:
+          summary: "{{ $labels.instance }} CPU {{ $value | printf \"%.1f\" }}%（P0）"
+
+      - alert: HostLowMemory
+        expr: (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 &lt; 10
+        for: 10m
+        labels: { severity: warning, team: infra, category: resource }
+        annotations:
+          summary: "{{ $labels.instance }} 可用内存 {{ $value | printf \"%.1f\" }}%"
+
+      - alert: HostDiskWillFillIn4Hours
+        expr: predict_linear(node_filesystem_avail_bytes{fstype=~"ext4|xfs"}[1h], 4 * 3600) &lt; 0
+        for: 10m
+        labels: { severity: warning, team: infra, category: capacity }
+        annotations:
+          summary: "{{ $labels.instance }}:{{ $labels.mountpoint }} 预计 4h 内写满"
+
+      - alert: HostDiskAlmostFull
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) * 100 &lt; 10
+        for: 5m
+        labels: { severity: critical, team: infra, category: capacity }
+        annotations:
+          summary: "{{ $labels.instance }}:{{ $labels.mountpoint }} 剩余 {{ $value | printf \"%.1f\" }}%"
+
+      - alert: HostDown
+        expr: up{job="node"} == 0
+        for: 5m
+        labels: { severity: critical, team: infra, category: availability }
+        annotations:
+          summary: "节点 {{ $labels.instance }} 失联"
+
+      - alert: HostHighLoad
+        expr: node_load1 / count without (cpu, mode) (node_cpu_seconds_total{mode="idle"}) &gt; 3
+        for: 15m
+        labels: { severity: warning, team: infra, category: resource }
+        annotations:
+          summary: "{{ $labels.instance }} 负载饱和 {{ $value | printf \"%.2f\" }}×核数"
+
+  # ============ Kubernetes ============
+  - name: k8s-workload
+    rules:
+      - alert: KubeNodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 3m
+        labels: { severity: critical, team: infra, category: availability }
+        annotations:
+          summary: "节点 {{ $labels.node }} NotReady"
+
+      - alert: KubePodCrashLooping
+        expr: kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1
+        for: 15m
+        labels: { severity: warning, team: app, category: availability }
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} CrashLoopBackOff"
+
+      - alert: KubePodOOMKilled
+        expr: increase(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[15m]) &gt; 0
+        for: 0m
+        labels: { severity: warning, team: app, category: resource }
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} 因 OOM 被杀"
+
+      - alert: KubeDeploymentReplicasMismatch
+        expr: kube_deployment_spec_replicas != kube_deployment_status_replicas_available
+        for: 10m
+        labels: { severity: warning, team: app, category: availability }
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.deployment }} 副本不足"
+
+      - alert: KubePersistentVolumeFillingUp
+        expr: kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes * 100 &lt; 15
+        for: 10m
+        labels: { severity: warning, team: app, category: capacity }
+        annotations:
+          summary: "PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} 剩余 {{ $value | printf \"%.1f\" }}%"
+
+  # ============ 应用 SLI ============
+  - name: app-sli
+    rules:
+      - record: service:http_error_ratio:5m
+        expr: |
+          sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+          / sum by (service) (rate(http_requests_total[5m]))
+
+      - alert: ServiceHighErrorRate
+        expr: service:http_error_ratio:5m &gt; 0.05
+        for: 5m
+        labels: { severity: critical, team: app, category: availability }
+        annotations:
+          summary: "{{ $labels.service }} 5xx 占比 {{ $value | humanizePercentage }}"
+
+      - alert: ServiceHighLatencyP99
+        expr: |
+          histogram_quantile(0.99,
+            sum by (le, service) (rate(http_request_duration_seconds_bucket[5m]))
+          ) &gt; 2
+        for: 5m
+        labels: { severity: warning, team: app, category: latency }
+        annotations:
+          summary: "{{ $labels.service }} P99 {{ $value | printf \"%.2f\" }}s"
+
+      - alert: ServiceTrafficDrop
+        expr: |
+          sum by (service) (rate(http_requests_total[5m]))
+          / sum by (service) (rate(http_requests_total[5m] offset 1h)) &lt; 0.5
+        for: 10m
+        labels: { severity: critical, team: app, category: availability }
+        annotations:
+          summary: "{{ $labels.service }} 流量较 1 小时前下降"
+
+  # ============ 监控自检 ============
+  - name: prometheus-self
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels: { severity: warning, team: infra, category: availability }
+        annotations:
+          summary: "{{ $labels.job }} / {{ $labels.instance }} 抓取失败"
+
+      - alert: PrometheusRuleEvaluationFailing
+        expr: increase(prometheus_rule_evaluation_failures_total[5m]) &gt; 0
+        for: 5m
+        labels: { severity: critical, team: infra, category: availability }
+        annotations:
+          summary: "规则评估失败，告警可能已静默失效"
+
+      - alert: PrometheusConfigReloadFailed
+        expr: prometheus_config_last_reload_successful == 0
+        for: 5m
+        labels: { severity: warning, team: infra, category: availability }
+        annotations:
+          summary: "配置热加载失败，当前运行的是旧配置"</code></pre>
+      </div>
+    </section>
+
+    <!-- ================= 14 ================= -->
+    <section id="s14">
+      <h2><span class="idx">14</span>常见错误清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>错误写法</th><th>问题</th><th>正确做法</th></tr></thead>
+          <tbody>
+            <tr><td><code>rate(metric[30s])</code> 而抓取间隔 60s</td><td>样本不足，结果为空</td><td>窗口 ≥ 4× <code>scrape_interval</code></td></tr>
+            <tr><td>用 <code>irate</code> 做告警</td><td>只看最后两个点，噪声大、易抖动</td><td>告警用 <code>rate</code>，看板可用 <code>irate</code></td></tr>
+            <tr><td>用 <code>MemFree</code> 判断内存</td><td>Linux 缓存机制导致长期误报</td><td>用 <code>MemAvailable</code></td></tr>
+            <tr><td>表达式未聚合 <code>sum by</code></td><td>单 Pod 一条告警，一次故障刷屏</td><td>按业务维度聚合后再判阈值</td></tr>
+            <tr><td>用 <code>&gt; 0</code> 作为 P0 条件</td><td>任何微小波动都触发</td><td>结合 <code>for</code> 与比例阈值</td></tr>
+            <tr><td>阈值写死在 <code>expr</code> 里且无注释</td><td>无法追溯调整依据</td><td>加注释说明基线来源与调整日期</td></tr>
+            <tr><td>忘记 <code>severity</code> 标签</td><td>Alertmanager 无法路由，告警丢失</td><td>用 CI 校验必填标签</td></tr>
+            <tr><td>把 <code>$value</code> 写进 <code>labels</code></td><td>破坏分组，通知无法合并</td><td>只放进 <code>annotations</code></td></tr>
+            <tr><td>只监控 <code>up</code></td><td>指标消失、规则失效、自身故障均无感知</td><td>增加"监控自检"规则组 + <code>absent()</code></td></tr>
+            <tr><td>一个规则组塞几百条</td><td>单条失败影响整组，<code>limit</code> 截断</td><td>按域拆分规则组，设置 <code>limit</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>上线前自查清单</h3>
+      <ul>
+        <li>每条规则都有 <code class="inline">severity</code>、<code class="inline">team</code>、<code class="inline">category</code> 标签</li>
+        <li>每条规则都有 <code class="inline">summary</code> + <code class="inline">description</code> + <code class="inline">runbook_url</code></li>
+        <li><code class="inline">for</code> 时长与等级匹配（P0 短、P2 长）</li>
+        <li>所有 <code class="inline">rate</code> 窗口 ≥ 4 倍抓取间隔</li>
+        <li>已配置 <code class="inline">inhibit_rules</code>，节点级故障不会刷出上百条派生告警</li>
+        <li>有"监控自检"规则组（Target Down、规则评估失败、TSDB 容量）</li>
+        <li><code class="inline">promtool check rules</code> 与 <code class="inline">promtool test rules</code> 已接入 CI</li>
+        <li>关键业务告警基于 SLO 燃烧率，而非固定错误率</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div>Prometheus 常用规则详解 · 告警分级与阈值参考手册</div>
+  <div>指标名以实际 exporter 版本为准 · 阈值需结合自身基线校准</div>
+</footer>
+
+<button id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<script>
+  // ---------- 主题切换 ----------
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    var saved = localStorage.getItem('prom-rules-theme');
+    if (saved) { root.setAttribute('data-theme', saved); }
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('prom-rules-theme', next);
+    });
+  })();
+
+  // ---------- 代码复制 ----------
+  (function () {
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.closest('.code-block').querySelector('code');
+        var text = code.innerText;
+        var done = function () {
+          btn.textContent = '已复制';
+          btn.classList.add('done');
+          setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('done'); }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
+        } else {
+          fallback(text, done);
+        }
+      });
+    });
+    function fallback(text, cb) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); cb(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  })();
+
+  // ---------- 进度条 / 回到顶部 ----------
+  (function () {
+    var bar = document.getElementById('progress');
+    var top = document.getElementById('toTop');
+    function onScroll() {
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      bar.style.width = pct + '%';
+      if (h.scrollTop > 400) { top.classList.add('show'); } else { top.classList.remove('show'); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  })();
+
+  // ---------- 目录高亮 ----------
+  (function () {
+    var links = Array.prototype.slice.call(document.querySelectorAll('#tocNav a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+    function setActive() {
+      var pos = window.scrollY + 120;
+      var idx = 0;
+      sections.forEach(function (s, i) { if (s && s.offsetTop <= pos) { idx = i; } });
+      links.forEach(function (a, i) { a.classList.toggle('active', i === idx); });
+    }
+    window.addEventListener('scroll', setActive, { passive: true });
+    setActive();
+  })();
+</script>
+</body>
+</html>

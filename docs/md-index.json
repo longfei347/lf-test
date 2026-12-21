@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-10-16 13:42",
+  "files": [
+    {
+      "path": "docs/学习资源.md",
+      "name": "学习资源.md",
+      "size": 4875,
+      "mtime": "2026-09-27"
+    },
+    {
+      "path": "docs/整理方案.md",
+      "name": "整理方案.md",
+      "size": 10808,
+      "mtime": "2026-09-22"
+    },
+    {
+      "path": "docs/other.md",
+      "name": "other.md",
+      "size": 17511,
+      "mtime": "2026-09-22"
+    },
+    {
+      "path": "docs/source.md",
+      "name": "source.md",
+      "size": 29371,
+      "mtime": "2026-09-22"
+    }
+  ]
+}

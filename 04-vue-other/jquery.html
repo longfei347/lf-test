@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>jQuery 常用操作手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-jquery">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">LIBRARY · JQUERY 3</p>
+				<h1>jQuery 常用操作手册</h1>
+				<p class="sub">选择器、DOM、事件委托、动画、Deferred 与 Ajax 六个主题，全部使用本地 <code>jquery.min.js</code>，双击即可离线运行；每个示例都能复制成独立 HTML。</p>
+				<div class="hero-tags"><span>jQuery 3.7</span><span>选择器</span><span>DOM 操作</span><span>事件委托</span><span>动画</span><span>Deferred</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 引入方式与常用骨架</h3>
+			<pre class="syntax">// 本页使用项目内的本地库，file:// 直接打开即可
+&lt;script src="../assets/lib/jquery.min.js"&gt;&lt;/script&gt;
+
+// 就绪回调：DOM 解析完成后执行
+$(function () {
+  var $list = $('#list');
+  $list.find('li').eq(0).addClass('active');
+});
+
+// 事件委托 + 命名空间：动态节点也能响应，解绑时只动自己这一组
+$('#menu').on('click.menu', 'a', function (e) {
+  e.preventDefault();
+  console.log($(this).attr('data-act'));
+});
+$('#menu').off('click.menu');
+
+// 真实的异步请求写法（本页第 6 个示例用 mock 代替，不联网）
+$.ajax({ url: '/api/goods', type: 'GET', dataType: 'json' })
+  .done(function (data) { /* 渲染列表 */ })
+  .fail(function (xhr, textStatus) { /* 提示错误 */ });</pre>
+
+			<h3>2. jQuery 与原生 DOM 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>能力</th><th>jQuery 写法</th><th>原生写法</th><th>注意点</th></tr>
+					<tr><td>元素宽高</td><td><code>$el.height()</code></td><td><code>el.clientHeight</code></td><td>jQuery 只算 content 区；<code>clientHeight</code> 含 padding</td></tr>
+					<tr><td>文档 / 窗口高度</td><td><code>$(document).height()</code></td><td><code>document.documentElement.scrollHeight</code></td><td>窗口高度用 <code>documentElement.clientHeight</code> 不含滚动条</td></tr>
+					<tr><td>相对页面偏移</td><td><code>$el.offset()</code></td><td><code>getBoundingClientRect()</code> + <code>pageYOffset</code></td><td>还要减去 <code>documentElement.clientTop</code></td></tr>
+					<tr><td>相对父级定位</td><td><code>$el.position()</code></td><td><code>el.offsetLeft</code> / <code>offsetTop</code></td><td>参照的是最近的定位祖先（offsetParent）</td></tr>
+					<tr><td>滚动位置</td><td><code>$(window).scrollTop()</code></td><td><code>window.scrollY</code> / <code>documentElement.scrollTop</code></td><td>读值要兼容 body，写值用 <code>scrollTo()</code></td></tr>
+					<tr><td>触发自定义事件</td><td><code>$el.trigger('my-event', data)</code></td><td><code>new CustomEvent('my-event', { detail: data })</code></td><td>trigger 的第二参数对应 event.detail</td></tr>
+					<tr><td>合并对象</td><td><code>$.extend({}, defaults, opts)</code></td><td><code>Object.assign({}, defaults, opts)</code></td><td>浅合并；深合并要自己递归或 <code>structuredClone</code></td></tr>
+					<tr><td>包含判断</td><td><code>$.contains(el, child)</code></td><td><code>el !== child &amp;&amp; el.contains(child)</code></td><td>原生 <code>contains</code> 把自身也算包含</td></tr>
+					<tr><td>解析 HTML 字符串</td><td><code>$.parseHTML(str)</code></td><td><code>createHTMLDocument()</code> + <code>innerHTML</code></td><td>直接用 <code>innerHTML</code> 有脚本注入风险</td></tr>
+					<tr><td>显示与隐藏</td><td><code>$el.show()</code> / <code>hide()</code></td><td><code>el.style.display = ''</code> / <code>'none'</code></td><td>恢复默认 display 前要先记住原值</td></tr>
+					<tr><td>淡入淡出</td><td><code>$el.fadeIn(300)</code></td><td><code>transition: opacity .3s</code> + <code>opacity = 1</code></td><td>现代项目优先 CSS transition</td></tr>
+					<tr><td>滑动</td><td><code>$el.slideToggle()</code></td><td><code>transition: height</code> + 量取 <code>scrollHeight</code></td><td>自适应高度要先量高度再动画</td></tr>
+					<tr><td>自定义动画</td><td><code>$el.animate({ width: '200px' }, 500)</code></td><td><code>el.animate(keyframes, 500)</code>（Web Animations）</td><td>复杂时间线用 WAAPI 或 CSS <code>@keyframes</code></td></tr>
+					<tr><td>创建 Promise</td><td><code>$.Deferred()</code></td><td><code>new Promise(...)</code></td><td>jQuery 3 起 Deferred 是 thenable，可被 await</td></tr>
+					<tr><td>等待多个异步</td><td><code>$.when(p1, p2).done()</code></td><td><code>Promise.all([p1, p2])</code></td><td>参数形态不同：when 收多个值，all 收数组</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>选择器的结果永远是 jQuery 对象，即使没匹配到也有 <code>.length === 0</code>；取值前先判空，再用 <code>.eq(0)</code> 或 <code>[0]</code>。</li>
+				<li>事件优先用 <code>.on()</code>，不要再用 <code>.click()</code> / <code>.delegate()</code>；前者支持委托、命名空间和精确解绑。</li>
+				<li>动态插入的节点必须用委托：监听绑在稳定的父级上，否则后来新增的元素不会响应。</li>
+				<li><code>.attr()</code> 读写 HTML 属性，<code>.prop()</code> 读写 DOM 属性；<code>checked</code>、<code>disabled</code>、<code>selected</code> 这类状态统一用 <code>.prop()</code>。</li>
+				<li>动画连续触发时先 <code>.stop(true, true)</code> 清队列，避免动画越堆越长；布局与动效优先交给 CSS。</li>
+				<li>jQuery 3 的 Deferred 已兼容 Promise/A+，但 <code>.done / .fail / .always</code> 只有 jQuery 对象才有，新代码优先原生 Promise。</li>
+				<li>本页 Ajax 示例用 <code>$.Deferred</code> + <code>setTimeout</code> 本地模拟，不发起任何网络请求。</li>
+			</ul>
+
+			<p class="copy-hint">示例区展示实际运行效果；下方代码块包含 HTML + CSS + JS 三段源码，<b>点击代码块会复制完整可独立运行的 HTML</b>（依赖路径为项目内的 <code>../assets/lib/jquery.min.js</code>，复制到项目外时请自行补齐）。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">六张卡片覆盖日常最常用的 API；每张卡片里的按钮都可以直接点，日志会写在示例底部。</p>
+
+		<section class="demo" id="jq1">
+			<h4>1. 选择器与集合<span class="jd-tag lib">jQuery 3</span></h4>
+			<p class="desc">用商品列表演示 <code>$('#id')</code>、<code>.find()</code>、<code>.filter()</code>、<code>.eq()</code>、<code>.each()</code>、<code>.map()</code>、链式调用与 <code>.length</code>。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq1-app">
+						<ul class="jq-goods" id="jq1-list">
+							<li data-cat="fruit" data-price="12">苹果<span>¥12</span></li>
+							<li data-cat="fruit" data-price="18">橙子<span>¥18</span></li>
+							<li data-cat="drink" data-price="6">矿泉水<span>¥6</span></li>
+							<li data-cat="drink" data-price="9">酸奶<span>¥9</span></li>
+							<li data-cat="snack" data-price="15">坚果<span>¥15</span></li>
+						</ul>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" id="jq1-btn-find">.find() 取价格</button>
+							<button class="jd-btn" id="jq1-btn-filter">.filter() 只看饮品</button>
+							<button class="jd-btn" id="jq1-btn-eq">.eq(2) 第三项</button>
+							<button class="jd-btn" id="jq1-btn-each">.each() 汇总</button>
+							<button class="jd-btn" id="jq1-btn-chain">链式调用</button>
+							<button class="jd-btn" id="jq1-btn-reset">重置高亮</button>
+						</div>
+						<pre class="jd-output" id="jq1-out"></pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="jq2">
+			<h4>2. DOM 与属性</h4>
+			<p class="desc">演示 <code>$('&lt;li&gt;')</code> 创建、<code>.append/.prepend/.before/.after</code>、<code>.attr/.prop/.addClass/.toggleClass/.text/.html</code> 与 <code>.remove()</code>，做成一个可增删的标签列表。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq2-app">
+						<div class="jq-inline">
+							<input class="jd-input" id="jq2-input" placeholder="输入标签名，例如 前端">
+							<button class="jd-btn primary" id="jq2-add">append 追加</button>
+							<button class="jd-btn" id="jq2-prepend">prepend 插到最前</button>
+						</div>
+						<ul class="jq-tags" id="jq2-tags">
+							<li class="jq-tag-item" data-weight="1">Vue</li>
+							<li class="jq-tag-item" data-weight="2">jQuery</li>
+							<li class="jq-tag-item" data-weight="3">CSS</li>
+						</ul>
+						<label class="jq-check"><input type="checkbox" id="jq2-check"> 勾选后再点「attr / prop 对比」</label>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" id="jq2-toggle">toggleClass 高亮</button>
+							<button class="jd-btn" id="jq2-attr">attr / prop 对比</button>
+							<button class="jd-btn" id="jq2-sibling">before / after 插入</button>
+							<button class="jd-btn" id="jq2-remove">remove 删除末项</button>
+							<button class="jd-btn" id="jq2-text">.text() 写入</button>
+							<button class="jd-btn" id="jq2-html">.html() 写入</button>
+						</div>
+						<p class="jq-preview" id="jq2-preview">预览区：默认纯文本</p>
+						<pre class="jd-output" id="jq2-out"></pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="jq3">
+			<h4>3. 事件与委托</h4>
+			<p class="desc"><code>.on('click', selector, handler)</code> 处理动态新增项，<code>.off()</code> 按命名空间解绑；同时观察 <code>stopPropagation()</code> 与 <code>preventDefault()</code> 的实际效果。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq3-app">
+						<ul class="jq-menu" id="jq3-menu">
+							<li><a href="#jq3" data-act="edit">静态项：编辑</a></li>
+							<li><a href="#jq3" data-act="delete">静态项：删除</a></li>
+						</ul>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" id="jq3-add">动态新增一项</button>
+							<button class="jd-btn" id="jq3-off">off 解绑委托</button>
+							<button class="jd-btn" id="jq3-rebind">重新绑定</button>
+							<button class="jd-btn" id="jq3-ping">触发 ping.jq3</button>
+							<button class="jd-btn" id="jq3-pingoff">off('.jq3')</button>
+						</div>
+						<div class="jq3-outer" id="jq3-outer">
+							<p class="jq3-line">外层容器：点击空白处，日志会记录冒泡</p>
+							<span class="jq3-inner" id="jq3-inner">内层节点：click 里调 stopPropagation，外层收不到</span>
+						</div>
+						<p class="jq3-line"><a class="jq3-link" href="#jq3" id="jq3-link">这个链接被 preventDefault，点击不会跳转</a></p>
+						<pre class="jd-output" id="jq3-out"></pre>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="jq4">
+			<h4>4. 动画与效果</h4>
+			<p class="desc"><code>fadeIn / fadeOut</code>、<code>slideToggle</code>、<code>animate({width, height, opacity})</code> 与 <code>.stop()</code> 队列控制。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq4-app">
+						<div class="jq4-stage">
+							<div class="jq4-box" id="jq4-box"><span>动画目标</span></div>
+						</div>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn" id="jq4-fadein">fadeIn</button>
+							<button class="jd-btn" id="jq4-fadeout">fadeOut</button>
+							<button class="jd-btn" id="jq4-slide">slideToggle</button>
+							<button class="jd-btn" id="jq4-animate">animate（2 秒）</button>
+							<button class="jd-btn" id="jq4-stop">stop()</button>
+							<button class="jd-btn" id="jq4-reset">重置</button>
+						</div>
+						<pre class="jd-output" id="jq4-out">点击按钮观察尺寸、透明度与 display 的变化。</pre>
+						<p class="jd-note">jQuery 动画靠 JS 逐帧改写内联样式，会持续占用主线程，也容易和 CSS <code>transition</code> 互相覆盖。现代项目优先用 CSS <code>transition</code> / <code>@keyframes</code> 或 Web Animations API；只有在维护旧代码、需要动画队列与结束回调时才继续用 jQuery 动画。</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="jq5">
+			<h4>5. Deferred 与 Promise</h4>
+			<p class="desc">用 <code>$.Deferred()</code> 依次执行 step C → D → E，对比 <code>.done/.fail/.always</code>、<code>.then()</code> 链式与原生 Promise 的写法。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq5-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn primary" id="jq5-chain">运行 Deferred 链</button>
+							<button class="jd-btn" id="jq5-native">运行原生 Promise 链</button>
+							<button class="jd-btn" id="jq5-reject">reject 演示</button>
+							<button class="jd-btn" id="jq5-clear">清空日志</button>
+						</div>
+						<pre class="jd-output" id="jq5-out">点击上方按钮开始，日志按执行顺序追加。</pre>
+						<p class="jd-note">jQuery 3 的 Deferred 已经是 thenable，可以被 <code>await</code> 或 <code>Promise.resolve</code> 接收；但 <code>.done/.fail/.always</code> 只有 jQuery 对象才有，错误链路也不如原生 Promise 直观，新代码直接用原生 Promise。</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="jq6">
+			<h4>6. $.ajax 请求与状态流转<span class="jd-tag warn">示例为本地模拟</span></h4>
+			<p class="desc">离线环境不能真发请求，这里用 <code>$.Deferred</code> + <code>setTimeout</code> 造一个 mock 函数，完整走一遍「loading → 成功 → 渲染列表 / 失败 → 报错」的流程。</p>
+			<template class="demo-src">
+				<div class="jq-box">
+					<div id="jq6-app">
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn primary" id="jq6-load">发起请求（本地模拟）</button>
+							<button class="jd-btn" id="jq6-fail">模拟失败</button>
+						</div>
+						<p class="jq6-state" id="jq6-state">待发起</p>
+						<ul class="jq6-list" id="jq6-list"></ul>
+						<pre class="jd-output" id="jq6-out"></pre>
+						<p class="jd-note warn">示例为本地模拟：页面不会发起真实网络请求，<code>$.ajax</code> 的写法以注释形式保留在源码里，复制出去换成真实接口即可。</p>
+					</div>
+				</div>
+			</template>
+			<div class="demo-body is-block"></div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="jq1">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq-goods { margin: 0 0 14px; padding: 0; list-style: none; }
+		.jq-goods li { display: flex; justify-content: space-between; margin-bottom: 6px; padding: 8px 10px; border: 1px solid #e4e9f1; border-radius: 8px; color: #344054; font-size: 13px; transition: border-color .15s, background .15s; }
+		.jq-goods li span { color: #0769ad; font-weight: 600; }
+		.jq-goods li.jq-hit { border-color: #0769ad; background: #eef6fc; }
+		.jq-box .jd-output { margin-top: 12px; max-height: 220px; overflow: auto; }
+	</style>
+
+	<style data-for="jq2">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq-inline { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+		.jq-inline .jd-input { flex: 1; min-width: 160px; }
+		.jq-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+		.jq-tag-item { padding: 3px 10px; border: 1px solid #c7d2fe; border-radius: 20px; background: #eef2ff; color: #3730a3; font-size: 12.5px; transition: background .15s, color .15s; }
+		.jq-tag-item.jq-hi { border-color: #0769ad; background: #0769ad; color: #fff; }
+		.jq-tag-item.jq-mark { border-style: dashed; border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+		.jq-check { display: block; margin: 0 0 10px; color: #475467; font-size: 12.5px; }
+		.jq-preview { min-height: 34px; margin: 10px 0 0; padding: 8px 10px; border: 1px dashed #cfd9ea; border-radius: 8px; background: #f8fafc; color: #344054; font-size: 13px; }
+		.jq-box .jd-output { margin-top: 10px; max-height: 190px; overflow: auto; }
+	</style>
+
+	<style data-for="jq3">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq-menu { margin: 0 0 12px; padding: 0; list-style: none; }
+		.jq-menu li a { display: block; margin-bottom: 6px; padding: 7px 10px; border: 1px solid #e4e9f1; border-radius: 8px; background: #fff; color: #0769ad; font-size: 13px; text-decoration: none; }
+		.jq-menu li a:hover { background: #eef6fc; }
+		.jq3-outer { margin-top: 12px; padding: 12px; border: 1px solid #cfd9ea; border-radius: 8px; background: #f8fafc; }
+		.jq3-line { margin: 0 0 8px; color: #475467; font-size: 12.5px; }
+		.jq3-inner { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #eef2fa; color: #35518b; cursor: pointer; }
+		.jq3-link { color: #0769ad; }
+		.jq-box .jd-output { margin-top: 10px; max-height: 200px; overflow: auto; }
+	</style>
+
+	<style data-for="jq4">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq4-stage { display: flex; align-items: center; justify-content: center; min-height: 170px; margin-bottom: 12px; border: 1px dashed #cfd9ea; border-radius: 10px; background: #f8fafc; }
+		.jq4-box { width: 180px; height: 100px; overflow: hidden; border-radius: 10px; background: linear-gradient(135deg, #0769ad, #38bdf8); }
+		.jq4-box span { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #fff; font-size: 13px; }
+		.jq-box .jd-output { margin-top: 12px; }
+	</style>
+
+	<style data-for="jq5">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq-box .jd-output { margin-top: 12px; max-height: 280px; overflow: auto; }
+	</style>
+
+	<style data-for="jq6">
+		.jq-box { width: 100%; padding: 18px 20px; border: 1px solid #e4e9f1; border-radius: 12px; background: #fff; }
+		.jq6-state { margin: 12px 0 0; padding: 6px 10px; border-radius: 8px; background: #eef2fa; color: #35518b; font-size: 12.5px; }
+		.jq6-state.is-done { background: #f0fdf4; color: #15803d; }
+		.jq6-state.is-error { background: #fef2f2; color: #b91c1c; }
+		.jq6-list { margin: 10px 0 0; padding: 0; list-style: none; }
+		.jq6-list:empty { display: none; }
+		.jq6-item { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-bottom: 1px dashed #e4e9f1; font-size: 13px; }
+		.jq6-name { color: #344054; }
+		.jq6-price { color: #0769ad; font-weight: 600; }
+		.jq-box .jd-output { margin-top: 10px; max-height: 200px; overflow: auto; }
+	</style>
+
+	<script type="text/js-demo" data-for="jq1" data-libs="../assets/lib/jquery.min.js">
+		var $out1 = $('#jq1-out');
+		var $list1 = $('#jq1-list');
+		var $items1 = $list1.find('li');
+
+		$out1.text('初始集合：$list1.find("li")，length = ' + $items1.length + '\n');
+
+		$('#jq1-btn-find').on('click', function () {
+		  var $spans = $items1.find('span');
+		  var prices = $spans.map(function () { return $(this).text(); }).get();
+		  $out1.text('.find("span") 命中 ' + $spans.length + ' 个节点\n' +
+		    'map() 取值：' + prices.join(' / ') + '\n' +
+		    '注意：.map() 返回 jQuery 对象，接 .get() 才是数组');
+		});
+
+		$('#jq1-btn-filter').on('click', function () {
+		  $items1.removeClass('jq-hit');
+		  var $drink = $items1.filter('[data-cat="drink"]');
+		  $drink.addClass('jq-hit');
+		  $out1.text('.filter("[data-cat=drink]") 命中 ' + $drink.length + ' 项\n' +
+		    $drink.map(function () { return $(this).text(); }).get().join('、'));
+		});
+
+		$('#jq1-btn-eq').on('click', function () {
+		  $items1.removeClass('jq-hit');
+		  var $third = $items1.eq(2);
+		  $third.addClass('jq-hit');
+		  $out1.text('.eq(2) 取第三项：' + $third.text() + '\n' +
+		    '等价写法：$items1[2]、$items1.get(2)（返回原生 DOM）\n' +
+		    '越界时 .eq(99) 只返回空集合，不会报错');
+		});
+
+		$('#jq1-btn-each').on('click', function () {
+		  var sum = 0;
+		  var lines = [];
+		  $items1.each(function (index, el) {
+		    var $el = $(el);
+		    var price = Number($el.attr('data-price'));
+		    sum += price;
+		    lines.push('第 ' + (index + 1) + ' 项 ' + $el.text() + '，单价 ' + price);
+		  });
+		  $out1.text(lines.join('\n') + '\n单价合计：' + sum + '\n' +
+		    'each() 回调参数是 (index, DOM 元素)，要调 jQuery 方法需再包 $(el)');
+		});
+
+		$('#jq1-btn-chain').on('click', function () {
+		  $items1.removeClass('jq-hit');
+		  var $picked = $list1.find('li[data-cat="fruit"]').filter('[data-price="12"]').eq(0).addClass('jq-hit');
+		  $out1.text('链式：find() → filter() → eq(0) → addClass()\n' +
+		    '本次命中 ' + $picked.length + ' 项：' + $picked.text() + '\n' +
+		    '每一步都返回 jQuery 对象，所以可以一路点下去');
+		});
+
+		$('#jq1-btn-reset').on('click', function () {
+		  $items1.removeClass('jq-hit');
+		  $out1.text('已重置高亮，$items1.length 仍是 ' + $items1.length);
+		});
+	</script>
+
+	<script type="text/js-demo" data-for="jq2" data-libs="../assets/lib/jquery.min.js">
+		var $tags2 = $('#jq2-tags');
+		var $out2 = $('#jq2-out');
+
+		function tagText() {
+		  return $('#jq2-input').val().trim();
+		}
+
+		$('#jq2-add').on('click', function () {
+		  var text = tagText();
+		  if (!text) { $out2.text('输入为空：先填写标签名再追加'); return; }
+		  var $li = $('<li>').addClass('jq-tag-item').attr('data-weight', 1).text(text);
+		  $tags2.append($li);
+		  $('#jq2-input').val('');
+		  $out2.text('$("<li>") 创建 → append() 追加\n当前子项：' + $tags2.children().length + ' 个');
+		});
+
+		$('#jq2-prepend').on('click', function () {
+		  var text = tagText();
+		  if (!text) { $out2.text('输入为空：先填写标签名再插入'); return; }
+		  $tags2.prepend($('<li class="jq-tag-item jq-hi">').text(text));
+		  $('#jq2-input').val('');
+		  $out2.text('prepend() 把新标签插到第一位，输入框已清空');
+		});
+
+		$('#jq2-toggle').on('click', function () {
+		  $tags2.children().toggleClass('jq-hi');
+		  $out2.text('toggleClass("jq-hi")：再点一次即可恢复\n当前带 jq-hi 的子项：' + $tags2.children('.jq-hi').length);
+		});
+
+		$('#jq2-attr').on('click', function () {
+		  var $chk = $('#jq2-check');
+		  $out2.text('attr("checked") = ' + $chk.attr('checked') + '\n' +
+		    'prop("checked") = ' + $chk.prop('checked') + '\n' +
+		    'attr 读 HTML 属性（初始状态），prop 读当前 DOM 状态\n' +
+		    '勾选后再点一次，prop 会变成 true，attr 通常仍是 undefined');
+		});
+
+		$('#jq2-sibling').on('click', function () {
+		  $tags2.children('.jq-mark').remove();
+		  $tags2.children().first().before('<li class="jq-tag-item jq-mark">before 插入</li>');
+		  $tags2.children().last().after('<li class="jq-tag-item jq-mark">after 插入</li>');
+		  $out2.text('before() 插到首项之前，after() 插到末项之后\n新增 2 个节点，当前共 ' + $tags2.children().length + ' 个');
+		});
+
+		$('#jq2-remove').on('click', function () {
+		  var $last = $tags2.children().last();
+		  if (!$last.length) { $out2.text('没有可删除的标签'); return; }
+		  var name = $last.text();
+		  $last.remove();
+		  $out2.text('remove() 删除「' + name + '」，剩余 ' + $tags2.children().length + ' 个');
+		});
+
+		$('#jq2-text').on('click', function () {
+		  $('#jq2-preview').text('text() 写入：<b>标签</b> 被当作纯文本');
+		  $out2.text('.text() 只处理文本节点，尖括号会被转义显示');
+		});
+
+		$('#jq2-html').on('click', function () {
+		  $('#jq2-preview').html('html() 写入：<b>标签</b> 会被解析成元素');
+		  $out2.text('.html() 会解析 HTML 字符串，只用于可信内容');
+		});
+	</script>
+
+	<script type="text/js-demo" data-for="jq3" data-libs="../assets/lib/jquery.min.js">
+		var $menu3 = $('#jq3-menu');
+		var $out3 = $('#jq3-out');
+
+		function log3(line) {
+		  $out3.text($out3.text() + line + '\n');
+		}
+
+		function onMenuClick(e) {
+		  e.preventDefault();
+		  log3('委托命中 data-act=' + $(this).attr('data-act') + '：' + $(this).text());
+		}
+
+		$menu3.on('click.menu', 'a', onMenuClick);
+
+		$('#jq3-add').on('click', function () {
+		  var n = $menu3.children().length + 1;
+		  $menu3.append($('<li>').append($('<a href="#jq3">').attr('data-act', 'new').text('动态项 ' + n)));
+		  log3('追加第 ' + n + ' 项：新节点没有单独绑定事件，靠父级委托响应');
+		});
+
+		$('#jq3-off').on('click', function () {
+		  $menu3.off('click.menu');
+		  log3('已执行 off("click.menu")，再点列表不会再有日志');
+		});
+
+		$('#jq3-rebind').on('click', function () {
+		  $menu3.off('click.menu').on('click.menu', 'a', onMenuClick);
+		  log3('重新绑定委托，列表项恢复响应');
+		});
+
+		$('#jq3-app').on('ping.jq3', function (e, from) {
+		  log3('收到命名空间事件 ping.jq3，参数：' + from);
+		});
+
+		$('#jq3-ping').on('click', function () {
+		  log3('trigger("ping.jq3") 已发出');
+		  $('#jq3-app').trigger('ping.jq3', ['来自 trigger 的第二个参数']);
+		});
+
+		$('#jq3-pingoff').on('click', function () {
+		  $('#jq3-app').off('.jq3');
+		  log3('off(".jq3") 只移除该命名空间，click.menu 委托不受影响');
+		});
+
+		$('#jq3-outer').on('click', function () {
+		  log3('冒泡：外层容器收到点击');
+		});
+
+		$('#jq3-inner').on('click', function (e) {
+		  e.stopPropagation();
+		  log3('内层执行 stopPropagation()，外层不会再收到');
+		});
+
+		$('#jq3-link').on('click', function (e) {
+		  e.preventDefault();
+		  log3('链接执行 preventDefault()，地址栏不会跳转');
+		});
+	</script>
+
+	<script type="text/js-demo" data-for="jq4" data-libs="../assets/lib/jquery.min.js">
+		var $box4 = $('#jq4-box');
+		var $out4 = $('#jq4-out');
+
+		function describe4(action) {
+		  $out4.text(action + '\n' +
+		    'display = ' + $box4.css('display') + '\n' +
+		    'width = ' + Math.round($box4.width()) + ' px，height = ' + Math.round($box4.height()) + ' px\n' +
+		    'opacity = ' + $box4.css('opacity'));
+		}
+
+		$('#jq4-fadein').on('click', function () {
+		  $box4.stop(true, true).hide().fadeIn(400, function () { describe4('fadeIn(400) 结束回调'); });
+		});
+
+		$('#jq4-fadeout').on('click', function () {
+		  $box4.stop(true, true).fadeOut(400, function () { describe4('fadeOut(400) 结束回调'); });
+		});
+
+		$('#jq4-slide').on('click', function () {
+		  $box4.stop(true, true).slideToggle(500, function () { describe4('slideToggle(500) 结束回调'); });
+		});
+
+		$('#jq4-animate').on('click', function () {
+		  $box4.stop(true, true).animate({ width: '260px', height: '64px', opacity: 0.55 }, 2000, function () {
+		    describe4('animate({width, height, opacity}, 2000) 结束');
+		  });
+		});
+
+		$('#jq4-stop').on('click', function () {
+		  $box4.stop(true, true);
+		  describe4('stop(true, true)：清空队列并跳到当前动画终点');
+		});
+
+		$('#jq4-reset').on('click', function () {
+		  $box4.stop(true, false).removeAttr('style');
+		  describe4('重置：移除内联样式，回到 CSS 初始值');
+		});
+	</script>
+
+	<script type="text/js-demo" data-for="jq5" data-libs="../assets/lib/jquery.min.js">
+		var stamp5 = 0;
+		var $out5 = $('#jq5-out');
+
+		function log5(msg) {
+		  stamp5 += 1;
+		  $out5.text($out5.text() + '[' + ('0' + stamp5).slice(-2) + '] ' + msg + '\n');
+		}
+
+		function C() {
+		  var dtd = $.Deferred();
+		  setTimeout(function () {
+		    log5('step C 完成，resolve(3)');
+		    dtd.resolve(3);
+		  }, 500);
+		  return dtd;
+		}
+
+		function D(value) {
+		  var dtd = $.Deferred();
+		  setTimeout(function () {
+		    log5('step D 完成，' + value + ' + 4 = ' + (value + 4));
+		    dtd.resolve(value + 4);
+		  }, 500);
+		  return dtd;
+		}
+
+		function E(value) {
+		  var dtd = $.Deferred();
+		  setTimeout(function () {
+		    log5('step E 完成，' + value + ' + 5 = ' + (value + 5));
+		    dtd.resolve(value + 5);
+		  }, 800);
+		  return dtd;
+		}
+
+		$('#jq5-chain').on('click', function () {
+		  $out5.text('');
+		  stamp5 = 0;
+		  log5('开始 Deferred 链');
+
+		  function fn1() { log5('done 回调 fn1'); }
+		  function fn2() { log5('done 回调 fn2'); }
+
+		  var dfd = $.Deferred();
+		  dfd.done([fn1, fn2], function (v) { log5('done 收到参数：' + v); })
+		    .fail(function (reason) { log5('fail：' + reason); })
+		    .always(function () { log5('always：成功或失败都会执行'); });
+		  log5('done() 已注册，现在 resolve("and")');
+		  dfd.resolve('and');
+
+		  C().then(function (v) { return D(v); })
+		    .then(function (v) { return E(v); })
+		    .then(function (v) { log5('链结束，最终结果 ' + v); })
+		    .fail(function (reason) { log5('链被拒绝：' + reason); });
+		});
+
+		$('#jq5-native').on('click', function () {
+		  $out5.text('');
+		  stamp5 = 0;
+		  log5('开始原生 Promise 链');
+		  new Promise(function (resolve) {
+		    setTimeout(function () { log5('step C 完成，resolve(3)'); resolve(3); }, 500);
+		  }).then(function (v) {
+		    log5('then 收到 ' + v);
+		    return new Promise(function (resolve) {
+		      setTimeout(function () { resolve(v + 4); }, 500);
+		    });
+		  }).then(function (v) {
+		    log5('then 收到 ' + v);
+		    return new Promise(function (resolve) {
+		      setTimeout(function () { resolve(v + 5); }, 800);
+		    });
+		  }).then(function (v) {
+		    log5('原生 Promise 链结束，最终结果 ' + v);
+		  }).catch(function (err) {
+		    log5('catch：' + err);
+		  });
+		});
+
+		$('#jq5-reject').on('click', function () {
+		  $out5.text('');
+		  stamp5 = 0;
+		  var dfd = $.Deferred();
+		  dfd.done(function () { log5('done 不会执行'); })
+		    .fail(function (reason) { log5('fail 收到拒绝原因：' + reason); })
+		    .always(function () { log5('always 依然执行'); });
+		  log5('创建 Deferred，1 秒后 reject');
+		  setTimeout(function () { dfd.reject('模拟接口超时'); }, 1000);
+		});
+
+		$('#jq5-clear').on('click', function () {
+		  $out5.text('');
+		  stamp5 = 0;
+		});
+	</script>
+
+	<script type="text/js-demo" data-for="jq6" data-libs="../assets/lib/jquery.min.js">
+		var $out6 = $('#jq6-out');
+		var $list6 = $('#jq6-list');
+		var $state6 = $('#jq6-state');
+
+		/* 真实请求的完整写法（本页离线，不发起网络请求）：
+		$.ajax({
+		  url: '/api/goods',
+		  type: 'GET',
+		  dataType: 'json',
+		  success: function (res) { render6(res.list); },
+		  error: function (xhr, textStatus) { showError(textStatus, xhr.status); }
+		});
+		*/
+
+		function mockRequest(options) {
+		  var dtd = $.Deferred();
+		  var opts = options || {};
+		  setTimeout(function () {
+		    if (opts.fail) {
+		      dtd.reject({ status: 500, message: '服务端错误（本地模拟）' });
+		    } else {
+		      dtd.resolve({
+		        code: 0,
+		        list: [
+		          { id: 1, name: 'Vue 3 实战', price: 199 },
+		          { id: 2, name: 'jQuery 源码速读', price: 89 },
+		          { id: 3, name: '前端工程化', price: 129 }
+		        ]
+		      });
+		    }
+		  }, 900);
+		  return dtd.promise();
+		}
+
+		function setState6(text, cls) {
+		  $state6.text(text).removeClass('is-error is-done');
+		  if (cls) $state6.addClass(cls);
+		}
+
+		function render6(list) {
+		  $list6.empty();
+		  $.each(list, function (index, item) {
+		    var $li = $('<li>').addClass('jq6-item');
+		    $li.append($('<span>').addClass('jq6-name').text(item.name));
+		    $li.append($('<span>').addClass('jq6-price').text('¥' + item.price));
+		    $list6.append($li);
+		  });
+		}
+
+		$('#jq6-load').on('click', function () {
+		  $list6.empty();
+		  setState6('加载中…');
+		  $out6.text('发起请求：先显示 loading，请求挂起 900ms');
+		  mockRequest().done(function (res) {
+		    render6(res.list);
+		    setState6('请求成功，已渲染 ' + res.list.length + ' 条', 'is-done');
+		    $out6.text('done 回调：拿到 code=' + res.code + '，开始渲染列表');
+		  }).fail(function (err) {
+		    setState6('请求失败：' + err.message, 'is-error');
+		    $out6.text('fail 回调：' + err.message);
+		  }).always(function () {
+		    $out6.text($out6.text() + '\n always 回调：无论成功失败都做收尾');
+		  });
+		});
+
+		$('#jq6-fail').on('click', function () {
+		  $list6.empty();
+		  setState6('加载中…');
+		  $out6.text('发起一个注定失败的模拟请求');
+		  mockRequest({ fail: true }).done(function () {
+		    $out6.text('done 不应被调用');
+		  }).fail(function (err) {
+		    setState6('请求失败：' + err.message, 'is-error');
+		    $out6.text('fail 回调：status=' + err.status + '，' + err.message);
+		  });
+		});
+	</script>
+
+	<script src="../assets/lib/jquery.min.js"></script>
+	<script src="../assets/js-demo.js"></script>
+</body>
+
+</html>

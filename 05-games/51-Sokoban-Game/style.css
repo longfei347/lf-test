@@ -1,0 +1,344 @@
+/* ============================================================
+   推箱子 Sokoban —— 样式
+   全部图形由 CSS 渐变/圆角/阴影绘制,零外部资源
+   ============================================================ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --tile: 40px;                       /* 格子尺寸,由 JS 按屏幕自适应设置 */
+  --bg1: #0d1420;
+  --bg2: #1a2a42;
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #e8eef7;
+  --dim: #9fb0c6;
+  --amber: #f5b04c;
+  --amber2: #d98f2b;
+  --teal: #3ed6a3;
+  --teal2: #229e77;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text);
+  background: radial-gradient(1200px 800px at 50% -10%, #24395c 0%, var(--bg2) 45%, var(--bg1) 100%) fixed;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#app { height: 100%; display: flex; flex-direction: column; }
+
+.hidden { display: none !important; }
+
+/* ---------------- 顶部工具栏 ---------------- */
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  flex-wrap: wrap;
+  background: rgba(18, 28, 45, 0.78);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+  z-index: 10;
+}
+
+.tb-left { flex: 1 1 0; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tb-center { flex: 0 1 auto; display: flex; gap: 8px; }
+.tb-right { flex: 1 1 0; display: flex; gap: 6px; justify-content: flex-end; }
+
+.badge {
+  background: linear-gradient(180deg, var(--amber), var(--amber2));
+  color: #31200a;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+#levelName { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.stat {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.stat b { color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; }
+
+/* ---------------- 按钮 ---------------- */
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #2c3f5d, #22303f);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.btn:hover { transform: translateY(-1px); filter: brightness(1.12); }
+.btn:active { transform: translateY(1px) scale(0.97); }
+.btn.tool { padding: 8px 10px; }
+.btn.primary {
+  background: linear-gradient(180deg, #ffc46a, var(--amber2));
+  color: #33210b;
+  font-weight: 700;
+  font-size: 15px;
+  border-color: rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 16px rgba(217, 143, 43, 0.35);
+  min-width: 150px;
+}
+
+/* ---------------- 棋盘区域 ---------------- */
+#stage { flex: 1; display: flex; min-height: 0; padding: 14px; }
+
+#boardWrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;   /* 阻止触屏滚动,交给滑动手势 */
+}
+
+#board {
+  position: relative;
+  border-radius: 12px;
+  background: #1b2941;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+/* 格子/箱子/玩家统一用 transform 定位,便于平移动画 */
+.tile, .box, #player { position: absolute; top: 0; left: 0; width: var(--tile); height: var(--tile); }
+.tile { z-index: 1; }
+.box { z-index: 3; transition: transform 120ms ease; }
+#player { z-index: 4; transition: transform 120ms ease; }
+.no-anim .box, .no-anim #player { transition: none !important; }
+
+/* 墙:立体石砖 */
+.tile.wall {
+  background: linear-gradient(180deg, #5b6d84, #3a4a61);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.30), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* 地板:双色棋盘格 */
+.tile.floor {
+  background: linear-gradient(180deg, #26374f, #203043);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.tile.floor.alt { background: linear-gradient(180deg, #233349, #1e2d40); }
+
+/* 目标点:呼吸光环 */
+.tile.goal::after {
+  content: "";
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  border: calc(var(--tile) * 0.075) solid rgba(62, 214, 163, 0.85);
+  background: radial-gradient(circle, rgba(62, 214, 163, 0.35) 0%, rgba(62, 214, 163, 0) 70%);
+  animation: goalPulse 1.8s ease-in-out infinite;
+}
+@keyframes goalPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+
+/* 箱子:木箱质感;入洞后变绿色高亮 */
+.box .crate {
+  position: absolute;
+  inset: 4%;
+  border-radius: 18%;
+  background: linear-gradient(180deg, #e9b264, #c1803a);
+  border: 2px solid rgba(110, 64, 18, 0.65);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.30), inset 0 -4px 0 rgba(0, 0, 0, 0.22), 0 3px 8px rgba(0, 0, 0, 0.35);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.box .crate::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border: 2px solid rgba(110, 64, 18, 0.4);
+  border-radius: 12%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+.box.on-goal .crate {
+  background: linear-gradient(180deg, #63e6b4, #27a97c);
+  border-color: rgba(9, 74, 52, 0.75);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.20), 0 0 14px rgba(62, 214, 163, 0.55);
+}
+.box .crate.pop { animation: boxPop 0.32s ease; }
+@keyframes boxPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* 过关时箱子集体弹跳庆祝 */
+.board-win .box .crate { animation: winBounce 0.55s ease infinite; }
+@keyframes winBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14%); }
+}
+
+/* 玩家:圆脸小工人(CSS 绘制) */
+#player .pface {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #ffe2a6, #f2a948 55%, #cf7f24 100%);
+  border: 2px solid rgba(150, 84, 18, 0.7);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4), 0 0 10px rgba(242, 169, 72, 0.28);
+}
+#player .pface::before, #player .pface::after {
+  content: "";
+  position: absolute;
+  top: 34%;
+  width: 14%;
+  height: 20%;
+  border-radius: 40%;
+  background: #3c2a10;
+}
+#player .pface::before { left: 24%; }
+#player .pface::after { right: 24%; }
+
+/* 撞墙时的反弹反馈 */
+#player .pface.bump { animation: bumpAnim 0.18s ease; }
+@keyframes bumpAnim {
+  40% { transform: translate(var(--bx, 0), var(--by, 0)) scale(0.94); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------------- 覆盖层(开始/暂停/过关/通关/选关) ---------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 11, 20, 0.72);
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.panel {
+  background: linear-gradient(180deg, #20304a, #182639);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 30px 26px;
+  max-width: 430px;
+  width: calc(100vw - 44px);
+  max-height: calc(100vh - 60px);
+  overflow: auto;
+  text-align: center;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  animation: panelIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.panel.wide { max-width: 560px; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.logo { font-size: 52px; line-height: 1; margin-bottom: 8px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4)); }
+.logo.big { font-size: 64px; }
+h1 { font-size: 30px; letter-spacing: 2px; margin-bottom: 6px; }
+h2 { font-size: 22px; margin-bottom: 8px; }
+.sub { color: var(--dim); font-size: 14px; margin-bottom: 16px; }
+
+.rules { list-style: none; text-align: left; margin: 0 auto 18px; display: inline-block; color: var(--dim); font-size: 13px; line-height: 1.9; }
+
+.panel .btn { margin: 6px 0; }
+.row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.hint { color: var(--dim); font-size: 12px; margin: 10px 0 6px; }
+.stats-line { font-size: 16px; margin-bottom: 6px; }
+.best-line { color: var(--teal); font-size: 14px; margin-bottom: 16px; }
+
+/* ---------------- 选关卡片 ---------------- */
+#levelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+.lv-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #263a58, #1e2f47);
+  color: var(--text);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.12s;
+}
+.lv-card:hover { transform: translateY(-2px); border-color: var(--amber); }
+.lv-card .lv-num { font-size: 22px; font-weight: 800; }
+.lv-card .lv-name { font-size: 12px; }
+.lv-card .lv-status { font-size: 11px; color: var(--dim); }
+.lv-card.done { border-color: rgba(62, 214, 163, 0.5); }
+.lv-card.done .lv-status { color: var(--teal); }
+.lv-card.locked { opacity: 0.55; }
+
+/* ---------------- 屏幕方向键(触屏/窄屏显示) ---------------- */
+#dpad {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  grid-template-columns: repeat(3, 58px);
+  grid-auto-rows: 58px;
+  gap: 8px;
+  z-index: 30;
+}
+#dpad .dp {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(35, 52, 78, 0.82);
+  backdrop-filter: blur(6px);
+  color: var(--text);
+  font-size: 20px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+#dpad .dp:active { background: rgba(245, 176, 76, 0.5); transform: scale(0.93); }
+
+@media (pointer: coarse), (max-width: 700px) {
+  #dpad { display: grid; }
+  #stage { padding-bottom: 180px; }   /* 给方向键留空间 */
+}
+
+/* ---------------- 小屏适配 ---------------- */
+@media (max-width: 760px) {
+  #topbar { gap: 8px; padding: 8px 10px; }
+  #levelName { display: none; }
+  .stat { padding: 3px 8px; font-size: 11px; }
+  .stat b { font-size: 12px; }
+  .btn.tool { padding: 7px 8px; font-size: 13px; }
+  .btn.tool .lbl { display: none; }
+}

@@ -1,461 +1,693 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <!--    <base href="//webapi.amap.com/ui/1.1/ui/misc/PositionPicker/examples/"/>-->
-    <meta charset="utf-8" />
-    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width" />
-    <title>选择选址</title>
-    <style>
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        width: 100%;
-        padding: 0;
-        overflow: hidden;
-        font-size: 13px;
-      }
 
-      .map {
-        height: 100%;
-        width: 100%;
-        float: left;
-      }
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>地图选点与 Key 接入手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
 
-      #right {
-        display: none;
-      }
+<body class="theme-map">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · MAP / GEO</p>
+				<h1>地图选点与 Key 接入手册</h1>
+				<p class="sub"><code>AMap 2.0</code> 点击选点、<code>PlaceSearch</code> 搜索与 <code>Geocoder</code> 逆地理，<code>BMap 3.0</code> 独立加载；同时给出 Key 申请、配额、白名单与加载失败时的降级方案。</p>
+				<div class="hero-tags"><span>高德 AMap</span><span>百度 BMap</span><span>Geocoder</span><span>POI</span><span>Key 管理</span><span>降级示意</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-      #footer {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        background: #fff;
-        border-top: 1px solid #cccccc;
-        z-index: 0;
-        padding: 10px 20px;
-        box-sizing: border-box;
-      }
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 先申请 Key / AK（没有 Key 地图不会出图）</h3>
+			<ul class="rules">
+				<li><b>高德 Web 端 Key</b>：打开高德开放平台 <code>console.amap.com</code> → 注册并完成实名认证 → 应用管理 → 创建应用 → 添加 Key → 服务平台选「Web 端（JS API）」→ 填写域名白名单（本地调试可加 <code>localhost</code>）→ 复制 Key，替换示例中的 <code>YOUR_KEY</code>。</li>
+				<li><b>百度浏览器端 AK</b>：打开百度地图开放平台 <code>lbsyun.baidu.com</code> → 控制台 → 应用管理 → 创建应用 → 应用类型选「浏览器端」→ 配置 Referer 白名单 → 复制 AK，替换示例中的 <code>YOUR_AK</code>。</li>
+				<li>Key 与「服务平台」必须匹配：Web 端 Key 不能用于 Web 服务 API；反之会报 <code>USERKEY_PLAT_NOMATCH</code>。</li>
+			</ul>
 
-      .addressBox {
-        width: 100%;
-        padding-left: 40px;
-        box-sizing: border-box;
-        position: relative;
-        font-size: 16px;
-        margin: 10px 0 15px;
-      }
-
-      .addressBox i {
-        width: 24px;
-        height: 28px;
-        background: url('https://weixin.dzrlkj.com/image/location.png') no-repeat;
-        background-size: 24px 28px;
-        display: block;
-        position: absolute;
-        top: 50%;
-        margin-top: -14px;
-        left: 0;
-      }
-
-      .btnOk {
-        line-height: 44px;
-        text-align: center;
-        background: #0091ff;
-        font-size: 18px;
-        color: #fff;
-        border-radius: 5px;
-      }
-
-      .searchBox {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        z-index: 9999;
-        height: auto;
-        padding: 10px 20px;
-        box-sizing: border-box;
-        background: rgba(255, 255, 255, 0);
-      }
-
-      #search {
-        width: 100%;
-        height: 38px;
-        border-radius: 20px;
-        border: 1px solid #ccc;
-        outline: none;
-        background: rgba(255, 255, 255, 0.5);
-        padding-left: 10px;
-        box-sizing: border-box;
-      }
-    </style>
-  </head>
-
-  <body>
-    <div class="searchBox">
-      <input type="text" id="search" placeholder="输入关键字选取地点" autocomplete="off" />
-    </div>
-    <div id="container" class="map" tabindex="0"></div>
-    <div id="footer">
-      <div class="addressBox">
-        <i></i>
-        <span id="address"></span>
-      </div>
-      <div class="btnOk" onclick="searchLocationId()">确定</div>
-    </div>
-    <!-- <div id="container" style="width:500px; height:300px"></div> -->
-    <div id="baidu_map" style="width:500px; height:300px"></div>
-    <script type="text/javascript" src="https://webapi.amap.com/maps?v=2.0&key=188020f4b90b29d89ce57bc0a5e64c9b"></script>
-    <!-- UI组件库 1.0 -->
-    <script src="https://webapi.amap.com/ui/1.1/main.js?v=1.1.1"></script>
-
-    <script type="text/javascript">
-      var center = ''
-      const map = new AMap.Map('container', {
-        zoom: 17,
-        resizeEnable: true,
-        rotateEnable: true,
-        pitchEnable: true,
-        pitch: 80,
-        rotation: -15,
-        buildingAnimation: true, //楼块出现是否带动画
-        enableHighAccuracy: true, //是否使用高精度定位，默认:true
-        expandZoomRange: true,
-        zooms: [3, 20]
-      })
-      var mapInfo = {
-        latitude: 0,
-        longitude: 0,
-        address: ''
-      }
-
-      function searchLocationId() {
-        const geocoder = new AMap.Geocoder({
-          radius: 1000,
-          extensions: 'all'
-        })
-        console.log([mapInfo.longitude, mapInfo.latitude])
-        geocoder.getAddress([mapInfo.longitude, mapInfo.latitude], function (status, result) {
-          if (status === 'complete' && result.info === 'OK') {
-            if (result && result.regeocode) {
-              // 具体地址
-              mapInfo.address = result.regeocode.formattedAddress
-              // 省
-              mapInfo.province = result.regeocode.addressComponent.province
-              // 市
-              mapInfo.city = result.regeocode.addressComponent.city
-              if (mapInfo.city == '') mapInfo.city = mapInfo.province
-              // 区
-              mapInfo.district = result.regeocode.addressComponent.district
-              openAddress()
-            }
-          } else {
-            alert('获取省市区失败，请重新选择地址')
-          }
-        })
-      }
-
-      function openAddress() {
-        // cityData 你的省市区地址库为了获取省市区id
-        var province = mapInfo.province
-        var city = mapInfo.city
-        var district = mapInfo.district
-        for (var i = 0; i < cityData.length; i++) {
-          if (province.indexOf(cityData[i].text) >= 0 && cityData[i].children) {
-            for (var j = 0; j < cityData[i].children.length; j++) {
-              if (city.indexOf(cityData[i].children[j].text) >= 0 && cityData[i].children[j].children) {
-                for (var k = 0; k < cityData[i].children[j].children.length; k++) {
-                  if (cityData[i].children[j].children[k].text == district) {
-                    mapInfo.provinceId = cityData[i].value
-                    mapInfo.cityId = cityData[i].children[j].value
-                    mapInfo.districtId = cityData[i].children[j].children[k].value
-                  }
-                }
-              }
-            }
-          }
-        }
-        console.log(mapInfo)
-      }
-
-      // getQueryString  获取地址栏的参数，这方法自行解决，或者留言
-      // if (getQueryString('center')) {
-      //     center = getQueryString('center').split(',').map(t => +t);
-      // }
-      //地图开始
-      AMap.plugin('AMap.Geolocation', function () {
-        var geolocation = new AMap.Geolocation({
-          enableHighAccuracy: true, //是否使用高精度定位，默认:true
-          timeout: 10000, //超过10秒后停止定位，默认：无穷大
-          convert: true, //自动偏移坐标，偏移后的坐标为高德坐标，默认：true
-          showButton: true, //显示定位按钮，默认：true
-          showMarker: false, //定位成功后在定位到的位置显示点标记，默认：true
-          showCircle: false, //定位成功后用圆圈表示定位精度范围，默认：true
-          panToLocation: true, //定位成功后将定位到的位置作为地图中心点，默认：true
-          offset: [15, 150], //定位按钮与设置的停靠位置的偏移量，默认：Pixel(10, 20)
-          position: 'LB' //定位按钮停靠位置，默认：'LB'，左下角
-        })
-        map.addControl(geolocation)
-        geolocation.getCurrentPosition(function (status, result) {
-          if (status == 'complete') {
-            console.log(result)
-            mapInfo.longitude = result.position.lng
-            mapInfo.latitude = result.position.lat
-            mapInfo.address = result.formattedAddress
-            // console.log(center); // center [ll9.2323,39.89797]传入回显定位
-            if (center != '') {
-              map.setCenter(center)
-            } else {
-              map.setCenter([result.position.lng, result.position.lat])
-            }
-            $('#address').html(result.formattedAddress)
-          } else {
-            if (center != '') {
-              map.setCenter(center)
-            }
-            console.log('失败原因排查信息:' + result.message)
-          }
-        })
-      })
-      AMapUI.loadUI(['misc/PositionPicker'], function (PositionPicker) {
-        var positionPicker = new PositionPicker({
-          mode: 'dragMap', //dragMap：拖拽地图，dragMarker：拖拽点
-          map: map
-        })
-
-        positionPicker.on('success', function (positionResult) {
-          console.log(positionResult)
-          mapInfo = {
-            latitude: positionResult.position.lat,
-            longitude: positionResult.position.lng,
-            address: positionResult.regeocode.formattedAddress
-          }
-          document.getElementById('address').innerHTML = positionResult.address
-        })
-        positionPicker.on('fail', function (positionResult) {
-          document.getElementById('address').innerHTML = ' '
-        })
-        positionPicker.start()
-      })
-      AMapUI.loadUI(['misc/PoiPicker'], function (PoiPicker) {
-        console.log('打印', PoiPicker)
-
-        const poiPicker = new PoiPicker({
-          input: 'search'
-        })
-
-        //初始化poiPicker
-        poiPicker.on('poiPicked', function (poiResult) {
-          console.log('poiResult', poiResult)
-          const item = poiResult.item
-          mapInfo = {
-            latitude: item.location.lat,
-            longitude: item.location.lng,
-            address: item.district + ' ' + item.name + ' ' + item.address
-          }
-          map.setCenter([item.location.lng, item.location.lat])
-          $('#search').val('')
-        })
-      })
-    // http://api.map.baidu.com/api?v=1.5&key=SZmGyZCCDVGGmYp5hFfSDdZ3&amp;callback=initialize"; //此为v1.4版本及以前版本的引用方式
-// var map = new BMap.Map("container"); //创建地图实例可是id或元素对象
-// var point = new BMap.Point(116.404, 39.915); //创建一个坐标点
-// map.centerAndZoom(point, 15);//设置中心点坐标和地图级别
-/* // 地图控件
-Control：控件的抽象基类，所有控件均继承此类的方法、属性。通过此类您可实现自定义控件。
-NavigationControl：地图平移缩放控件，PC端默认位于地图左上方，它包含控制地图的平移和缩放的功能。移动端提供缩放控件，默认位于地图右下方。
-OverviewMapControl：缩略地图控件，默认位于地图右下方，是一个可折叠的缩略地图。
-ScaleControl：比例尺控件，默认位于地图左下方，显示地图的比例关系。
-MapTypeControl：地图类型控件，默认位于地图右上方。
-CopyrightControl：版权控件，默认位于地图左下方。
-GeolocationControl：定位控件，针对移动端开发，默认位于地图左下方。
-map.addControl(new BMap.NavigationControl());
-map.addControl(new BMap.ScaleControl());
-map.addControl(new BMap.OverviewMapControl());
-map.addControl(new BMap.MapTypeControl());
-map.setCurrentCity("北京"); // 仅当设置城市信息时，MapTypeControl的切换功能才能可用
-
-初始化控件时，可提供一个可选参数，其中的anchor和offset属性共同控制控件在地图上的位置
-anchor允许的值为：
-BMAP_ANCHOR_TOP_LEFT 表示控件定位于地图的左上角。
-BMAP_ANCHOR_TOP_RIGHT 表示控件定位于地图的右上角。
-BMAP_ANCHOR_BOTTOM_LEFT 表示控件定位于地图的左下角。
-BMAP_ANCHOR_BOTTOM_RIGHT 表示控件定位于地图的右下角。
-控件位置偏移
-var opts = {offset: new BMap.Size(150, 5)}
-map.addControl(new BMap.ScaleControl(opts));
-//修改控件配置
-NavigationControl控件就提供了如下类型：
-BMAP_NAVIGATION_CONTROL_LARGE 表示显示完整的平移缩放控件。
-BMAP_NAVIGATION_CONTROL_SMALL 表示显示小型的平移缩放控件。
-BMAP_NAVIGATION_CONTROL_PAN 表示只显示控件的平移部分功能。
-BMAP_NAVIGATION_CONTROL_ZOOM 表示只显示控件的缩放部分功能。 */
-var opts = {type: BMAP_NAVIGATION_CONTROL_SMALL}
-map.addControl(new BMap.NavigationControl(opts));
-
-
-
-var fn = function fn_alias(){
-	console.log(fn_alias);
+			<h3>2. 动态加载与失败兜底</h3>
+			<pre class="syntax">// 高德：脚本加载完成后才出现 window.AMap
+const s = document.createElement('script');
+s.src = 'https://webapi.amap.com/maps?v=2.0&amp;key=YOUR_KEY';
+s.onload = () =&gt; {
+  const map = new AMap.Map('map', { zoom: 11, center: [116.397, 39.909] });
+  map.on('click', e =&gt; {
+    const lng = e.lnglat.getLng();
+    const lat = e.lnglat.getLat();
+  });
 };
-(function () {
-	// var map = new BMap.Map("container");          // 创建地图实例
-	/*new BMap.Geocoder().getPoint("江苏省连云港市万润街五岔路口", function (point) {
-		console.log(point)
-		map.centerAndZoom(point, 15);                 // 初始化地图，设置中心点坐标和地图级别
-		//map.centerAndZoom(point,16);
-		map.enableScrollWheelZoom();
-		map.addControl(new BMap.NavigationControl());
-		var transit = new BMap.TransitRoute(map, {
-			renderOptions: {map: map}
-		});
-		var marker = new BMap.Marker(point);
-		map.addOverlay(marker);
-		marker.addEventListener("click",function(){
-			var sContent = '<div class="didInfoWindow">'
-				+ '<p><input type="text" name="qidian"></p>'
-				+ '<p><button type="button" id="seachRoute">搜索</button></p></div>'
-			this.openInfoWindow(new BMap.InfoWindow(sContent))
-			$("#seachRoute").on("click",function() {
-				if ($("input[name=qidian]").val() == "") {
-					alert("请输入起点")
-				} else {
-					transit.search($("input[name=qidian]").val(), "大冲");
+s.onerror = () =&gt; showFallback('脚本加载失败');
+document.head.appendChild(s);
+
+// 百度：必须提供全局回调名，且 AK 放在 URL 上
+window.initBMap = () =&gt; {
+  const map = new BMap.Map('map');
+  map.centerAndZoom(new BMap.Point(116.404, 39.915), 12);
+  map.addEventListener('click', e =&gt; e.point.lng);
+};
+const b = document.createElement('script');
+b.src = 'https://api.map.baidu.com/api?v=3.0&amp;ak=YOUR_AK&amp;callback=initBMap';
+document.head.appendChild(b);
+
+// 超时兜底：脚本被墙、Key 无效、白名单不匹配时都要有 UI
+setTimeout(() =&gt; { if (!window.AMap) showFallback('10 秒未就绪'); }, 10000);</pre>
+
+			<h3>3. 常见错误码与排查</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>错误码 / 提示</th><th>含义</th><th>处理</th></tr>
+					<tr><td><code>INVALID_USER_KEY</code></td><td>Key 不存在、被删除或填错</td><td>回控制台复制完整 Key，注意不要带空格</td></tr>
+					<tr><td><code>USERKEY_PLAT_NOMATCH</code></td><td>Key 的服务平台与调用方式不符</td><td>改用「Web 端（JS API）」Key</td></tr>
+					<tr><td><code>INVALID_USER_DOMAIN</code></td><td>当前域名不在白名单</td><td>把调试域名（含端口规则）加入白名单</td></tr>
+					<tr><td><code>DAILY_QUERY_OVER_LIMIT</code></td><td>当日配额或并发超限</td><td>降低请求频率，申请更高配额，加缓存</td></tr>
+					<tr><td><code>SERVICE_NOT_AVAILABLE</code></td><td>服务临时不可用或未开通</td><td>稍后重试，确认已开通对应 Web 服务</td></tr>
+					<tr><td>百度「APP 服务被禁用」</td><td>AK 类型错误、Referer 不匹配或配额用尽</td><td>检查应用类型、白名单与配额，必要时重新生成 AK</td></tr>
+				</table>
+			</div>
+
+			<h3>4. 使用规则</h3>
+			<ul class="rules">
+				<li>密钥只放在自己的域名下使用，配合白名单；公开仓库里的 Key 会被盗刷，生产环境建议由服务端代理签名或下发临时凭据。</li>
+				<li>地图容器必须有明确的 <code>height</code>，否则地图初始化后高度为 0，看起来像「白屏」。</li>
+				<li>高德使用 <code>GCJ-02</code>，百度使用 <code>BD-09</code>，两套坐标不能直接混用，跨平台需做坐标转换。</li>
+				<li>脚本只注入一次；重复加载同一 SDK 会引发重复初始化和事件冲突。</li>
+				<li>真实地图依赖网络与 Key，本页所有地图示例都提供离线降级面板，并标注「需联网 + Key」。</li>
+				<li>浏览器定位（<code>navigator.geolocation</code>）必须 HTTPS 或 localhost，且需要用户授权。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>；地图示例请先把 <code>YOUR_KEY</code> / <code>YOUR_AK</code> 换成自己的密钥。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">前三个示例默认不请求网络，点击「加载」后才注入对应地图 SDK；无法加载时展示申请步骤与降级面板。</p>
+
+		<section class="demo" id="bm1">
+			<h4>1. 高德 AMap 点击选点<span class="jd-tag warn">需联网 + Key</span></h4>
+			<p class="desc">动态注入 <code>maps?v=2.0&amp;key=YOUR_KEY</code>，在地图上单击取经纬度（GCJ-02），随后调用 <code>AMap.Geocoder</code> 逆地理。未配置 Key 或脚本超时会显示申请步骤面板。</p>
+			<div class="demo-body is-block">
+				<div class="bm1-panel">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="bm1-load" type="button">加载地图</button>
+						<button class="jd-btn" id="bm1-reset" type="button" disabled>清除标记</button>
+						<input class="jd-input" id="bm1-key" placeholder="粘贴你的高德 Web 端 Key（可选）" style="flex:1;min-width:190px">
+						<span class="bm1-state" id="bm1-state">未加载</span>
+					</div>
+					<div class="bm1-stage">
+						<div class="bm1-map" id="bm1-map"></div>
+						<div class="bm1-fallback" id="bm1-fallback">
+							<strong>地图尚未加载 / 无法显示</strong>
+							<p id="bm1-fallback-msg">离线状态下不会请求高德脚本，这里是兜底面板，页面不会白屏。</p>
+							<ol class="bm1-steps">
+								<li>打开 <code>console.amap.com</code>，注册并实名认证。</li>
+								<li>应用管理 → 创建应用 → 添加 Key，服务平台选「Web 端（JS API）」。</li>
+								<li>配置域名白名单（如 <code>localhost</code>、<code>127.0.0.1</code>），保存后复制 Key。</li>
+								<li>把 Key 粘贴到上方输入框，或替换代码里的 <code>YOUR_KEY</code>，再点「加载地图」。</li>
+							</ol>
+							<p class="bm1-tip">常见失败原因：Key 未填、服务平台选错、域名不在白名单、当日配额用尽、网络被拦截。</p>
+						</div>
+					</div>
+					<div class="jd-output" id="bm1-out">点击「加载地图」后，在地图上单击即可取点。</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="bm2">
+			<h4>2. 高德 POI 搜索 + 逆地理编码<span class="jd-tag warn">需联网 + Key</span></h4>
+			<p class="desc">用 <code>AMap.PlaceSearch</code> 按关键词检索 POI，结果列表含名称、地址与经纬度；点击某一条再用 <code>Geocoder.getAddress</code> 换取结构化地址。失败时给出原因与离线数据示例。</p>
+			<div class="demo-body is-block">
+				<div class="bm2-panel">
+					<div class="jd-row" style="justify-content:flex-start">
+						<input class="jd-input" id="bm2-key" placeholder="高德 Web 端 Key（可选）" style="flex:1;min-width:160px">
+						<input class="jd-input" id="bm2-word" value="北京大学" style="flex:1;min-width:140px">
+						<button class="jd-btn primary" id="bm2-search" type="button">搜索 POI</button>
+						<button class="jd-btn" id="bm2-offline" type="button">离线示例</button>
+					</div>
+					<div class="bm2-list" id="bm2-list">输入关键词后点击「搜索 POI」，结果会显示在这里。</div>
+					<div class="jd-output" id="bm2-out">选中一条结果，可查看它的逆地理地址。</div>
+					<p class="jd-note" id="bm2-note" hidden></p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="bm3">
+			<h4>3. 百度 BMap 独立加载与逆地理<span class="jd-tag warn">需联网 + Key</span></h4>
+			<p class="desc">百度 SDK 需要全局回调名，AK 和回调都写在 URL 上：<code>api?v=3.0&amp;ak=YOUR_AK&amp;callback=bm3Init</code>。点击地图取点（BD-09），再用 <code>BMap.Geocoder.getLocation</code> 逆地理。与高德示例各自独立加载，不混写。</p>
+			<div class="demo-body is-block">
+				<div class="bm3-panel">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="bm3-load" type="button">加载百度地图</button>
+						<input class="jd-input" id="bm3-ak" placeholder="百度浏览器端 AK（可选）" style="flex:1;min-width:180px">
+						<span class="bm3-state" id="bm3-state">未加载</span>
+					</div>
+					<div class="bm3-stage">
+						<div class="bm3-map" id="bm3-map"></div>
+						<div class="bm3-fallback" id="bm3-fallback">
+							<strong>百度地图未加载</strong>
+							<p id="bm3-fallback-msg">百度 SDK 同样依赖网络与 AK，加载失败时保留此说明面板。</p>
+							<ol class="bm3-steps">
+								<li>打开 <code>lbsyun.baidu.com</code>，登录后进入控制台。</li>
+								<li>应用管理 → 创建应用，应用类型必须选「浏览器端」。</li>
+								<li>填写 Referer 白名单（<code>*</code> 仅建议本地调试），提交后复制 AK。</li>
+								<li>把 AK 粘贴到上方输入框，或替换代码里的 <code>YOUR_AK</code>，再点「加载百度地图」。</li>
+							</ol>
+							<p class="bm3-tip">若弹出「APP 服务被禁用」，多为 AK 类型不符、Referer 不在白名单或配额用尽。</p>
+						</div>
+					</div>
+					<div class="jd-output" id="bm3-out">点击「加载百度地图」后，在地图上单击取点。</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="bm4">
+			<h4>4. Key 管理与错误降级（静态示意图）<span class="jd-tag">离线可用</span></h4>
+			<p class="desc">用纯 SVG 画一张示意地图，不请求任何网络。切换错误码可看到配额、白名单、HTTPS 等问题的原因与处理建议；服务不可用时地图降级为静态示意，仍可读取点位信息。</p>
+			<div class="demo-body is-block">
+				<div class="bm4-panel">
+					<div class="jd-row" style="justify-content:flex-start">
+						<label class="bm4-label" for="bm4-code">模拟错误码</label>
+						<select class="jd-select" id="bm4-code">
+							<option value="normal" selected>正常（服务可用）</option>
+							<option value="INVALID_USER_KEY">INVALID_USER_KEY</option>
+							<option value="USERKEY_PLAT_NOMATCH">USERKEY_PLAT_NOMATCH</option>
+							<option value="INVALID_USER_DOMAIN">INVALID_USER_DOMAIN</option>
+							<option value="DAILY_QUERY_OVER_LIMIT">DAILY_QUERY_OVER_LIMIT</option>
+							<option value="SERVICE_NOT_AVAILABLE">SERVICE_NOT_AVAILABLE</option>
+						</select>
+						<span class="bm4-state" id="bm4-state">静态示意 · 不联网</span>
+					</div>
+					<div class="bm4-stage">
+						<svg class="bm4-svg" id="bm4-svg" viewBox="0 0 420 260" role="img" aria-label="静态示意地图">
+							<defs>
+								<pattern id="bm4-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+									<path d="M28 0H0V28" fill="none" stroke="#dfe8f3" stroke-width="1"></path>
+								</pattern>
+								<linearGradient id="bm4-river" x1="0" y1="0" x2="1" y2="1">
+									<stop offset="0" stop-color="#c9e7f7"></stop>
+									<stop offset="1" stop-color="#8ec9e6"></stop>
+								</linearGradient>
+							</defs>
+							<rect width="420" height="260" fill="#f2f7fc"></rect>
+							<rect width="420" height="260" fill="url(#bm4-grid)"></rect>
+							<path d="M0 198 C 92 170 152 212 234 184 S 344 146 420 160" fill="none" stroke="url(#bm4-river)" stroke-width="18" opacity=".85"></path>
+							<path d="M0 88 H420" stroke="#ffffff" stroke-width="16"></path>
+							<path d="M0 88 H420" stroke="#cbd9e6" stroke-width="1.2" stroke-dasharray="10 8"></path>
+							<path d="M146 0 V260" stroke="#ffffff" stroke-width="16"></path>
+							<path d="M146 0 V260" stroke="#cbd9e6" stroke-width="1.2" stroke-dasharray="10 8"></path>
+							<path d="M286 0 V260" stroke="#ffffff" stroke-width="10"></path>
+							<path d="M286 0 V260" stroke="#cbd9e6" stroke-width="1" stroke-dasharray="8 8"></path>
+							<path d="M0 216 L104 260" stroke="#ffffff" stroke-width="9"></path>
+							<rect x="34" y="112" width="48" height="34" rx="6" fill="#e7eef7"></rect>
+							<rect x="188" y="26" width="60" height="34" rx="6" fill="#e7eef7"></rect>
+							<rect x="314" y="188" width="64" height="42" rx="6" fill="#e7eef7"></rect>
+							<rect x="58" y="196" width="54" height="30" rx="6" fill="#e7eef7"></rect>
+							<circle cx="330" cy="112" r="8" fill="#d7e6c8"></circle>
+							<circle cx="348" cy="124" r="11" fill="#d7e6c8"></circle>
+							<g class="bm4-pin" id="bm4-pin-a" data-name="示意点 A · 换乘中心" data-lng="116.397" data-lat="39.909" tabindex="0" role="button" aria-label="示意点 A">
+								<path d="M188 92 c -11 0 -20 9 -20 20 c 0 15 20 32 20 32 s 20 -17 20 -32 c 0 -11 -9 -20 -20 -20 z" fill="#0284c7"></path>
+								<circle cx="188" cy="112" r="6.5" fill="#ffffff"></circle>
+							</g>
+							<g class="bm4-pin" id="bm4-pin-b" data-name="示意点 B · 文创园" data-lng="116.428" data-lat="39.921" tabindex="0" role="button" aria-label="示意点 B">
+								<path d="M330 138 c -11 0 -20 9 -20 20 c 0 15 20 32 20 32 s 20 -17 20 -32 c 0 -11 -9 -20 -20 -20 z" fill="#d97706"></path>
+								<circle cx="330" cy="158" r="6.5" fill="#ffffff"></circle>
+							</g>
+						</svg>
+						<div class="bm4-banner" id="bm4-banner" hidden></div>
+					</div>
+					<div class="jd-output" id="bm4-out">点击示意点 A / B 可读取示例坐标；切换错误码查看降级理由。</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="bm1">
+		.bm1-panel { display: flex; flex-direction: column; gap: 12px; }
+		.bm1-state { color: #64748b; font-size: 12.5px; }
+		.bm1-stage { position: relative; min-height: 320px; }
+		.bm1-map { height: 320px; border: 1px solid #dbe5f0; border-radius: 10px; background: #eef3f9; }
+		.bm1-fallback { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 24px; border: 1px dashed #b6cbe1; border-radius: 10px; background: linear-gradient(180deg, #f9fcff, #eef4fb); color: #334155; font-size: 12.5px; }
+		.bm1-fallback[hidden] { display: none; }
+		.bm1-fallback strong { color: #0c4a6e; font-size: 14px; }
+		.bm1-fallback p { margin: 0; line-height: 1.75; }
+		.bm1-steps { margin: 0; padding-left: 18px; line-height: 1.9; }
+		.bm1-tip { color: #b91c1c; }
+	</style>
+	<style data-for="bm2">
+		.bm2-panel { display: flex; flex-direction: column; gap: 12px; }
+		.bm2-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; color: #64748b; font-size: 12.5px; }
+		.bm2-item { width: 100%; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; text-align: left; font: inherit; cursor: pointer; }
+		.bm2-item:hover { border-color: #0284c7; background: #f0f9ff; }
+		.bm2-item b { display: block; color: #0c4a6e; font-size: 13px; }
+		.bm2-item span { color: #64748b; font-size: 12px; }
+		.bm2-item em { float: right; color: #0284c7; font-size: 11.5px; font-style: normal; }
+		.bm2-empty { padding: 14px; border: 1px dashed #cbd5e1; border-radius: 8px; color: #64748b; text-align: center; }
+	</style>
+	<style data-for="bm3">
+		.bm3-panel { display: flex; flex-direction: column; gap: 12px; }
+		.bm3-state { color: #64748b; font-size: 12.5px; }
+		.bm3-stage { position: relative; min-height: 320px; }
+		.bm3-map { height: 320px; border: 1px solid #dbe5f0; border-radius: 10px; background: #eef3f9; }
+		.bm3-fallback { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 20px 24px; border: 1px dashed #b6cbe1; border-radius: 10px; background: linear-gradient(180deg, #f9fcff, #eef4fb); color: #334155; font-size: 12.5px; }
+		.bm3-fallback[hidden] { display: none; }
+		.bm3-fallback strong { color: #1e3a8a; font-size: 14px; }
+		.bm3-fallback p { margin: 0; line-height: 1.75; }
+		.bm3-steps { margin: 0; padding-left: 18px; line-height: 1.9; }
+		.bm3-tip { color: #b91c1c; }
+	</style>
+	<style data-for="bm4">
+		.bm4-panel { display: flex; flex-direction: column; gap: 12px; }
+		.bm4-label { color: #475569; font-size: 12.5px; }
+		.bm4-state { color: #64748b; font-size: 12.5px; }
+		.bm4-stage { position: relative; }
+		.bm4-svg { display: block; width: 100%; height: auto; border: 1px solid #dbe5f0; border-radius: 10px; background: #f2f7fc; }
+		.bm4-pin { cursor: pointer; }
+		.bm4-pin:hover path, .bm4-pin:focus path { filter: brightness(1.12); }
+		.bm4-pin:focus { outline: none; }
+		.bm4-pin.is-off { opacity: .45; cursor: not-allowed; }
+		.bm4-banner { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 9px 12px; border: 1px solid #fecaca; border-radius: 8px; background: rgba(254, 242, 242, .96); color: #991b1b; font-size: 12px; line-height: 1.65; }
+		.bm4-banner[hidden] { display: none; }
+		.bm4-banner b { color: #7f1d1d; }
+	</style>
+
+	<script type="text/js-demo" data-for="bm1">
+		(function () {
+			var loadBtn = document.getElementById('bm1-load');
+			var resetBtn = document.getElementById('bm1-reset');
+			var keyInput = document.getElementById('bm1-key');
+			var mapEl = document.getElementById('bm1-map');
+			var fallback = document.getElementById('bm1-fallback');
+			var fallbackMsg = document.getElementById('bm1-fallback-msg');
+			var state = document.getElementById('bm1-state');
+			var out = document.getElementById('bm1-out');
+			var map = null;
+			var marker = null;
+
+			function showFallback(msg) {
+				fallback.hidden = false;
+				fallbackMsg.textContent = msg;
+			}
+			function ensureAmap(key, done) {
+				// 动态加载：https://webapi.amap.com/maps?v=2.0&key=YOUR_KEY
+				if (window.AMap) { done(null); return; }
+				var script = document.createElement('script');
+				var settled = false;
+				var timer = setTimeout(function () {
+					if (settled) return;
+					settled = true;
+					done(new Error('加载超时（10 秒），可能是网络被拦截'));
+				}, 10000);
+				script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key);
+				script.async = true;
+				script.onload = function () {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timer);
+					done(window.AMap ? null : new Error('脚本已加载，但未找到 AMap'));
+				};
+				script.onerror = function () {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timer);
+					done(new Error('脚本加载失败（网络错误或域名被拦截）'));
+				};
+				document.head.appendChild(script);
+			}
+
+			loadBtn.addEventListener('click', function () {
+				var key = keyInput.value.trim();
+				if (!key) {
+					state.textContent = '等待 Key';
+					showFallback('尚未填写高德 Web 端 Key：本示例不会在缺少 Key 时发起请求。请按面板步骤申请后粘贴到输入框，再点「加载地图」。');
+					return;
 				}
-			})
-			console.log("yes");
-		})
-
-	})*/
-	/*function showMap() {
-		map_load();
-		$("#baidu_map").window('open');
-	}
-	function map_load() {
-		var load = document.createElement("script");
-		load.type = "text/javascript";
-		load.src = "http://api.map.baidu.com/api?v=2.0&ak=EB2d0758c135a0ebd9bb23a2bda33510&callback=map_init";
-		document.body.appendChild(load);
-	}*/
-	var lng = 0.0;
-	var lat = 0.0;
-	var map = new BMap.Map("baidu_map");
-	/*var lng = 119.195555;//$("#lng").textbox('getValue');
-		var lat = 34.615151;//$("#lat").textbox('getValue');
-		var point = new BMap.Point(lng, lat);
-		map.centerAndZoom(point,16);*/
-
-	var geolocation = new BMap.Geolocation();
-	// 开启SDK辅助定位
-	geolocation.enableSDKLocation();
-	geolocation.getCurrentPosition(function(position) {
-		console.log("position:", position)
-		if (this.getStatus() === BMAP_STATUS_SUCCESS) {
-			console.log(position)
-			// new BMap.Marker().setPosition(position.point);
-			// var marker = new BMap.Marker(position.point);  // 创建标注
-			// map.addOverlay(marker);
-			// map.centerAndZoom(position.point,16)
-			console.log('source:', position.point)
-			let convertor = new BMap.Convertor(); 
-      let pointArr = []; 
-      pointArr.push(position.point); 
-      convertor.translate(pointArr, 1, 5, data => { 
-        if(data.status === 0) { 
-        	console.log('target:', data.points[0])
-          let marker = new BMap.Marker(data.points[0]); 
-          map.addOverlay(marker); 
-          let label = new BMap.Label("您的位置!",{offset:new BMap.Size(20,-10)}); 
-          marker.setLabel(label); //添加百度label
-          map.centerAndZoom(data.points[0],16)
-          // map.setCenter(data.points[0]);
-        } 
-      }) 
-		} else {
-			console.log('failed' + this.getStatus());
-			err && err(this.getStatus())
-		}
-	}, {
-		enableHighAccuracy: true,
-		maximumAge: 5 * 60 // 缓存5分钟
-	})
-	navigator.geolocation.getCurrentPosition(function(position) {
-		var x = position.coords.longitude; //经度 
-		var y = position.coords.latitude;//纬度 
-		console.log('lon:',x,"lat:",y)
-		// transTypesParam = getTransType(position.coords.accuracy);//该方法很重要，用来判断手机定位格式，方法在下方
-		/*if($("#testInfo") != null && $("#testInfo").length >0) {
-			$("#testInfo").html("accuracy : " + position.coords.accuracy +  "x : " + x + "  y : " + y);
-		}*/
-		// var ggPoint = new BMap.Point(x,y);
-		// showMap(ggPoint, true);//显示地图坐标
-	}, function(err) {
-		console.log(err)
-	});
-	/*(function map_init() {
-
-		var lng = 119.195555;//$("#lng").textbox('getValue');
-		var lat = 34.615151;//$("#lat").textbox('getValue');
-		var point = new BMap.Point(lng, lat);
-		map.centerAndZoom(point,16);
-		var marker = new BMap.Marker(point);
-		marker.enableDragging();
-		map.addOverlay(marker);
-
-		marker.addEventListener("mouseover", function () {
-			var newPoint = marker.getPosition();
-			var self = this;
-			console.log(newPoint);
-			var content = '';
-			var geoc = new BMap.Geocoder();
-			geoc.getLocation(newPoint, function(rs) {
-				var address = rs.addressComponents;
-				console.log(address);
-				content += address.city+address.district+address.street+address.streetNumber;
-				content +="<br/><br/>经度:"+newPoint.lng+ "<br/>纬度:"+newPoint.lat;
-				console.log(content);
-				var infoWindow = new BMap.InfoWindow("<p style='font-size:14px;'>"+content+"</p>");
-				self.openInfoWindow(infoWindow);
+				state.textContent = '正在加载 AMap…';
+				ensureAmap(key, function (err) {
+					if (err) {
+						state.textContent = '加载失败';
+						showFallback('高德脚本未能加载：' + err.message + '。请按面板步骤申请 Key，或检查网络后再试。');
+						return;
+					}
+					try {
+						if (map) { map.destroy(); map = null; }
+						mapEl.innerHTML = '';
+						map = new AMap.Map(mapEl, { zoom: 11, center: [116.397428, 39.90923], viewMode: '2D' });
+						map.on('complete', function () {
+							fallback.hidden = true;
+							state.textContent = '地图就绪，点击取点';
+						});
+						map.on('click', pick);
+						resetBtn.disabled = false;
+						setTimeout(function () {
+							if (!fallback.hidden) {
+								state.textContent = '渲染异常';
+								showFallback('地图 5 秒内未完成渲染：常见于 Key 无效、服务平台选错或域名不在白名单。请更换 Key 后重试。');
+							}
+						}, 5000);
+					} catch (e) {
+						state.textContent = '初始化异常';
+						showFallback('AMap 初始化出错：' + e.message);
+					}
+				});
 			});
-			console.log(content);
-			// this.openInfoWindow(infoWindow);
-		});
 
-		map.enableScrollWheelZoom(true);
-		map.enableContinuousZoom(true);
-		map.addControl(new BMap.NavigationControl());
-		map.addControl(new BMap.OverviewMapControl());
-		map.addControl(new BMap.OverviewMapControl({ isOpen: true, anchor: BMAP_ANCHOR_BOTTOM_RIGHT }));
-	})()*/
+			function pick(e) {
+				var lng = e.lnglat.getLng();
+				var lat = e.lnglat.getLat();
+				if (marker) { marker.setMap(null); marker = null; }
+				marker = new AMap.Marker({ position: [lng, lat] });
+				map.add(marker);
+				var text = '经度 ' + lng.toFixed(6) + ' · 纬度 ' + lat.toFixed(6) + '\n坐标系：GCJ-02（高德）\n逆地理：查询中…';
+				out.textContent = text;
+				try {
+					AMap.plugin('AMap.Geocoder', function () {
+						new AMap.Geocoder({ radius: 1000 }).getAddress([lng, lat], function (status, result) {
+							if (status === 'complete' && result && result.regeocode) {
+								out.textContent = '经度 ' + lng.toFixed(6) + ' · 纬度 ' + lat.toFixed(6) +
+									'\n坐标系：GCJ-02（高德）\n地址：' + result.regeocode.formattedAddress;
+							} else {
+								out.textContent = text.replace('逆地理：查询中…', '逆地理失败（status=' + status + '），坐标不受影响。');
+							}
+						});
+					});
+				} catch (err) {
+					out.textContent = text.replace('逆地理：查询中…', 'Geocoder 插件不可用：' + err.message);
+				}
+			}
 
-	var geolocationControl = new BMap.GeolocationControl();
-	  geolocationControl.addEventListener("locationSuccess", function(e){
-	    // 定位成功事件
-	    var address = '';
-	    address += e.addressComponent.province;
-	    address += e.addressComponent.city;
-	    address += e.addressComponent.district;
-	    address += e.addressComponent.street;
-	    address += e.addressComponent.streetNumber;
-	    //alert("当前定位地址为：" + address);
-	  });
-	  /*geolocationControl.addEventListener("locationError",function(e){
-	    // 定位失败事件
-	    alert(e.message);
-	  });*/
-	  map.addControl(geolocationControl);
+			resetBtn.addEventListener('click', function () {
+				if (marker) { marker.setMap(null); marker = null; }
+				out.textContent = '已清除标记，可继续在地图上取点。';
+			});
+		})();
+	</script>
 
-	/*$("#baidu_map").panel('onClose',function(){
-		console.log('window closed');
-	})*/
-	//var point = new BMap.Point("深圳市");  // 创建点坐标
-	//map.addControl(new BMap.ScaleControl());
-	//map.addControl(new BMap.OverviewMapControl());
-	//map.setCurrentCity("北京");
-	//map.addControl(new BMap.MapTypeControl());
-})();
-</script>
-  </body>
+	<script type="text/js-demo" data-for="bm2">
+		(function () {
+			var keyInput = document.getElementById('bm2-key');
+			var wordInput = document.getElementById('bm2-word');
+			var searchBtn = document.getElementById('bm2-search');
+			var offlineBtn = document.getElementById('bm2-offline');
+			var list = document.getElementById('bm2-list');
+			var out = document.getElementById('bm2-out');
+			var note = document.getElementById('bm2-note');
+			var pois = [];
+
+			function setNote(msg) {
+				note.hidden = false;
+				note.className = 'jd-note warn';
+				note.textContent = msg;
+			}
+			function ensureAmap(key, done) {
+				// 动态加载：https://webapi.amap.com/maps?v=2.0&key=YOUR_KEY
+				if (window.AMap) { done(null); return; }
+				var script = document.createElement('script');
+				var settled = false;
+				var timer = setTimeout(function () {
+					if (settled) return;
+					settled = true;
+					done(new Error('加载超时（10 秒）'));
+				}, 10000);
+				script.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(key);
+				script.async = true;
+				script.onload = function () {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timer);
+					done(window.AMap ? null : new Error('未找到 AMap'));
+				};
+				script.onerror = function () {
+					if (settled) return;
+					settled = true;
+					clearTimeout(timer);
+					done(new Error('脚本加载失败'));
+				};
+				document.head.appendChild(script);
+			}
+
+			function render(rows) {
+				if (!rows.length) {
+					list.innerHTML = '<div class="bm2-empty">没有结果，换个关键词试试。</div>';
+					return;
+				}
+				list.innerHTML = '';
+				rows.forEach(function (row) {
+					var btn = document.createElement('button');
+					btn.type = 'button';
+					btn.className = 'bm2-item';
+					var tag = document.createElement('em');
+					var name = document.createElement('b');
+					var addr = document.createElement('span');
+					tag.textContent = row.tag;
+					name.textContent = row.name;
+					addr.textContent = row.addr;
+					btn.appendChild(tag);
+					btn.appendChild(name);
+					btn.appendChild(addr);
+					btn.addEventListener('click', function () { showDetail(row); });
+					list.appendChild(btn);
+				});
+			}
+			function showDetail(row) {
+				out.textContent = row.name + '\n地址：' + row.addr + '\n经纬度：' + row.lng + ', ' + row.lat + '（GCJ-02）';
+				if (row.offline) {
+					note.hidden = false;
+					note.className = 'jd-note';
+					note.textContent = '这是离线示例数据，仅用于展示结果结构，不代表真实检索结果。';
+					return;
+				}
+				try {
+					AMap.plugin('AMap.Geocoder', function () {
+						new AMap.Geocoder({ radius: 500 }).getAddress([row.lng, row.lat], function (status, result) {
+							if (status === 'complete' && result && result.regeocode) {
+								out.textContent = row.name + '\nPOI 地址：' + row.addr +
+									'\n逆地理：' + result.regeocode.formattedAddress +
+									'\n经纬度：' + row.lng + ', ' + row.lat;
+							} else {
+								out.textContent = row.name + '\nPOI 地址：' + row.addr +
+									'\n经纬度：' + row.lng + ', ' + row.lat + '\n逆地理失败（status=' + status + '）';
+							}
+						});
+					});
+				} catch (e) {
+					out.textContent = row.name + '\nPOI 地址：' + row.addr + '\nGeocoder 插件不可用：' + e.message;
+				}
+			}
+
+			searchBtn.addEventListener('click', function () {
+				var word = wordInput.value.trim();
+				var key = keyInput.value.trim();
+				if (!word) { setNote('请先输入关键词。'); return; }
+				if (!key) {
+					setNote('尚未填写高德 Web 端 Key，本示例不会发起网络请求。请按「使用说明」的步骤申请 Key，或先点「离线示例」查看结果结构。');
+					return;
+				}
+				note.hidden = true;
+				list.textContent = '正在搜索…';
+				ensureAmap(key, function (err) {
+					if (err) {
+						list.innerHTML = '<div class="bm2-empty">POI 搜索不可用</div>';
+						setNote('无法加载高德 SDK：' + err.message + '。可点「离线示例」查看结果结构；真实搜索需联网并配置有效 Key。');
+						return;
+					}
+					try {
+						AMap.plugin('AMap.PlaceSearch', function () {
+							var ps = new AMap.PlaceSearch({ pageSize: 6, pageIndex: 1, city: '全国', citylimit: false });
+							ps.search(word, function (status, result) {
+								if (status !== 'complete' || !result || !result.poiList || !result.poiList.pois.length) {
+									list.innerHTML = '<div class="bm2-empty">没有符合条件的结果</div>';
+									setNote('POI 搜索失败（' + status + '）。常见原因：Key 未开通 Web 服务、域名不在白名单、配额用尽或关键词无结果。');
+									return;
+								}
+								pois = result.poiList.pois.map(function (p) {
+									return {
+										name: p.name || '(未命名)',
+										addr: p.address || [p.pname, p.cityname, p.adname].filter(Boolean).join(' ') || '(无地址)',
+										lng: p.location.lng,
+										lat: p.location.lat,
+										tag: p.type || 'POI'
+									};
+								});
+								render(pois);
+								out.textContent = '共 ' + pois.length + ' 条结果，点击任意一条查看逆地理地址。';
+							});
+						});
+					} catch (e) {
+						setNote('PlaceSearch 初始化失败：' + e.message);
+					}
+				});
+			});
+
+			offlineBtn.addEventListener('click', function () {
+				render([
+					{ name: '北京大学（离线示例）', addr: '北京市海淀区颐和园路 5 号', lng: '116.310', lat: '39.992', tag: '教育', offline: true },
+					{ name: '国家图书馆（离线示例）', addr: '北京市海淀区中关村南大街 33 号', lng: '116.323', lat: '39.945', tag: '文化', offline: true },
+					{ name: '奥林匹克公园（离线示例）', addr: '北京市朝阳区北辰东路', lng: '116.397', lat: '39.993', tag: '景区', offline: true }
+				]);
+				note.hidden = true;
+				out.textContent = '离线示例已加载：不请求网络，仅演示列表与详情结构。';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="bm3">
+		(function () {
+			var loadBtn = document.getElementById('bm3-load');
+			var akInput = document.getElementById('bm3-ak');
+			var mapEl = document.getElementById('bm3-map');
+			var fallback = document.getElementById('bm3-fallback');
+			var fallbackMsg = document.getElementById('bm3-fallback-msg');
+			var state = document.getElementById('bm3-state');
+			var out = document.getElementById('bm3-out');
+			var map = null;
+			var marker = null;
+			var timer = null;
+
+			function showFallback(msg) {
+				fallback.hidden = false;
+				fallbackMsg.textContent = msg;
+			}
+			function loadBMap(ak) {
+				// 动态加载：https://api.map.baidu.com/api?v=3.0&ak=YOUR_AK&callback=bm3Init
+				var script = document.createElement('script');
+				window.bm3Init = function () {
+					if (timer) { clearTimeout(timer); timer = null; }
+					if (!window.BMap) {
+						state.textContent = '初始化失败';
+						showFallback('百度脚本已返回，但未找到 BMap 对象，请检查 AK 与服务类型。');
+						return;
+					}
+					try {
+						mapEl.innerHTML = '';
+						map = new BMap.Map('bm3-map', { enableMapClick: false });
+						map.centerAndZoom(new BMap.Point(116.404, 39.915), 12);
+						map.enableScrollWheelZoom(true);
+						map.addEventListener('click', pick);
+						fallback.hidden = true;
+						state.textContent = '地图就绪，点击取点';
+					} catch (e) {
+						state.textContent = '初始化异常';
+						showFallback('BMap 初始化出错：' + e.message + '（若是 AK 校验提示，请检查应用类型与 Referer 白名单）');
+					}
+				};
+				script.src = 'https://api.map.baidu.com/api?v=3.0&ak=' + encodeURIComponent(ak) + '&callback=bm3Init';
+				script.async = true;
+				script.onerror = function () {
+					if (timer) { clearTimeout(timer); timer = null; }
+					state.textContent = '加载失败';
+					showFallback('百度地图脚本加载失败：网络错误或域名被拦截。请检查网络与 AK 后重试。');
+				};
+				timer = setTimeout(function () {
+					timer = null;
+					if (!window.BMap) {
+						state.textContent = '加载超时';
+						showFallback('百度地图 10 秒内未就绪：可能是网络被拦截、AK 无效或回调未执行。');
+					}
+				}, 10000);
+				document.head.appendChild(script);
+			}
+
+			loadBtn.addEventListener('click', function () {
+				var ak = akInput.value.trim();
+				if (!ak) {
+					state.textContent = '等待 AK';
+					showFallback('尚未填写百度浏览器端 AK：本示例不会在缺少 AK 时请求百度服务。请按面板步骤申请后粘贴到输入框，再点「加载百度地图」。');
+					out.textContent = '等待 AK…';
+					return;
+				}
+				state.textContent = '正在加载 BMap…';
+				out.textContent = '正在注入百度地图脚本，请稍候…';
+				loadBMap(ak);
+			});
+
+			function pick(e) {
+				var point = e.point;
+				if (marker) { map.removeOverlay(marker); marker = null; }
+				marker = new BMap.Marker(point);
+				map.addOverlay(marker);
+				out.textContent = '经度 ' + point.lng.toFixed(6) + ' · 纬度 ' + point.lat.toFixed(6) +
+					'\n坐标系：BD-09（百度）\n逆地理：查询中…';
+				try {
+					new BMap.Geocoder().getLocation(point, function (rs) {
+						if (rs) {
+							var comp = rs.addressComponents || {};
+							out.textContent = '经度 ' + point.lng.toFixed(6) + ' · 纬度 ' + point.lat.toFixed(6) +
+								'\n坐标系：BD-09（百度）\n地址：' + (rs.address || '') +
+								'\n行政区：' + [comp.province, comp.city, comp.district, comp.street, comp.streetNumber].filter(Boolean).join(' ');
+						} else {
+							out.textContent = '经度 ' + point.lng.toFixed(6) + ' · 纬度 ' + point.lat.toFixed(6) +
+								'\n坐标已取到，但逆地理没有返回结果。';
+						}
+					});
+				} catch (err) {
+					out.textContent = '经度 ' + point.lng.toFixed(6) + ' · 纬度 ' + point.lat.toFixed(6) +
+						'\nGeocoder 不可用：' + err.message;
+				}
+			}
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="bm4">
+		(function () {
+			var select = document.getElementById('bm4-code');
+			var banner = document.getElementById('bm4-banner');
+			var out = document.getElementById('bm4-out');
+			var state = document.getElementById('bm4-state');
+			var pins = Array.prototype.slice.call(document.querySelectorAll('.bm4-pin'));
+			var map = {
+				normal: { title: '正常', text: '地图服务可用。静态示意不消耗配额，真实 SDK 仍需网络与有效 Key。' },
+				INVALID_USER_KEY: { title: 'INVALID_USER_KEY', text: 'Key 不存在或复制不完整。处理：回控制台重新复制，确认没有多余空格；删除并重建 Key。' },
+				USERKEY_PLAT_NOMATCH: { title: 'USERKEY_PLAT_NOMATCH', text: 'Key 的服务平台与调用方式不一致。处理：Web 页面必须使用「Web 端（JS API）」类型的 Key。' },
+				INVALID_USER_DOMAIN: { title: 'INVALID_USER_DOMAIN', text: '当前域名不在白名单。处理：把访问域名（含端口）加入白名单；file:// 打开时没有合法域名，建议起本地 HTTP 服务。' },
+				DAILY_QUERY_OVER_LIMIT: { title: 'DAILY_QUERY_OVER_LIMIT', text: '当日配额或 QPS 超限。处理：降低请求频率、加缓存、申请更高配额；生产环境避免前端直连高频查询。' },
+				SERVICE_NOT_AVAILABLE: { title: 'SERVICE_NOT_AVAILABLE', text: '服务临时不可用。处理：稍后重试；同时检查是否已开通对应 Web 服务，并准备静态降级方案。' }
+			};
+
+			select.addEventListener('change', function () {
+				var code = select.value;
+				var info = map[code] || map.normal;
+				var bad = code !== 'normal';
+				pins.forEach(function (pin) { pin.classList.toggle('is-off', bad); });
+				if (bad) {
+					banner.hidden = false;
+					banner.innerHTML = '<b>' + info.title + '</b> · ' + info.text;
+					state.textContent = '服务异常 · 已降级为静态示意';
+					out.textContent = '地图服务不可用，页面降级为静态示意图：点位信息仍可查看，但不再发起任何地图请求。';
+				} else {
+					banner.hidden = true;
+					state.textContent = '静态示意 · 不联网';
+					out.textContent = '服务正常，点击示意点 A / B 可读取示例坐标。';
+				}
+			});
+
+			pins.forEach(function (pin) {
+				function read() {
+					if (pin.classList.contains('is-off')) {
+						out.textContent = '当前处于降级状态：静态示意仍可定位，但真实地图与逆地理请求已被关闭。';
+						return;
+					}
+					out.textContent = pin.getAttribute('data-name') +
+						'\n经度：' + pin.getAttribute('data-lng') + ' · 纬度：' + pin.getAttribute('data-lat') +
+						'\n坐标系：GCJ-02（示意值）\n来源：本地 SVG，不消耗 Key 配额。';
+				}
+				pin.addEventListener('click', read);
+				pin.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); read(); }
+				});
+			});
+		})();
+	</script>
+
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="地图选点与 Key 接入手册" data-desc="AMap 选点 / POI / BMap 逆地理 / Key 错误降级，4 个实例" data-tags="map|AMap|BMap"></script>
+</body>
+
 </html>

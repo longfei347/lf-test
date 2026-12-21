@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>俄罗斯方块 · Tetris</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>🧱 俄罗斯方块</h1>
+    <div class="toolbar">
+      <button class="tool" id="btn-pause" title="P / Esc">⏸</button>
+      <button class="tool" id="btn-mute" title="M">🔊</button>
+      <button class="tool" id="btn-restart" title="R">🔄</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="side">
+      <div class="panel">
+        <h3>暂存 <small>C</small></h3>
+        <canvas id="hold" width="96" height="72"></canvas>
+      </div>
+      <div class="panel stats">
+        <div class="stat"><span>分数</span><b id="score">0</b></div>
+        <div class="stat"><span>最高分</span><b id="best">0</b></div>
+        <div class="stat"><span>等级</span><b id="level">1</b></div>
+        <div class="stat"><span>行数</span><b id="lines">0</b></div>
+      </div>
+    </aside>
+
+    <div class="board-wrap">
+      <canvas id="board" width="300" height="600"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="dialog" id="dialog">
+          <h2 id="ov-title">🧱 俄罗斯方块</h2>
+          <div id="ov-stats" class="ov-stats" hidden>
+            <div><span>分数</span><b id="ov-score">0</b></div>
+            <div><span>行数</span><b id="ov-lines">0</b></div>
+            <div><span>等级</span><b id="ov-level">1</b></div>
+          </div>
+          <p class="keys">
+            ⬅️➡️ 移动 · ⬆️/X 旋转 · Z 反转<br>
+            ⬇️ 软降 · 空格 硬降 · C 暂存 · P 暂停
+          </p>
+          <button class="btn primary" id="btn-start">开 始</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <h3>接下来</h3>
+        <canvas id="next" width="96" height="216"></canvas>
+      </div>
+      <div class="panel combo" id="combo-panel" hidden>
+        <span id="combo-text"></span>
+      </div>
+    </aside>
+  </div>
+
+  <div class="touchbar">
+    <button data-act="left">◀</button>
+    <button data-act="rotate">⟳</button>
+    <button data-act="right">▶</button>
+    <button data-act="down">▼</button>
+    <button data-act="drop">⤓</button>
+    <button data-act="hold">H</button>
+  </div>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="俄罗斯方块 重制版" data-desc="SRS 踢墙 + 幽灵块 + Hold 暂存 + 7-bag + 连击计分" data-tags="game|canvas|算法"></script>
+</body>
+</html>

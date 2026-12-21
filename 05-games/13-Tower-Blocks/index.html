@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>叠方块 · Tower Blocks</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r83/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/latest/TweenMax.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="container">
+      <div id="game"></div>
+      <div id="score">0</div>
+      <div id="instructions">点击屏幕 或 按空格键,让移动的方块落下</div>
+      <div id="perfect">✨ 完美!</div>
+      <button id="mute-button" title="声音开关">🔊</button>
+      <div class="game-over">
+        <h2>游戏结束</h2>
+        <p class="result">本局 <b id="final-score">0</b> 层 · 最高 <b id="final-best">0</b> 层</p>
+        <p id="new-record">🎉 新纪录!</p>
+        <p class="hint">点击屏幕或按空格键重新开始</p>
+      </div>
+      <div class="game-ready">
+        <div class="ready-inner">
+          <h2 class="reveal">🏗️ 叠方块</h2>
+          <p class="explain reveal">
+            方块来回移动,点击让它落到塔上。<br />
+            没对齐的部分会被切掉,方块越来越小;<br />
+            完全对齐触发 <b>✨完美</b>,这层不会变小。
+          </p>
+          <div id="start-button" class="reveal">开 始</div>
+          <p class="best-line reveal">🏆 最高纪录:<b id="ready-best">0</b> 层</p>
+        </div>
+      </div>
+    </div>
+    <script src="script.js?v=20261025"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="叠方块 Tower Blocks" data-desc="中文说明 + 修复小窗口塔底被裁 + 移动端可玩 + 最高分/完美提示/音效" data-tags="game|3D"></script>
+</body>
+</html>

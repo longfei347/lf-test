@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>合成大西瓜</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+  <h1 class="page-title">合成大西瓜</h1>
+
+  <div class="game-area">
+    <div class="board">
+      <!-- 顶部信息栏:分数 / 最高分 / 下一个预览 / 音效 / 重开 -->
+      <header class="hud">
+        <div class="hud-group">
+          <div class="hud-item"><span class="hud-label">分数</span><span id="score" class="score-num">0</span></div>
+          <div class="hud-item"><span class="hud-label">最高</span><span id="best" class="best-num">0</span></div>
+        </div>
+        <div class="next-box">
+          <span class="hud-label">下一个</span>
+          <canvas id="nextCv" width="88" height="88"></canvas>
+        </div>
+        <div class="hud-btns">
+          <button id="muteBtn" class="icon-btn" type="button" title="音效开关" aria-label="音效开关" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor"/>
+              <path class="snd-on" d="M15.5 8.8c1.8 1.6 1.8 4.8 0 6.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="snd-on" d="M17.8 6.6c3 2.8 3 8 0 10.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="snd-off" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="restartBtn" class="icon-btn" type="button" title="重新开始" aria-label="重新开始">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66"/>
+              <path d="M20 4v4.2h-4.2"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 游戏舞台:内部逻辑坐标固定 400x600,等比缩放 -->
+      <div id="stage">
+        <canvas id="game"></canvas>
+
+        <!-- 开始覆盖层 -->
+        <div id="startOverlay" class="overlay">
+          <div class="panel">
+            <canvas id="titleFruit" width="112" height="112"></canvas>
+            <h2 class="game-name">合成大西瓜</h2>
+            <p class="rules">移动鼠标或手指瞄准,松手投放水果。<br>两个相同的水果相碰会合成更大的水果。<br>水果堆到顶部虚线并停留 2 秒,游戏结束。</p>
+            <button id="startBtn" class="primary-btn" type="button">开始游戏</button>
+            <p class="sub">合成出两个西瓜可消除它们并获得 100 分</p>
+          </div>
+        </div>
+
+        <!-- 结束覆盖层 -->
+        <div id="overOverlay" class="overlay hidden">
+          <div class="panel">
+            <h2 class="over-title">游戏结束</h2>
+            <p id="newRecord" class="new-record hidden">新纪录!</p>
+            <div class="stats">
+              <div class="stat"><span class="hud-label">本局分数</span><b id="finalScore">0</b></div>
+              <div class="stat"><span class="hud-label">最高纪录</span><b id="finalBest">0</b></div>
+            </div>
+            <div class="big-fruit">
+              <canvas id="finalFruit" width="144" height="144"></canvas>
+              <span>本局最大水果:<b id="finalFruitName">樱桃</b></span>
+            </div>
+            <button id="againBtn" class="primary-btn" type="button">再来一局</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 侧边等级进化表(同款小圆) -->
+    <aside class="evo">
+      <h3>进化顺序</h3>
+      <div id="evolution"></div>
+    </aside>
+  </div>
+
+  <footer class="tip">按住拖动瞄准 · 松手投放 · 顶部红线勿久留</footer>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="合成大西瓜" data-desc="圆形碰撞物理 + 同级合并升级 + 危险线判定" data-tags="game|canvas|物理"></script>
+</body>
+</html>

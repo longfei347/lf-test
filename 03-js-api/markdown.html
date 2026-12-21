@@ -1,75 +1,560 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
+
 <head>
-  <meta charset="UTF-8">
-  <title>markdown</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Markdown 渲染与导出手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
 </head>
-<body>
-  <pre>
-# 这是一级标题
-## 这是二级标题
-### 这是三级标题
-#### 这是四级标题
-##### 这是五级标题
-###### 这是六级标题
-<hr>
-**这是加粗的文字**
-*这是倾斜的文字*`
-***这是斜体加粗的文字***
-~~这是加删除线的文字~~
-<hr>
->这是引用的内容
->>这是引用的内容
->>>>>>>>>>这是引用的内容
-<hr>
-<p>分隔线</p>
----
-----
-***
-*****
-<hr>
-![图片alt](图片地址 ''图片title'')
 
-图片alt就是显示在图片下面的文字，相当于对图片内容的解释。
-图片title是图片的标题，当鼠标移到图片上时显示的内容。title可加可不加
-<hr>
-[超链接名](超链接地址 "超链接title")
-title可加可不加
-<hr>
-- 列表内容
-+ 列表内容
-* 列表内容
+<body class="theme-markdown">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">LIBRARY · MARKDOWN</p>
+				<h1>Markdown 渲染与导出手册</h1>
+				<p class="sub">本地 <code>marked v12</code> 实时预览、GFM 语法速查、Blob 导出 <code>.md</code> / <code>.html</code>，以及默认渲染原始 HTML 带来的 XSS 风险与清洗方案。</p>
+				<div class="hero-tags"><span>marked</span><span>GFM</span><span>Blob 下载</span><span>DOMPurify 思路</span><span>XSS</span><span>离线可用</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
 
-注意：- + * 跟内容之间都要有一个空格
-<hr>
-1.列表内容
-2.列表内容
-3.列表内容
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 引入与渲染</h3>
+			<pre class="syntax">// 页面已引入本地库：../assets/lib/marked.min.js（UMD，暴露全局 marked）
+const html = marked.parse(src, {
+  gfm: true,      // 表格、删除线、任务列表等 GFM 扩展
+  breaks: true,   // 单个换行也渲染成 &lt;br&gt;
+  async: false    // 同步返回字符串；async: true 时返回 Promise
+});
 
-注意：序号跟内容之间要有空格
-<hr>
-表头|表头|表头
----|:--:|---:
-内容|内容|内容
-内容|内容|内容
+// 只渲染行内语法（不产生块级标签）
+const inline = marked.parseInline('**加粗** 与 `code`');
 
-第二行分割表头和内容。
-- 有一个就行，为了对齐，多加了几个
-文字默认居左
--两边加：表示文字居中
--右边加：表示文字居右
-注：原生的语法两边都要用 | 包起来。此处省略
-<hr>
-单行代码：代码之间分别用一个反引号包起来
+// 替换默认渲染器（例如给标题加锚点）
+marked.use({ renderer: { heading(text, level) { return '&lt;h' + level + '&gt;' + text + '&lt;/h' + level + '&gt;'; } } });
 
-    `代码内容`
+// 把结果放进页面：先清洗，再写入
+el.innerHTML = DOMPurify.sanitize(html);</pre>
 
-(```)
-  代码...
-  代码...
-  代码...
-(```)
-<hr>
-  </pre>
+			<h3>2. 常用 API</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>marked.parse(src, opts)</code></td><td>Markdown → HTML</td><td>默认同步返回字符串，<code>async: true</code> 返回 Promise</td></tr>
+					<tr><td><code>marked.parseInline(src)</code></td><td>只解析行内语法</td><td>不会生成 <code>&lt;p&gt;</code>、<code>&lt;h1&gt;</code> 等块级标签</td></tr>
+					<tr><td><code>marked.use(options)</code></td><td>注册扩展与渲染器</td><td>同一页面多次调用会合并配置，注意覆盖顺序</td></tr>
+					<tr><td><code>marked.lexer(src)</code></td><td>输出 Token 树</td><td>适合做目录、统计或自定义渲染</td></tr>
+					<tr><td><code>new Blob([text], { type })</code></td><td>生成可下载文件</td><td><code>type</code> 用 <code>text/markdown</code> 或 <code>text/html</code></td></tr>
+					<tr><td><code>URL.createObjectURL</code></td><td>生成临时下载地址</td><td>下载后调用 <code>revokeObjectURL</code> 释放</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li><code>marked</code> 只负责语法转换，<b>默认允许并原样输出 HTML</b>，不承担安全职责。</li>
+				<li>渲染用户输入前必须清洗：<code>DOMPurify.sanitize</code>，或用 <code>DOMParser</code> 移除 <code>script / iframe / on*</code> 属性与 <code>javascript:</code> 链接。</li>
+				<li>表格、任务列表、删除线依赖 GFM，需保持 <code>gfm: true</code>；单换行默认不换行，需要时开 <code>breaks: true</code>。</li>
+				<li>导出 <code>.html</code> 时补上 <code>&lt;meta charset="utf-8"&gt;</code> 与基础排版样式，否则中文可能乱码、排版全丢。</li>
+				<li>图片与链接的地址要可访问；相对路径在导出文件移动后会失效。</li>
+				<li>本页所有渲染都在本地完成，不依赖网络。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>；示例 1~3 需保证 <code>../assets/lib/marked.min.js</code> 的相对路径正确。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">左侧输入、右侧即时渲染；导出与安全示例同样完全在浏览器本地运行。</p>
+
+		<section class="demo" id="md1">
+			<h4>1. marked.min.js 实时预览<span class="jd-tag lib">marked v12</span></h4>
+			<p class="desc">输入时调用 <code>marked.parse</code>，把结果写入预览区。示例使用 <code>{ gfm: true, breaks: true }</code>，并统计字符数、显示渲染状态。</p>
+			<div class="demo-body is-block">
+				<div class="md1-grid">
+					<div class="md1-pane">
+						<div class="md1-head"><span>Markdown 源码</span><span id="md1-count">0 字符</span></div>
+						<textarea class="md1-area" id="md1-editor" spellcheck="false"># Markdown 实时预览
+
+在左边输入，右侧会由 **marked** 即时渲染。
+
+## 支持 GFM
+
+- 表格、删除线、任务列表
+- [链接](https://developer.mozilla.org)
+- 行内代码 `marked.parse(src)`
+
+| 能力 | 是否支持 |
+| --- | --- |
+| 表格 | 是 |
+| 任务列表 | 是 |
+| 脚注 | 否（需扩展） |
+
+> 引用：marked 只负责语法解析，不负责安全清洗。
+
+```js
+const html = marked.parse(src, { gfm: true, breaks: true });
+preview.innerHTML = html;
+```
+
+- [x] 已完成：接入本地 marked
+- [ ] 待办：给预览加 XSS 清洗
+</textarea>
+					</div>
+					<div class="md1-pane">
+						<div class="md1-head"><span>渲染预览</span><span id="md1-state">等待渲染</span></div>
+						<div class="md1-preview" id="md1-preview"></div>
+					</div>
+				</div>
+				<p class="jd-note">渲染选项：<code>gfm</code> 开启表格/任务列表，<code>breaks</code> 让单换行变成 <code>&lt;br&gt;</code>，<code>async</code> 控制同步或 Promise。预览使用 <code>innerHTML</code>，只适合可信内容；用户输入请参考示例 4。</p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="md2">
+			<h4>2. Markdown 语法速查（左右对照）</h4>
+			<p class="desc">每条语法左侧是源码、右侧是 marked 的渲染结果；<b>点击任意条目会把源码追加到下方编辑器</b>，可直接改着练习。</p>
+			<div class="demo-body is-block">
+				<div class="md2-sheet" id="md2-sheet"></div>
+				<p class="jd-note">图片条目使用占位路径，预览里显示替代文本；换成可访问的图片地址即可正常显示。任务列表的复选框由 GFM 生成且默认禁用。</p>
+				<div class="md2-edit">
+					<div class="md2-pane">
+						<div class="md2-head"><span>练习编辑器（点击上方条目填入）</span><span id="md2-count">0 字符</span></div>
+						<textarea class="md2-area" id="md2-editor" spellcheck="false">## 语法速查
+
+点击上方任意条目，源码会追加到这里。</textarea>
+					</div>
+					<div class="md2-pane">
+						<div class="md2-head"><span>实时结果</span><span id="md2-state">等待渲染</span></div>
+						<div class="md2-preview" id="md2-preview"></div>
+					</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="md3">
+			<h4>3. 导出 .md 与 .html</h4>
+			<p class="desc">用 <code>Blob</code> + <code>a[download]</code> 导出源文件；导出 HTML 时把 marked 结果包进带基础样式的文档模板，并保留字符集声明。</p>
+			<div class="demo-body is-block">
+				<div class="md3-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="md3-md" type="button">导出 .md</button>
+						<button class="jd-btn" id="md3-html" type="button">导出 .html</button>
+						<button class="jd-btn" id="md3-copy" type="button">复制 HTML</button>
+						<span class="md3-state" id="md3-state">尚未导出</span>
+					</div>
+					<textarea class="md3-area" id="md3-editor" spellcheck="false"># 导出示例
+
+这段内容会同时导出为 Markdown 与 HTML。
+
+## 清单
+
+1. 写入 Blob
+2. 生成 objectURL
+3. 触发 a[download]
+
+> 导出的 HTML 自带基础样式，双击即可在浏览器查看。</textarea>
+					<pre class="md3-preview" id="md3-preview"></pre>
+				</div>
+				<p class="jd-note">转义说明：正文由 marked 生成，普通文本里的 <code>&lt;</code> <code>&gt;</code> <code>&amp;</code> 会被转义，但 Markdown 中手写的原始 HTML 会原样进入导出文件。导出前同样应清洗，不要把未过滤的 HTML 嵌进模板。</p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="md4">
+			<h4>4. XSS 风险与 sanitize 过滤<span class="jd-tag warn">安全必读</span></h4>
+			<p class="desc">同一段含恶意 HTML 的 Markdown：左边展示 <code>marked</code> 的原始输出，右边展示清洗后可以安全渲染的结果。为避免本页真的被注入，原始输出只以源码文本展示，不执行。</p>
+			<div class="demo-body is-block">
+				<div class="md4-grid">
+					<div class="md4-pane">
+						<div class="md4-head"><span>用户输入（含恶意标签）</span><span id="md4-count">0 字符</span></div>
+						<textarea class="md4-area" id="md4-src" spellcheck="false"># 安全对比
+
+正常内容 **加粗**，还有 [安全链接](https://developer.mozilla.org)。
+
+<img src="x" onerror="alert('图片 onerror 触发')">
+
+<a href="javascript:alert('链接注入')">恶意链接</a>
+
+<script>alert('脚本执行')</script>
+
+[Markdown 恶意链接](javascript:alert('markdown 注入'))
+</textarea>
+						<div class="jd-row" style="justify-content:flex-start">
+							<button class="jd-btn primary" id="md4-run" type="button">重新生成对比</button>
+							<span class="md4-state" id="md4-state"></span>
+						</div>
+					</div>
+					<div class="md4-pane">
+						<div class="md4-head"><span>marked 原始输出（仅源码，不执行）</span><span>危险</span></div>
+						<pre class="md4-code" id="md4-raw"></pre>
+						<div class="md4-head"><span>sanitize 后源码</span><span>已移除危险节点</span></div>
+						<pre class="md4-code" id="md4-safe"></pre>
+						<div class="md4-head"><span>清洗后安全渲染</span><span>可放心展示</span></div>
+						<div class="md4-render" id="md4-render"></div>
+					</div>
+				</div>
+				<p class="jd-note warn">生产环境优先使用 DOMPurify：<code>DOMPurify.sanitize(html, { ALLOWED_TAGS: ['p','a','strong','em','ul','ol','li','h1','h2','h3','code','pre','table'] })</code>。示例的简易实现基于 <code>DOMParser</code>，会移除 <code>script / iframe / object / embed</code> 等标签、全部 <code>on*</code> 事件属性与 <code>javascript:</code> 链接，但它不是完整的安全库，复杂场景请用成熟方案。</p>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="md1">
+		.md1-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+		.md1-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+		.md1-head { display: flex; justify-content: space-between; gap: 10px; color: #64748b; font-size: 12px; }
+		.md1-head span:last-child { color: #65a30d; }
+		.md1-area { width: 100%; height: 340px; padding: 12px 14px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, "Courier New", monospace; outline: none; }
+		.md1-area:focus { border-color: #65a30d; box-shadow: 0 0 0 3px rgba(101, 163, 13, .12); }
+		.md1-preview { height: 340px; overflow: auto; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font-size: 13px; line-height: 1.75; word-break: break-word; }
+		.md1-preview > :first-child { margin-top: 0; }
+		.md1-preview h1, .md1-preview h2, .md1-preview h3, .md1-preview h4 { margin: 16px 0 8px; color: #14532d; line-height: 1.4; }
+		.md1-preview h1 { font-size: 20px; }
+		.md1-preview h2 { font-size: 17px; }
+		.md1-preview h3 { font-size: 15px; }
+		.md1-preview p { margin: 8px 0; }
+		.md1-preview ul, .md1-preview ol { margin: 8px 0; padding-left: 22px; }
+		.md1-preview blockquote { margin: 10px 0; padding: 6px 12px; border-left: 3px solid #a3e635; border-radius: 0 6px 6px 0; background: #f7fee7; color: #3f6212; }
+		.md1-preview code { padding: 1px 5px; border-radius: 4px; background: #eef2f7; color: #0f766e; font: 12px/1.6 Consolas, monospace; }
+		.md1-preview pre { overflow: auto; padding: 10px 12px; border-radius: 8px; background: #18202e; color: #d7e0ea; }
+		.md1-preview pre code { padding: 0; background: none; color: inherit; }
+		.md1-preview table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+		.md1-preview th, .md1-preview td { padding: 6px 8px; border: 1px solid #e2e8f0; }
+		.md1-preview th { background: #f7fee7; color: #3f6212; }
+		.md1-preview a { color: #4d7c0f; }
+		.md1-preview img { max-width: 100%; border-radius: 6px; }
+		.md1-preview input[type="checkbox"] { margin-right: 6px; }
+		@media (max-width: 760px) {
+			.md1-grid { grid-template-columns: 1fr; }
+			.md1-area, .md1-preview { height: 260px; }
+		}
+	</style>
+	<style data-for="md2">
+		.md2-head { display: flex; justify-content: space-between; gap: 10px; color: #64748b; font-size: 12px; }
+		.md2-head span:last-child { color: #65a30d; }
+		.md2-sheet { display: flex; flex-direction: column; gap: 8px; }
+		.md2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+		.md2-row:hover, .md2-row:focus { border-color: #65a30d; background: #f7fee7; outline: none; }
+		.md2-left { min-width: 0; }
+		.md2-name { display: block; margin-bottom: 4px; color: #4d7c0f; font-size: 11.5px; font-weight: 600; }
+		.md2-src { display: block; overflow-x: auto; padding: 8px 10px; border-radius: 6px; background: #f6f8fb; color: #1e3a8a; font: 12px/1.65 Consolas, monospace; white-space: pre; }
+		.md2-demo { min-width: 0; align-self: center; color: #334155; font-size: 12.5px; line-height: 1.7; }
+		.md2-demo > :first-child { margin-top: 0; }
+		.md2-demo > :last-child { margin-bottom: 0; }
+		.md2-demo h2, .md2-demo h3 { margin: 0 0 4px; color: #14532d; font-size: 15px; }
+		.md2-demo p { margin: 4px 0; }
+		.md2-demo ul, .md2-demo ol { margin: 0; padding-left: 20px; }
+		.md2-demo blockquote { margin: 0; padding: 4px 10px; border-left: 3px solid #a3e635; background: #f7fee7; color: #3f6212; }
+		.md2-demo code { padding: 1px 5px; border-radius: 4px; background: #eef2f7; font: 11.5px/1.6 Consolas, monospace; color: #0f766e; }
+		.md2-demo pre { margin: 0; max-height: 90px; overflow: auto; padding: 8px 10px; border-radius: 6px; background: #18202e; color: #d7e0ea; }
+		.md2-demo pre code { background: none; color: inherit; padding: 0; }
+		.md2-demo table { border-collapse: collapse; font-size: 11.5px; }
+		.md2-demo th, .md2-demo td { padding: 3px 8px; border: 1px solid #e2e8f0; }
+		.md2-demo a { color: #4d7c0f; }
+		.md2-demo img { max-height: 54px; border-radius: 4px; }
+		.md2-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+		.md2-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+		.md2-area { width: 100%; height: 190px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.md2-area:focus { border-color: #65a30d; box-shadow: 0 0 0 3px rgba(101, 163, 13, .12); }
+		.md2-preview { height: 190px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font-size: 12.5px; line-height: 1.7; }
+		.md2-preview > :first-child { margin-top: 0; }
+		.md2-preview h2, .md2-preview h3 { margin: 10px 0 6px; color: #14532d; font-size: 15px; }
+		.md2-preview p { margin: 6px 0; }
+		.md2-preview ul, .md2-preview ol { margin: 6px 0; padding-left: 20px; }
+		.md2-preview blockquote { margin: 6px 0; padding: 4px 10px; border-left: 3px solid #a3e635; background: #f7fee7; color: #3f6212; }
+		.md2-preview code { padding: 1px 5px; border-radius: 4px; background: #eef2f7; color: #0f766e; font: 11.5px/1.6 Consolas, monospace; }
+		.md2-preview pre { overflow: auto; padding: 8px 10px; border-radius: 6px; background: #18202e; color: #d7e0ea; }
+		.md2-preview pre code { background: none; color: inherit; padding: 0; }
+		@media (max-width: 760px) {
+			.md2-row, .md2-edit { grid-template-columns: 1fr; }
+		}
+	</style>
+	<style data-for="md3">
+		.md3-box { display: flex; flex-direction: column; gap: 10px; }
+		.md3-state { color: #64748b; font-size: 12.5px; }
+		.md3-area { width: 100%; height: 190px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12.5px/1.7 Consolas, monospace; outline: none; }
+		.md3-area:focus { border-color: #65a30d; box-shadow: 0 0 0 3px rgba(101, 163, 13, .12); }
+		.md3-preview { margin: 0; max-height: 170px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #18202e; color: #d7e0ea; font: 11.5px/1.6 Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+	</style>
+	<style data-for="md4">
+		.md4-head { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; color: #64748b; font-size: 12px; }
+		.md4-head span:last-child { color: #b45309; }
+		.md4-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; align-items: start; }
+		.md4-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+		.md4-area { width: 100%; height: 280px; padding: 10px 12px; resize: vertical; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font: 12px/1.7 Consolas, monospace; outline: none; }
+		.md4-area:focus { border-color: #65a30d; box-shadow: 0 0 0 3px rgba(101, 163, 13, .12); }
+		.md4-state { color: #64748b; font-size: 12px; }
+		.md4-code { margin: 0; max-height: 104px; overflow: auto; padding: 8px 10px; border: 1px solid #e2e8f0; border-radius: 8px; background: #18202e; color: #fca5a5; font: 11.5px/1.6 Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+		.md4-code.is-safe { color: #86efac; }
+		.md4-render { min-height: 70px; max-height: 180px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #1e293b; font-size: 12.5px; line-height: 1.7; }
+		.md4-render > :first-child { margin-top: 0; }
+		.md4-render h1 { margin: 0 0 8px; font-size: 18px; color: #14532d; }
+		.md4-render p { margin: 6px 0; }
+		.md4-render a { color: #4d7c0f; }
+		.md4-render img { max-width: 100%; border-radius: 6px; }
+		@media (max-width: 760px) {
+			.md4-grid { grid-template-columns: 1fr; }
+			.md4-area { height: 220px; }
+		}
+	</style>
+
+	<script type="text/js-demo" data-for="md1">
+		(function () {
+			var editor = document.getElementById('md1-editor');
+			var preview = document.getElementById('md1-preview');
+			var count = document.getElementById('md1-count');
+			var state = document.getElementById('md1-state');
+
+			function render() {
+				var src = editor.value;
+				count.textContent = src.length + ' 字符';
+				if (typeof marked === 'undefined') {
+					state.textContent = 'marked 未加载';
+					preview.textContent = '未找到 marked，请检查 ../assets/lib/marked.min.js 是否被正确引入。';
+					return;
+				}
+				try {
+					preview.innerHTML = marked.parse(src, { gfm: true, breaks: true, async: false });
+					state.textContent = 'marked v12 · gfm / breaks';
+				} catch (err) {
+					state.textContent = '渲染失败';
+					preview.textContent = '解析出错：' + err.message;
+				}
+			}
+
+			editor.addEventListener('input', render);
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="md2">
+		(function () {
+			var sheet = document.getElementById('md2-sheet');
+			var editor = document.getElementById('md2-editor');
+			var preview = document.getElementById('md2-preview');
+			var count = document.getElementById('md2-count');
+			var state = document.getElementById('md2-state');
+			var items = [
+				{ name: '标题', md: '## 二级标题\n\n### 三级标题' },
+				{ name: '列表', md: '- 无序项 A\n- 无序项 B\n\n1. 有序项一\n2. 有序项二' },
+				{ name: '表格', md: '| 列 A | 列 B |\n| --- | :---: |\n| 左对齐 | 居中 |' },
+				{ name: '代码块', md: '```js\nconst n = 1;\nconsole.log(n);\n```' },
+				{ name: '链接', md: '[MDN 文档](https://developer.mozilla.org "MDN")' },
+				{ name: '图片', md: '![Markdown 标志](pic/markdown.png "图片标题")' },
+				{ name: '引用', md: '> 引用可以包含 **强调** 与 `code`' },
+				{ name: '任务列表', md: '- [x] 已完成的任务\n- [ ] 待处理的任务' }
+			];
+
+			function render() {
+				count.textContent = editor.value.length + ' 字符';
+				if (typeof marked === 'undefined') {
+					state.textContent = 'marked 未加载';
+					preview.textContent = '未找到 marked，请检查库路径。';
+					return;
+				}
+				try {
+					preview.innerHTML = marked.parse(editor.value, { gfm: true, breaks: true });
+					state.textContent = 'marked v12';
+				} catch (err) {
+					state.textContent = '渲染失败';
+					preview.textContent = err.message;
+				}
+			}
+
+			items.forEach(function (item) {
+				var row = document.createElement('div');
+				row.className = 'md2-row';
+				row.tabIndex = 0;
+				row.setAttribute('role', 'button');
+				row.setAttribute('aria-label', '填入' + item.name + '语法');
+				var left = document.createElement('div');
+				left.className = 'md2-left';
+				var name = document.createElement('span');
+				name.className = 'md2-name';
+				name.textContent = item.name + ' · 点击填入编辑器';
+				var src = document.createElement('code');
+				src.className = 'md2-src';
+				src.textContent = item.md;
+				left.appendChild(name);
+				left.appendChild(src);
+				var demo = document.createElement('div');
+				demo.className = 'md2-demo';
+				demo.innerHTML = marked.parse(item.md, { gfm: true, breaks: true });
+				row.appendChild(left);
+				row.appendChild(demo);
+				row.addEventListener('click', function () { insert(item.md); });
+				row.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); insert(item.md); }
+				});
+				sheet.appendChild(row);
+			});
+
+			function insert(md) {
+				var focused = document.activeElement === editor;
+				var start = focused ? editor.selectionStart : editor.value.length;
+				var end = focused ? editor.selectionEnd : editor.value.length;
+				var value = editor.value;
+				var before = value.slice(0, start);
+				var pad = before && !/\n\s*$/.test(before) ? '\n\n' : (before ? '' : '');
+				editor.value = before + pad + md + '\n' + value.slice(end);
+				var pos = (before + pad + md).length;
+				editor.focus();
+				editor.setSelectionRange(pos, pos);
+				render();
+			}
+
+			editor.addEventListener('input', render);
+			render();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="md3">
+		(function () {
+			var editor = document.getElementById('md3-editor');
+			var status = document.getElementById('md3-state');
+			var preview = document.getElementById('md3-preview');
+			var btnMd = document.getElementById('md3-md');
+			var btnHtml = document.getElementById('md3-html');
+			var btnCopy = document.getElementById('md3-copy');
+			var docCss = [
+				'body{margin:0;padding:40px 20px;background:#f6f8fb;color:#1e293b;font:15px/1.75 "Segoe UI","Microsoft YaHei",sans-serif;}',
+				'.doc{max-width:760px;margin:0 auto;padding:36px 40px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.08);}',
+				'.doc h1,.doc h2,.doc h3{color:#14532d;line-height:1.4;}',
+				'.doc h1{font-size:28px;margin:0 0 16px;}',
+				'.doc h2{font-size:21px;margin:28px 0 12px;}',
+				'.doc p{margin:10px 0;}',
+				'.doc a{color:#4d7c0f;}',
+				'.doc code{padding:2px 6px;border-radius:4px;background:#eef2f7;color:#0f766e;font-family:Consolas,monospace;}',
+				'.doc pre{overflow:auto;padding:14px 16px;border-radius:8px;background:#18202e;color:#d7e0ea;}',
+				'.doc pre code{padding:0;background:none;color:inherit;}',
+				'.doc blockquote{margin:14px 0;padding:8px 14px;border-left:4px solid #a3e635;background:#f7fee7;color:#3f6212;}',
+				'.doc table{width:100%;border-collapse:collapse;}',
+				'.doc th,.doc td{padding:8px 10px;border:1px solid #e2e8f0;}',
+				'.doc th{background:#f7fee7;}',
+				'.doc img{max-width:100%;border-radius:8px;}'
+			].join('\n');
+
+			function buildHtml() {
+				var body = typeof marked === 'undefined'
+					? '<p>marked 未加载，无法转换。</p>'
+					: marked.parse(editor.value, { gfm: true, breaks: true });
+				return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
+					'<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+					'<title>导出的 Markdown 文档</title>\n<style>\n' + docCss + '\n</style>\n</head>\n' +
+					'<body>\n<article class="doc">\n' + body + '\n</article>\n</body>\n</html>';
+			}
+
+			function download(text, name, type) {
+				var blob = new Blob([text], { type: type });
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				a.href = url;
+				a.download = name;
+				a.click();
+				setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+			}
+
+			function refreshPreview() {
+				var doc = buildHtml();
+				preview.textContent = doc.slice(0, 520) + (doc.length > 520 ? '\n…（完整文档共 ' + doc.length + ' 字符）' : '');
+			}
+
+			btnMd.addEventListener('click', function () {
+				download(editor.value, 'note.md', 'text/markdown;charset=utf-8');
+				status.textContent = '已导出 note.md（' + editor.value.length + ' 字符）';
+			});
+
+			btnHtml.addEventListener('click', function () {
+				var doc = buildHtml();
+				download(doc, 'note.html', 'text/html;charset=utf-8');
+				status.textContent = '已导出 note.html（' + doc.length + ' 字符）';
+				refreshPreview();
+			});
+
+			btnCopy.addEventListener('click', function () {
+				var doc = buildHtml();
+				if (navigator.clipboard && navigator.clipboard.writeText) {
+					navigator.clipboard.writeText(doc).then(function () {
+						status.textContent = 'HTML 已复制到剪贴板';
+					}, function () {
+						status.textContent = '复制失败，请改用「导出 .html」';
+					});
+				} else {
+					status.textContent = '当前浏览器不支持剪贴板 API，请改用「导出 .html」';
+				}
+			});
+
+			refreshPreview();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="md4">
+		(function () {
+			var src = document.getElementById('md4-src');
+			var run = document.getElementById('md4-run');
+			var raw = document.getElementById('md4-raw');
+			var safe = document.getElementById('md4-safe');
+			var render = document.getElementById('md4-render');
+			var count = document.getElementById('md4-count');
+			var state = document.getElementById('md4-state');
+
+			function sanitize(html) {
+				var doc = new DOMParser().parseFromString(html, 'text/html');
+				var banned = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'base', 'link', 'meta'];
+				banned.forEach(function (tag) {
+					Array.prototype.slice.call(doc.querySelectorAll(tag)).forEach(function (el) { el.remove(); });
+				});
+				Array.prototype.slice.call(doc.body.querySelectorAll('*')).forEach(function (el) {
+					Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+						var name = attr.name.toLowerCase();
+						var value = String(attr.value || '').replace(/[\u0000-\u0020]+/g, '');
+						if (name.indexOf('on') === 0) {
+							el.removeAttribute(attr.name);
+						} else if ((name === 'href' || name === 'src' || name === 'xlink:href') &&
+							/^(javascript|vbscript|data:text\/html)/i.test(value)) {
+							el.removeAttribute(attr.name);
+						} else if (name === 'style' && /expression|url\s*\(/i.test(value)) {
+							el.removeAttribute(attr.name);
+						}
+					});
+				});
+				return doc.body.innerHTML;
+			}
+
+			function compare() {
+				count.textContent = src.value.length + ' 字符';
+				if (typeof marked === 'undefined') {
+					state.textContent = 'marked 未加载';
+					raw.textContent = '未找到 marked，请检查库路径。';
+					safe.textContent = '';
+					render.textContent = '';
+					return;
+				}
+				var dirty = marked.parse(src.value, { gfm: true, breaks: true });
+				var clean = sanitize(dirty);
+				raw.textContent = dirty;
+				safe.textContent = clean;
+				safe.className = 'md4-code is-safe';
+				render.innerHTML = clean;
+				state.textContent = '原始 ' + dirty.length + ' 字符 → 清洗后 ' + clean.length + ' 字符';
+			}
+
+			run.addEventListener('click', compare);
+			src.addEventListener('input', function () {
+				count.textContent = src.value.length + ' 字符';
+			});
+			compare();
+		})();
+	</script>
+
+	<script src="../assets/lib/marked.min.js"></script>
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="Markdown 渲染与导出手册" data-desc="marked 实时预览 / 语法速查 / Blob 导出 / XSS 清洗，4 个实例" data-tags="markdown|marked|Blob"></script>
 </body>
+
 </html>

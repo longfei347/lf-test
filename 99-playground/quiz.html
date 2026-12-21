@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>中级经济师每日答题</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        .header .date {
+            color: #999;
+            font-size: 14px;
+        }
+        .progress {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .question-num {
+            color: #4CAF50;
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .question-text {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option:hover {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+        .option.selected {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+        .option.correct {
+            background: #e8f5e9;
+            border-color: #4CAF50;
+        }
+        .option.wrong {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        .option.disabled {
+            pointer-events: none;
+        }
+        .option-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .option.selected .option-letter {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+        .option.correct .option-letter {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+        .option.wrong .option-letter {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+        }
+        .option-text {
+            color: #333;
+            font-size: 15px;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: white;
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+        }
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        .result-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .error-list {
+            text-align: left;
+            margin-top: 20px;
+        }
+        .error-item {
+            background: #fff3e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .error-title {
+            color: #e65100;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .error-analysis {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+        }
+        .tab-bar {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 中级经济师每日答题</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+        
+        <div class="progress">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <!-- 答题界面 -->
+        <div id="quizSection">
+            <div class="tab-bar">
+                <div class="tab active" data-type="all">全部题目</div>
+                <div class="tab" data-type="insurance">保险专业</div>
+                <div class="tab" data-type="economics">经济基础</div>
+            </div>
+            
+            <div id="questionsContainer"></div>
+            
+            <button class="btn" id="submitBtn" disabled>提交答案</button>
+        </div>
+
+        <!-- 结果界面 -->
+        <div id="resultSection" class="hidden">
+            <div class="result-card">
+                <div class="result-score" id="scoreDisplay">0/10</div>
+                <div class="result-text" id="resultText">正确率 0%</div>
+            </div>
+            
+            <div class="error-list" id="errorList"></div>
+            
+            <button class="btn btn-secondary" id="retryBtn">再做一遍</button>
+        </div>
+    </div>
+
+    <script>
+        // 今日题目数据
+        const quizData = {
+            insurance: [
+                {
+                    id: 1,
+                    question: "保险代理人代表谁的利益？",
+                    options: ["A. 投保人", "B. 保险人", "C. 受益人", "D. 被保险人"],
+                    answer: 1,
+                    analysis: "保险代理人是保险人的代理人，代表保险人的利益。这是保险法中的基本概念，代理人与经纪人不同。"
+                },
+                {
+                    id: 2,
+                    question: "财产保险的本质是？",
+                    options: ["A. 储蓄", "B. 投资", "C. 损失补偿", "D. 风险管理"],
+                    answer: 2,
+                    analysis: "财产保险的本质是损失补偿，即当保险事故发生造成损失时，保险人在保险金额范围内补偿被保险人的实际损失。"
+                },
+                {
+                    id: 3,
+                    question: "保险费率厘定的公平合理原则是指？",
+                    options: ["A. 保费收入等于赔款支出", "B. 保费与风险程度相匹配", "C. 所有投保人保费相同", "D. 保险公司利润最大化"],
+                    answer: 1,
+                    analysis: "公平合理原则要求保险费率与风险程度相匹配，高风险高费率，低风险低费率，而不是所有投保人保费相同。"
+                },
+                {
+                    id: 4,
+                    question: "近因原则是指？",
+                    options: ["A. 最近发生的原因", "B. 最先发生的原因", "C. 最主要的原因", "D. 最后发生的原因"],
+                    answer: 2,
+                    analysis: "近因原则中的'近因'是指最有效、起决定作用的原因，而不是时间上最近或最先发生的原因。"
+                },
+                {
+                    id: 5,
+                    question: "保险的基本功能包括？",
+                    options: ["A. 分散风险", "B. 损失补偿", "C. 资金融通", "D. 防灾防损"],
+                    answer: 0,
+                    analysis: "保险的基本功能是分散风险和损失补偿。资金融通和防灾防损是派生功能，不是基本功能。"
+                }
+            ],
+            economics: [
+                {
+                    id: 6,
+                    question: "短期成本函数中，随产量增加而下降的是？",
+                    options: ["A. 固定成本", "B. 可变成本", "C. 平均固定成本", "D. 边际成本"],
+                    answer: 2,
+                    analysis: "平均固定成本(AFC)随产量增加而下降，因为固定成本被越来越多的产量分摊。固定成本不随产量变化，可变成本随产量增加而增加。"
+                },
+                {
+                    id: 7,
+                    question: "社会主义基本经济制度的核心是？",
+                    options: ["A. 市场经济", "B. 公有制为主体", "C. 按劳分配", "D. 宏观调控"],
+                    answer: 1,
+                    analysis: "社会主义基本经济制度以公有制为主体，多种所有制经济共同发展。公有制是核心，其他都是组成部分。"
+                },
+                {
+                    id: 8,
+                    question: "物权法律制度不包括？",
+                    options: ["A. 所有权", "B. 担保物权", "C. 用益物权", "D. 债权"],
+                    answer: 3,
+                    analysis: "物权包括所有权、用益物权、担保物权。债权不属于物权，债权是合同之债，属于债权法律制度。"
+                },
+                {
+                    id: 9,
+                    question: "需求曲线向右下方倾斜表明？",
+                    options: ["A. 价格与需求正相关", "B. 价格与需求负相关", "C. 价格与需求无关", "D. 需求无限"],
+                    answer: 1,
+                    analysis: "需求曲线向右下方倾斜表明价格与需求量呈负相关，即价格上涨需求量减少，价格下降需求量增加。"
+                },
+                {
+                    id: 10,
+                    question: "财政政策的目标不包括？",
+                    options: ["A. 充分就业", "B. 价格稳定", "C. 经济增长", "D. 贸易顺差"],
+                    answer: 3,
+                    analysis: "财政政策目标是充分就业、价格稳定、经济增长、国际收支平衡。贸易顺差不是财政政策的直接目标。"
+                }
+            ]
+        };
+
+        // 合并所有题目
+        let allQuestions = [...quizData.insurance, ...quizData.economics];
+        let currentQuestions = [...allQuestions];
+        let userAnswers = {};
+        let submitted = false;
+        let currentFilter = 'all';
+
+        // 初始化
+        function init() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('zh-CN', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long'
+            });
+            
+            // 渲染题目
+            renderQuestions();
+            updateProgress();
+        }
+
+        // 渲染题目
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            currentQuestions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="question-num">第 ${index + 1} 题 ${q.id <= 5 ? '(保险专业)' : '(经济基础)'}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <div class="option ${userAnswers[q.id] === i ? 'selected' : ''}" data-id="${q.id}" data-index="${i}">
+                                <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+                                <div class="option-text">${opt.substring(3)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // 绑定选项点击事件
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    if (submitted) return;
+                    
+                    const id = parseInt(opt.dataset.id);
+                    const index = parseInt(opt.dataset.index);
+                    
+                    // 清除同题目的其他选中状态
+                    document.querySelectorAll(`.option[data-id="${id}"]`).forEach(o => {
+                        o.classList.remove('selected');
+                    });
+                    
+                    opt.classList.add('selected');
+                    userAnswers[id] = index;
+                    updateSubmitBtn();
+                });
+            });
+        }
+
+        // 更新提交按钮状态
+        function updateSubmitBtn() {
+            const answered = currentQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+            document.getElementById('submitBtn').disabled = answered < currentQuestions.length;
+            document.getElementById('submitBtn').textContent = 
+                answered < currentQuestions.length 
+                    ? `还需答 ${currentQuestions.length - answered} 题` 
+                    : '提交答案';
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const answered = currentQuestions.filter(q => userAnswers[q.id] !== undefined).length;
+            const total = currentQuestions.length;
+            const percent = submitted ? 100 : (answered / total * 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+        }
+
+        // 提交答案
+        document.getElementById('submitBtn').addEventListener('click', () => {
+            if (submitted) return;
+            submitted = true;
+
+            // 显示结果
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+
+            // 计算得分
+            let correct = 0;
+            const errors = [];
+
+            currentQuestions.forEach((q, index) => {
+                const userAnswer = userAnswers[q.id];
+                const isCorrect = userAnswer === q.answer;
+                
+                if (isCorrect) {
+                    correct++;
+                } else {
+                    errors.push({
+                        num: index + 1,
+                        question: q.question,
+                        yourAnswer: q.options[userAnswer],
+                        correctAnswer: q.options[q.answer],
+                        analysis: q.analysis,
+                        type: q.id <= 5 ? '(保险专业)' : '(经济基础)'
+                    });
+                }
+
+                // 标记正确/错误
+                document.querySelectorAll(`.option[data-id="${q.id}"]`).forEach(o => {
+                    o.classList.add('disabled');
+                    const idx = parseInt(o.dataset.index);
+                    if (idx === q.answer) {
+                        o.classList.add('correct');
+                    } else if (userAnswer === idx && !isCorrect) {
+                        o.classList.add('wrong');
+                    }
+                });
+            });
+
+            // 显示得分
+            document.getElementById('scoreDisplay').textContent = `${correct}/${currentQuestions.length}`;
+            document.getElementById('resultText').textContent = `正确率 ${Math.round(correct / currentQuestions.length * 100)}%`;
+
+            // 显示错题解析
+            const errorList = document.getElementById('errorList');
+            if (errors.length > 0) {
+                errorList.innerHTML = errors.map(e => `
+                    <div class="error-item">
+                        <div class="error-title">第${e.num}题 ${e.type}</div>
+                        <div style="color:#333;font-size:14px;">${e.question}</div>
+                        <div style="color:#f44336;font-size:13px;margin-top:5px;">✗ 你的答案：${e.yourAnswer}</div>
+                        <div style="color:#4CAF50;font-size:13px;">✓ 正确答案：${e.correctAnswer}</div>
+                        <div class="error-analysis">📖 解析：${e.analysis}</div>
+                    </div>
+                `).join('');
+            } else {
+                errorList.innerHTML = '<div style="text-align:center;color:#4CAF50;font-size:16px;padding:20px;">🎉 太棒了！全部答对！</div>';
+            }
+
+            updateProgress();
+        });
+
+        // 重新做题
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            userAnswers = {};
+            submitted = false;
+            document.getElementById('quizSection').classList.remove('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            renderQuestions();
+            updateProgress();
+            updateSubmitBtn();
+        });
+
+        // 切换题目类型
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                if (submitted) return;
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const type = tab.dataset.type;
+                if (type === 'all') {
+                    currentQuestions = [...allQuestions];
+                } else if (type === 'insurance') {
+                    currentQuestions = [...quizData.insurance];
+                } else {
+                    currentQuestions = [...quizData.economics];
+                }
+                
+                userAnswers = {};
+                renderQuestions();
+                updateProgress();
+                updateSubmitBtn();
+            });
+        });
+
+        // 启动
+        init();
+    </script>
+<script src="../assets/demo-header.js" data-demo-header data-title="quiz"></script>
+</body>
+</html>

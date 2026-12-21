@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>极速打字 · Speed Typer</title>
+
+    <!-- 原版来自 https://www.github.com/he-is-talha ，在原版基础上加入连击、WPM 统计、音效与打字特效 -->
+    <link rel="icon" href="https://i.ibb.co/M6KTWnf/pic.jpg">
+  </head>
+  <body>
+    <button id="settings-btn" class="settings-btn" title="设置">⚙</button>
+    <div class="settings" id="settings">
+      <form id="settings-form">
+        <label for="difficulty">难度</label>
+        <select id="difficulty">
+          <option value="easy">简单 · 短词 +5s</option>
+          <option value="medium">中等 · 中词 +3s</option>
+          <option value="hard">困难 · 长词 +2s</option>
+        </select>
+        <label class="sound-toggle">
+          <input type="checkbox" id="sound-toggle" checked />
+          音效
+        </label>
+      </form>
+    </div>
+    <div class="container">
+      <h2>⚡ 极速打字 ⚡</h2>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">⏱ 时间</span>
+          <span class="stat-value" id="time">10s</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">🏆 得分</span>
+          <span class="stat-value" id="score">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">🔥 连击</span>
+          <span class="stat-value" id="combo">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">📈 WPM</span>
+          <span class="stat-value" id="wpm">0</span>
+        </div>
+      </div>
+      <div class="word-wrap">
+        <div id="word"></div>
+        <small class="hint">照着上方的词,在下面敲出来!</small>
+      </div>
+      <input
+        type="text"
+        id="text"
+        autocomplete="off"
+        placeholder="在这里输入…"
+      />
+      <div id="end-game-container" class="end-game-container"></div>
+    </div>
+    <script src="script.js"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="打字测速 v2" data-desc="连击与 WPM 统计、逐字符校验、合成音效" data-tags="game|输入"></script>
+</body>
+</html>

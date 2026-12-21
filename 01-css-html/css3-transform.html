@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 变换（transform）手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. scale ===== */
+	.tf1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
+	.tf1-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+	.tf1-box { display: grid; place-items: center; width: 88px; height: 88px; border: 2px solid #8b5cf6; border-radius: 14px; background: #fff; color: #5b21b6; font: 11px Consolas, monospace; transition: transform .3s; cursor: pointer; }
+	.tf1-a:hover { transform: scale(1.15); }
+	.tf1-b:hover { transform: scale(.85); }
+	.tf1-c:hover { transform: scaleX(1.5); }
+	.tf1-cap { color: #64748b; font-size: 12px; }
+	/* ===== 2. rotate ===== */
+	.tf2-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 44px; }
+	.tf2-box { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 14px; background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; font-size: 11px; transition: transform .4s; cursor: pointer; }
+	.tf2-a:hover { transform: rotate(45deg); }
+	.tf2-spin { border-radius: 50%; animation: tf2spin 4s linear infinite; }
+	@keyframes tf2spin { to { transform: rotate(1turn); } }
+	.tf2-cap { color: #64748b; font-size: 12px; text-align: center; }
+	/* ===== 3. skew ===== */
+	.tf3-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+	.tf3-card { width: 180px; padding: 18px; border: 1px solid #ddd6fe; border-radius: 10px; background: #fff; color: #475569; font-size: 12.5px; transition: transform .3s; cursor: pointer; }
+	.tf3-a:hover { transform: skewX(-10deg); }
+	.tf3-b:hover { transform: skewY(6deg); }
+	/* ===== 4. transform-origin ===== */
+	.tf4-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 54px; }
+	.tf4-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+	.tf4-box { display: grid; place-items: center; width: 90px; height: 90px; border: 2px solid #8b5cf6; border-radius: 10px; background: #ede9fe; color: #5b21b6; font: 11px Consolas, monospace; transform: rotate(20deg); }
+	.tf4-a { transform-origin: center; }
+	.tf4-b { transform-origin: top left; }
+	.tf4-cap { color: #64748b; font-size: 12px; }
+	/* ===== 5. 3D 翻转卡片 ===== */
+	.tf5-stage { perspective: 800px; }
+	.tf5-card { position: relative; width: 180px; height: 120px; transform-style: preserve-3d; transition: transform .7s; cursor: pointer; }
+	.tf5-card:hover { transform: rotateY(180deg); }
+	.tf5-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; color: #fff; font-size: 13px; text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+	.tf5-front { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+	.tf5-back { background: linear-gradient(135deg, #ec4899, #f59e0b); transform: rotateY(180deg); }
+	/* ===== 6. 3D 立方体 ===== */
+	.tf6-stage { display: grid; place-items: center; width: 220px; height: 160px; perspective: 700px; }
+	.tf6-cube { position: relative; width: 80px; height: 80px; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(30deg); animation: tf6spin 9s linear infinite; }
+	.tf6-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .7); background: rgba(139, 92, 246, .85); color: #fff; font-size: 11px; }
+	.tf6-front { transform: translateZ(40px); }
+	.tf6-back { transform: rotateY(180deg) translateZ(40px); }
+	.tf6-right { transform: rotateY(90deg) translateZ(40px); }
+	.tf6-left { transform: rotateY(-90deg) translateZ(40px); }
+	.tf6-top { transform: rotateX(90deg) translateZ(40px); }
+	.tf6-bottom { transform: rotateX(-90deg) translateZ(40px); }
+	@keyframes tf6spin { to { transform: rotateX(-20deg) rotateY(390deg); } }
+	/* ===== 7. 图片放大裁剪 ===== */
+	.tf7-frame { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; }
+	.tf7-img { position: absolute; inset: 0; background: linear-gradient(135deg, #34d399, #06b6d4 50%, #6366f1); transition: transform .5s; }
+	.tf7-frame:hover .tf7-img { transform: scale(1.2) rotate(2deg); }
+	.tf7-text { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+	/* ===== 8. 顺序对比 ===== */
+	.tf8-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 64px; }
+	.tf8-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+	.tf8-box { display: grid; place-items: center; width: 110px; height: 80px; border: 2px solid #8b5cf6; border-radius: 10px; background: #fff; color: #5b21b6; font: 10.5px Consolas, monospace; transform: translateX(30px) rotate(20deg); }
+	.tf8-b { transform: rotate(20deg) translateX(30px); }
+	.tf8-cap { color: #64748b; font-size: 11.5px; }
+	</style>
+</head>
+
+<body class="theme-transform">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · TRANSFORM</p>
+				<h1>CSS3 变换手册</h1>
+				<p class="sub">缩放、旋转、倾斜、原点控制、3D 翻转与立方体，8 个实例覆盖 transform 的核心用法。点击代码块复制完整 HTML。</p>
+				<div class="hero-tags"><span>scale</span><span>rotate</span><span>skew</span><span>3D</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">transform: translate(20px, 10px) rotate(15deg) scale(1.1);
+transform-origin: center center;      /* 变换原点，默认中心 */
+perspective: 800px;                   /* 父级景深 */
+transform-style: preserve-3d;         /* 子元素保留 3D */
+backface-visibility: hidden;          /* 隐藏背面 */</pre>
+			<p>多个变换函数用空格分隔，<b>书写顺序会改变结果</b>，例如 <code>translateX() rotate()</code> 与 <code>rotate() translateX()</code> 的最终位置完全不同。</p>
+
+			<h3>2. 函数说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>函数</th><th>作用</th><th>示例</th></tr>
+					<tr><td><code>translate()</code></td><td>位移，百分比相对自身尺寸</td><td><code>translate(-50%, -50%)</code></td></tr>
+					<tr><td><code>scale()</code></td><td>缩放，无单位，1 为原始大小</td><td><code>scale(1.2)</code> / <code>scaleX(.8)</code></td></tr>
+					<tr><td><code>rotate()</code></td><td>平面旋转，单位 deg / turn</td><td><code>rotate(45deg)</code></td></tr>
+					<tr><td><code>skew()</code></td><td>倾斜，单位 deg</td><td><code>skewX(-10deg)</code></td></tr>
+					<tr><td><code>rotateX / rotateY</code></td><td>绕水平 / 垂直轴旋转，需要景深</td><td><code>rotateY(180deg)</code></td></tr>
+					<tr><td><code>matrix()</code></td><td>六值矩阵，底层写法</td><td><code>matrix(1,0,0,1,10,20)</code></td></tr>
+					<tr><td><code>transform-origin</code></td><td>变换中心点</td><td><code>top left</code> / <code>50% 100%</code></td></tr>
+					<tr><td><code>perspective</code></td><td>父级景深，值越小透视越夸张</td><td><code>600px</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>顺序决定结果：</b>变换按书写顺序叠加，先平移再旋转和先旋转再平移，落点完全不同。</li>
+				<li><b>默认绕中心变换：</b><code>transform-origin: center</code>；改成 <code>top left</code> 会绕左上角旋转。</li>
+				<li><b>3D 需要景深：</b>父级加 <code>perspective</code>，子级 3D 旋转才有透视；多面体还要 <code>transform-style: preserve-3d</code>。</li>
+				<li><b>翻转卡片要隐藏背面：</b><code>backface-visibility: hidden</code>，否则会看到镜子一样的反面。</li>
+				<li><b>scale 不改变布局：</b>放大只是视觉变化，不会推挤相邻元素，可能覆盖其他内容。</li>
+				<li><b>2D 变换性能好：</b>transform 通常由 GPU 合成；避免同时动画 <code>width</code>、<code>margin</code> 等布局属性。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">从 2D 到 3D，注意带悬停的实例需要鼠标交互。</p>
+
+		<div class="demo">
+			<h4>1. 缩放（scale）</h4>
+			<p class="desc"><code>scale(1.15)</code> 放大、<code>scale(.85)</code> 缩小、<code>scaleX(1.5)</code> 单向拉伸。</p>
+			<div class="demo-body"><style>
+.tf1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 34px; }
+.tf1-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tf1-box { display: grid; place-items: center; width: 88px; height: 88px; border: 2px solid #8b5cf6; border-radius: 14px; background: #fff; color: #5b21b6; font: 11px Consolas, monospace; transition: transform .3s; cursor: pointer; }
+.tf1-a:hover { transform: scale(1.15); }
+.tf1-b:hover { transform: scale(.85); }
+.tf1-c:hover { transform: scaleX(1.5); }
+.tf1-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="tf1-stage">
+	<div class="tf1-item"><div class="tf1-box tf1-a">scale</div><span class="tf1-cap">放大 1.15</span></div>
+	<div class="tf1-item"><div class="tf1-box tf1-b">scale</div><span class="tf1-cap">缩小 .85</span></div>
+	<div class="tf1-item"><div class="tf1-box tf1-c">scaleX</div><span class="tf1-cap">横向拉伸 1.5</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 旋转（rotate）</h4>
+			<p class="desc">悬停旋转 45°，或用 <code>infinite linear</code> 持续旋转做加载图标。</p>
+			<div class="demo-body"><style>
+.tf2-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 44px; }
+.tf2-box { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 14px; background: linear-gradient(135deg, #8b5cf6, #6366f1); color: #fff; font-size: 11px; transition: transform .4s; cursor: pointer; }
+.tf2-a:hover { transform: rotate(45deg); }
+.tf2-spin { border-radius: 50%; animation: tf2spin 4s linear infinite; }
+@keyframes tf2spin { to { transform: rotate(1turn); } }
+.tf2-cap { color: #64748b; font-size: 12px; text-align: center; }
+</style>
+<div class="tf2-stage">
+	<div class="tf2-box tf2-a">hover 45°</div>
+	<div class="tf2-box tf2-spin">infinite</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 倾斜（skew）</h4>
+			<p class="desc"><code>skewX</code> 让竖直边倾斜，<code>skewY</code> 让水平边倾斜，常用来做动感标签或背景块。</p>
+			<div class="demo-body"><style>
+.tf3-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+.tf3-card { width: 180px; padding: 18px; border: 1px solid #ddd6fe; border-radius: 10px; background: #fff; color: #475569; font-size: 12.5px; transition: transform .3s; cursor: pointer; }
+.tf3-a:hover { transform: skewX(-10deg); }
+.tf3-b:hover { transform: skewY(6deg); }
+</style>
+<div class="tf3-stage">
+	<div class="tf3-card tf3-a">hover：skewX(-10deg)</div>
+	<div class="tf3-card tf3-b">hover：skewY(6deg)</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 变换原点（transform-origin）</h4>
+			<p class="desc">同样的 <code>rotate(20deg)</code>，默认绕中心旋转，改成左上角后位置明显不同。</p>
+			<div class="demo-body"><style>
+.tf4-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 54px; }
+.tf4-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tf4-box { display: grid; place-items: center; width: 90px; height: 90px; border: 2px solid #8b5cf6; border-radius: 10px; background: #ede9fe; color: #5b21b6; font: 11px Consolas, monospace; transform: rotate(20deg); }
+.tf4-a { transform-origin: center; }
+.tf4-b { transform-origin: top left; }
+.tf4-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="tf4-stage">
+	<div class="tf4-item"><div class="tf4-box tf4-a">center</div><span class="tf4-cap">绕中心</span></div>
+	<div class="tf4-item"><div class="tf4-box tf4-b">top left</div><span class="tf4-cap">绕左上角</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 3D 翻转卡片</h4>
+			<p class="desc">父级 <code>perspective</code> + 卡片 <code>preserve-3d</code>，悬停 <code>rotateY(180deg)</code>，背面加 <code>backface-visibility: hidden</code>。</p>
+			<div class="demo-body"><style>
+.tf5-stage { perspective: 800px; }
+.tf5-card { position: relative; width: 180px; height: 120px; transform-style: preserve-3d; transition: transform .7s; cursor: pointer; }
+.tf5-card:hover { transform: rotateY(180deg); }
+.tf5-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; color: #fff; font-size: 13px; text-align: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tf5-front { background: linear-gradient(135deg, #8b5cf6, #6366f1); }
+.tf5-back { background: linear-gradient(135deg, #ec4899, #f59e0b); transform: rotateY(180deg); }
+</style>
+<div class="tf5-stage">
+	<div class="tf5-card">
+		<div class="tf5-face tf5-front">正面<br>Hover 翻转</div>
+		<div class="tf5-face tf5-back">背面<br>rotateY(180deg)</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 3D 立方体</h4>
+			<p class="desc">六个面分别 <code>translateZ(40px)</code> 并绕轴旋转，父级保留 3D 后持续旋转，形成立方体。</p>
+			<div class="demo-body"><style>
+.tf6-stage { display: grid; place-items: center; width: 220px; height: 160px; perspective: 700px; }
+.tf6-cube { position: relative; width: 80px; height: 80px; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(30deg); animation: tf6spin 9s linear infinite; }
+.tf6-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .7); background: rgba(139, 92, 246, .85); color: #fff; font-size: 11px; }
+.tf6-front { transform: translateZ(40px); }
+.tf6-back { transform: rotateY(180deg) translateZ(40px); }
+.tf6-right { transform: rotateY(90deg) translateZ(40px); }
+.tf6-left { transform: rotateY(-90deg) translateZ(40px); }
+.tf6-top { transform: rotateX(90deg) translateZ(40px); }
+.tf6-bottom { transform: rotateX(-90deg) translateZ(40px); }
+@keyframes tf6spin { to { transform: rotateX(-20deg) rotateY(390deg); } }
+</style>
+<div class="tf6-stage">
+	<div class="tf6-cube">
+		<div class="tf6-face tf6-front">前</div>
+		<div class="tf6-face tf6-back">后</div>
+		<div class="tf6-face tf6-right">右</div>
+		<div class="tf6-face tf6-left">左</div>
+		<div class="tf6-face tf6-top">上</div>
+		<div class="tf6-face tf6-bottom">下</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 图片放大裁剪</h4>
+			<p class="desc">容器 <code>overflow: hidden</code>，内部背景层悬停 <code>scale(1.2)</code>，是最常见的图文卡片效果。</p>
+			<div class="demo-body"><style>
+.tf7-frame { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; }
+.tf7-img { position: absolute; inset: 0; background: linear-gradient(135deg, #34d399, #06b6d4 50%, #6366f1); transition: transform .5s; }
+.tf7-frame:hover .tf7-img { transform: scale(1.2) rotate(2deg); }
+.tf7-text { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; text-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+</style>
+<div class="tf7-frame">
+	<div class="tf7-img"></div>
+	<span class="tf7-text">Hover 放大 1.2</span>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 变换顺序对比</h4>
+			<p class="desc">两个盒子变换值相同、顺序不同：后写的函数先作用于元素，最终位置和朝向都会变化。</p>
+			<div class="demo-body"><style>
+.tf8-stage { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 64px; }
+.tf8-item { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.tf8-box { display: grid; place-items: center; width: 110px; height: 80px; border: 2px solid #8b5cf6; border-radius: 10px; background: #fff; color: #5b21b6; font: 10.5px Consolas, monospace; transform: translateX(30px) rotate(20deg); }
+.tf8-b { transform: rotate(20deg) translateX(30px); }
+.tf8-cap { color: #64748b; font-size: 11.5px; }
+</style>
+<div class="tf8-stage">
+	<div class="tf8-item"><div class="tf8-box">translateX<br>rotate</div><span class="tf8-cap">先移后转</span></div>
+	<div class="tf8-item"><div class="tf8-box tf8-b">rotate<br>translateX</div><span class="tf8-cap">先转后移</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 变换手册" data-desc="scale / rotate / skew / 3D 翻转与立方体，点击复制完整代码" data-tags="css3|transform|3d"></script>
+</body>
+
+</html>

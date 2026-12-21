@@ -1,0 +1,245 @@
+/* Import Google Font - Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+*{
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', 'Microsoft YaHei', sans-serif;
+}
+body{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px 12px;
+  background: #6563FF;
+}
+.wrapper{
+  padding: 25px;
+  border-radius: 10px;
+  background: #F8F8F8;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+.game-title{
+  color: #6563FF;
+  font-size: 22px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+/* 游戏说明 */
+.help{
+  width: 400px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+.help-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  color: #4a49a8;
+}
+.help-toggle{
+  border: none;
+  background: #eef0ff;
+  color: #6563FF;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.help-body{
+  margin-top: 6px;
+  padding-left: 18px;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* 难度选择 + 计时/最佳/步数 */
+.panel{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 400px;
+  max-width: 100%;
+  margin-bottom: 14px;
+}
+.diff{
+  display: flex;
+  gap: 6px;
+}
+.diff-btn{
+  border: 1px solid #d5d6f2;
+  background: #fff;
+  color: #6563FF;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.diff-btn:hover{
+  background: #eef0ff;
+}
+.diff-btn.active{
+  background: #6563FF;
+  border-color: #6563FF;
+  color: #fff;
+}
+.stats{
+  display: flex;
+  gap: 8px;
+}
+.stat{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #fff;
+  border-radius: 6px;
+  padding: 4px 10px;
+  min-width: 62px;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+}
+.stat-label{
+  font-size: 11px;
+  color: #999;
+}
+.stat-value{
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+.cards, .card, .view{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cards{
+  width: 400px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: 10px;
+}
+.cards .card{
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  position: relative;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  width: calc(100% / 4 - 10px);   /* 固定 4 列,行数由难度决定 */
+  aspect-ratio: 1 / 1;
+}
+.card.shake{
+  animation: shake 0.35s ease-in-out;
+}
+@keyframes shake {
+  0%, 100%{
+    transform: translateX(0);
+  }
+  20%{
+    transform: translateX(-13px);
+  }
+  40%{
+    transform: translateX(13px);
+  }
+  60%{
+    transform: translateX(-8px);
+  }
+  80%{
+    transform: translateX(8px);
+  }
+}
+.card .view{
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  border-radius: 7px;
+  background: #fff;
+  pointer-events: none;
+  backface-visibility: hidden;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+  transition: transform 0.25s linear;
+}
+.card .front-view img{
+  width: 19px;
+}
+.card .back-view img{
+  max-width: 45px;
+}
+.card .back-view{
+  transform: rotateY(-180deg);
+}
+.card.flip .back-view{
+  transform: rotateY(0);
+}
+.card.flip .front-view{
+  transform: rotateY(180deg);
+}
+
+/* 通关提示 */
+.result{
+  margin-top: 14px;
+  min-height: 22px;
+  text-align: center;
+  font-size: 14px;
+  color: #333;
+}
+.result.new-record{
+  color: #e6a700;
+  font-weight: 600;
+}
+.restart{
+  display: block;
+  margin: 12px auto 0;
+  border: none;
+  background: #6563FF;
+  color: #fff;
+  font-size: 14px;
+  padding: 8px 22px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.restart:hover{
+  background: #4b49e0;
+}
+
+@media screen and (max-width: 700px) {
+  .cards{
+    width: 350px;
+  }
+  .help, .panel{
+    width: 350px;
+  }
+  .card .front-view img{
+    width: 17px;
+  }
+  .card .back-view img{
+    max-width: 40px;
+  }
+}
+
+@media screen and (max-width: 530px) {
+  .cards{
+    width: 300px;
+  }
+  .help, .panel{
+    width: 300px;
+  }
+  .card .front-view img{
+    width: 15px;
+  }
+  .card .back-view img{
+    max-width: 35px;
+  }
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>单词猜猜乐 · Wordle</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrapper">
+      <!-- 难度选择 -->
+      <div id="levelScreen" class="level-screen">
+        <div class="level-title-row">
+          <h1>单词猜猜乐</h1>
+          <button type="button" id="howToPlayBtnLevel" class="how-to-play-btn" title="玩法说明" aria-label="玩法说明">
+            <span aria-hidden="true">?</span>
+          </button>
+        </div>
+        <p>猜一个隐藏的英语单词 · 选择难度开始</p>
+        <div class="level-buttons">
+          <button type="button" data-level="easy" class="level-btn">
+            <span class="level-name">🟢 简单</span>
+            <span class="level-desc">4 个字母 · 6 次机会</span>
+          </button>
+          <button type="button" data-level="medium" class="level-btn">
+            <span class="level-name">🔵 普通</span>
+            <span class="level-desc">5 个字母 · 6 次机会</span>
+          </button>
+          <button type="button" data-level="hard" class="level-btn">
+            <span class="level-name">🟠 困难</span>
+            <span class="level-desc">6 个字母 · 5 次机会</span>
+          </button>
+          <button type="button" data-level="expert" class="level-btn">
+            <span class="level-name">🔴 专家</span>
+            <span class="level-desc">7 个字母 · 5 次机会</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 游戏界面 -->
+      <div id="gameScreen" class="game-screen hidden">
+        <header class="header">
+          <h1>单词猜猜乐</h1>
+          <span class="level-badge" id="levelBadge">普通</span>
+          <div class="header-actions">
+            <button type="button" id="howToPlayBtnGame" class="how-to-play-btn" title="玩法说明" aria-label="玩法说明">
+              <span aria-hidden="true">?</span>
+            </button>
+            <label class="hint-toggle">
+              <input type="checkbox" id="showHintsToggle" />
+              <span class="hint-toggle-label">显示提示</span>
+            </label>
+            <button type="button" id="changeLevelBtn" class="btn btn-ghost">换难度</button>
+            <button type="button" id="newGameBtn" class="btn">换一个词</button>
+          </div>
+        </header>
+
+        <main class="game-container">
+          <p id="hintArea" class="hint-area hidden" aria-live="polite"></p>
+          <div id="board" class="board"></div>
+          <div id="keyboard" class="keyboard"></div>
+        </main>
+
+        <!-- 结算弹窗 -->
+        <div id="resultOverlay" class="result-overlay hidden">
+          <div class="result-box">
+            <h2 id="resultTitle"></h2>
+            <p class="result-word" id="resultWord"></p>
+            <div class="result-actions">
+              <button type="button" id="playAgainBtn" class="btn btn-large">再来一局</button>
+              <button type="button" id="changeLevelFromResultBtn" class="btn btn-ghost">换难度</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 玩法说明弹窗 -->
+    <div id="howToPlayOverlay" class="how-to-play-overlay hidden" aria-hidden="true">
+      <div class="how-to-play-modal" role="dialog" aria-labelledby="howToPlayTitle" aria-modal="true">
+        <div class="how-to-play-header">
+          <h2 id="howToPlayTitle">怎么玩?</h2>
+          <button type="button" id="howToPlayClose" class="how-to-play-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="how-to-play-body">
+          <p>在有限次数内猜出<strong>隐藏的英语单词</strong>(都是常见单词)。</p>
+          <p>用键盘输入或点击屏幕按键,每次必须是<strong>真实存在的单词</strong>,填满后按 <strong>Enter</strong> 提交。</p>
+          <p>每次猜测后,方块颜色会告诉你:</p>
+          <ul>
+            <li><span class="tile-demo tile-demo-correct">W</span> <strong>绿色</strong> —— 字母正确,位置也正确。</li>
+            <li><span class="tile-demo tile-demo-present">E</span> <strong>黄色</strong> —— 单词里有这个字母,但位置不对。</li>
+            <li><span class="tile-demo tile-demo-absent">A</span> <strong>灰色</strong> —— 单词里没有这个字母。</li>
+          </ul>
+          <p>打开<strong>「显示提示」</strong>可以看到这个单词的英文近义词线索(相当于告诉你词义),卡住时再开,更能锻炼猜词能力。</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js?v=20261025"></script>
+  <script src="../../assets/demo-header.js" data-demo-header data-title="单词猜猜乐 Wordle" data-desc="中文界面 + 首次玩法引导 + 4 档难度 + 英文近义词提示" data-tags="game|算法"></script>
+</body>
+</html>

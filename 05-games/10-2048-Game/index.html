@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>2048 · 经典数字合并</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>2048</h1>
+    <div class="scores">
+      <div class="score-box"><span class="score-label">分数</span><b id="score">0</b><span class="score-add" id="score-add"></span></div>
+      <div class="score-box"><span class="score-label">最高分</span><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <div class="subtitle">
+    <span>合并相同数字,冲向 <b>2048</b>!</span>
+    <div class="ops">
+      <button class="op" id="btn-undo" title="Z">↩️ 撤销</button>
+      <button class="op" id="btn-new">🔄 新游戏</button>
+      <button class="op" id="btn-mute">🔊</button>
+    </div>
+  </div>
+
+  <div class="board-outer">
+    <div class="board" id="board">
+      <div class="cells" id="cells"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="overlay" id="overlay" hidden>
+        <div class="overlay-panel">
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-desc"></p>
+          <button class="btn primary" id="btn-continue" hidden>继续游戏</button>
+          <button class="btn" id="btn-overlay-new">再来一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">⌨️ 方向键 / WASD · 📱 滑动屏幕 · Z 撤销一步 · R 重开</p>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="2048 重制版" data-desc="修复跨行合并 bug + 滑动/合并动画 + 12 步撤销 + 触屏滑动" data-tags="game|算法"></script>
+</body>
+</html>

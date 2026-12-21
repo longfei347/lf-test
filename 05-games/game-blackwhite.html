@@ -1,477 +1,487 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
-	<meta charset="UTF-8">
-	<title>黑白棋</title>
-	<script src="../assets/lib/jquery.min.js"></script>
-</head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>黑白棋 · 逆转棋</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚫</text></svg>">
 <style>
-	.box {
-		margin: auto;
-		border: 1px solid #000;
-		width: 800px;
-		height: 550px;
+	:root {
+		--bg: #0f172a;
+		--panel: #1e293b;
+		--text: #e2e8f0;
+		--accent: #22c55e;
+		--danger: #ef4444;
+		--felt: #1e7a4f;
+		--felt-dark: #155c3b;
+		--line: rgba(255, 255, 255, 0.35);
 	}
 
-	.counter {
-		text-align: center;
+	* { box-sizing: border-box; }
+
+	body {
+		margin: 0;
+		min-height: 100vh;
+		padding: 16px 12px 32px;
+		font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+		background: radial-gradient(ellipse at top, #1e293b, var(--bg));
+		color: var(--text);
+		display: flex;
+		justify-content: center;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	.tbl {
-		margin: auto;
-		border: 1px solid #333;
+	.wrap { width: 100%; max-width: 460px; }
+
+	.top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+	.top h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.5rem); }
+	.icon-btn {
+		width: 34px; height: 34px; border-radius: 50%;
+		border: 2px solid rgba(255, 255, 255, 0.35);
+		background: rgba(255, 255, 255, 0.08);
+		color: inherit; font-size: 0.95rem; cursor: pointer;
 	}
 
-	.tbl td {
-		border: 1px solid #666;
-		width: 40px;
-		height: 40px;
+	.bar {
+		display: flex; flex-wrap: wrap; align-items: center;
+		gap: 8px; margin-bottom: 12px; font-size: 0.88rem;
 	}
-
-	.tbl td div {
-		box-sizing: border-box;
-		height: 40px;
+	.chip {
+		padding: 5px 11px; border-radius: 16px;
+		background: rgba(255, 255, 255, 0.08); font-weight: 700;
+	}
+	.chip b { font-size: 1rem; }
+	.chip.turn { color: var(--accent); min-width: 9em; text-align: center; }
+	.chip.gold { color: #facc15; font-weight: 600; }
+	.btn {
+		padding: 8px 16px; min-height: 38px;
+		border: 1px solid rgba(255, 255, 255, 0.3);
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.08);
+		color: inherit; font-family: inherit; font-weight: 600;
 		cursor: pointer;
 	}
+	.btn:hover { filter: brightness(1.2); }
+	.btn.primary { background: var(--accent); border-color: var(--accent); color: #052e16; }
 
-	.tbl .black {
-		background-color: #000;
-		border-radius: 20px;
+	table.tbl {
+		border-collapse: collapse;
+		table-layout: fixed;
+		width: 100%;
+		background: var(--felt-dark);
+		border: 3px solid #0c3f28;
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+	}
+	.tbl td {
+		width: 12.5%;
+		border: 1px solid rgba(0, 0, 0, 0.25);
+		background: linear-gradient(145deg, var(--felt), var(--felt-dark));
+		position: relative;
+		cursor: pointer;
+	}
+	.tbl td div {
+		height: 44px;
+	}
+	.tbl td .disc {
+		width: 44px;
+		aspect-ratio: 1;
+		margin: 9%;
+		border-radius: 50%;
+		transition: transform 0.16s ease-in-out;
+		box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+	}
+	.disc.black { background: radial-gradient(circle at 32% 30%, #556, #0a101c 72%); }
+	.disc.white { background: radial-gradient(circle at 32% 30%, #fff, #c3ccd9 78%); }
+	.disc.pop { animation: pop 0.22s ease-out; }
+	@keyframes pop {
+		0% { transform: scale(0.3); }
+		70% { transform: scale(1.12); }
+		100% { transform: scale(1); }
+	}
+	/* 落子提示点(玩家回合的合法位置) */
+	td.hint::after {
+		content: "";
+		position: absolute; inset: 0;
+		margin: auto;
+		width: 20%; height: 20%;
+		border-radius: 50%;
+		background: rgba(255, 255, 255, 0.3);
+		transition: transform 0.12s, background 0.12s;
+	}
+	td.hint:hover::after { transform: scale(1.5); background: rgba(255, 255, 255, 0.55); }
+	td.hint .disc + ::after { display: none; }
+	td.illegal { animation: illegal 0.3s; }
+	@keyframes illegal {
+		0%, 100% { background: linear-gradient(145deg, var(--felt), var(--felt-dark)); }
+		50% { background: rgba(239, 68, 68, 0.55); }
 	}
 
-	.tbl .white {
-		border: 1px solid #000;
-		border-radius: 20px;
+	.status {
+		text-align: center;
+		min-height: 1.5em;
+		margin: 12px 0 0;
+		font-size: 0.9rem;
+		opacity: 0.9;
 	}
+
+	.overlay {
+		position: fixed; inset: 0; z-index: 100;
+		display: flex; align-items: center; justify-content: center;
+		background: rgba(0, 0, 0, 0.75); padding: 20px;
+	}
+	.overlay.hidden { display: none; }
+	.dialog {
+		background: var(--panel);
+		border: 2px solid rgba(255, 255, 255, 0.18);
+		border-radius: 16px;
+		max-width: 360px; width: 100%;
+		padding: 24px; text-align: center;
+	}
+	.dialog.left { text-align: left; }
+	.dialog h2 { margin: 0 0 8px; color: var(--accent); }
+	.dialog p { margin: 0 0 4px; }
+	.dialog ul { margin: 8px 0 14px; padding-left: 20px; line-height: 1.6; }
+	.dialog .actions { display: flex; gap: 10px; margin-top: 14px; }
+	.dialog .actions button { flex: 1; }
+	.record { color: #facc15; font-weight: 700; }
 </style>
-
+</head>
 <body>
-	<div class="box">
-		<p class="note">黑白棋</p>
-		<p class="note">规则：执黑先行，处于两个异色棋子之间的棋子，颜色会转换,棋盘上填满棋子时结束，拥有较多棋子的人获胜.
-			<br> 说明：每一步必须转换至少一个棋子，若不能，该回合将被自动放弃
-		</p>
-		<div class="counter">
-			my-black: <span id="bp">2 </span> pc-white: <span id="wp">2 </span>
-		</div>
-		<table class="tbl" id="chessboard">
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-			<tr>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-				<td>
-					<div></div>
-				</td>
-			</tr>
-		</table>
+<div class="wrap">
+	<header class="top">
+		<h1>⚫⚪ 黑白棋</h1>
+		<button type="button" id="helpBtn" class="icon-btn" aria-label="玩法说明">❓</button>
+	</header>
+
+	<div class="bar">
+		<span class="chip">⚫ <b id="bp">2</b></span>
+		<span class="chip turn" id="turnText">你的回合(执黑)</span>
+		<span class="chip">⚪ <b id="wp">2</b></span>
+		<span class="chip gold" id="tallyText">战绩 0胜0负0平</span>
+		<button type="button" id="restartBtn" class="btn primary">新对局</button>
 	</div>
-</body>
+
+	<table class="tbl" id="chessboard"><tbody><!-- 8×8 由脚本生成 --></tbody></table>
+	<p class="status" id="status">执黑先行,白点为可落子位置</p>
+
+	<div id="resultOverlay" class="overlay hidden">
+		<div class="dialog">
+			<h2 id="resultTitle"></h2>
+			<p id="resultMsg"></p>
+			<div class="actions">
+				<button type="button" id="againBtn" class="btn primary">再来一局</button>
+			</div>
+		</div>
+	</div>
+
+	<div id="helpOverlay" class="overlay hidden">
+		<div class="dialog left">
+			<h2>玩法说明</h2>
+			<ul>
+				<li>你执黑先行,电脑执白。落子必须与己方已有棋子在直线(横/竖/斜)上夹住至少一枚对方棋子,被夹住的棋子全部翻转为己方颜色。</li>
+				<li>轮到你时,棋盘上的<b>白色小圆点</b>就是所有合法落子位置,点击即可落子。</li>
+				<li>每步必须翻转至少一枚棋子;无棋可下时该回合自动跳过。</li>
+				<li>棋盘下满或双方均无棋可下时结束,<b>棋子多者获胜</b>。</li>
+				<li>电脑策略:优先占角,其次占边,再选翻转最多的位置——尽量别让它抢到四角。</li>
+				<li>战绩(胜/负/平)保存在本地。</li>
+			</ul>
+			<div class="actions">
+				<button type="button" id="helpClose" class="btn primary">知道了</button>
+			</div>
+		</div>
+	</div>
+</div>
+
 <script>
-	var player = "black",
-		playerObj = {
-			black: 1,
-			white: 2
-		},
-		chesses = [], //二维数组,0是初值,1是黑棋,2是白棋
-		changeTds = [];
-	document.oncontextmenu = function () {
-		return false;
+/*
+ * 黑白棋 / 逆转棋(重写版,零依赖)
+ * 原版问题:
+ *  - 208 行手写 8×8 空表格;引入整个 jQuery 只为事件委托与 one();
+ *  - 翻转判定用"取行列斜线拼字符串 + 正则 + 全局 changeTds 副作用",难以维护;
+ *  - 用 alert 结算与跳过提示;结束后无法重开,只能刷新页面;
+ *  - 无落子提示(玩家要自己盲找合法点),误点靠单元格闪红;
+ *  - demo-header 的标题/描述误写成"别踩白块"。
+ * 重写特性(玩法与 AI 策略保持一致):
+ *  - 棋盘由脚本生成;翻转判定改为 8 方向扫描的标准算法(flipsFor),纯函数无副作用;
+ *  - 电脑仍按"角 > 边 > 翻转最多"贪心落子;
+ *  - 玩家回合显示合法落子提示点;落子/翻转带级联翻面动画;
+ *  - 自动跳过与终局改为状态提示 + 结算面板(胜/负/平 + 战绩统计 lf.blackwhite.tally);
+ *  - 新对局按钮;❓ 玩法说明面板;界面中文化 + 深色棋盘样式。
+ */
+(function () {
+	"use strict";
+
+	var N = 8;
+	var DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+	var STAG = 45; // 每枚翻转棋子的动画间隔 ms
+
+	var board = [];      // board[r][c]: 0 空 / 1 黑(玩家) / 2 白(电脑)
+	var current = 1;     // 当前执子方
+	var busy = false;    // 动画/电脑回合期间锁定输入
+	var over = false;
+	var tally;
+	try {
+		tally = JSON.parse(localStorage.getItem("lf.blackwhite.tally")) || { w: 0, l: 0, d: 0 };
+	} catch (e) {
+		tally = { w: 0, l: 0, d: 0 };
 	}
-	function init(argument) {
-		var i = 0,
-			j = 0;
-		for (; i < 8; i++) {
-			chesses[i] = [];
-			for (j = 0; j < 8; j++) {
-				chesses[i].push(0);
+
+	var tbody = document.querySelector("#chessboard tbody");
+	var bpEl = document.getElementById("bp");
+	var wpEl = document.getElementById("wp");
+	var turnEl = document.getElementById("turnText");
+	var tallyEl = document.getElementById("tallyText");
+	var statusEl = document.getElementById("status");
+
+	/* ---------- 棋盘 DOM 生成 ---------- */
+	(function build() {
+		for (var r = 0; r < N; r++) {
+			var tr = document.createElement("tr");
+			for (var c = 0; c < N; c++) {
+				var td = document.createElement("td");
+				td.appendChild(document.createElement("div")); // .disc
+				tr.appendChild(td);
+			}
+			tbody.appendChild(tr);
+		}
+	})();
+
+	function inb(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
+	function opp(k) { return 3 - k; }
+	function discAt(r, c) { return tbody.rows[r].cells[c].firstChild; }
+
+	/* ---------- 规则核心:8 方向扫描,返回落子会翻转的所有坐标 ---------- */
+	function flipsFor(r, c, k) {
+		if (!inb(r, c) || board[r][c] !== 0) return [];
+		var all = [];
+		for (var d = 0; d < 8; d++) {
+			var line = [], i = r + DIRS[d][0], j = c + DIRS[d][1];
+			while (inb(i, j) && board[i][j] === opp(k)) {
+				line.push([i, j]);
+				i += DIRS[d][0];
+				j += DIRS[d][1];
+			}
+			if (line.length && inb(i, j) && board[i][j] === k) {
+				all = all.concat(line);
 			}
 		}
-		putchess(3, 3, 1);
-		putchess(3, 4, 2);
-		putchess(4, 4, 1);
-		putchess(4, 3, 2);
-		/*putchess(4, 5, 1);
-		putchess(5, 3, 2);
-		putchess(5, 4, 1);*/
+		return all;
 	}
-	init();
 
-	function putchess(row, col, curplayer) {
-		var changeColor = (arr, color) => {
-			arr.forEach(function (v, i) {
-				var ro, co;
-				ro = v.parentNode.rowIndex;
-				co = v.cellIndex;
-				chesses[ro][co] = playerObj[color];
-				v.children[0].className = color;
-			})
-		};
-
-		if (typeof curplayer === "number") {
-			curplayer = curplayer === 1 ? "black" : "white";
+	function legalMoves(k) {
+		var moves = [];
+		for (var r = 0; r < N; r++) {
+			for (var c = 0; c < N; c++) {
+				var f = flipsFor(r, c, k);
+				if (f.length) moves.push({ r: r, c: c, f: f });
+			}
 		}
-		chessboard.rows[row].cells[col].children[0].className = curplayer;
-		chesses[row][col] = playerObj[curplayer];
-		player = curplayer === "white" ? "black" : "white";
-		changeColor(changeTds, curplayer);
-		bp.innerHTML = document.getElementsByClassName("black").length;
-		wp.innerHTML = document.getElementsByClassName("white").length;
-		changeTds = [];
+		return moves;
 	}
-	// 判断是否可放子
-	function checkNei(start, arr, player, tds) {
-		var flag = false;
-		if (arr.length < 3 || arr[start] > 0 ||
-			!((arr[start - 1] > 0 && arr[start - 1] != playerObj[player]) ||
-				(arr[start + 1] > 0 && arr[start + 1] != playerObj[player]))) {
-			return false;
-		}
-		if (player === "black") {
-			if (/^2+1/.test(arr.slice(start + 1).join(""))) {
-				flag = true;
-				changeTds = changeTds.concat(tds.slice(start + 1, arr.indexOf(1, start)));
-			}
-			if (/12+$/.test(arr.slice(0, start).join(""))) {
-				flag = true;
-				changeTds = changeTds.concat(tds.slice(arr.lastIndexOf(1, start) + 1, start));
-			}
 
+	function counts() {
+		var b = 0, w = 0;
+		for (var r = 0; r < N; r++)
+			for (var c = 0; c < N; c++) {
+				if (board[r][c] === 1) b++;
+				else if (board[r][c] === 2) w++;
+			}
+		return { b: b, w: w };
+	}
+
+	/* ---------- 渲染 ---------- */
+	function setDisc(r, c, k, delay) {
+		var disc = discAt(r, c);
+		var cls = k === 1 ? "black" : "white";
+		if (delay === undefined) {
+			disc.className = "disc " + cls + " pop";
+			return;
+		}
+		setTimeout(function () {          // 级联翻面:先压扁换色再弹回
+			disc.style.transform = "scaleX(0)";
+			setTimeout(function () {
+				disc.className = "disc " + cls;
+				disc.style.transform = "";
+			}, 160);
+		}, delay);
+	}
+
+	function clearHints() {
+		var hints = tbody.querySelectorAll("td.hint");
+		for (var i = 0; i < hints.length; i++) hints[i].classList.remove("hint");
+	}
+
+	function renderHints(moves) {
+		clearHints();
+		for (var i = 0; i < moves.length; i++) {
+			tbody.rows[moves[i].r].cells[moves[i].c].classList.add("hint");
+		}
+	}
+
+	function updateScore() {
+		var n = counts();
+		bpEl.textContent = n.b;
+		wpEl.textContent = n.w;
+		return n;
+	}
+
+	function renderTally() {
+		tallyEl.textContent = "战绩 " + tally.w + "胜" + tally.l + "负" + tally.d + "平";
+	}
+
+	function setStatus(msg) { statusEl.textContent = msg; }
+	function setTurn(msg) { turnEl.textContent = msg; }
+
+	/* ---------- 落子与回合流转 ---------- */
+	function place(r, c, flips, k, done) {
+		board[r][c] = k;
+		setDisc(r, c, k);
+		for (var i = 0; i < flips.length; i++) {
+			board[flips[i][0]][flips[i][1]] = k;
+			setDisc(flips[i][0], flips[i][1], k, 140 + i * STAG);
+		}
+		var wait = flips.length ? flips.length * STAG + 320 : 280;
+		setTimeout(function () {
+			updateScore();
+			done();
+		}, wait);
+	}
+
+	function isFull() {
+		var n = counts();
+		return n.b + n.w === N * N;
+	}
+
+	function nextTurn() {
+		if (isFull()) return endGame();
+		var moves = legalMoves(current);
+		if (!moves.length) {
+			if (!legalMoves(opp(current)).length) return endGame();
+			setStatus((current === 1 ? "你" : "电脑") + "无棋可下,自动跳过回合");
+			current = opp(current);
+			setTimeout(nextTurn, 800);
+			return;
+		}
+		if (current === 2) {
+			busy = true;
+			setTurn("电脑思考中…");
+			setTimeout(pcMove, 600);
 		} else {
-			if (/^1+2/.test(arr.slice(start + 1).join(""))) {
-				flag = true;
-				changeTds = changeTds.concat(tds.slice(start + 1, arr.indexOf(2, start)));
-			}
-			if (/21+$/.test(arr.slice(0, start).join(""))) {
-				flag = true;
-				changeTds = changeTds.concat(tds.slice(arr.lastIndexOf(2, start) + 1, start));
-			}
+			busy = false;
+			setTurn("你的回合(执黑)");
+			renderHints(moves);
 		}
-		return flag;
-	};
+	}
 
-	function judge(row, col, cplayer) {
-		var h_arr = chesses[row],
-			h_td = [].slice.call(chessboard.rows[row].cells, 0),
-			v_td = [],
-			v_arr = chesses.map(function (v, i) {
-				v_td.push(chessboard.rows[i].cells[col]);
-				return v[col];
-			}),
-			en_arr = [],//东南斜向
-			wn_arr = [],//东北斜向
-			en_td = [],
-			wn_td = [];
-		changeTds = [];
-		chesses.forEach(function (v, i) {
-			var num = row + col;
-			if ((num < 8 && num >= i) || (num > 7 && num - 7 <= i)) {
-				en_arr.push(v[num - i]), en_td.push(chessboard.rows[i].cells[num - i]);
-			}
-			if (row === i) {
-				en_arr.start = en_arr.length - 1;
-			}
+	/* 电脑策略与原版一致:角 > 边 > 翻转数最多 */
+	function pcMove() {
+		var moves = legalMoves(2);
+		moves.sort(function (a, b) {
+			return rankOf(b) - rankOf(a) || b.f.length - a.f.length;
 		});
-		chesses.forEach(function (v, i) {
-			var num = 7 - col + row;
-			if ((num < 8 && num >= i) || (num > 7 && num - 7 <= i)) {
-				wn_arr.push(v[i + 7 - num]);
-				wn_td.push(chessboard.rows[i].cells[i + 7 - num]);
-			}
-			if (row === i) {
-				wn_arr.start = wn_arr.length - 1;
-			}
+		var m = moves[0];
+		setStatus("电脑落在 " + "ABCDEFGH"[m.c] + (m.r + 1) + ",翻转 " + m.f.length + " 枚");
+		place(m.r, m.c, m.f, 2, function () {
+			current = 1;
+			nextTurn();
 		});
-		checkNei(col, h_arr, player, h_td);
-		checkNei(row, v_arr, player, v_td);
-		checkNei(en_arr.start, en_arr, player, en_td);
-		checkNei(wn_arr.start, wn_arr, player, wn_td);
 	}
 
-	function doPut() {
-		var i = 0,
-			j = 0,
-			canPut = [];
-		for (; i < 8; i++) {
-			for (j = 0; j < 8; j++) {
-				judge(i, j, player);
-				if (changeTds.length > 0) {
-					canPut.push({
-						row: i,
-						col: j,
-						chTds: changeTds
-					})
-				}
-			}
-		}
-		return canPut;
+	function rankOf(m) {
+		var corner = (m.r === 0 || m.r === N - 1) && (m.c === 0 || m.c === N - 1);
+		var edge = m.r === 0 || m.r === N - 1 || m.c === 0 || m.c === N - 1;
+		return corner ? 2 : edge ? 1 : 0;
 	}
 
-	function pcPlayer() {
-		var put = 0,
-			canPut = [];
-		canPut = doPut();
-		if (canPut.length == 0) {
-			player = "black";
-			if (doPut().length === 0) {
-				if (+bp.innerHTML > +wp.innerHTML) {
-					alert("双方无棋可下, 你已获胜!")
-				} else {
-					alert("双方无棋可下, 电脑已获胜!")
-				}
-			} else {
-				alert("电脑无棋可下, 你继续!");
-			}
-			return 0;
-		}
-		canPut.sort((a, b) => a.chTds.length > b.chTds.length ? -1 : 1);
-		$(canPut).each(function (i, v) {
-			if ((v.row == 0 || v.row == 7) && (v.col == 0 || v.col == 7)) {
-				changeTds = v.chTds;
-				putchess(v.row, v.col, player);
-				put = 1;
-				return false;
-			} else if (v.row == 0 || v.row == 7 || v.col == 0 || v.col == 7) {
-				changeTds = v.chTds;
-				putchess(v.row, v.col, player);
-				put = 1;
-				return false;
-			}
-		})
-		if (!put) {
-			changeTds = canPut[0].chTds;
-			putchess(canPut[0].row, canPut[0].col, player);
-		}
-		if (+bp.innerHTML + +wp.innerHTML === 64) {
-			+bp.innerHTML > +wp.innerHTML ? alert("双方无棋可下, 你已获胜!") :
-				alert("双方无棋可下, 电脑已获胜!");
-		}
+	function endGame() {
+		over = true;
+		busy = true;
+		clearHints();
+		var n = counts();
+		var title, win;
+		if (n.b > n.w) { title = "🎉 你赢了!"; win = "w"; tally.w++; }
+		else if (n.w > n.b) { title = "电脑获胜"; win = "l"; tally.l++; }
+		else { title = "平局"; win = "d"; tally.d++; }
+		localStorage.setItem("lf.blackwhite.tally", JSON.stringify(tally));
+		renderTally();
+		setTurn("对局结束");
+		setStatus("");
+		document.getElementById("resultTitle").textContent = title;
+		document.getElementById("resultMsg").textContent =
+			"终局 ⚫ " + n.b + " : " + n.w + " ⚪";
+		document.getElementById("resultOverlay").classList.remove("hidden");
 	}
-	$("#chessboard").on("mousedown", "div", function () {
-		var col = this.parentNode.cellIndex,
-			row = this.parentNode.parentNode.rowIndex;
-		if (this.className !== "") {
-			return 0;
-		}
-		if (doPut().length == 0) {
-			alert("你已无棋可下, 交换选手!");
-			player = "white";
-			setTimeout(pcPlayer, 500);
-		}
-		judge(row, col, player);
 
-		if (changeTds.length > 0) {
-			putchess(row, col, player);
-		} else {
-			this.style.backgroundColor = "red";
-			$(this).one("mouseup", function () {
-				console.log(1)
-				this.removeAttribute("style");
-			});
-			return 0;
+	function restart() {
+		board = [];
+		for (var r = 0; r < N; r++) {
+			board.push([0, 0, 0, 0, 0, 0, 0, 0]);
 		}
-		setTimeout(pcPlayer, 500);
+		// 标准开局:中心四格黑白相间
+		board[3][3] = 1; board[3][4] = 2;
+		board[4][3] = 2; board[4][4] = 1;
+		for (var r2 = 0; r2 < N; r2++) {
+			for (var c = 0; c < N; c++) {
+				var disc = discAt(r2, c);
+				disc.className = "";
+				disc.style.transform = "";
+			}
+		}
+		setDisc(3, 3, 1);
+		setDisc(3, 4, 2);
+		setDisc(4, 3, 2);
+		setDisc(4, 4, 1);
+		clearHints();
+		current = 1;
+		over = false;
+		busy = false;
+		document.getElementById("resultOverlay").classList.add("hidden");
+		updateScore();
+		setStatus("执黑先行,白点为可落子位置");
+		nextTurn();
+	}
+
+	/* ---------- 事件 ---------- */
+	tbody.addEventListener("click", function (e) {
+		var td = e.target.closest("td");
+		if (!td || over || busy || current !== 1) return;
+		var r = td.parentNode.rowIndex, c = td.cellIndex;
+		var flips = flipsFor(r, c, 1);
+		if (!flips.length) {
+			td.classList.remove("illegal");
+			void td.offsetWidth; // 重启动画
+			td.classList.add("illegal");
+			setStatus("此处不能落子,请点击白点位置");
+			return;
+		}
+		clearHints();
+		busy = true;
+		setTurn("电脑准备中…");
+		place(r, c, flips, 1, function () {
+			current = 2;
+			nextTurn();
+		});
 	});
-</script>
 
+	document.getElementById("restartBtn").addEventListener("click", restart);
+	document.getElementById("againBtn").addEventListener("click", restart);
+
+	document.getElementById("helpBtn").addEventListener("click", function () {
+		document.getElementById("helpOverlay").classList.remove("hidden");
+	});
+	document.getElementById("helpClose").addEventListener("click", function () {
+		document.getElementById("helpOverlay").classList.add("hidden");
+	});
+	document.getElementById("helpOverlay").addEventListener("click", function (e) {
+		if (e.target.id === "helpOverlay") this.classList.add("hidden");
+	});
+
+	renderTally();
+	restart();
+})();
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="黑白棋" data-desc="8×8 夹击翻转,角优先 AI 对战与落子提示" data-tags="game|算法"></script>
+</body>
 </html>

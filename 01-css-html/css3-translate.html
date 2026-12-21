@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS3 平移（translate）手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 基础位移 ===== */
+	.tr1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+	.tr1-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+	.tr1-box { display: grid; place-items: center; width: 94px; height: 62px; border: 1px solid #dbe3ee; border-radius: 10px; background: #fff; color: #475569; font: 11px Consolas, monospace; transition: transform .35s; cursor: pointer; }
+	.tr1-a:hover { transform: translateX(20px); }
+	.tr1-b:hover { transform: translateY(-16px); }
+	.tr1-c:hover { transform: translate(14px, -14px); }
+	.tr1-cap { color: #64748b; font-size: 12px; }
+	/* ===== 2. 百分比居中 ===== */
+	.tr2-stage { position: relative; width: 100%; max-width: 420px; height: 160px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #dbeafe, #eef2ff); }
+	.tr2-center { position: absolute; left: 50%; top: 50%; padding: 11px 20px; transform: translate(-50%, -50%); border-radius: 10px; background: #fff; color: #1e40af; font-size: 13px; box-shadow: 0 8px 20px rgba(79, 110, 247, .2); }
+	/* ===== 3. 悬停上浮 ===== */
+	.tr3-card { width: 230px; padding: 18px; border-radius: 14px; background: #fff; color: #475569; font-size: 13px; box-shadow: 0 4px 12px rgba(16, 24, 40, .1); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+	.tr3-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 15px; }
+	.tr3-card:hover { transform: translateY(-10px); box-shadow: 0 18px 36px rgba(79, 110, 247, .22); }
+	/* ===== 4. 无缝滚动 ===== */
+	.tr4-marquee { width: 100%; max-width: 460px; overflow: hidden; border-radius: 12px; background: #fff; padding: 14px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+	.tr4-track { display: flex; width: max-content; animation: tr4scroll 12s linear infinite; }
+	.tr4-track:hover { animation-play-state: paused; }
+	.tr4-group { display: flex; gap: 14px; padding-right: 14px; }
+	.tr4-chip { padding: 8px 16px; border-radius: 20px; background: #eef2ff; color: #1e40af; font-size: 12px; white-space: nowrap; }
+	@keyframes tr4scroll { to { transform: translateX(-50%); } }
+	/* ===== 5. 3D 景深 ===== */
+	.tr5-stage { display: flex; justify-content: center; perspective: 600px; }
+	.tr5-card { display: grid; place-items: center; width: 150px; height: 100px; border-radius: 12px; background: linear-gradient(135deg, #4f6ef7, #8b5cf6); color: #fff; font-size: 13px; box-shadow: 0 12px 28px rgba(79, 110, 247, .3); transition: transform .4s, box-shadow .4s; cursor: pointer; }
+	.tr5-card:hover { transform: translateZ(80px) rotateX(6deg) rotateY(-6deg); box-shadow: 0 30px 50px rgba(79, 110, 247, .4); }
+	/* ===== 6. 按钮滑动填充 ===== */
+	.tr6-btn { position: relative; overflow: hidden; padding: 12px 28px; border: 2px solid #4f6ef7; border-radius: 10px; background: #fff; color: #2c44b8; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+	.tr6-btn::before { content: ''; position: absolute; inset: 0; background: #4f6ef7; transform: translateX(-101%); transition: transform .35s ease; }
+	.tr6-btn:hover::before { transform: translateX(0); }
+	.tr6-btn span { position: relative; z-index: 1; transition: color .35s; }
+	.tr6-btn:hover span { color: #fff; }
+	/* ===== 7. 图片视差 ===== */
+	.tr7-frame { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; }
+	.tr7-img { position: absolute; inset: -10%; background: linear-gradient(135deg, #60a5fa, #a78bfa 50%, #f472b6); transition: transform .5s ease; }
+	.tr7-frame:hover .tr7-img { transform: scale(1.08) translateY(6px); }
+	.tr7-text { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+	/* ===== 8. 列表交错上浮 ===== */
+	.tr8-list { display: flex; flex-direction: column; gap: 10px; width: 260px; }
+	.tr8-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: #fff; color: #475569; font-size: 12px; box-shadow: 0 2px 6px rgba(16, 24, 40, .06); animation: tr8in .7s cubic-bezier(.2, .8, .2, 1) both; }
+	.tr8-item i { width: 8px; height: 8px; border-radius: 50%; background: #4f6ef7; }
+	.tr8-item:nth-child(2) { animation-delay: .1s; }
+	.tr8-item:nth-child(3) { animation-delay: .2s; }
+	.tr8-item:nth-child(4) { animation-delay: .3s; }
+	@keyframes tr8in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+	</style>
+</head>
+
+<body class="theme-translate">
+	<div class="wrap">
+		<header class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS3 · TRANSLATE</p>
+				<h1>CSS3 平移手册</h1>
+				<p class="sub">translate 是最安全的高性能位移方式。从基础 X/Y、百分比居中到 3D 景深、无缝滚动，8 个实例全部纯 CSS。</p>
+				<div class="hero-tags"><span>translate</span><span>百分比</span><span>translateZ</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</header>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">transform: translate(20px, 10px);       /* X / Y */
+transform: translateX(20px);
+transform: translateY(-10px);
+transform: translate(50%, -50%);        /* 百分比相对自身尺寸 */
+transform: translate3d(10px, 20px, 30px);
+translate: 20px 10px;                   /* 独立属性，可单独过渡 */</pre>
+			<p>最常见的居中写法：<code>position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);</code>。</p>
+
+			<h3>2. 函数说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>写法</th><th>作用</th><th>说明</th></tr>
+					<tr><td><code>translate(x, y)</code></td><td>水平 + 垂直位移</td><td>省略 y 时默认为 0</td></tr>
+					<tr><td><code>translateX(x)</code></td><td>仅水平位移</td><td>正值向右</td></tr>
+					<tr><td><code>translateY(y)</code></td><td>仅垂直位移</td><td>正值向下</td></tr>
+					<tr><td><code>translate3d(x, y, z)</code></td><td>三轴位移</td><td>可触发 GPU 合成</td></tr>
+					<tr><td><code>translateZ(z)</code></td><td>沿 Z 轴靠近 / 远离</td><td>需要父级 <code>perspective</code> 才有明显效果</td></tr>
+					<tr><td><code>translate</code> 独立属性</td><td>直接写位移，不覆盖其他变换</td><td><code>translate: 20px 10px;</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>百分比相对自身：</b><code>translateX(50%)</code> 移动的是元素自身宽度的一半，不是父容器宽度。</li>
+				<li><b>不改变文档流：</b>位移只是视觉变换，不会挤开其他元素，也不会触发滚动条。</li>
+				<li><b>优于 left / top：</b>动画 <code>left</code> 会触发布局，动画 <code>translate</code> 通常只触发合成，性能更好。</li>
+				<li><b>百分比居中：</b><code>left: 50%; top: 50%; transform: translate(-50%, -50%);</code> 是弹窗居中的标准写法。</li>
+				<li><b>3D 需要景深：</b>父元素设置 <code>perspective</code>，子元素的 <code>translateZ</code> 才会产生近大远小。</li>
+				<li><b>注意变换顺序：</b>同时使用 rotate 和 translate 时，顺序不同结果不同，位移会受旋转影响。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">悬停、滚动、景深与入场，覆盖 translate 的常见用法。</p>
+
+		<div class="demo">
+			<h4>1. 基础 X / Y 位移</h4>
+			<p class="desc">悬停三个方块，分别演示 <code>translateX</code>、<code>translateY</code> 与双轴 <code>translate</code>。</p>
+			<div class="demo-body"><style>
+.tr1-stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; }
+.tr1-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tr1-box { display: grid; place-items: center; width: 94px; height: 62px; border: 1px solid #dbe3ee; border-radius: 10px; background: #fff; color: #475569; font: 11px Consolas, monospace; transition: transform .35s; cursor: pointer; }
+.tr1-a:hover { transform: translateX(20px); }
+.tr1-b:hover { transform: translateY(-16px); }
+.tr1-c:hover { transform: translate(14px, -14px); }
+.tr1-cap { color: #64748b; font-size: 12px; }
+</style>
+<div class="tr1-stage">
+	<div class="tr1-item"><div class="tr1-box tr1-a">translateX</div><span class="tr1-cap">向右 20px</span></div>
+	<div class="tr1-item"><div class="tr1-box tr1-b">translateY</div><span class="tr1-cap">向上 16px</span></div>
+	<div class="tr1-item"><div class="tr1-box tr1-c">translate</div><span class="tr1-cap">双轴位移</span></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 百分比位移与居中</h4>
+			<p class="desc">百分比以元素自身尺寸为基准。<code>left/top 50%</code> 加 <code>translate(-50%, -50%)</code> 是水平垂直居中的经典组合。</p>
+			<div class="demo-body"><style>
+.tr2-stage { position: relative; width: 100%; max-width: 420px; height: 160px; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #dbeafe, #eef2ff); }
+.tr2-center { position: absolute; left: 50%; top: 50%; padding: 11px 20px; transform: translate(-50%, -50%); border-radius: 10px; background: #fff; color: #1e40af; font-size: 13px; box-shadow: 0 8px 20px rgba(79, 110, 247, .2); }
+</style>
+<div class="tr2-stage">
+	<div class="tr2-center">translate(-50%, -50%) 居中</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 悬停上浮卡片</h4>
+			<p class="desc">卡片悬停时 <code>translateY(-10px)</code>，同时加深阴影，是列表与商品卡最常用的反馈。</p>
+			<div class="demo-body"><style>
+.tr3-card { width: 230px; padding: 18px; border-radius: 14px; background: #fff; color: #475569; font-size: 13px; box-shadow: 0 4px 12px rgba(16, 24, 40, .1); transition: transform .3s, box-shadow .3s; cursor: pointer; }
+.tr3-card b { display: block; margin-bottom: 4px; color: #1e293b; font-size: 15px; }
+.tr3-card:hover { transform: translateY(-10px); box-shadow: 0 18px 36px rgba(79, 110, 247, .22); }
+</style>
+<div class="tr3-card"><b>Hover me</b>悬停时上浮 10px</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 无缝横向滚动（marquee）</h4>
+			<p class="desc">把内容复制两份首尾相接，让轨道 <code>translateX(-50%)</code> 循环，就能无缝滚动；悬停暂停。</p>
+			<div class="demo-body"><style>
+.tr4-marquee { width: 100%; max-width: 460px; overflow: hidden; border-radius: 12px; background: #fff; padding: 14px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.tr4-track { display: flex; width: max-content; animation: tr4scroll 12s linear infinite; }
+.tr4-track:hover { animation-play-state: paused; }
+.tr4-group { display: flex; gap: 14px; padding-right: 14px; }
+.tr4-chip { padding: 8px 16px; border-radius: 20px; background: #eef2ff; color: #1e40af; font-size: 12px; white-space: nowrap; }
+@keyframes tr4scroll { to { transform: translateX(-50%); } }
+</style>
+<div class="tr4-marquee">
+	<div class="tr4-track">
+		<div class="tr4-group">
+			<span class="tr4-chip">HTML</span><span class="tr4-chip">CSS3</span><span class="tr4-chip">JavaScript</span><span class="tr4-chip">Canvas</span><span class="tr4-chip">SVG</span>
+		</div>
+		<div class="tr4-group" aria-hidden="true">
+			<span class="tr4-chip">HTML</span><span class="tr4-chip">CSS3</span><span class="tr4-chip">JavaScript</span><span class="tr4-chip">Canvas</span><span class="tr4-chip">SVG</span>
+		</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. translateZ 与 3D 景深</h4>
+			<p class="desc">父级 <code>perspective: 600px</code> 建立景深，子元素悬停时沿 Z 轴前移，产生靠近镜头的放大感。</p>
+			<div class="demo-body"><style>
+.tr5-stage { display: flex; justify-content: center; perspective: 600px; }
+.tr5-card { display: grid; place-items: center; width: 150px; height: 100px; border-radius: 12px; background: linear-gradient(135deg, #4f6ef7, #8b5cf6); color: #fff; font-size: 13px; box-shadow: 0 12px 28px rgba(79, 110, 247, .3); transition: transform .4s, box-shadow .4s; cursor: pointer; }
+.tr5-card:hover { transform: translateZ(80px) rotateX(6deg) rotateY(-6deg); box-shadow: 0 30px 50px rgba(79, 110, 247, .4); }
+</style>
+<div class="tr5-stage"><div class="tr5-card">Hover me<br>translateZ(80px)</div></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 按钮滑动填充</h4>
+			<p class="desc">伪元素初始 <code>translateX(-101%)</code> 藏在左侧，悬停滑入，文字保持在上层并变白。</p>
+			<div class="demo-body"><style>
+.tr6-btn { position: relative; overflow: hidden; padding: 12px 28px; border: 2px solid #4f6ef7; border-radius: 10px; background: #fff; color: #2c44b8; font: 600 14px "Segoe UI", "Microsoft YaHei", sans-serif; cursor: pointer; }
+.tr6-btn::before { content: ''; position: absolute; inset: 0; background: #4f6ef7; transform: translateX(-101%); transition: transform .35s ease; }
+.tr6-btn:hover::before { transform: translateX(0); }
+.tr6-btn span { position: relative; z-index: 1; transition: color .35s; }
+.tr6-btn:hover span { color: #fff; }
+</style>
+<button class="tr6-btn" type="button"><span>悬停填充</span></button></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 图片视差（scale + translate）</h4>
+			<p class="desc">内容比容器大 20%，悬停时轻微放大并下移，形成有纵深感的视差效果。</p>
+			<div class="demo-body"><style>
+.tr7-frame { position: relative; width: 240px; height: 150px; overflow: hidden; border-radius: 14px; }
+.tr7-img { position: absolute; inset: -10%; background: linear-gradient(135deg, #60a5fa, #a78bfa 50%, #f472b6); transition: transform .5s ease; }
+.tr7-frame:hover .tr7-img { transform: scale(1.08) translateY(6px); }
+.tr7-text { position: absolute; left: 14px; bottom: 12px; color: #fff; font-size: 13px; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+</style>
+<div class="tr7-frame">
+	<div class="tr7-img"></div>
+	<span class="tr7-text">Hover 视差</span>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 列表交错上浮入场</h4>
+			<p class="desc">列表项统一 <code>translateY(18px)</code> 淡入，用递增的 <code>animation-delay</code> 形成依次出现。</p>
+			<div class="demo-body"><style>
+.tr8-list { display: flex; flex-direction: column; gap: 10px; width: 260px; }
+.tr8-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; background: #fff; color: #475569; font-size: 12px; box-shadow: 0 2px 6px rgba(16, 24, 40, .06); animation: tr8in .7s cubic-bezier(.2, .8, .2, 1) both; }
+.tr8-item i { width: 8px; height: 8px; border-radius: 50%; background: #4f6ef7; }
+.tr8-item:nth-child(2) { animation-delay: .1s; }
+.tr8-item:nth-child(3) { animation-delay: .2s; }
+.tr8-item:nth-child(4) { animation-delay: .3s; }
+@keyframes tr8in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+</style>
+<div class="tr8-list">
+	<div class="tr8-item"><i></i>第一条：translateY 淡入</div>
+	<div class="tr8-item"><i></i>第二条：延迟 0.1s</div>
+	<div class="tr8-item"><i></i>第三条：延迟 0.2s</div>
+	<div class="tr8-item"><i></i>第四条：延迟 0.3s</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS3 平移手册" data-desc="translate 位移、百分比居中、3D 景深与无缝滚动，点击复制完整代码" data-tags="css3|transform|动画"></script>
+</body>
+
+</html>

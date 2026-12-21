@@ -1,91 +1,143 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <title>一文搞懂Flex弹性盒</title>
 <style>
+	* { box-sizing: border-box; }
 	body{
-		font-family: '微软雅黑';
-		/*font-family: cursive, '微软雅黑';*/
-		padding: 20px;
 		margin: 0;
-		font-size: 14px;
-		background-color: #F9F9F9;
+		padding: 16px 20px 60px;
+		background: #f3f5f7;
+		color: #234;
+		font: 14px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif;
 	}
 	h1{
-		color: #0BF;
-		text-indent: 15px;
+		max-width: 1060px;
+		margin: 8px auto 14px;
+		font-size: 24px;
+		color: #1a2733;
+	}
+	/* 文章卡片：与项目其他页面统一 */
+	.content{
+		max-width: 1060px;
+		margin: 0 auto;
+		background: #fff;
+		border-radius: 10px;
+		box-shadow: 0 1px 4px rgba(0,0,0,.08);
+		padding: 24px 30px 40px;
 	}
 	h3{
-		color: #6D7273;
-		text-indent: 15px;
-		padding: 10px 0;
-		background-color: #fff;
+		margin: 30px 0 8px;
+		font-size: 17px;
+		color: #1a2733;
+		border-left: 5px solid #06F;
+		padding-left: 10px;
+		line-height: 1.6;
 	}
-	p{
-		margin: 0;
-		padding: 0;
-		color: #666;
-		margin-bottom: 5px;
+	h3 code{
+		font-family: Consolas, monospace;
+		font-size: 13px;
+		font-weight: 400;
+		color: #567;
+		background: #f0f4f8;
+		border-radius: 4px;
+		padding: 2px 8px;
+		margin-left: 6px;
+	}
+	p{ margin: 0 0 6px; color: #52606d; }
+
+	/* 属性说明：名称 / 描述 两列对齐 */
+	.props{
+		border: 1px solid #e3e6e8;
+		border-radius: 8px;
+		overflow: hidden;
+		margin: 8px 0 14px;
+	}
+	.prop{
+		display: flex;
+		gap: 14px;
+		padding: 8px 14px;
+		font-size: 13px;
+		line-height: 1.6;
+	}
+	.prop + .prop{ border-top: 1px solid #eef1f4; }
+	.prop:nth-child(odd){ background: #fafcfd; }
+	.prop code{
+		flex: 0 0 140px;
+		font-family: Consolas, monospace;
+		font-weight: 700;
+		color: #c0392b;
+	}
+	.prop span{ color: #52606d; }
+
+	/* 顶部笔记区 */
+	.note{
+		background: #f6f8fa;
+		border: 1px solid #e5eaf1;
+		border-radius: 8px;
+		padding: 12px 16px;
+		font-size: 13px;
+		margin-bottom: 6px;
+	}
+	.note a{ color: #06F; }
+	.syntax{
+		white-space: pre-wrap;
+		font-family: Consolas, monospace;
+		font-size: 12.5px;
+		line-height: 1.7;
+		background: #fff;
+		border: 1px solid #e5eaf1;
+		border-radius: 6px;
+		padding: 10px 12px;
+		margin: 10px 0 0;
+		color: #345;
 	}
 
+	/* 示例卡片 */
 	.boxes{
-		padding: 0 10px;
-		overflow: hidden;
 		display: flex;
 		flex-wrap: wrap;
-		align-content:flex-start
+		align-content: flex-start;
 	}
 	.box{
-		display: inline-block;
-		margin-right: 15px;
-		margin-bottom: 10px;
-		border: 1px solid #ccc;
 		width: 400px;
+		max-width: 100%;
+		margin: 0 15px 12px 0;
 		padding: 8px;
-		/*box-shadow: 2px 2px 3px 1px #E0E0E0;*/
+		background: #fdfefe;
+		border: 1px solid #e5eaf1;
+		border-radius: 8px;
+		box-shadow: 0 1px 3px rgba(0,0,0,.05);
+		overflow-x: auto;
 	}
-
-	.boxstyle{
-		padding: 8px 0;
-	}
-	.boxborder{
-		border: 1px dashed #B6B6B6;
+	.boxstyle{ padding: 4px 6px 8px; }
+	.boxborder{ border: 1px dashed #B6B6B6; }
+	/* 每个示例的 CSS 配置行 → 行内代码芯片 */
+	.boxstyle p{
+		display: inline-block;
+		font-family: Consolas, monospace;
+		font-size: 12.5px;
+		background: #eef2f7;
+		color: #c0392b;
+		border-radius: 3px;
+		padding: 1px 7px;
+		margin: 2px 4px 2px 0;
 	}
 	.demo{
-		color: #fff;
 		display: flex;
-		text-align: center;
-		/* place-content: center; */
-		/* justify-content: center; */
 		align-items: center;
+		text-align: center;
+		color: #fff;
 	}
-	.demo .item{
-		line-height: 40px;
-		background-color: #ddd;
-	}
-	.demo .item:nth-child(1){
-		background-color: #E46C49;
-	}
-	.demo .item:nth-child(2){
-		background-color: #37B0D3;
-	}
-	.demo .item:nth-child(3){
-		background-color: #68B33D;
-	}
-	.demo .item:nth-child(4){
-		background-color: #E46775;
-	}
-	.demo .item:nth-child(5){
-		background-color: #CFC731;
-	}
-	.demo .item:nth-child(6){
-		background-color: #8370F4;
-	}
-
-	.demo .item span{
-		display: block;
-	}
+	.demo .item{ line-height: 40px; background-color: #ddd; font-size: 13px; }
+	.demo .item:nth-child(1){ background-color: #E46C49; }
+	.demo .item:nth-child(2){ background-color: #37B0D3; }
+	.demo .item:nth-child(3){ background-color: #68B33D; }
+	.demo .item:nth-child(4){ background-color: #E46775; }
+	.demo .item:nth-child(5){ background-color: #CFC731; }
+	.demo .item:nth-child(6){ background-color: #8370F4; }
+	.demo .item span{ display: block; }
 
 	.demo2 .item{
 		height: 60px;
@@ -93,49 +145,28 @@
 		word-wrap: break-word;
 		line-height: 1.5;
 	}
-
-	.demo-row{
-		flex-direction: row;
-	}
-	.demo-row-reverse{
-		flex-direction: row-reverse;
-	}
-	.demo-column{
-		height: 200px;
-		flex-direction: column;
-	}
-	.demo-column-reverse{
-		height: 200px;
-		flex-direction: column-reverse;
-	}
-
-	.demo-nowrap{
-		-webkit-flex-wrap: nowrap;
-		width: 400px;
-	}
-	.demo-wrap{
-		-webkit-flex-wrap: wrap;
-		width: 400px;
-	}
-	.demo-wrap-reverse{
-		-webkit-flex-wrap: wrap-reverse;
-		width: 400px;
-	}
+	.demo-row{ flex-direction: row; }
+	.demo-row-reverse{ flex-direction: row-reverse; }
+	.demo-column{ height: 200px; flex-direction: column; }
+	.demo-column-reverse{ height: 200px; flex-direction: column-reverse; }
+	.demo-nowrap{ flex-wrap: nowrap; width: 400px; }
+	.demo-wrap{ flex-wrap: wrap; width: 400px; }
+	.demo-wrap-reverse{ flex-wrap: wrap-reverse; width: 400px; }
 	.demo-align-content{
 		width: 400px;
 		flex-wrap: wrap;
-		height:200px;
+		height: 200px;
 		border: 1px dashed #B6B6B6;
 	}
-	.demo-align-content .item:nth-child(1), .demo-align-content .item:nth-child(2), .demo-align-content .item:nth-child(3),
-	.demo-align-content .item:nth-child(4), .demo-align-content .item:nth-child(5), .demo-align-content .item:nth-child(6){
+	.demo-align-content .item:nth-child(n){
 		background-color: #717171;
 		width: 80px;
 		margin: 2px 10px;
 	}
-	.pre-wrap {
-		white-space: pre-wrap;
-		font-size: 13px;
+	@media (max-width: 640px){
+		.content{ padding: 16px 14px 28px; }
+		.box{ width: 100%; margin-right: 0; }
+		.prop code{ flex-basis: 110px; }
 	}
 </style>
 </head>
@@ -143,44 +174,34 @@
 	<!-- https://mp.weixin.qq.com/s/F8xUZZSal07HCc1yH3CDhg -->
 	<h1>Web的Flex弹性盒模型</h1>
 	<section class="content">
-	<div class="pre-wrap">
-	flex, grid属性
-	<a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/align-content">参数链接</a>: https://developer.mozilla.org/zh-CN/docs/Web/CSS/align-content
+	<div class="note">
+		<b>速查笔记</b>（flex / grid 对齐属性对照）· <a href="https://developer.mozilla.org/zh-CN/docs/Web/CSS/align-content">MDN 参数链接</a>
+		<div class="props" style="margin:8px 0 0">
+			<div class="prop"><code>justify-items</code><span>单元格内容的水平位置（左中右），为所有项目定义默认的 justify-self</span></div>
+			<div class="prop"><code>align-items</code><span>单元格内容的垂直位置（上中下），将所有直接子节点的 align-self 设为一个组</span></div>
+			<div class="prop"><code>place-items</code><span>&lt;align-items&gt; &lt;justify-items&gt; 的合并简写（省略第二个值则两者相同）</span></div>
+			<div class="prop"><code>justify-content</code><span>整个内容区域在容器里的水平位置：分配顺着主轴（或网格行轴）的元素之间及其周围的空间</span></div>
+			<div class="prop"><code>align-content</code><span>整个内容区域的垂直位置：沿纵轴在内容行之间和周围分配空间；对单行弹性盒（nowrap）无效</span></div>
+			<div class="prop"><code>place-content</code><span>&lt;align-content&gt; &lt;justify-content&gt; 的合并简写</span></div>
+			<div class="prop"><code>align-self</code><span>单个项目在其包含块中、交叉轴方向上的对齐方式</span></div>
+			<div class="prop"><code>place-self</code><span>align-self 和 justify-self 的合并简写</span></div>
+			<div class="prop"><code>flex-direction</code><span>主轴方向：row（行）/ column（列）；row-reverse / column-reverse 为对应反方向（ltr 下从右往左、ttb 下从下往上）</span></div>
+		</div>
+		<div class="syntax">Formal syntax（语法与取值）
+normal | stretch | baseline-position | overflow-position? [ self-position | left | right ] | legacy | legacy &amp;&amp; [ left | right | center ]
+where  baseline-position = [ first | last ]? baseline
+       overflow-position = unsafe | safe
+       self-position = center | start | end | self-start | self-end | flex-start | flex-end
 
-	justify-items 设置单元格内容水平位置（左中右）,属性为所有盒中的项目定义了默认的 justify-self
-	align-items 设置单元格内容的垂直位置（上中下）,属性将所有直接子节点上的align-self值设置为一个组。
-	place-items: <align-items> <justify-items>; 是合并简写形式（省略第二个值就代表两个属性设置相同）
-
-	justify-content 属性是整个内容区域在容器里面的水平位置（左中右）,属性定义了浏览器之间，如何分配顺着弹性容器主轴(或者网格行轴) 的元素之间及其周围的空间。
-	align-content 属性是整个内容区域的垂直位置（上中下）,属性设置了浏览器如何沿着弹性盒子布局的纵轴和网格布局的主轴在内容项之间和周围分配空间。该属性对单行弹性盒子模型无效。（即：带有 flex-wrap: nowrap）。
-	place-content: <align-content> <justify-content>; 是合并简写形式（省略第二个值就代表两个属性设置相同）。
-
-	place-self 是一个简写(align-self 和 justify-self)
-	align-self: 属性设置项目在其包含块中在交叉轴方向上的对齐方式。
-
-	flex-direction  行，row列column
-	column-reverse：类似于row-reverse，与column排列方向相反。在“ttb”（top-to-bottom）排版方式下从下向上排列；在“btt”（bottom-to-top）排版方式下从上向下排列。
-	row-reverse：行反方向，与row排列方向相反。在“ltr”（left-to-right）排版方式下从右向左排列；在“rtl”（right-to-left）排版方式下从左向右排列。
-
-	Formal syntax：(语法与取值)
-	normal | stretch | baseline-position | overflow-position? [ self-position | left | right ] | legacy | legacy && [ left | right | center ]
-	where
-	baseline-position = [ first | last ]? baseline
-	overflow-position = unsafe | safe
-	self-position = center | start | end | self-start | self-end | flex-start | flex-end
-
-	Positional alignment(基本位置对齐): center/start/end/flex-start/flex-end/left/right
-	Baseline alignment(基线对齐): baseline/first baseline/last baseline
-	Distributed alignment(分布式对齐): space-between(首个元素放置于起点，末尾元素放置于终点),
-		space-around(每个元素周围分配相同的空间),space-evenly(每个元素之间的间隔相等),stretch(元素会被拉伸以适应容器的大小)
-	Overflow alignment(溢出对齐):safe center/unsafe center
-	Global values(合全局属性):inherit/initial/unset
-
-	Legacy alignment:legacy right/legacy left/legacy center
-	Basic keywords(关键词)：auto/normal/stretch
+基本位置对齐 Positional：center / start / end / flex-start / flex-end / left / right
+基线对齐 Baseline：baseline / first baseline / last baseline
+分布式对齐 Distributed：space-between（首尾贴两端）/ space-around（周围等距）/ space-evenly（间隔全等）/ stretch（拉伸填满）
+溢出对齐 Overflow：safe center / unsafe center
+全局值 Global：inherit / initial / unset
+其他：legacy right | left | center；关键词 auto / normal / stretch</div>
 	</div>
-	<h3>[ flex ] flex：none | <' flex-grow '> <' flex-shrink >'? || <' flex-basis '> <br>
-		复合属性。设置或检索弹性盒模型对象的子元素如何分配空间。 </h3>
+	<h3>[ flex ] <code>flex：none | &lt;'flex-grow'&gt; &lt;'flex-shrink'&gt;? || &lt;'flex-basis'&gt;</code></h3>
+		<p>复合属性。设置或检索弹性盒模型对象的子元素如何分配空间。</p>
 		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
@@ -207,9 +228,9 @@
 			</div>
 		</div>
 
-		<h3>[ flex-direction ] flex-direction：row | row-reverse | column | column-reverse <br>
-		该属性通过定义flex容器的主轴方向来决定felx子项在flex容器中的位置。这将决定flex需要如何进行排列 </h3>
-		<div class="boxes" style="width:900px">
+		<h3>[ flex-direction ] <code>flex-direction：row | row-reverse | column | column-reverse</code></h3>
+		<p>该属性通过定义 flex 容器的主轴方向来决定子项在容器中的位置，决定 flex 需要如何进行排列。</p>
+		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
 					<p>flex-direction: row; /*default*/</p>
@@ -259,16 +280,18 @@
 			</div>
 		</div>
 
-		<h3>[ flex-wrap ] flex-wrap：nowrap | wrap | wrap-reverse <br>
-		该属性控制flex容器是单行或者多行，同时横轴的方向决定了新行堆叠的方向。 </h3>
-		<p>nowrap： flex容器为单行。该情况下flex子项可能会溢出容器
-			wrap： flex容器为多行。该情况下flex子项溢出的部分会被放置到新行，子项内部会发生断行
-			wrap-reverse： 反转 wrap 排列。</p>
+		<h3>[ flex-wrap ] <code>flex-wrap：nowrap | wrap | wrap-reverse</code></h3>
+		<p>该属性控制 flex 容器是单行还是多行，同时横轴的方向决定新行的堆叠方向。</p>
+		<div class="props">
+			<div class="prop"><code>nowrap</code><span>（默认）单行显示，子项可能溢出容器</span></div>
+			<div class="prop"><code>wrap</code><span>多行显示，溢出的子项被放置到新行</span></div>
+			<div class="prop"><code>wrap-reverse</code><span>多行显示，堆叠方向与 wrap 相反</span></div>
+		</div>
 
-		<div class="boxes" style="width:1310px">
+		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
-					<p>-webkit-flex-wrap: nowrap; /* default */</p>
+					<p>flex-wrap: nowrap; /* default */</p>
 					<p>display: flex; </p>
 					<p>width: 400px</p>
 				</div>
@@ -280,7 +303,7 @@
 			</div>
 			<div class="box">
 				<div class="boxstyle">
-					<p>-webkit-flex-wrap: wrap</p>
+					<p>flex-wrap: wrap</p>
 					<p>display: flex; </p>
 					<p>width: 400px</p>
 				</div>
@@ -292,7 +315,7 @@
 			</div>
 			<div class="box">
 				<div class="boxstyle">
-					<p>-webkit-flex-wrap: wrap-reverse</p>
+					<p>flex-wrap: wrap-reverse</p>
 					<p>display: flex; </p>
 					<p>width: 400px</p>
 				</div>
@@ -304,16 +327,19 @@
 			</div>
 		</div>
 
-		<h3>[ flex-flow ]: flex-direction flex-wrap; /* 自个体会吧 */</h3>
+		<h3>[ flex-flow ] <code>flex-flow：&lt;'flex-direction'&gt; &lt;'flex-wrap'&gt;</code></h3>
+		<p>flex-direction 与 flex-wrap 的合并简写。</p>
 
-		<h3>[ justify-content ] justify-content：flex-start | flex-end | center | space-between | space-around <br>
-		设置或检索弹性盒子元素在主轴（横轴）方向上的对齐方式。 </h3>
-		<p>flex-start： 弹性盒子元素将向行起始位置对齐。该行的第一个子元素的主起始位置的边界将与该行的主起始位置的边界对齐，同时所有后续的伸缩盒项目与其前一个项目对齐。 <br>
-		flex-end： 弹性盒子元素将向行结束位置对齐。该行的第一个子元素的主结束位置的边界将与该行的主结束位置的边界对齐，同时所有后续的伸缩盒项目与其前一个项目对齐。 <br>
-		center： 弹性盒子元素将向行中间位置对齐。该行的子元素将相互对齐并在行中居中对齐，同时第一个元素与行的主起始位置的边距等同与最后一个元素与行的主结束位置的边距（如果剩余空间是负数，则保持两端相等长度的溢出）。 <br>
-		space-between： 弹性盒子元素会平均地分布在行里。如果最左边的剩余空间是负数，或该行只有一个子元素，则该值等效于'flex-start'。在其它情况下，第一个元素的边界与行的主起始位置的边界对齐，同时最后一个元素的边界与行的主结束位置的边距对齐，而剩余的伸缩盒项目则平均分布，并确保两两之间的空白空间相等。 <br>
-		space-around： 弹性盒子元素会平均地分布在行里，两端保留子元素与子元素之间间距大小的一半。如果最左边的剩余空间是负数，或该行只有一个伸缩盒项目，则该值等效于'center'。在其它情况下，伸缩盒项目则平均分布，并确保两两之间的空白空间相等，同时第一个元素前的空间以及最后一个元素后的空间为其他空白空间的一半。</p>
-		<div class="boxes" style="width:1310px;">
+		<h3>[ justify-content ] <code>justify-content：flex-start | flex-end | center | space-between | space-around</code></h3>
+		<p>设置或检索弹性盒子元素在主轴（横轴）方向上的对齐方式。</p>
+		<div class="props">
+			<div class="prop"><code>flex-start</code><span>（默认）元素向行起始位置对齐，后续项目依次紧贴前一个项目</span></div>
+			<div class="prop"><code>flex-end</code><span>元素向行结束位置对齐</span></div>
+			<div class="prop"><code>center</code><span>元素在行中居中对齐；剩余空间为负时保持两端等长溢出</span></div>
+			<div class="prop"><code>space-between</code><span>首个元素贴起始端、末尾元素贴结束端，其余元素两两间距相等</span></div>
+			<div class="prop"><code>space-around</code><span>每个元素周围分配相同空间，两端留白是中间间距的一半</span></div>
+		</div>
+		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
 					<p>/* 效果如同 float:left; */</p>
@@ -328,7 +354,7 @@
 
 			<div class="box">
 				<div class="boxstyle">
-					<p><p>/* 效果如同 float:right; */</p></p>
+					<p>/* 效果如同 float:right; */</p>
 					<p>justify-content: flex-end;</p>
 					<p>display: flex;</p>
 				</div>
@@ -373,14 +399,16 @@
 			</div>
 		</div>
 
-		<h3>[ align-self ] align-self：auto | flex-start | flex-end | center | baseline | stretch <br>
-		定义flex子项单独在侧轴（纵轴）方向上的对齐方式。 </h3>
-		<p>auto： 如果'align-self'的值为'auto'，则其计算值为元素的父元素的'align-items'值，如果其没有父元素，则计算值为'stretch'。 <br>
-		flex-start： 弹性盒子元素的侧轴（纵轴）起始位置的边界紧靠住该行的侧轴起始边界。 <br>
-		flex-end： 弹性盒子元素的侧轴（纵轴）起始位置的边界紧靠住该行的侧轴结束边界。<br>
-		center： 弹性盒子元素在该行的侧轴（纵轴）上居中放置。（如果该行的尺寸小于弹性盒子元素的尺寸，则会向两个方向溢出相同的长度）。 <br>
-		baseline： 如弹性盒子元素的行内轴与侧轴为同一条，则该值与'flex-start'等效。其它情况下，该值将参与基线对齐。<br>
-		stretch： 如果指定侧轴大小的属性值为'auto'，则其值会使项目的边距盒的尺寸尽可能接近所在行的尺寸，但同时会遵照'min/max-width/height'属性的限制。 </p>
+		<h3>[ align-self ] <code>align-self：auto | flex-start | flex-end | center | baseline | stretch</code></h3>
+		<p>定义单个 flex 子项在侧轴（纵轴）方向上的对齐方式，可覆盖容器的 align-items。</p>
+		<div class="props">
+			<div class="prop"><code>auto</code><span>（默认）继承父元素的 align-items 值，无父元素时为 stretch</span></div>
+			<div class="prop"><code>flex-start</code><span>元素侧轴起始边界紧靠该行的侧轴起始边界</span></div>
+			<div class="prop"><code>flex-end</code><span>元素侧轴起始边界紧靠该行的侧轴结束边界</span></div>
+			<div class="prop"><code>center</code><span>元素在该行的侧轴上居中放置</span></div>
+			<div class="prop"><code>baseline</code><span>参与基线对齐；行内轴与侧轴同条时等效 flex-start</span></div>
+			<div class="prop"><code>stretch</code><span>拉伸以填满该行侧轴空间，受 min/max-width/height 限制</span></div>
+		</div>
 		<div class="boxes">
 			<div class="box" style="width:1000px;">
 				<div class="boxstyle">
@@ -401,13 +429,15 @@
 			</div>
 		</div>
 
-		<h3>[ align-items ] align-items：flex-start | flex-end | center | baseline | stretch <br>
-		定义flex子项在flex容器的当前行的侧轴（纵轴）方向上的对齐方式。 </h3>
-		<p>flex-start： 弹性盒子元素的侧轴（纵轴）起始位置的边界紧靠住该行的侧轴起始边界。<br>
-		flex-end： 弹性盒子元素的侧轴（纵轴）起始位置的边界紧靠住该行的侧轴结束边界。 <br>
-		center： 弹性盒子元素在该行的侧轴（纵轴）上居中放置。（如果该行的尺寸小于弹性盒子元素的尺寸，则会向两个方向溢出相同的长度）。 <br>
-		baseline： 如弹性盒子元素的行内轴与侧轴为同一条，则该值与'flex-start'等效。其它情况下，该值将参与基线对齐。 <br>
-		stretch： 如果指定侧轴大小的属性值为'auto'，则其值会使项目的边距盒的尺寸尽可能接近所在行的尺寸，但同时会遵照'min/max-width/height'属性的限制。 </p>
+		<h3>[ align-items ] <code>align-items：flex-start | flex-end | center | baseline | stretch</code></h3>
+		<p>定义 flex 子项在容器当前行的侧轴（纵轴）方向上的对齐方式。</p>
+		<div class="props">
+			<div class="prop"><code>flex-start</code><span>子项侧轴起始边界紧靠该行的侧轴起始边界</span></div>
+			<div class="prop"><code>flex-end</code><span>子项侧轴起始边界紧靠该行的侧轴结束边界</span></div>
+			<div class="prop"><code>center</code><span>子项在该行的侧轴上居中放置</span></div>
+			<div class="prop"><code>baseline</code><span>子项参与基线对齐</span></div>
+			<div class="prop"><code>stretch</code><span>（默认）子项拉伸以填满该行侧轴空间，受 min/max-height 限制</span></div>
+		</div>
 		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
@@ -467,16 +497,16 @@
 			</div>
 		</div>
 
-		<h3>[ align-content ] align-content：flex-start | flex-end | center | space-between | space-around | stretch <br>
-		当伸缩容器的侧轴还有多余空间时，本属性可以用来调准「伸缩行」在伸缩容器里的对齐方式，这与调准伸缩项目在主轴上对齐方式的 <' justify-content '> 属性类似。请注意本属性在只有一行的伸缩容器上没有效果。 </h3>
-		<p>
-		flex-start： 各行向弹性盒容器的起始位置堆叠。弹性盒容器中第一行的侧轴起始边界紧靠住该弹性盒容器的侧轴起始边界，之后的每一行都紧靠住前面一行。 <br>
-		flex-end： 各行向弹性盒容器的结束位置堆叠。弹性盒容器中最后一行的侧轴起结束界紧靠住该弹性盒容器的侧轴结束边界，之后的每一行都紧靠住前面一行。 <br>
-		center： 各行向弹性盒容器的中间位置堆叠。各行两两紧靠住同时在弹性盒容器中居中对齐，保持弹性盒容器的侧轴起始内容边界和第一行之间的距离与该容器的侧轴结束内容边界与第最后一行之间的距离相等。（如果剩下的空间是负数，则各行会向两个方向溢出的相等距离。） <br>
-		space-between： 各行在弹性盒容器中平均分布。如果剩余的空间是负数或弹性盒容器中只有一行，该值等效于'flex-start'。在其它情况下，第一行的侧轴起始边界紧靠住弹性盒容器的侧轴起始内容边界，最后一行的侧轴结束边界紧靠住弹性盒容器的侧轴结束内容边界，剩余的行则按一定方式在弹性盒窗口中排列，以保持两两之间的空间相等。<br>
-		space-around： 各行在弹性盒容器中平均分布，两端保留子元素与子元素之间间距大小的一半。如果剩余的空间是负数或弹性盒容器中只有一行，该值等效于'center'。在其它情况下，各行会按一定方式在弹性盒容器中排列，以保持两两之间的空间相等，同时第一行前面及最后一行后面的空间是其他空间的一半。 <br>
-		stretch： 各行将会伸展以占用剩余的空间。如果剩余的空间是负数，该值等效于'flex-start'。在其它情况下，剩余空间被所有行平分，以扩大它们的侧轴尺寸。
-		</p>
+		<h3>[ align-content ] <code>align-content：flex-start | flex-end | center | space-between | space-around | stretch</code></h3>
+		<p>当伸缩容器的侧轴还有多余空间时，调准「伸缩行」在容器里的对齐方式（类似主轴上的 justify-content）。<b>只对多行容器有效</b>（flex-wrap: nowrap 时无效）。</p>
+		<div class="props">
+			<div class="prop"><code>flex-start</code><span>各行向容器起始位置堆叠，之后的每行紧靠前一行</span></div>
+			<div class="prop"><code>flex-end</code><span>各行向容器结束位置堆叠</span></div>
+			<div class="prop"><code>center</code><span>各行两两紧靠，整体在容器中居中对齐</span></div>
+			<div class="prop"><code>space-between</code><span>首行贴起始端、末行贴结束端，剩余行两两间距相等</span></div>
+			<div class="prop"><code>space-around</code><span>每行周围分配相同空间，首行前 / 末行后的空间是行间距的一半</span></div>
+			<div class="prop"><code>stretch</code><span>（默认）各行伸展以平分剩余空间</span></div>
+		</div>
 		<div class="boxes">
 			<div class="box">
 				<div class="boxstyle">
@@ -589,7 +619,8 @@
 
 		</div>
 
-		<h3>[ order ] 设置或检索弹性盒模型对象的子元素出現的順序。</h3>
+		<h3>[ order ] <code>order：&lt;integer&gt;，默认 0</code></h3>
+		<p>设置或检索弹性盒模型子项的出现顺序，数值越小越靠前。</p>
 		<div class="boxes">
 			<div class="box" style="width:1000px;">
 				<div class="boxstyle">
@@ -607,5 +638,6 @@
 		</div>
 
 	</section>
+<script src="../assets/demo-header.js" data-demo-header data-title="Flex 弹性盒模型详解" data-desc="一文搞懂 flex 属性：速查笔记 + 属性说明两列对齐 + 可运行示例" data-tags="css|flex"></script>
 </body>
 </html>

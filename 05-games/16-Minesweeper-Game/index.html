@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>扫雷 · Minesweeper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>💥 扫雷</h1>
+    <div class="difficulty" id="difficulty">
+      <button data-diff="easy" class="active">初级 9×9</button>
+      <button data-diff="medium">中级 16×16</button>
+      <button data-diff="hard">高级 30×16</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="lcd">🚩 <span id="mines-left">10</span></div>
+    <button id="face" class="face" title="重新开始">🙂</button>
+    <div class="lcd">⏱ <span id="time">0</span></div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="legend">
+    <span>左键 翻开</span><span>右键 / 长按 插旗</span><span>双击数字 快翻周围</span>
+  </div>
+  <div class="records" id="records"></div>
+</div>
+<script src="script.js"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="扫雷 重制版" data-desc="首击安全 + 三档难度 + 双击快翻 + 每难度最佳时间" data-tags="game|算法"></script>
+</body>
+</html>

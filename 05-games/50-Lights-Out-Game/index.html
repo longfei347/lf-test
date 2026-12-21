@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>关灯 · Lights Out</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='34' height='34' rx='8' fill='%23ffe082'/><rect x='56' y='10' width='34' height='34' rx='8' fill='%231a2236' stroke='%233a4a6a'/><rect x='10' y='56' width='34' height='34' rx='8' fill='%231a2236' stroke='%233a4a6a'/><rect x='56' y='56' width='34' height='34' rx='8' fill='%23ffe082'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <h1>💡 关灯</h1>
+    <div class="toolbar">
+      <div class="level-switch" id="level-switch">
+        <button type="button" class="level-btn" data-level="easy">简单 3×3</button>
+        <button type="button" class="level-btn" data-level="medium">中等 5×5</button>
+        <button type="button" class="level-btn" data-level="hard">困难 7×7</button>
+      </div>
+      <button type="button" class="tool" id="btn-mute" title="音效开关">🔊</button>
+      <button type="button" class="tool" id="btn-help" title="玩法说明">❓</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="hud">
+      <span>步数 <b id="hud-moves">0</b></span>
+      <span>最优还需 <b id="hud-optimal">—</b> 步</span>
+      <span>亮灯 <b id="hud-lit">0</b></span>
+    </div>
+    <div class="stats" id="hud-best">最佳 —</div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" id="btn-hint">💡 提示 ×3</button>
+    <button type="button" class="btn ghost" id="btn-undo" disabled>↩ 撤销</button>
+    <button type="button" class="btn" id="btn-new">🔄 新一局</button>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board" role="grid" aria-label="关灯棋盘"></div>
+    <p id="status-text" class="status-text">把所有灯全部熄灭就赢</p>
+
+    <!-- 玩法说明:默认隐藏,点 ❓ 弹出 -->
+    <div class="overlay" id="overlay-help" hidden>
+      <div class="panel">
+        <h2>💡 玩法说明</h2>
+        <p class="explain">
+          · 点击任意一格,会<b>翻转它自己和上下左右</b>相邻的灯(亮变灭、灭变亮)<br>
+          · 目标:把棋盘上<b>所有灯熄灭</b>,越少步数越强<br>
+          · 状态栏实时显示「<b>最优还需 X 步</b>」——由 GF(2) 线性方程组
+            求解器算出的当前局面理论最少步数<br>
+          · 💡 提示:从最优解中挑一格闪烁指示,每局 3 次<br>
+          · ↩ 撤销上一步;键盘党可用 <b>方向键移动 + 回车按下</b><br>
+          · 每一局都由随机按下生成,<b>保证必定可解</b><br>
+          · 简单 3×3 · 中等 5×5 · 困难 7×7,各难度独立纪录最少步数
+        </p>
+        <button type="button" class="btn primary" id="btn-help-close">知 道 了</button>
+      </div>
+    </div>
+
+    <!-- 结算面板 -->
+    <div class="overlay" id="overlay-over" hidden>
+      <div class="panel">
+        <h2 id="over-title">🎉 全部熄灭!</h2>
+        <div class="result">
+          <div><span>本局步数</span><b id="over-moves">0</b></div>
+          <div><span>最优步数</span><b id="over-optimal">0</b></div>
+          <div><span>本难度最佳</span><b id="over-best">—</b></div>
+        </div>
+        <p class="over-msg" id="over-msg"></p>
+        <button type="button" class="btn primary" id="btn-again">再 来 一 局</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">十字翻转 · 步数等于最优即为完美通关</p>
+</div>
+<script src="script.js?v=20261025"></script>
+<script src="../../assets/demo-header.js" data-demo-header data-title="关灯游戏" data-desc="十字翻转·GF(2)最优步数求解" data-tags="game|算法"></script>
+</body>
+</html>

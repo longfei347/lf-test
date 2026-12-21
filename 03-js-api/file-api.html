@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>文件与二进制处理手册</title>
+	<link rel="stylesheet" href="../assets/js-demo.css">
+</head>
+
+<body class="theme-file">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">WEB API · FILE / BLOB</p>
+				<h1>文件与二进制处理手册</h1>
+				<p class="sub"><code>FileReader</code> 读内容、<code>Blob.slice</code> 切分片、<code>URL.createObjectURL</code> 预览大文件、<code>canvas.toBlob</code> 导出结果。8 个实例覆盖选择、拖放、分片、合并、裁剪与二维码。</p>
+				<div class="hero-tags"><span>FileReader</span><span>Blob</span><span>createObjectURL</span><span>拖放</span><span>File System Access</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 核心对象与语法</h3>
+			<pre class="syntax">// 读取：FileReader 是异步的，事件回调里拿结果
+const reader = new FileReader();
+reader.onload = () =&gt; console.log(reader.result);
+reader.readAsText(file);      // 文本
+reader.readAsDataURL(file);   // 图片/任意文件的 base64
+reader.readAsArrayBuffer(file); // 二进制，配合 DataView 解析
+
+// 分片：Blob.slice(start, end, contentType)
+const chunk = file.slice(0, 2 * 1024 * 1024);
+
+// 合并：new Blob([part1, part2], { type })
+const merged = new Blob(parts, { type: files[0].type });
+
+// 预览：objectURL 只在当前页面有效，用完必须释放
+const url = URL.createObjectURL(file);
+URL.revokeObjectURL(url);
+
+// 导出：canvas → Blob → a[download]
+canvas.toBlob(blob =&gt; {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'result.png';
+  a.click();
+});</pre>
+
+			<h3>2. 常用 API 对照</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>API</th><th>作用</th><th>关键点</th></tr>
+					<tr><td><code>input[type=file]</code></td><td>选择本地文件</td><td>加 <code>accept</code> 限制类型、<code>multiple</code> 多选；<code>files</code> 是类数组</td></tr>
+					<tr><td><code>FileReader</code></td><td>异步读取 File/Blob</td><td>有 <code>load / error / progress</code> 事件；大文件别用 DataURL</td></tr>
+					<tr><td><code>Blob.slice</code></td><td>截取字节区间</td><td>返回新 Blob，原对象不变，适合断点续传分片</td></tr>
+					<tr><td><code>URL.createObjectURL</code></td><td>生成内存地址预览</td><td>与 DOM 同生命周期，不释放会占用内存</td></tr>
+					<tr><td><code>DragEvent.dataTransfer</code></td><td>拖放文件</td><td>必须 <code>preventDefault()</code> 才能触发 <code>drop</code></td></tr>
+					<tr><td><code>showOpenFilePicker</code></td><td>原生文件选择/保存</td><td>仅安全上下文，需用户手势，Firefox/Safari 不完整支持</td></tr>
+					<tr><td><code>canvas.toBlob</code></td><td>画布导出二进制</td><td>PNG/JPEG/WebP，第二个参数控制质量</td></tr>
+				</table>
+			</div>
+
+			<h3>3. 使用规则</h3>
+			<ul class="rules">
+				<li>文件内容一律以用户主动选择或拖入为前提，浏览器禁止脚本静默读取本地路径。</li>
+				<li><code>FileReader</code> 结果只在回调里可靠，不要写 <code>readAsText()</code> 后立刻取 <code>result</code>。</li>
+				<li>预览大文件优先用 objectURL；base64 会让体积膨胀约 33%，只适合小图。</li>
+				<li>分片大小按网络与服务端限制调整，常见 1–5 MB；分片要带序号，服务端负责重组。</li>
+				<li>示例中所有下载都通过 <code>&lt;a download&gt;</code> 触发，不依赖任何第三方库（二维码示例除外）。</li>
+			</ul>
+
+			<p class="copy-hint">每个示例下方代码块展示 HTML + CSS + JS 三段源码，<b>点击代码块即可复制完整可独立运行的 HTML</b>，保存后用浏览器打开即可使用。</p>
+		</div>
+
+		<h2 class="sec">示例</h2>
+		<p class="section-desc">本地文件均在浏览器内处理，不会上传到任何服务器。</p>
+
+		<section class="demo" id="fa1">
+			<h4>1. FileReader 读取文本与图片</h4>
+			<p class="desc">同一个文件按类型分流：文本走 <code>readAsText</code>，图片走 <code>readAsDataURL</code>。注意结果只在 <code>onload</code> 里读取。</p>
+			<div class="demo-body is-block">
+				<div class="fa1-box">
+					<label class="jd-btn primary">选择文件<input id="fa1-file" type="file" hidden></label>
+					<div class="fa1-meta" id="fa1-meta">尚未选择文件</div>
+					<pre class="fa1-preview" id="fa1-text">文本内容会显示在这里…</pre>
+					<img id="fa1-img" class="fa1-img" alt="图片预览" hidden>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa2">
+			<h4>2. Blob.slice 大文件分片</h4>
+			<p class="desc">把文件按固定大小切成若干 Blob，展示每片序号与字节范围。真实上传时把每片 PUT 到服务端，再由服务端按序号合并。</p>
+			<div class="demo-body is-block">
+				<div class="fa2-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<label class="jd-btn primary">选择大文件<input id="fa2-file" type="file" hidden></label>
+						<select class="jd-select" id="fa2-size">
+							<option value="1">每片 1 MB</option>
+							<option value="2" selected>每片 2 MB</option>
+							<option value="4">每片 4 MB</option>
+						</select>
+						<button class="jd-btn" id="fa2-run" disabled>生成分片</button>
+					</div>
+					<div class="fa2-list" id="fa2-list">选择文件后点击“生成分片”。</div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa3">
+			<h4>3. 多个 File 合并成一个 Blob</h4>
+			<p class="desc"><code>new Blob([...])</code> 可以接收任意 Blob 片段，按顺序拼接后直接下载。常用于分片下载后的本地合并。</p>
+			<div class="demo-body is-block">
+				<div class="fa3-box">
+					<label class="jd-btn primary">选择多个文件<input id="fa3-file" type="file" multiple hidden></label>
+					<div class="fa3-info" id="fa3-info">未选择文件</div>
+					<button class="jd-btn" id="fa3-merge" disabled>合并并下载 merged.bin</button>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa4">
+			<h4>4. createObjectURL 预览与释放</h4>
+			<p class="desc">用内存地址预览图片，比 base64 更快；点击“释放”调用 <code>revokeObjectURL</code>，地址立即失效。</p>
+			<div class="demo-body is-block">
+				<div class="fa4-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<label class="jd-btn primary">选择图片<input id="fa4-file" type="file" accept="image/*" hidden></label>
+						<button class="jd-btn" id="fa4-revoke" disabled>释放内存地址</button>
+						<span class="fa4-state" id="fa4-state">等待选择</span>
+					</div>
+					<img id="fa4-img" class="fa4-img" alt="objectURL 预览" hidden>
+					<code class="fa4-url" id="fa4-url"></code>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa5">
+			<h4>5. 拖放文件到指定区域</h4>
+			<p class="desc"><code>dragenter / dragover</code> 必须 <code>preventDefault()</code>，否则浏览器会直接打开文件。<code>dragleave</code> 和子元素进出容易误触发，用计数器判断真正离开。</p>
+			<div class="demo-body is-block">
+				<div class="fa5-zone" id="fa5-zone">
+					<strong>把文件拖到这里</strong>
+					<span>支持多文件，松开鼠标即可读取文件名与大小</span>
+				</div>
+				<div class="fa5-list" id="fa5-list"></div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa6">
+			<h4>6. File System Access 打开与保存<span class="jd-tag warn">需安全上下文</span></h4>
+			<p class="desc">Chromium 系支持原生文件选择器与写回。非安全上下文（如 <code>file://</code> 或部分浏览器）会降级为提示。</p>
+			<div class="demo-body is-block">
+				<div class="fa6-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<button class="jd-btn primary" id="fa6-open">打开文本文件</button>
+						<button class="jd-btn" id="fa6-save">另存为 txt</button>
+					</div>
+					<textarea class="fa6-area" id="fa6-text" spellcheck="false">在这里编辑内容，然后点“另存为 txt”。</textarea>
+					<div class="fa6-state" id="fa6-state"></div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa7">
+			<h4>7. Canvas 拖拽选区裁剪</h4>
+			<p class="desc">图片按 cover 方式铺满画布，在画布内拖动选区或右下角手柄调整大小，导出时按原图坐标反向换算，保证分辨率不丢失。</p>
+			<div class="demo-body is-block">
+				<div class="fa7-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<label class="jd-btn primary">选择图片<input id="fa7-file" type="file" accept="image/*" hidden></label>
+						<button class="jd-btn" id="fa7-save" disabled>裁剪并下载 PNG</button>
+					</div>
+					<canvas id="fa7-canvas" class="jd-canvas" width="360" height="220"></canvas>
+					<p class="fa7-tip" id="fa7-tip">先选择一张图片，再拖动白色选框。</p>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<section class="demo" id="fa8">
+			<h4>8. 二维码生成与导出<span class="jd-tag lib">QRious</span></h4>
+			<p class="desc">页面已引入本地 <code>qrious.min.js</code>。输入内容实时生成二维码，可调整尺寸并下载 PNG。复制出去的代码需自行引入 QRious。</p>
+			<div class="demo-body is-block">
+				<div class="fa8-box">
+					<div class="jd-row" style="justify-content:flex-start">
+						<input class="jd-input" id="fa8-text" value="https://developer.mozilla.org/zh-CN/docs/Web/API/File" style="flex:1;min-width:220px">
+						<select class="jd-select" id="fa8-size">
+							<option value="160">160 px</option>
+							<option value="220" selected>220 px</option>
+							<option value="300">300 px</option>
+						</select>
+						<button class="jd-btn" id="fa8-download">下载 PNG</button>
+					</div>
+					<div class="fa8-stage"><canvas id="fa8-canvas"></canvas></div>
+					<div class="fa8-state" id="fa8-state"></div>
+				</div>
+			</div>
+			<pre class="codebox"><code></code></pre>
+		</section>
+
+		<div id="toast"></div>
+	</div>
+
+	<style data-for="fa1">
+		.fa1-box { display: flex; flex-direction: column; gap: 10px; }
+		.fa1-meta { color: #64748b; font-size: 12.5px; }
+		.fa1-preview { margin: 0; max-height: 150px; overflow: auto; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #334155; font: 12px/1.6 Consolas, monospace; white-space: pre-wrap; }
+		.fa1-img { max-width: 100%; max-height: 180px; border-radius: 8px; border: 1px solid #e2e8f0; }
+	</style>
+	<style data-for="fa2">
+		.fa2-box { display: flex; flex-direction: column; gap: 12px; }
+		.fa2-list { max-height: 190px; overflow: auto; display: flex; flex-direction: column; gap: 6px; color: #475569; font-size: 12.5px; }
+		.fa2-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; font-family: Consolas, monospace; }
+		.fa2-item b { color: #0f766e; }
+	</style>
+	<style data-for="fa3">
+		.fa3-box { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+		.fa3-info { color: #475569; font-size: 12.5px; line-height: 1.8; }
+	</style>
+	<style data-for="fa4">
+		.fa4-box { display: flex; flex-direction: column; gap: 10px; }
+		.fa4-state { color: #64748b; font-size: 12.5px; }
+		.fa4-img { max-width: 100%; max-height: 200px; border-radius: 8px; border: 1px solid #e2e8f0; }
+		.fa4-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0f766e; font-size: 11.5px; }
+	</style>
+	<style data-for="fa5">
+		.fa5-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 34px 20px; border: 2px dashed #94a3b8; border-radius: 12px; background: #fff; color: #475569; cursor: pointer; transition: border-color .15s, background .15s; }
+		.fa5-zone strong { color: #0f766e; font-size: 14px; }
+		.fa5-zone span { font-size: 12px; color: #94a3b8; }
+		.fa5-zone.over { border-color: #0d9488; background: #ecfdf5; }
+		.fa5-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+		.fa5-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 6px; background: #fff; border: 1px solid #e2e8f0; font-size: 12.5px; color: #334155; }
+	</style>
+	<style data-for="fa6">
+		.fa6-box { display: flex; flex-direction: column; gap: 10px; }
+		.fa6-area { width: 100%; min-height: 120px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; resize: vertical; font: 13px/1.7 "Segoe UI", "Microsoft YaHei", sans-serif; color: #1e293b; }
+		.fa6-state { color: #64748b; font-size: 12.5px; }
+	</style>
+	<style data-for="fa7">
+		.fa7-box { display: flex; flex-direction: column; gap: 10px; }
+		.fa7-box canvas { width: 100%; height: auto; cursor: crosshair; }
+		.fa7-tip { margin: 0; color: #64748b; font-size: 12.5px; }
+	</style>
+	<style data-for="fa8">
+		.fa8-box { display: flex; flex-direction: column; gap: 12px; }
+		.fa8-stage { display: flex; justify-content: center; padding: 14px; border-radius: 10px; background: #fff; border: 1px solid #e2e8f0; }
+		.fa8-stage canvas { max-width: 100%; height: auto; }
+		.fa8-state { color: #64748b; font-size: 12.5px; }
+	</style>
+
+	<script type="text/js-demo" data-for="fa1">
+		(function () {
+			var input = document.getElementById('fa1-file');
+			var meta = document.getElementById('fa1-meta');
+			var pre = document.getElementById('fa1-text');
+			var img = document.getElementById('fa1-img');
+			input.addEventListener('change', function () {
+				var file = input.files[0];
+				if (!file) return;
+				meta.textContent = file.name + ' · ' + (file.type || '未知类型') + ' · ' + (file.size / 1024).toFixed(1) + ' KB';
+				if (file.type.indexOf('image') === 0) {
+					var r = new FileReader();
+					r.onload = function () {
+						img.src = r.result;
+						img.hidden = false;
+						pre.textContent = '图片已读取为 DataURL，长度 ' + r.result.length + ' 字符';
+					};
+					r.readAsDataURL(file);
+				} else {
+					var r2 = new FileReader();
+					r2.onload = function () {
+						img.hidden = true;
+						pre.textContent = r2.result.slice(0, 1200) || '(空文件)';
+					};
+					r2.readAsText(file);
+				}
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa2">
+		(function () {
+			var input = document.getElementById('fa2-file');
+			var sizeSel = document.getElementById('fa2-size');
+			var run = document.getElementById('fa2-run');
+			var list = document.getElementById('fa2-list');
+			input.addEventListener('change', function () { run.disabled = !input.files[0]; });
+			run.addEventListener('click', function () {
+				var file = input.files[0];
+				if (!file) return;
+				var size = Number(sizeSel.value) * 1024 * 1024;
+				var total = Math.ceil(file.size / size) || 1;
+				var rows = [];
+				for (var i = 0; i < total; i++) {
+					var start = i * size;
+					var end = Math.min(start + size, file.size);
+					var chunk = file.slice(start, end);
+					rows.push('<div class="fa2-item"><span>第 ' + (i + 1) + ' 片 / 共 ' + total + ' 片</span><b>' + start + ' – ' + end + ' B（' + chunk.size + ' B）</b></div>');
+				}
+				list.innerHTML = rows.join('');
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa3">
+		(function () {
+			var input = document.getElementById('fa3-file');
+			var info = document.getElementById('fa3-info');
+			var merge = document.getElementById('fa3-merge');
+			input.addEventListener('change', function () {
+				var files = Array.prototype.slice.call(input.files);
+				info.innerHTML = files.map(function (f) {
+					return '• ' + f.name + ' — ' + (f.size / 1024).toFixed(1) + ' KB';
+				}).join('<br>') || '未选择文件';
+				merge.disabled = files.length === 0;
+			});
+			merge.addEventListener('click', function () {
+				var files = Array.prototype.slice.call(input.files);
+				if (!files.length) return;
+				var blob = new Blob(files, { type: files[0].type || 'application/octet-stream' });
+				var url = URL.createObjectURL(blob);
+				var a = document.createElement('a');
+				a.href = url;
+				a.download = 'merged.bin';
+				a.click();
+				setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+				info.innerHTML += '<br><b style="color:#0f766e">已合并：' + files.length + ' 个文件，共 ' + blob.size + ' 字节</b>';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa4">
+		(function () {
+			var input = document.getElementById('fa4-file');
+			var img = document.getElementById('fa4-img');
+			var revoke = document.getElementById('fa4-revoke');
+			var state = document.getElementById('fa4-state');
+			var urlCode = document.getElementById('fa4-url');
+			var current = '';
+			input.addEventListener('change', function () {
+				var file = input.files[0];
+				if (!file) return;
+				if (current) URL.revokeObjectURL(current);
+				current = URL.createObjectURL(file);
+				img.src = current;
+				img.hidden = false;
+				urlCode.textContent = current;
+				state.textContent = '已创建，预览中';
+				revoke.disabled = false;
+			});
+			revoke.addEventListener('click', function () {
+				if (!current) return;
+				URL.revokeObjectURL(current);
+				img.hidden = true;
+				img.removeAttribute('src');
+				urlCode.textContent = current + '（已释放）';
+				state.textContent = '已调用 revokeObjectURL，该地址不再可访问';
+				revoke.disabled = true;
+				current = '';
+				input.value = '';
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa5">
+		(function () {
+			var zone = document.getElementById('fa5-zone');
+			var list = document.getElementById('fa5-list');
+			var depth = 0;
+			zone.addEventListener('dragenter', function (e) {
+				e.preventDefault();
+				depth++;
+				zone.classList.add('over');
+			});
+			zone.addEventListener('dragover', function (e) { e.preventDefault(); });
+			zone.addEventListener('dragleave', function (e) {
+				e.preventDefault();
+				depth--;
+				if (depth <= 0) { depth = 0; zone.classList.remove('over'); }
+			});
+			zone.addEventListener('drop', function (e) {
+				e.preventDefault();
+				depth = 0;
+				zone.classList.remove('over');
+				var files = Array.prototype.slice.call(e.dataTransfer.files);
+				if (!files.length) {
+					list.innerHTML = '<div class="fa5-item">没有检测到文件（拖入的是文本或链接）</div>';
+					return;
+				}
+				list.innerHTML = files.map(function (f) {
+					return '<div class="fa5-item"><span>' + f.name + '</span><span>' + (f.type || '未知') + ' · ' + (f.size / 1024).toFixed(1) + ' KB</span></div>';
+				}).join('');
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa6">
+		(function () {
+			var openBtn = document.getElementById('fa6-open');
+			var saveBtn = document.getElementById('fa6-save');
+			var area = document.getElementById('fa6-text');
+			var state = document.getElementById('fa6-state');
+			var supported = 'showOpenFilePicker' in window && 'showSaveFilePicker' in window;
+			if (!supported) {
+				state.textContent = '当前浏览器或上下文不支持 File System Access，可使用普通下载替代。';
+				openBtn.disabled = true;
+				saveBtn.disabled = true;
+				return;
+			}
+			state.textContent = '支持 File System Access，请点击按钮授权。';
+			openBtn.addEventListener('click', async function () {
+				try {
+					var handles = await window.showOpenFilePicker({
+						types: [{ description: '文本文件', accept: { 'text/plain': ['.txt', '.md', '.json'] } }]
+					});
+					var file = await handles[0].getFile();
+					area.value = await file.text();
+					state.textContent = '已读取：' + file.name + '（' + file.size + ' 字节）';
+				} catch (err) {
+					state.textContent = '已取消或失败：' + err.name;
+				}
+			});
+			saveBtn.addEventListener('click', async function () {
+				try {
+					var handle = await window.showSaveFilePicker({
+						suggestedName: 'note.txt',
+						types: [{ description: '文本文件', accept: { 'text/plain': ['.txt'] } }]
+					});
+					var writable = await handle.createWritable();
+					await writable.write(area.value);
+					await writable.close();
+					state.textContent = '已保存到：' + handle.name;
+				} catch (err) {
+					state.textContent = '已取消或失败：' + err.name;
+				}
+			});
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa7">
+		(function () {
+			var canvas = document.getElementById('fa7-canvas');
+			var ctx = canvas.getContext('2d');
+			var input = document.getElementById('fa7-file');
+			var saveBtn = document.getElementById('fa7-save');
+			var tip = document.getElementById('fa7-tip');
+			var CW = canvas.width, CH = canvas.height;
+			var img = null, draw = { x: 0, y: 0, w: 0, h: 0, scale: 1 };
+			var rect = { x: 100, y: 60, w: 150, h: 105 };
+			var drag = null;
+
+			function paint() {
+				ctx.clearRect(0, 0, CW, CH);
+				ctx.fillStyle = '#0f172a';
+				ctx.fillRect(0, 0, CW, CH);
+				if (!img) {
+					ctx.fillStyle = '#94a3b8';
+					ctx.font = '13px "Microsoft YaHei", sans-serif';
+					ctx.fillText('请选择一张图片', 16, 30);
+					return;
+				}
+				ctx.drawImage(img, draw.x, draw.y, draw.w, draw.h);
+				ctx.fillStyle = 'rgba(15,23,42,.55)';
+				ctx.fillRect(0, 0, CW, rect.y);
+				ctx.fillRect(0, rect.y + rect.h, CW, CH - rect.y - rect.h);
+				ctx.fillRect(0, rect.y, rect.x, rect.h);
+				ctx.fillRect(rect.x + rect.w, rect.y, CW - rect.x - rect.w, rect.h);
+				ctx.strokeStyle = '#fff';
+				ctx.lineWidth = 1.5;
+				ctx.setLineDash([5, 4]);
+				ctx.strokeRect(rect.x + .5, rect.y + .5, rect.w, rect.h);
+				ctx.setLineDash([]);
+				ctx.fillStyle = '#fff';
+				ctx.beginPath();
+				ctx.arc(rect.x + rect.w, rect.y + rect.h, 6, 0, Math.PI * 2);
+				ctx.fill();
+			}
+
+			input.addEventListener('change', function () {
+				var file = input.files[0];
+				if (!file) return;
+				var url = URL.createObjectURL(file);
+				var image = new Image();
+				image.onload = function () {
+					img = image;
+					var scale = Math.max(CW / image.width, CH / image.height);
+					draw.scale = scale;
+					draw.w = image.width * scale;
+					draw.h = image.height * scale;
+					draw.x = (CW - draw.w) / 2;
+					draw.y = (CH - draw.h) / 2;
+					rect = { x: 100, y: 60, w: 150, h: 105 };
+					saveBtn.disabled = false;
+					tip.textContent = '在选区内拖动可移动，拖右下角白点可缩放。';
+					paint();
+					URL.revokeObjectURL(url);
+				};
+				image.src = url;
+			});
+
+			function pos(e) {
+				var box = canvas.getBoundingClientRect();
+				return {
+					x: (e.clientX - box.left) * CW / box.width,
+					y: (e.clientY - box.top) * CH / box.height
+				};
+			}
+			canvas.addEventListener('pointerdown', function (e) {
+				if (!img) return;
+				var p = pos(e);
+				if (Math.abs(p.x - (rect.x + rect.w)) < 16 && Math.abs(p.y - (rect.y + rect.h)) < 16) {
+					drag = { mode: 'resize', sx: p.x, sy: p.y, r: Object.assign({}, rect) };
+				} else if (p.x > rect.x && p.x < rect.x + rect.w && p.y > rect.y && p.y < rect.y + rect.h) {
+					drag = { mode: 'move', sx: p.x, sy: p.y, r: Object.assign({}, rect) };
+				}
+				if (drag) canvas.setPointerCapture(e.pointerId);
+			});
+			canvas.addEventListener('pointermove', function (e) {
+				if (!drag) return;
+				var p = pos(e);
+				var dx = p.x - drag.sx, dy = p.y - drag.sy;
+				if (drag.mode === 'move') {
+					rect.x = Math.max(0, Math.min(CW - rect.w, drag.r.x + dx));
+					rect.y = Math.max(0, Math.min(CH - rect.h, drag.r.y + dy));
+				} else {
+					rect.w = Math.max(30, Math.min(CW - rect.x, drag.r.w + dx));
+					rect.h = Math.max(30, Math.min(CH - rect.y, drag.r.h + dy));
+				}
+				paint();
+			});
+			function end() { drag = null; }
+			canvas.addEventListener('pointerup', end);
+			canvas.addEventListener('pointercancel', end);
+
+			saveBtn.addEventListener('click', function () {
+				if (!img) return;
+				var sx = (rect.x - draw.x) / draw.scale;
+				var sy = (rect.y - draw.y) / draw.scale;
+				var sw = rect.w / draw.scale;
+				var sh = rect.h / draw.scale;
+				var out = document.createElement('canvas');
+				out.width = Math.round(rect.w);
+				out.height = Math.round(rect.h);
+				out.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, out.width, out.height);
+				out.toBlob(function (blob) {
+					var a = document.createElement('a');
+					a.href = URL.createObjectURL(blob);
+					a.download = 'crop-' + out.width + 'x' + out.height + '.png';
+					a.click();
+					setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+				}, 'image/png');
+			});
+
+			paint();
+		})();
+	</script>
+
+	<script type="text/js-demo" data-for="fa8">
+		(function () {
+			var canvas = document.getElementById('fa8-canvas');
+			var input = document.getElementById('fa8-text');
+			var sizeSel = document.getElementById('fa8-size');
+			var state = document.getElementById('fa8-state');
+			var btn = document.getElementById('fa8-download');
+			var qr = null;
+
+			function make() {
+				if (typeof QRious === 'undefined') {
+					state.textContent = '未检测到 QRious，请先引入 qrious.min.js。';
+					return;
+				}
+				var size = Number(sizeSel.value);
+				qr = new QRious({ element: canvas, value: input.value || ' ', size: size, level: 'M' });
+				state.textContent = '已生成 ' + size + '×' + size + ' 二维码，内容长度 ' + input.value.length;
+			}
+			make();
+			input.addEventListener('input', make);
+			sizeSel.addEventListener('change', make);
+			btn.addEventListener('click', function () {
+				if (!qr) return;
+				var a = document.createElement('a');
+				a.href = canvas.toDataURL('image/png');
+				a.download = 'qrcode.png';
+				a.click();
+			});
+		})();
+	</script>
+
+	<script src="../assets/lib/qrious.min.js"></script>
+	<script src="../assets/js-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="文件与二进制处理手册" data-desc="FileReader / Blob 分片 / objectURL / 拖放 / 裁剪 / 二维码，8 个实例" data-tags="file-api|Blob|canvas"></script>
+</body>
+
+</html>

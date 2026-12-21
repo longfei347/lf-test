@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>CSS 3D 变换手册</title>
+	<link rel="stylesheet" href="../assets/css3-demo.css">
+	<style>
+	/* ===== 1. 旋转地球 ===== */
+	.td1-stage { perspective: 900px; }
+	.td1-ball { position: relative; width: 150px; height: 150px; border-radius: 50%; background: repeating-linear-gradient(90deg, #0e7490 0 18px, #155e75 18px 26px, #0891b2 26px 44px, #164e63 44px 52px), linear-gradient(#22d3ee, #155e75); background-size: 200% 100%; animation: td1-spin 8s linear infinite; }
+	.td1-ball::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: -24px 8px 40px 6px rgba(2, 44, 54, .6) inset; }
+	.td1-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .7), transparent 34%); }
+	.td1-shadow { width: 130px; height: 22px; margin: 14px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 47, 73, .35), transparent); }
+	@keyframes td1-spin { from { background-position: 0 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+	/* ===== 2. 翻转卡片 ===== */
+	.td2-stage { perspective: 900px; }
+	.td2-card { position: relative; width: 210px; height: 130px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4, 1.4, .5, 1); }
+	.td2-card:hover { transform: rotateY(180deg); }
+	.td2-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; font: 700 14px "Segoe UI", "Microsoft YaHei", sans-serif; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+	.td2-front { background: linear-gradient(135deg, #0891b2, #155e75); color: #fff; }
+	.td2-back { background: #fff; border: 1px solid #a5f3fc; color: #155e75; transform: rotateY(180deg); }
+	/* ===== 3. 透视对比 ===== */
+	.td3-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+	.td3-item { text-align: center; color: #64748b; font-size: 11px; }
+	.td3-box { display: grid; place-items: center; width: 110px; height: 110px; margin-bottom: 8px; border: 1px dashed #67e8f9; border-radius: 10px; }
+	.td3-item:nth-child(1) .td3-box { perspective: 140px; }
+	.td3-item:nth-child(2) .td3-box { perspective: 500px; }
+	.td3-item:nth-child(3) .td3-box { perspective: 1200px; }
+	.td3-plane { width: 74px; height: 74px; border-radius: 8px; background: linear-gradient(135deg, #06b6d4, #155e75); animation: td3-tilt 2.4s ease-in-out infinite alternate; }
+	@keyframes td3-tilt { from { transform: rotateX(0); } to { transform: rotateX(58deg); } }
+	/* ===== 4. 开门 ===== */
+	.td4-frame { width: 130px; height: 170px; border: 6px solid #155e75; border-radius: 6px; background: linear-gradient(#fde68a, #f59e0b); perspective: 700px; }
+	.td4-door { display: grid; place-items: center; width: 100%; height: 100%; background: repeating-linear-gradient(90deg, #0891b2 0 16px, #0e7490 16px 32px); color: #fff; font: 700 13px "Segoe UI", "Microsoft YaHei", sans-serif; transform-origin: left center; transition: transform .8s cubic-bezier(.5, 1.6, .4, 1); }
+	.td4-frame:hover .td4-door { transform: rotateY(-100deg); }
+	/* ===== 5. 翻书页 ===== */
+	.td5-book { display: flex; width: 220px; height: 140px; perspective: 1000px; }
+	.td5-half { width: 50%; display: grid; place-items: center; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font-size: 11px; }
+	.td5-half:first-child { border-radius: 8px 0 0 8px; background: #f1f5f9; }
+	.td5-page { position: relative; width: 50%; transform-style: preserve-3d; }
+	.td5-page i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid #cbd5e1; border-left: 0; border-radius: 0 8px 8px 0; background: #fff; color: #0e7490; font-size: 11px; transform-origin: left center; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+	.td5-page .td5-p1 { animation: td5-flip 3s ease-in-out infinite; }
+	.td5-page .td5-p2 { animation: td5-flip 3s ease-in-out 1.5s infinite; }
+	@keyframes td5-flip { 0%, 20% { transform: rotateY(0); } 60%, 100% { transform: rotateY(-150deg); } }
+	/* ===== 6. 分层景深卡 ===== */
+	.td6-stage { perspective: 800px; }
+	.td6-card { position: relative; width: 200px; height: 126px; border-radius: 14px; background: linear-gradient(135deg, #164e63, #0891b2); transform-style: preserve-3d; transition: transform .5s ease; }
+	.td6-card:hover { transform: rotateY(14deg) rotateX(-8deg); }
+	.td6-layer { position: absolute; left: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #155e75; font-size: 11px; box-shadow: 0 6px 14px rgba(8, 47, 73, .25); }
+	.td6-a { top: 16px; transform: translateZ(12px); }
+	.td6-b { top: 52px; transform: translateZ(34px); }
+	.td6-c { top: 88px; transform: translateZ(58px); }
+	/* ===== 7. 旋转木马 ===== */
+	.td7-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; perspective: 800px; background: radial-gradient(circle at 50% 45%, #164e63, #082f3b 72%); }
+	.td7-ring { position: relative; width: 84px; height: 110px; transform-style: preserve-3d; animation: td7-spin 12s linear infinite; }
+	.td7-stage:hover .td7-ring { animation-play-state: paused; }
+	.td7-ring i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(103, 232, 249, .5); border-radius: 8px; background: linear-gradient(160deg, rgba(8, 145, 178, .5), rgba(8, 145, 178, .1)); color: #cffafe; font: 700 13px Georgia, serif; }
+	.td7-ring i:nth-child(1) { transform: rotateY(0deg) translateZ(130px); }
+	.td7-ring i:nth-child(2) { transform: rotateY(60deg) translateZ(130px); }
+	.td7-ring i:nth-child(3) { transform: rotateY(120deg) translateZ(130px); }
+	.td7-ring i:nth-child(4) { transform: rotateY(180deg) translateZ(130px); }
+	.td7-ring i:nth-child(5) { transform: rotateY(240deg) translateZ(130px); }
+	.td7-ring i:nth-child(6) { transform: rotateY(300deg) translateZ(130px); }
+	@keyframes td7-spin { to { transform: rotateY(-360deg); } }
+	/* ===== 8. 立体文字 ===== */
+	.td8-text { color: #fff; font: 800 44px/1 Georgia, serif; letter-spacing: 2px; text-shadow: 1px 1px 0 #0e7490, 2px 2px 0 #0e7490, 3px 3px 0 #155e75, 4px 4px 0 #155e75, 5px 5px 0 #164e63, 6px 6px 0 #164e63, 7px 7px 12px rgba(8, 47, 73, .4); transition: transform .4s ease; }
+	.td8-text:hover { transform: perspective(500px) rotateX(18deg) rotateY(-12deg); }
+	/* ===== 9. 3D 台阶 ===== */
+	.td9-stage { display: flex; align-items: flex-end; gap: 8px; height: 120px; perspective: 500px; }
+	.td9-stage i { width: 22px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #22d3ee, #0e7490); transform-origin: bottom; animation: td9-rise 1.6s cubic-bezier(.34, 1.5, .5, 1) infinite; }
+	.td9-stage i:nth-child(1) { height: 30px; }
+	.td9-stage i:nth-child(2) { height: 52px; animation-delay: .15s; }
+	.td9-stage i:nth-child(3) { height: 74px; animation-delay: .3s; }
+	.td9-stage i:nth-child(4) { height: 96px; animation-delay: .45s; }
+	@keyframes td9-rise { 0%, 100% { transform: rotateX(0); } 50% { transform: rotateX(-38deg); } }
+	/* ===== 10. 照片折叠 ===== */
+	.td10-fold { display: flex; width: 240px; height: 90px; perspective: 900px; cursor: pointer; }
+	.td10-half { position: relative; width: 50%; overflow: hidden; transition: transform .7s cubic-bezier(.4, 1.3, .5, 1); }
+	.td10-half::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #0891b2, #22d3ee 55%, #a5f3fc); }
+	.td10-l { border-radius: 10px 0 0 10px; transform-origin: right center; }
+	.td10-r { border-radius: 0 10px 10px 0; transform-origin: left center; }
+	.td10-r::before { left: -100%; }
+	.td10-fold:not(:hover) .td10-l { transform: rotateY(70deg); }
+	.td10-fold:not(:hover) .td10-r { transform: rotateY(-70deg); }
+	.td10-tip { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; text-shadow: 0 1px 4px rgba(8, 47, 73, .4); pointer-events: none; }
+	</style>
+</head>
+
+<body class="theme-3d">
+	<div class="wrap">
+		<div class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">CSS · 3D TRANSFORM</p>
+				<h1>CSS 3D 变换手册</h1>
+				<p class="sub"><code>perspective</code> 给舞台一个视点，<code>preserve-3d</code> 让子元素共享空间，<code>rotateX/Y</code> 与 <code>translateZ</code> 负责摆放。10 个实例从翻转卡到旋转木马。</p>
+				<div class="hero-tags"><span>perspective</span><span>preserve-3d</span><span>translateZ</span><span>backface-visibility</span><span>一键复制</span></div>
+			</div>
+			<div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+		</div>
+
+		<h2 class="sec">使用说明</h2>
+		<div class="intro">
+			<h3>1. 语法</h3>
+			<pre class="syntax">/* 舞台（父级） */
+perspective: 800px;                  /* 观察距离，越小越夸张 */
+perspective-origin: 50% 50%;         /* 视点位置 */
+
+/* 参与 3D 的中间层 */
+transform-style: preserve-3d;        /* 子元素共享同一空间（默认 flat 会压平） */
+
+/* 元素自身 */
+transform: rotateY(45deg) translateZ(120px);
+backface-visibility: hidden;         /* 转到背面时隐藏 */
+transform-origin: left center;       /* 旋转轴心 */</pre>
+			<p>记忆口诀：<b>父级给透视、中层保 3D、子级摆位置</b>。三步缺一不可。</p>
+
+			<h3>2. 常用属性说明</h3>
+			<div class="table-scroll">
+				<table>
+					<tr><th>属性</th><th>作用</th><th>常用值 / 场景</th></tr>
+					<tr><td><code>perspective</code></td><td>父级透视距离</td><td><code>500px</code> 强烈 / <code>1200px</code> 平缓</td></tr>
+					<tr><td><code>perspective-origin</code></td><td>视点在舞台上的位置</td><td>默认 <code>50% 50%</code>，可调仰视俯视</td></tr>
+					<tr><td><code>transform-style: preserve-3d</code></td><td>子元素保持 3D 空间</td><td>立方体、旋转木马必加</td></tr>
+					<tr><td><code>rotateX / rotateY / rotateZ</code></td><td>绕水平 / 垂直 / 屏幕轴旋转</td><td>翻转卡、开门、翻滚</td></tr>
+					<tr><td><code>rotate3d(x, y, z, angle)</code></td><td>绕任意向量旋转</td><td>斜向轴旋转</td></tr>
+					<tr><td><code>translateZ()</code></td><td>沿景深前后移动</td><td>分层视差、面板推出</td></tr>
+					<tr><td><code>scaleZ() / translate3d()</code></td><td>Z 轴缩放与复合位移</td><td>精细空间控制</td></tr>
+					<tr><td><code>backface-visibility</code></td><td>背面是否可见</td><td><code>hidden</code> 做双面卡</td></tr>
+					<tr><td><code>transform-origin</code></td><td>变换轴心</td><td>开门用 <code>left center</code></td></tr>
+				</table>
+			</div>
+
+			<h3>3. 必须知道的 6 条规则</h3>
+			<ul class="rules">
+				<li><b>perspective 加在父级：</b>写在元素自身上要用 <code>transform: perspective(800px)</code> 函数形式，且只对自己生效。</li>
+				<li><b>preserve-3d 必须显式声明：</b>默认 <code>flat</code> 会把所有子元素压回平面，立方体瞬间散架。</li>
+				<li><b>overflow 会破坏 3D：</b>父级有 <code>overflow: hidden</code> / <code>filter</code> / <code>border-radius</code> 裁剪时可能强制压平，需要裁剪就再包一层。</li>
+				<li><b>translateZ 依赖透视：</b>没有透视时 Z 位移只表现为缩放；透视越小，同样的 Z 值视觉冲击越强。</li>
+				<li><b>双面卡用 backface：</b>正面与背面叠放，都加 <code>backface-visibility: hidden</code>，背面预先 <code>rotateY(180deg)</code>。</li>
+				<li><b>动画只动 transform：</b>3D 动画用 <code>transform</code> 写 keyframes，避免同时动画多个独立属性造成抖动。</li>
+			</ul>
+
+			<p class="copy-hint">每个实例下方的深色代码块都可以<b>单击复制</b>，复制内容是包含样式与结构的完整 HTML，保存为 .html 文件双击即可查看。</p>
+		</div>
+
+		<h2 class="sec">实例</h2>
+		<p class="section-desc">悬停类实例请把鼠标移上去观察 3D 交互。</p>
+
+		<div class="demo">
+			<h4>1. 旋转地球</h4>
+			<p class="desc">球面贴图用 <code>background-position</code> 循环平移，内阴影压暗边缘，径向渐变做高光，底部放投影。</p>
+			<div class="demo-body"><style>
+.td1-stage { perspective: 900px; }
+.td1-ball { position: relative; width: 150px; height: 150px; border-radius: 50%; background: repeating-linear-gradient(90deg, #0e7490 0 18px, #155e75 18px 26px, #0891b2 26px 44px, #164e63 44px 52px), linear-gradient(#22d3ee, #155e75); background-size: 200% 100%; animation: td1-spin 8s linear infinite; }
+.td1-ball::before { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: -24px 8px 40px 6px rgba(2, 44, 54, .6) inset; }
+.td1-ball::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .7), transparent 34%); }
+.td1-shadow { width: 130px; height: 22px; margin: 14px auto 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(8, 47, 73, .35), transparent); }
+@keyframes td1-spin { from { background-position: 0 0, 0 0; } to { background-position: 200% 0, 0 0; } }
+</style>
+<div class="td1-stage">
+	<div class="td1-ball"></div>
+	<div class="td1-shadow"></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>2. 悬停翻转卡</h4>
+			<p class="desc">正反两面叠放并隐藏背面，容器 <code>preserve-3d</code>，悬停时整体 <code>rotateY(180deg)</code>。</p>
+			<div class="demo-body"><style>
+.td2-stage { perspective: 900px; }
+.td2-card { position: relative; width: 210px; height: 130px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4, 1.4, .5, 1); }
+.td2-card:hover { transform: rotateY(180deg); }
+.td2-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px; font: 700 14px "Segoe UI", "Microsoft YaHei", sans-serif; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.td2-front { background: linear-gradient(135deg, #0891b2, #155e75); color: #fff; }
+.td2-back { background: #fff; border: 1px solid #a5f3fc; color: #155e75; transform: rotateY(180deg); }
+</style>
+<div class="td2-stage">
+	<div class="td2-card">
+		<div class="td2-face td2-front">正面 · 悬停翻转</div>
+		<div class="td2-face td2-back">背面 · backface-visibility</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>3. 透视距离对比</h4>
+			<p class="desc">同样的 <code>rotateX(58deg)</code>，<code>perspective: 140px</code> 夸张、<code>1200px</code> 平缓，直观感受透视值的影响。</p>
+			<div class="demo-body"><style>
+.td3-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; }
+.td3-item { text-align: center; color: #64748b; font-size: 11px; }
+.td3-box { display: grid; place-items: center; width: 110px; height: 110px; margin-bottom: 8px; border: 1px dashed #67e8f9; border-radius: 10px; }
+.td3-item:nth-child(1) .td3-box { perspective: 140px; }
+.td3-item:nth-child(2) .td3-box { perspective: 500px; }
+.td3-item:nth-child(3) .td3-box { perspective: 1200px; }
+.td3-plane { width: 74px; height: 74px; border-radius: 8px; background: linear-gradient(135deg, #06b6d4, #155e75); animation: td3-tilt 2.4s ease-in-out infinite alternate; }
+@keyframes td3-tilt { from { transform: rotateX(0); } to { transform: rotateX(58deg); } }
+</style>
+<div class="td3-row">
+	<div class="td3-item"><div class="td3-box"><div class="td3-plane"></div></div>140px 夸张</div>
+	<div class="td3-item"><div class="td3-box"><div class="td3-plane"></div></div>500px 适中</div>
+	<div class="td3-item"><div class="td3-box"><div class="td3-plane"></div></div>1200px 平缓</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>4. 开门动画</h4>
+			<p class="desc"><code>transform-origin: left center</code> 把旋转轴移到门的合页侧，悬停门框时门板向外打开，透出里面的暖光。</p>
+			<div class="demo-body"><style>
+.td4-frame { width: 130px; height: 170px; border: 6px solid #155e75; border-radius: 6px; background: linear-gradient(#fde68a, #f59e0b); perspective: 700px; }
+.td4-door { display: grid; place-items: center; width: 100%; height: 100%; background: repeating-linear-gradient(90deg, #0891b2 0 16px, #0e7490 16px 32px); color: #fff; font: 700 13px "Segoe UI", "Microsoft YaHei", sans-serif; transform-origin: left center; transition: transform .8s cubic-bezier(.5, 1.6, .4, 1); }
+.td4-frame:hover .td4-door { transform: rotateY(-100deg); }
+</style>
+<div class="td4-frame">
+	<div class="td4-door">DOOR</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>5. 翻书页</h4>
+			<p class="desc">两页错开 1.5s 相位依次 <code>rotateY(-150deg)</code>，轴心在书脊，背面隐藏避免穿帮。</p>
+			<div class="demo-body"><style>
+.td5-book { display: flex; width: 220px; height: 140px; perspective: 1000px; }
+.td5-half { width: 50%; display: grid; place-items: center; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font-size: 11px; }
+.td5-half:first-child { border-radius: 8px 0 0 8px; background: #f1f5f9; }
+.td5-page { position: relative; width: 50%; transform-style: preserve-3d; }
+.td5-page i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid #cbd5e1; border-left: 0; border-radius: 0 8px 8px 0; background: #fff; color: #0e7490; font-size: 11px; transform-origin: left center; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.td5-page .td5-p1 { animation: td5-flip 3s ease-in-out infinite; }
+.td5-page .td5-p2 { animation: td5-flip 3s ease-in-out 1.5s infinite; }
+@keyframes td5-flip { 0%, 20% { transform: rotateY(0); } 60%, 100% { transform: rotateY(-150deg); } }
+</style>
+<div class="td5-book">
+	<div class="td5-half">封面</div>
+	<div class="td5-page"><i class="td5-p2">第 2 页</i><i class="td5-p1">第 1 页</i></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>6. 分层景深卡</h4>
+			<p class="desc">卡片悬停倾斜时，三层标签用 <code>translateZ(12/34/58px)</code> 前后错开，层与层之间产生真实视差。</p>
+			<div class="demo-body"><style>
+.td6-stage { perspective: 800px; }
+.td6-card { position: relative; width: 200px; height: 126px; border-radius: 14px; background: linear-gradient(135deg, #164e63, #0891b2); transform-style: preserve-3d; transition: transform .5s ease; }
+.td6-card:hover { transform: rotateY(14deg) rotateX(-8deg); }
+.td6-layer { position: absolute; left: 16px; padding: 4px 12px; border-radius: 8px; background: rgba(255, 255, 255, .92); color: #155e75; font-size: 11px; box-shadow: 0 6px 14px rgba(8, 47, 73, .25); }
+.td6-a { top: 16px; transform: translateZ(12px); }
+.td6-b { top: 52px; transform: translateZ(34px); }
+.td6-c { top: 88px; transform: translateZ(58px); }
+</style>
+<div class="td6-stage">
+	<div class="td6-card">
+		<div class="td6-layer td6-a">translateZ(12px)</div>
+		<div class="td6-layer td6-b">translateZ(34px)</div>
+		<div class="td6-layer td6-c">translateZ(58px)</div>
+	</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>7. 3D 旋转木马</h4>
+			<p class="desc">六块面板各转 60° 后推出 <code>translateZ(130px)</code> 围成环，整体持续旋转；悬停舞台暂停。</p>
+			<div class="demo-body"><style>
+.td7-stage { display: grid; place-items: center; width: 100%; max-width: 420px; height: 190px; overflow: hidden; border-radius: 14px; perspective: 800px; background: radial-gradient(circle at 50% 45%, #164e63, #082f3b 72%); }
+.td7-ring { position: relative; width: 84px; height: 110px; transform-style: preserve-3d; animation: td7-spin 12s linear infinite; }
+.td7-stage:hover .td7-ring { animation-play-state: paused; }
+.td7-ring i { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(103, 232, 249, .5); border-radius: 8px; background: linear-gradient(160deg, rgba(8, 145, 178, .5), rgba(8, 145, 178, .1)); color: #cffafe; font: 700 13px Georgia, serif; }
+.td7-ring i:nth-child(1) { transform: rotateY(0deg) translateZ(130px); }
+.td7-ring i:nth-child(2) { transform: rotateY(60deg) translateZ(130px); }
+.td7-ring i:nth-child(3) { transform: rotateY(120deg) translateZ(130px); }
+.td7-ring i:nth-child(4) { transform: rotateY(180deg) translateZ(130px); }
+.td7-ring i:nth-child(5) { transform: rotateY(240deg) translateZ(130px); }
+.td7-ring i:nth-child(6) { transform: rotateY(300deg) translateZ(130px); }
+@keyframes td7-spin { to { transform: rotateY(-360deg); } }
+</style>
+<div class="td7-stage">
+	<div class="td7-ring"><i>壹</i><i>贰</i><i>叁</i><i>肆</i><i>伍</i><i>陆</i></div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>8. 立体文字</h4>
+			<p class="desc">多层 <code>text-shadow</code> 逐层偏移叠出厚度，悬停时文字在 3D 空间倾斜，阴影制造悬空感。</p>
+			<div class="demo-body" style="background:#0c4a5e;"><style>
+.td8-text { color: #fff; font: 800 44px/1 Georgia, serif; letter-spacing: 2px; text-shadow: 1px 1px 0 #0e7490, 2px 2px 0 #0e7490, 3px 3px 0 #155e75, 4px 4px 0 #155e75, 5px 5px 0 #164e63, 6px 6px 0 #164e63, 7px 7px 12px rgba(8, 47, 73, .4); transition: transform .4s ease; }
+.td8-text:hover { transform: perspective(500px) rotateX(18deg) rotateY(-12deg); }
+</style>
+<div class="td8-text">CSS 3D</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>9. 3D 台阶加载</h4>
+			<p class="desc">四根柱子以底边为轴依次向前倾倒（<code>rotateX</code>），递增的 <code>animation-delay</code> 形成波浪台阶。</p>
+			<div class="demo-body"><style>
+.td9-stage { display: flex; align-items: flex-end; gap: 8px; height: 120px; perspective: 500px; }
+.td9-stage i { width: 22px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #22d3ee, #0e7490); transform-origin: bottom; animation: td9-rise 1.6s cubic-bezier(.34, 1.5, .5, 1) infinite; }
+.td9-stage i:nth-child(1) { height: 30px; }
+.td9-stage i:nth-child(2) { height: 52px; animation-delay: .15s; }
+.td9-stage i:nth-child(3) { height: 74px; animation-delay: .3s; }
+.td9-stage i:nth-child(4) { height: 96px; animation-delay: .45s; }
+@keyframes td9-rise { 0%, 100% { transform: rotateX(0); } 50% { transform: rotateX(-38deg); } }
+</style>
+<div class="td9-stage"><i></i><i></i><i></i><i></i></div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+		<div class="demo">
+			<h4>10. 照片折叠展开</h4>
+			<p class="desc">图片切成左右两半，各自以中线为轴 <code>rotateY</code> 折叠；悬停时展开成完整画面，像打开一扇窗。</p>
+			<div class="demo-body"><style>
+.td10-fold { position: relative; display: flex; width: 240px; height: 90px; perspective: 900px; cursor: pointer; }
+.td10-half { position: relative; width: 50%; overflow: hidden; transition: transform .7s cubic-bezier(.4, 1.3, .5, 1); }
+.td10-half::before { content: ""; position: absolute; inset: 0; background: linear-gradient(120deg, #0891b2, #22d3ee 55%, #a5f3fc); }
+.td10-l { border-radius: 10px 0 0 10px; transform-origin: right center; }
+.td10-r { border-radius: 0 10px 10px 0; transform-origin: left center; }
+.td10-r::before { left: -100%; }
+.td10-fold:not(:hover) .td10-l { transform: rotateY(70deg); }
+.td10-fold:not(:hover) .td10-r { transform: rotateY(-70deg); }
+.td10-tip { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 700 12px "Segoe UI", "Microsoft YaHei", sans-serif; text-shadow: 0 1px 4px rgba(8, 47, 73, .4); pointer-events: none; }
+</style>
+<div class="td10-fold">
+	<div class="td10-half td10-l"></div>
+	<div class="td10-half td10-r"></div>
+	<div class="td10-tip">悬停展开</div>
+</div></div>
+			<pre class="codebox" title="点击复制完整代码"><code></code></pre>
+		</div>
+
+	</div>
+	<div id="toast"></div>
+
+	<script src="../assets/css3-demo.js"></script>
+	<script src="../assets/demo-header.js" data-demo-header data-title="CSS 3D 变换手册" data-desc="perspective / preserve-3d / translateZ 等 10 个 3D 实例，点击复制" data-tags="css|transform3d|3d"></script>
+</body>
+
+</html>

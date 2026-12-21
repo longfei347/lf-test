@@ -1,181 +1,510 @@
 <!doctype html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
-	<meta charset="UTF-8">
-	<title>Document</title>
-	<style>
-		#main {
-			width: 400px;
-			height: 400px;
-			border: 2px solid black;
-			margin: 50px auto;
-			position: relative;
-			overflow: hidden;
-		}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>别踩白块 · 节奏黑块</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --text: #e2e8f0;
+    --accent: #22c55e;
+    --danger: #ef4444;
+    --field: #e8edf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at top, #1e293b, var(--bg));
+    min-height: 100vh;
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { width: 100%; max-width: 420px; padding: 12px; }
 
-		#con {
-			width: 100%;
-			height: 400px;
-			position: relative;
-			top: -100px;
-		}
+  .top {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .top h1 { margin: 0; font-size: clamp(1.2rem, 4vw, 1.6rem); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.08);
+    color: inherit; font-size: 0.95rem; cursor: pointer;
+  }
+  .hud {
+    margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap;
+    font-size: 0.85rem; font-weight: 700; color: var(--accent);
+  }
+  .hud .best { color: #facc15; }
 
-		.row {
-			width: 100%;
-			height: 100px;
-		}
+  #stage {
+    position: relative; height: 504px; overflow: hidden;
+    border-radius: 14px;
+    background: var(--field);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45), inset 0 0 0 2px rgba(15,23,42,0.15);
+    touch-action: manipulation;
+  }
+  #stage.shake { animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
 
-		.cell {
-			width: 100px;
-			height: 100px;
-			float: left;
-		}
+  #track { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+  .row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    height: 84px;
+  }
+  .cell {
+    border: 1px solid rgba(15,23,42,0.1);
+    position: relative;
+    transition: background 0.15s;
+  }
+  .cell.black {
+    background: linear-gradient(160deg, #334155, #0f172a);
+    border-color: rgba(255,255,255,0.08);
+  }
+  .cell.black::after {
+    content: "♪";
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.22); font-size: 1.4rem;
+  }
+  .cell.hit {
+    background: rgba(34,197,94,0.28);
+    animation: pop 0.22s;
+  }
+  .cell.hit::after { content: ""; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    60% { transform: scale(0.88); }
+    100% { transform: scale(1); }
+  }
+  .cell.wrong { background: var(--danger) !important; }
+  .cell.wrong::after { content: "✕"; color: #fff; }
 
-		.black {
-			background: black;
-		}
+  .mask, .overlay {
+    position: absolute; inset: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center;
+    background: rgba(15,23,42,0.82);
+    color: var(--text);
+  }
+  .overlay { position: fixed; z-index: 100; padding: 20px; }
+  .hidden { display: none !important; }
+  .mask h2, .overlay h2 { margin: 0; }
+  .mask p { margin: 0; opacity: 0.9; }
+  .mask .sub { font-size: 0.82rem; opacity: 0.7; }
 
-		#score {
-			text-align: center;
-		}
+  .btn {
+    padding: 12px 26px; min-height: 44px;
+    border: none; border-radius: 10px;
+    background: var(--accent); color: #052e16;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .panel {
+    background: var(--panel);
+    border: 2px solid rgba(255,255,255,0.18);
+    border-radius: 16px;
+    max-width: 360px; width: 100%;
+    padding: 24px; text-align: center;
+  }
+  .panel.left { text-align: left; }
+  .panel h2 { color: var(--accent); margin: 0 0 8px; }
+  .panel p { margin: 0 0 4px; }
+  .record { color: #facc15; font-weight: 700; }
+  .panel ul { margin: 8px 0 14px; padding-left: 20px; line-height: 1.6; }
 
-		#btn {
-			position: absolute;
-			width: 80px;
-			height: 30px;
-			top: 70px;
-			left: 57%;
-		}
-
-		.note {
-			text-align: center;
-			color: red;
-		}
-	</style>
+  .keys {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-top: 10px;
+  }
+  .keys span {
+    text-align: center; padding: 10px 0;
+    border-radius: 8px; font-weight: 700;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.08s, transform 0.08s;
+  }
+  .keys span.press {
+    background: rgba(34,197,94,0.4);
+    transform: translateY(2px);
+  }
+  @media (hover: none) { .keys { display: none; } }
+</style>
 </head>
-
 <body>
-	<p class="note">提示: 点击黑色方块使之变成白色,必须从下往上点击,若点错则游戏结束</p>
-	<h1 id="score">0</h1>
-	<input id="btn" type="button" value="start" />
-	<div id="main">
-		<div id="con"></div>
-	</div>
-	<script>
-		var timer = null;
-		var state = 0;
-		var speed = 4;
+<div class="wrap">
+  <header class="top">
+    <h1>🎹 别踩白块</h1>
+    <button type="button" id="helpBtn" class="icon-btn" aria-label="玩法说明">❓</button>
+    <button type="button" id="soundBtn" class="icon-btn" aria-label="音效开关">🔊</button>
+    <div class="hud">
+      <span id="scoreEl">得分 0</span>
+      <span id="bestEl" class="best">最高 0</span>
+      <span id="speedEl">速度 Lv1</span>
+    </div>
+  </header>
 
-		function cdiv(className) {
-			var div = document.createElement('div');
-			div.className = className;
-			return div;
-		}
+  <div id="stage">
+    <div id="track"></div>
+    <div id="startMask" class="mask">
+      <h2>🎹 别踩白块</h2>
+      <p>点黑块,别点白块,从最下面一行点起</p>
+      <button type="button" id="startBtn" class="btn">开 始</button>
+      <p class="sub">键盘 D F J K 对应四列 · R 重开</p>
+    </div>
+    <div id="pauseMask" class="mask hidden">
+      <h2>⏸ 已暂停</h2>
+      <button type="button" id="resumeBtn" class="btn">继续</button>
+    </div>
+  </div>
 
-		function createSn() {
-			var arr = ['cell', 'cell', 'cell', 'cell'];
-			var i = Math.floor(Math.random() * 4);
-			arr[i] = 'cell black';
-			return arr;
-		}
+  <div class="keys" id="keysBar">
+    <span data-col="0">D</span><span data-col="1">F</span><span data-col="2">J</span><span data-col="3">K</span>
+  </div>
 
-		function crow() {
-			var con = $('con');
-			var row = cdiv('row');
-			var classes = createSn();
-			for (var i = 0; i < 4; i++) {
-				row.appendChild(cdiv(classes[i]));
-				con.firstChild == null ? con.appendChild(row) : con.insertBefore(row, con.firstChild);
-			}
-		}
+  <div id="resultOverlay" class="overlay hidden">
+    <div class="panel">
+      <h2 id="resultTitle">游戏结束</h2>
+      <p id="resultMsg"></p>
+      <p id="recordLine" class="record hidden">🎉 新纪录!</p>
+      <button type="button" id="retryBtn" class="btn">再来一局</button>
+    </div>
+  </div>
 
-		function drow() {
-			var con = $('con');
-			if (con.childNodes.length == 6) {
-				con.removeChild(con.lastChild);
-			}
-		}
+  <div id="helpOverlay" class="overlay hidden">
+    <div class="panel left">
+      <h2>玩法说明</h2>
+      <ul>
+        <li>黑块整列从<b>顶部</b>下落,只有最下面一行未处理的黑块可点,点到白块立即结束;漏出底部同样结束。</li>
+        <li>开局速度很慢,先看清节奏再出手;每 10 分升一级,速度小幅加快,无上限得分。</li>
+        <li>每点掉一个黑块,就奏响旋律(小星星)的下一个音,连起来就是整首歌。</li>
+        <li>15 分后会出现<b>双黑块行</b>,两块都要点掉才算过行。</li>
+        <li>速度随得分逐渐提升;每 10 分升一级并闪光提示。</li>
+        <li>键盘 D F J K 直接点对应列的黑块,比鼠标更快;R 键随时重开。</li>
+      </ul>
+      <button type="button" id="helpClose" class="btn">知道了</button>
+    </div>
+  </div>
+</div>
 
-		function score() {
-			var newscore = parseInt($('score').innerHTML) + 1;
-			$('score').innerHTML = newscore;
-			if (newscore % 10 == 0) {
-				acce();
-			}
-		}
+<script>
+/*
+ * 别踩白块(重制版)
+ * 原版问题:
+ *  - game over 后 state 永不复位,只能刷新页面重来;用 alert 弹窗结算;
+ *  - "必须从下往上点"只在行内有 pass 标记,点上方行的黑块也算过,规则形同虚设;
+ *  - crow() 里 insertBefore 写在 for 循环内(重复插入同一节点靠副作用才没出 bug);
+ *  - setInterval(30ms) 像素步进,速度每 10 分 +2 无上限,很快不可玩;
+ *  - 无移动端适配(无 viewport)、无音效、无纪录、无暂停。
+ * 重制特性:
+ *  - rAF + dt 时间步进的平滑滚动,开局整列自顶部进入,速度随等级缓慢提升
+ *    (80px/s 起步,每 10 分升一级各 +13px/s,封顶 300px/s);
+ *  - 严格"最下行"判定(点击与键盘一致),漏行/点错行/点白块都结束;
+ *  - 键盘 D F J K 四轨操作 + 触控/点按,按键提示条随按下高亮;
+ *  - 每次点中黑块奏响旋律(小星星)下一音,把节奏游戏玩成"弹琴";
+ *  - 15 分后概率出现双黑块行;每 10 分升级闪光 + 提示音;
+ *  - 最高分纪录(lf.grid.best)、破纪录 🎉、结算面板、Web Audio 音效开关、
+ *    帮助面板打开自动暂停、切走标签页暂停(回来点击继续)。
+ * 布局模型:轨道固定 8 行(6 行可见 + 上下各留 1 行余量),第 0 行为顶;
+ * 行 i 在舞台上的区间是 [y+i*ROW_H, y+(i+1)*ROW_H);底行完全滑出时回收并在顶补行,
+ * 补行后 y-=ROW_H 保持既有行视觉位置不变。
+ */
+(() => {
+  "use strict";
 
-		function acce() {
-			speed += 2;
-			if (speed == 20) {
-				alert('你的电脑太卡了');
-			}
-		}
+  const COLS = 4;
+  const ROW_H = 84;
+  const STAGE_H = ROW_H * 6;
+  const INIT_ROWS = 8;
+  const KEY_COL = { d: 0, f: 1, j: 2, k: 3 };
+  const LS_KEY = "lf.grid";
+  // 小星星(两段),点中黑块按顺序奏响
+  const MELODY = [
+    261.63, 261.63, 392.00, 392.00, 440.00, 440.00, 392.00,
+    349.23, 349.23, 329.63, 329.63, 293.66, 293.66, 261.63,
+    392.00, 392.00, 349.23, 349.23, 329.63, 329.63, 293.66,
+    392.00, 392.00, 349.23, 349.23, 329.63, 329.63, 293.66,
+  ];
 
+  const $ = (s) => document.querySelector(s);
+  const stage = $("#stage");
+  const track = $("#track");
 
-		$('btn').onclick = function () {
-			if (state == 1) {
-				alert('游戏结束');
-				return;
-			}
-			timer = window.setInterval(function () {
-				var con = $('con');
-				var top = parseInt(window.getComputedStyle(con, null)['top']);
+  let state = "idle"; // idle | playing | over
+  let paused = false;
+  let rows = [];      // {el, blacks:[col...], hitCols:Set, passed}
+  let y = 0;          // track 的 translateY(px)
+  let score = 0;
+  let best = Number(localStorage.getItem(LS_KEY + ".best")) || 0;
+  let melodyIdx = 0;
+  let brokeRecord = false;
+  let soundOn = localStorage.getItem(LS_KEY + ".sound") !== "0";
 
-				if (speed + top > 0) { //一步会走过头,直接top=0
-					top = 0;
-				} else {
-					top += speed; //调节每次下降的像素
-				}
+  const speed = () => Math.min(300, 80 + (level() - 1) * 13);
+  const level = () => 1 + Math.floor(score / 10);
 
-				con.style.top = top + 'px';
-				if (top == 0) {
-					crow();
-					con.style.top = '-100px';
-					drow();
-				} else if (top == (-100 + speed)) {
-					var rows = con.childNodes;
-					if ((rows.length == 5) && (rows[rows.length - 1].pass !== 1)) {
-						clearInterval(timer);
-						state = 1;
-						alert('结束');
+  /* ---------- 音效:Web Audio 合成 ---------- */
+  let audioCtx = null;
+  function beep(freq, dur, type, vol, slideTo) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (e) { /* 无音频环境时静默 */ }
+  }
+  const sfx = {
+    note: (f) => beep(f, 0.22, "triangle", 0.09),
+    levelUp: () => {
+      beep(659, 0.08, "square", 0.05);
+      setTimeout(() => beep(880, 0.12, "square", 0.05), 90);
+    },
+    fail: () => beep(160, 0.5, "sawtooth", 0.09, 60),
+  };
 
-					}
-				}
+  /* ---------- 行的生成与回收 ---------- */
+  function doubleChance() {
+    if (score < 15) return 0;
+    return Math.min(0.35, 0.08 + (score - 15) * 0.01);
+  }
 
-			}, 30);
-		}
+  function makeRow() {
+    const el = document.createElement("div");
+    el.className = "row";
+    const blacks = [];
+    const count = Math.random() < doubleChance() ? 2 : 1;
+    while (blacks.length < count) {
+      const c = Math.floor(Math.random() * COLS);
+      if (!blacks.includes(c)) blacks.push(c);
+    }
+    for (let c = 0; c < COLS; c++) {
+      const cell = document.createElement("div");
+      cell.className = "cell" + (blacks.includes(c) ? " black" : "");
+      el.appendChild(cell);
+    }
+    return { el, blacks, hitCols: new Set(), passed: false };
+  }
 
-		function init() {
-			for (var i = 0; i < 4; i++) {
-				crow();
-			}
+  // 初始铺行:自上而下追加;整体藏在舞台顶边之上,开局后整列自顶部下落,
+  // 首个黑块走完全屏才有漏块风险,给足观察与反应时间
+  function fillTrack() {
+    track.innerHTML = "";
+    rows = [];
+    for (let i = 0; i < INIT_ROWS; i++) {
+      const r = makeRow();
+      track.appendChild(r.el);
+      rows.push(r);
+    }
+    y = -rows.length * ROW_H;
+  }
 
-			$('main').onclick = function (ev) {
-				if (state == 1) {
-					alert('游戏结束啦');
+  // 底行滑出后顶补:新行成为第 0 行,y-=ROW_H 保持其余行视觉不动
+  function pushRow() {
+    const r = makeRow();
+    track.insertBefore(r.el, track.firstChild);
+    rows.unshift(r);
+    y -= ROW_H;
+  }
 
-					return;
-				}
-				if (ev.target.className.indexOf('black') == -1) {
-					clearInterval(timer);
-					state = 1;
-					alert('结束')
-				} else {
-					ev.target.className = 'cell';
-					ev.target.parentNode.pass = 1;
-					score();
-				}
+  /* ---------- 主循环 ---------- */
+  let rafId = null;
+  let lastTs = 0;
 
-			}
-		}
+  function frame(ts) {
+    rafId = requestAnimationFrame(frame);
+    const dt = Math.min((ts - lastTs) / 1000, 0.05); // 钳制防后台大步跳变
+    lastTs = ts;
+    if (state !== "playing" || paused) return;
 
+    y += speed() * dt;
+    track.style.transform = "translate3d(0," + y + "px,0)";
 
-		function $(id) {
-			return document.getElementById(id);
-		}
-		init();
-	</script>
+    // 最底行完全滑出舞台:漏黑块结束;已点完则回收并顶补一行
+    if (y + (rows.length - 1) * ROW_H >= STAGE_H) {
+      const bottom = rows[rows.length - 1];
+      if (!bottom.passed) {
+        gameOver("miss", bottom, bottom.blacks.find((c) => !bottom.hitCols.has(c)));
+        return;
+      }
+      rows.pop().el.remove();
+      pushRow();
+    }
+  }
+
+  function startLoop() {
+    if (rafId != null) return;
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+
+  /* ---------- 判定 ---------- */
+  function targetRow() {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (!rows[i].passed) return rows[i];
+    }
+    return null;
+  }
+
+  function tap(row, col) {
+    if (state !== "playing" || paused) return;
+    if (row !== targetRow()) { gameOver("wrongRow", row, col); return; }
+    if (!row.blacks.includes(col) || row.hitCols.has(col)) {
+      gameOver("white", row, col);
+      return;
+    }
+    row.hitCols.add(col);
+    row.el.children[col].classList.remove("black");
+    row.el.children[col].classList.add("hit");
+    sfx.note(MELODY[melodyIdx % MELODY.length]);
+    melodyIdx++;
+    if (row.hitCols.size === row.blacks.length) row.passed = true;
+
+    score++;
+    if (score % 10 === 0) {
+      sfx.levelUp();
+      stage.style.boxShadow = "0 0 0 4px rgba(34,197,94,0.7)";
+      setTimeout(() => { stage.style.boxShadow = ""; }, 260);
+    }
+    if (score > best) {
+      best = score;
+      brokeRecord = true;
+    }
+    renderHud();
+  }
+
+  function gameOver(reason, row, col) {
+    state = "over";
+    if (row && row.el.children[col]) row.el.children[col].classList.add("wrong");
+    stage.classList.add("shake");
+    sfx.fail();
+    if (brokeRecord) localStorage.setItem(LS_KEY + ".best", best);
+    const titles = {
+      miss: "黑块漏掉了",
+      white: "点到白块了",
+      wrongRow: "要先点最下面一行",
+    };
+    $("#resultTitle").textContent = titles[reason] || "游戏结束";
+    $("#resultMsg").textContent = "得分 " + score + " · 最高 " + best;
+    $("#recordLine").classList.toggle("hidden", !brokeRecord);
+    setTimeout(() => {
+      $("#resultOverlay").classList.remove("hidden");
+      stage.classList.remove("shake");
+    }, 550);
+  }
+
+  function renderHud() {
+    $("#scoreEl").textContent = "得分 " + score;
+    $("#bestEl").textContent = "最高 " + best;
+    $("#speedEl").textContent = "速度 Lv" + level();
+  }
+
+  function startGame() {
+    fillTrack();
+    score = 0;
+    melodyIdx = 0;
+    brokeRecord = false;
+    paused = false;
+    state = "playing";
+    $("#startMask").classList.add("hidden");
+    $("#pauseMask").classList.add("hidden");
+    $("#resultOverlay").classList.add("hidden");
+    track.style.transform = "translate3d(0," + y + "px,0)";
+    renderHud();
+    startLoop();
+  }
+
+  /* ---------- 事件 ---------- */
+  document.addEventListener("DOMContentLoaded", () => {
+    renderHud();
+
+    $("#startBtn").addEventListener("click", startGame);
+    $("#retryBtn").addEventListener("click", startGame);
+    $("#resumeBtn").addEventListener("click", () => {
+      paused = false;
+      $("#pauseMask").classList.add("hidden");
+    });
+
+    // 点击/触控:命中哪行哪列就判哪,行不对直接结束(从下往上规则)
+    stage.addEventListener("pointerdown", (ev) => {
+      const cell = ev.target.closest(".cell");
+      if (!cell || state !== "playing" || paused) return;
+      const rowEl = cell.parentNode;
+      const idx = rows.findIndex((r) => r.el === rowEl);
+      if (idx === -1) return;
+      tap(rows[idx], [...rowEl.children].indexOf(cell));
+    });
+
+    window.addEventListener("keydown", (ev) => {
+      const k = ev.key.toLowerCase();
+      if (k === "r") { startGame(); return; }
+      const col = KEY_COL[k];
+      if (col === undefined) return;
+      ev.preventDefault();
+      if (ev.repeat) return;
+      const span = document.querySelector('.keys span[data-col="' + col + '"]');
+      if (span) span.classList.add("press");
+      const row = targetRow();
+      if (row && state === "playing" && !paused) tap(row, col);
+    });
+    window.addEventListener("keyup", (ev) => {
+      const col = KEY_COL[ev.key.toLowerCase()];
+      if (col === undefined) return;
+      const span = document.querySelector('.keys span[data-col="' + col + '"]');
+      if (span) span.classList.remove("press");
+    });
+
+    // 帮助面板:打开即暂停
+    const helpOverlay = $("#helpOverlay");
+    $("#helpBtn").addEventListener("click", () => {
+      helpOverlay.classList.remove("hidden");
+      if (state === "playing") paused = true;
+    });
+    $("#helpClose").addEventListener("click", () => {
+      helpOverlay.classList.add("hidden");
+      // 若暂停蒙层还在(切走过标签页),保持暂停直到玩家点继续
+      if (state === "playing") paused = !$("#pauseMask").classList.contains("hidden");
+    });
+
+    // 切走标签页暂停,回来点击继续
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state === "playing") {
+        paused = true;
+        $("#pauseMask").classList.remove("hidden");
+      }
+    });
+
+    // 音效开关
+    const soundBtn = $("#soundBtn");
+    soundBtn.textContent = soundOn ? "🔊" : "🔇";
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      localStorage.setItem(LS_KEY + ".sound", soundOn ? "1" : "0");
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+    });
+  });
+})();
+</script>
+<script src="../assets/demo-header.js" data-demo-header data-title="别踩白块" data-desc="四轨节奏黑块:键盘 DFJK 或点按,连点奏响旋律,双块行挑战与最高分" data-tags="game"></script>
 </body>
-
 </html>
